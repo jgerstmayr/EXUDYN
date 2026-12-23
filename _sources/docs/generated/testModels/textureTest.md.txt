@@ -2,7 +2,7 @@
 (testmodels-texturetest)=
 # textureTest.py
 
-You can view and download this file on Github: [textureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/textureTest.py)
+You can view and download this file on Github: [textureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/textureTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [textureTest.py](https://github.c
 #           SC.renderer.GetGraphicsData returns them with their texture coordinates, moved with the body; the
 #           graphics data of an object returns them as a TriangleList with the texture; what is refused.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -27,6 +28,8 @@ import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
 import numpy as np
+
+testIsActive = exu.sys.get('testIsActive', False)
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -104,6 +107,11 @@ graphicsList = mbs.GetObjectParameter(body, 'VgraphicsData')
 texturedList = [g for g in graphicsList if 'texture' in g]
 Check(len(texturedList) == 1 and texturedList[0]['texture'] == 'gradient' and len(texturedList[0]['triangles']) == 4
       and np.asarray(texturedList[0]['textureCoordinates']).shape == (12, 2), 'graphics data of the body: ' + str(texturedList))
+
+if not testIsActive: #the checkerboard on the ground and the gradient on the triangle of the body
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 
 #a removed texture: the triangles stay and are drawn with the colors of their points
 SC.renderer.RemoveTexture('gradient')

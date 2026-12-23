@@ -2,7 +2,7 @@
 (testmodels-implicitrungekuttasolverstest)=
 # implicitRungeKuttaSolversTest.py
 
-You can view and download this file on Github: [implicitRungeKuttaSolversTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/implicitRungeKuttaSolversTest.py)
+You can view and download this file on Github: [implicitRungeKuttaSolversTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/implicitRungeKuttaSolversTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [implicitRungeKuttaSolversTest.py
 #           rounded to one digit, plus the number of steps of the automatic step size. Run directly, the
 #           SolutionViewer shows the reference solution of the pendulum, its mass points drawn as their nodes.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -29,7 +30,7 @@ import exudyn as exu
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import modelLibrary
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -50,7 +51,7 @@ def Solve(name, solverType, stepSize, endTime, automaticStepSize=False, toleranc
     if not testIsActive and show != '':
         visualizationSettings = mbs.GetSystemContainer().visualizationSettings
         visualizationSettings.general.renderWindowString = show
-        visualizationSettings.nodes.drawNodesAsPoint = False #the mass points have no graphics
+        visualizationSettings.nodes.drawSimplified = False #the mass points have no graphics
         visualizationSettings.nodes.defaultSize = 0.05
         mbs.SolutionViewer()
     return (np.array(mbs.systemData.GetODE2Coordinates()), mbs.sys['dynamicSolver'].it.currentStepIndex)

@@ -2,7 +2,7 @@
 (testmodels-createitemnumberstest)=
 # createItemNumbersTest.py
 
-You can view and download this file on Github: [createItemNumbersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createItemNumbersTest.py)
+You can view and download this file on Github: [createItemNumbersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/createItemNumbersTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,13 +18,15 @@ You can view and download this file on Github: [createItemNumbersTest.py](https:
 #           itemNumbers, are a TypeError; bodyNumbers alone is the deprecated name and does the same as
 #           itemNumbers.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#uses deprecated names on purpose: it tests them (the check of the current names leaves it out)
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
@@ -113,7 +115,7 @@ def RigidBody(kind, Connect):
     oBody = mbs.CreateRigidBody(inertia=InertiaCuboid(density=1000, sideLengths=[1,0.1,0.1]), referencePosition=[1,0,0],
                                 initialAngularVelocity=[0,0.5,1], gravity=[0,-9.81,0])
     nBody = mbs.GetObject(oBody)['nodeNumber']
-    item = {'body': oBody, 'node': nBody, 'marker': mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localPosition=[-0.5,0,0]))
+    item = {'body': oBody, 'node': nBody, 'marker': mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localHT=exu.HT(translation=[-0.5,0,0])))
             if kind == 'marker' else None}[kind]
     Connect(mbs, oGround, item, kind)
     Solve(mbs)
@@ -145,7 +147,7 @@ for (name, Connect) in rigidBodyConnections.items():
         Connect0 = Connect
         def Connect(mbs, g, item, kind, Connect0=Connect0):
             if kind == 'marker':
-                item = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.GetMarker(item)['bodyNumber'], localPosition=[0,0,0]))
+                item = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.GetMarker(item)['bodyNumber']))
                 kind = 'body'
             return Connect0(mbs, g, item, kind)
     results = [RigidBody(kind, Connect) for kind in kinds]

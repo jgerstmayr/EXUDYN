@@ -1,0 +1,703 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: FEM.mesh &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: FEM.meshGenerators" href="FEM.meshGenerators.html" />
+    <link rel="prev" title="Module: FEM.misc" href="FEM.misc.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: FEM.mesh</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-mesh-class-femmodel">CLASS FEMmodel (methods in module FEM.mesh)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: FEM.mesh</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/FEM.mesh.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-fem-mesh">
+<span id="module-fem-mesh"></span><span id="module-femmesh"></span><h1>Module: FEM.mesh<a class="headerlink" href="#sec-module-fem-mesh" title="Link to this heading"></a></h1>
+<p>Node selection, surfaces, node weights, solid elements and faces, placing, merging and tying meshes: the methods of FEMmodel
+(the mixin _MeshMixin) and the surface helpers.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)</p></li>
+</ul>
+<section id="sec-module-fem-mesh-class-femmodel">
+<span id="class-femmodel-methods-in-module-fem-mesh"></span><span id="class-femmodel-methods-in-module-femmesh"></span><h2>CLASS FEMmodel (methods in module FEM.mesh)<a class="headerlink" href="#sec-module-fem-mesh-class-femmodel" title="Link to this heading"></a></h2>
+<p>The methods of the class FEMmodel defined in this module; the class is described in <a class="reference internal" href="FEM.html#sec-module-fem-class-femmodel"><span class="std std-ref">CLASS FEMmodel (in module FEM)</span></a>.</p>
+<section id="sec-fem-femmodel-getboundarynodesetsaslists">
+<span id="class-function-getboundarynodesetsaslists"></span><h3>Class function: GetBoundaryNodeSetsAsLists<a class="headerlink" href="#sec-fem-femmodel-getboundarynodesetsaslists" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L385"><code class="docutils literal notranslate"><span class="pre">GetBoundaryNodeSetsAsLists(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: function to get all node sets in FEMmodel.nodeSets which have type ‘boundary’, e.g. of CreateNGsolveBoundaryNodeSets or AddNodeSet(…, boundary=True); can be directly used for HCB modes</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodeatpoint">
+<span id="class-function-getnodeatpoint"></span><h3>Class function: GetNodeAtPoint<a class="headerlink" href="#sec-fem-femmodel-getnodeatpoint" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L412"><code class="docutils literal notranslate"><span class="pre">GetNodeAtPoint(self,</span> <span class="pre">point,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-5,</span> <span class="pre">raiseException</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get the node number of the node at a given point, e.g. point=[0.1,0.5,-0.2]: the first node whose coordinates differ from those of the point by at most tolerance each</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">point</span></code>: the point, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest difference (+/-) of each coordinate, for coordinates available only with reduced accuracy</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">raiseException</span></code>: True: a ValueError if no node is found; False: -1 is returned then</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the node number, or -1 if no node is found and raiseException is False</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodesinplane">
+<span id="class-function-getnodesinplane"></span><h3>Class function: GetNodesInPlane<a class="headerlink" href="#sec-fem-femmodel-getnodesinplane" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L434"><code class="docutils literal notranslate"><span class="pre">GetNodesInPlane(self,</span> <span class="pre">point,</span> <span class="pre">normal,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get the node numbers of the nodes in the plane defined by a point and the normal vector, using a tolerance for the distance to the plane</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">point</span></code>: a point of the plane, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the normal vector of the plane, normalized (its length scales the distance)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest distance of a node from the plane</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of node numbers; an empty list if no node is found</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodesinbox">
+<span id="class-function-getnodesinbox"></span><h3>Class function: GetNodesInBox<a class="headerlink" href="#sec-fem-femmodel-getnodesinbox" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L453"><code class="docutils literal notranslate"><span class="pre">GetNodesInBox(self,</span> <span class="pre">pMin,</span> <span class="pre">pMax)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get node numbers in cube, given by pMin and pMax, containing the minimum and maximum x, y, and z coordinates</p></li>
+<li><p><strong>output</strong>: returns list of nodes; if no nodes found, return an empty list</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">nList</span> <span class="o">=</span> <span class="nf">GetNodesInBox</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.5</span><span class="p">,</span><span class="mf">0.5</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-getnodesonline">
+<span id="class-function-getnodesonline"></span><h3>Class function: GetNodesOnLine<a class="headerlink" href="#sec-fem-femmodel-getnodesonline" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L466"><code class="docutils literal notranslate"><span class="pre">GetNodesOnLine(self,</span> <span class="pre">p1,</span> <span class="pre">p2,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get the node numbers of the nodes on the line segment from p1 to p2, using a tolerance for the distance to the segment</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">p1</span></code>: the start point of the segment, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">p2</span></code>: the end point of the segment, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest distance of a node from the line, and how far beyond the end points along the line a node may lie</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of node numbers; an empty list if no node is found</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodesoncylinder">
+<span id="class-function-getnodesoncylinder"></span><h3>Class function: GetNodesOnCylinder<a class="headerlink" href="#sec-fem-femmodel-getnodesoncylinder" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L481"><code class="docutils literal notranslate"><span class="pre">GetNodesOnCylinder(self,</span> <span class="pre">p1,</span> <span class="pre">p2,</span> <span class="pre">radius,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get the node numbers of the nodes on the lateral surface of a cylinder, given by the end points of its axis and its radius, using a tolerance for the distance to the surface</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">p1</span></code>: the first end point of the cylinder axis, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">p2</span></code>: the second end point of the cylinder axis, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: the radius of the cylinder; 0 gives the nodes on the segment from p1 to p2</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest distance of a node from the cylinder surface, and how far beyond the end points along the axis a node may lie</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of node numbers; an empty list if no node is found</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodesoncircle">
+<span id="class-function-getnodesoncircle"></span><h3>Class function: GetNodesOnCircle<a class="headerlink" href="#sec-fem-femmodel-getnodesoncircle" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L518"><code class="docutils literal notranslate"><span class="pre">GetNodesOnCircle(self,</span> <span class="pre">point,</span> <span class="pre">normal,</span> <span class="pre">r,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: get the node numbers of the nodes on a circle, given by its center, the normal vector of its plane (the axis of the circle) and its radius, using a tolerance for the distance to the plane</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">point</span></code>: the center of the circle, 3 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the normal vector of the plane of the circle, normalized (its length scales the distance)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>: the radius of the circle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest distance of a node from the plane of the circle; the squared distance of a node from the center may differ from r<strong>2 by at most tolerance</strong>2</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the list of node numbers; an empty list if no node is found</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getnodeweightsfromsurfaceareas">
+<span id="class-function-getnodeweightsfromsurfaceareas"></span><h3>Class function: GetNodeWeightsFromSurfaceAreas<a class="headerlink" href="#sec-fem-femmodel-getnodeweightsfromsurfaceareas" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L544"><code class="docutils literal notranslate"><span class="pre">GetNodeWeightsFromSurfaceAreas(self,</span> <span class="pre">nodeList,</span> <span class="pre">normalizeWeights</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: return list of node weights based on surface triangle areas; surface triangles are identified as such for which all nodes of a triangle are on the surface; a 3-node triangle gives a third of its area A to each corner, a 6-node triangle of a quadratic mesh (‘Trigs6’, for every mesh source) A/19 to each corner and 16A/57 to each mid node, the lumped (HRZ) mass of the face scaled to its area, so that every node of a quadratic interface carries weight</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodeList</span></code>: list of local (Position) node numbers</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalizeWeights</span></code>: if True, weights are normalized to sum(weights)==1; otherwise, returned list contains areas according to nodes per</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: numpy array with weights according to indices in node list</p></li>
+<li><p><strong>notes</strong>: requires that surface triangles have been already built during import of finite element mesh, or by calling VolumeToSurfaceElements!</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsurfacetriangles">
+<span id="class-function-getsurfacetriangles"></span><h3>Class function: GetSurfaceTriangles<a class="headerlink" href="#sec-fem-femmodel-getsurfacetriangles" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L601"><code class="docutils literal notranslate"><span class="pre">GetSurfaceTriangles(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: return surface trigs as node number list (for node weights; the faces for drawing give GetSurfaceFaceNodes)</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsurfacetriangles6">
+<span id="class-function-getsurfacetriangles6"></span><h3>Class function: GetSurfaceTriangles6<a class="headerlink" href="#sec-fem-femmodel-getsurfacetriangles6" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L610"><code class="docutils literal notranslate"><span class="pre">GetSurfaceTriangles6(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, for the node weights; an empty list if a surface has no 6-node triangles; the faces for drawing give GetSurfaceFaceNodes</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsurfacefacenodes">
+<span id="class-function-getsurfacefacenodes"></span><h3>Class function: GetSurfaceFaceNodes<a class="headerlink" href="#sec-fem-femmodel-getsurfacefacenodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L623"><code class="docutils literal notranslate"><span class="pre">GetSurfaceFaceNodes(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces of the surface for drawing, as the triangleMesh of ObjectFFRFreducedOrder, ObjectFFRF and ObjectGenericODE2 takes them: one row of mesh node numbers per face, the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, …; 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral; a mesh of solid elements with quadrilateral faces (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) gives the faces of its elements that belong to one element only, which are drawn with the edges of the mesh only and the quadratic ones curved; any other mesh the triangles of its surfaces, of 6 nodes if every surface has them (GetSurfaceTriangles6), else of 3 (GetSurfaceTriangles)</p></li>
+<li><p><strong>output</strong>: a numpy array of int with one row per face and as many columns as the largest face has nodes, a row of fewer nodes ending with -1, e.g. 8 columns for a mesh of Tet10 and Hex20 elements</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsurfacefacecolors">
+<span id="class-function-getsurfacefacecolors"></span><h3>Class function: GetSurfaceFaceColors<a class="headerlink" href="#sec-fem-femmodel-getsurfacefacecolors" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L648"><code class="docutils literal notranslate"><span class="pre">GetSurfaceFaceColors(self,</span> <span class="pre">defaultColor</span> <span class="pre">=</span> <span class="pre">(0.7,</span> <span class="pre">0.7,</span> <span class="pre">0.7,</span> <span class="pre">1.))</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the colors of the faces of GetSurfaceFaceNodes by the material of the element of each face, as the faceColors of ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2 and ObjectSolidFEM take them: the color stored with the material by SetMaterial, or else a color of a fixed list by the position of the material in metaData[‘materials’]; the bodies of the mesh (CreateFFRFReducedOrderObject, ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, CreateLinearFEMObjectGenericODE2) draw them</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">defaultColor</span></code>: the color of the faces of elements without a material</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array with one RGBA row per row of GetSurfaceFaceNodes; no rows if the mesh has no material, or one for the whole mesh without a color, so that the faces take the color of the body</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-volumetosurfaceelements">
+<span id="class-function-volumetosurfaceelements"></span><h3>Class function: VolumeToSurfaceElements<a class="headerlink" href="#sec-fem-femmodel-volumetosurfaceelements" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L703"><code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements(self,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: generate surface elements from volume elements stores the surface in self.surface for the element types ‘Hex8’, ‘Hex20’, ‘Tet4’, ‘Tet10’, ‘Wedge6’, ‘Wedge15’ and ‘Pyramid5’, in one or several element lists: a face is on the surface if no other element has a face with its corners; the triangles in the order of the element lists, in a list of the types in the order above, of the elements and of their faces, and then the quadrilaterals, each as two triangles, in the same order; a surface of Tet10 elements also gets its 6-node triangles (‘Trigs6’, the faces with their mid nodes); the faces for drawing, curved and with the edges of the mesh only, give GetSurfaceFaceNodes; the triangles point outward, whichever the orientation of the elements; the faces of the surface as rows [element, face] give GetSolidSurfaceFaces, their connected patches GetSolidSurfacePatches</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsolidsurfacefaces">
+<span id="class-function-getsolidsurfacefaces"></span><h3>Class function: GetSolidSurfaceFaces<a class="headerlink" href="#sec-fem-femmodel-getsolidsurfacefaces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L752"><code class="docutils literal notranslate"><span class="pre">GetSolidSurfaceFaces(self,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces of the solid elements that belong to one element only - the surface of the mesh, or of the element set alone -, as rows [element, face] as GetSolidElementFaces gives them, for GetSolidElementFaceNodes, the surface sets and convectionFaces of ObjectSolidFEM; for every element type and for meshes of several types</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: None for the whole mesh, or the name or the index of an element set; then the faces between an element of the set and one outside the set belong to the surface as well</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of int with 2 columns, one row [element, face] per face, sorted</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsolidsurfacepatches">
+<span id="class-function-getsolidsurfacepatches"></span><h3>Class function: GetSolidSurfacePatches<a class="headerlink" href="#sec-fem-femmodel-getsolidsurfacepatches" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L767"><code class="docutils literal notranslate"><span class="pre">GetSolidSurfacePatches(self,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">featureAngle</span> <span class="pre">=</span> <span class="pre">0.2*np.pi)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the connected patches of the surface of GetSolidSurfaceFaces, as candidates for interfaces and surface sets, e.g. a cylindrical bore, a plane face or the surface of each separate body: two faces of the surface are connected if they share an edge and their outward normals differ by no more than featureAngle; with featureAngle=None all faces that share an edge, such as the whole closed surface of a body</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: as in GetSolidSurfaceFaces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">featureAngle</span></code>: the largest angle in radians between the normals of two connected faces, the faces of a curved surface meshed by facets; an edge with a larger angle separates two patches; None: no limit; the default of 36 degrees keeps a cylinder of 12 or more facets in one patch and separates 45-degree chamfers; a cylinder with exactly 360/featureAngle facets splits or not by rounding</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a list of numpy arrays of int with 2 columns, one per patch, the rows [element, face] of its faces, sorted; the patches in the order of their first row</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">patches</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidSurfacePatches</span><span class="p">()</span>
+  <span class="n">points</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodePositionsAsArray</span><span class="p">()</span>
+  <span class="c1">#the patch of the bore of radius 0.3 about the z-axis</span>
+  <span class="n">bore</span> <span class="o">=</span> <span class="p">[</span><span class="n">faces</span> <span class="k">for</span> <span class="n">faces</span> <span class="ow">in</span> <span class="n">patches</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span>
+          <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaceNodes</span><span class="p">(</span><span class="n">faces</span><span class="p">))][:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="mf">0.3</span><span class="p">)][</span><span class="mi">0</span><span class="p">]</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">AddSurfaceSet</span><span class="p">(</span><span class="s1">'bore'</span><span class="p">,</span> <span class="n">bore</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-transform">
+<span id="class-function-transform"></span><h3>Class function: Transform<a class="headerlink" href="#sec-fem-femmodel-transform" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L821"><code class="docutils literal notranslate"><span class="pre">Transform(self,</span> <span class="pre">transformation)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: move and rotate the mesh by a homogeneous transformation: the node positions p become A p + t, the mass and stiffness matrices are rotated with the nodes (T M T^T, T the block-diagonal of the rotations A); the elements, sets, surfaces and ties stay; the modes and interfaces are deleted, as they refer to the earlier positions; e.g. to place a part before Merge</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">transformation</span></code>: the homogeneous transformation, an exu.HT or a 4x4 matrix (e.g. of HTtranslate)</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">part</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">part</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+  <span class="n">part</span><span class="o">.</span><span class="nf">Transform</span><span class="p">(</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="nf">RotationMatrixZ</span><span class="p">(</span><span class="mf">0.5</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">),</span> <span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span> <span class="c1">#rotated about z, then moved</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-scalegeometry">
+<span id="class-function-scalegeometry"></span><h3>Class function: ScaleGeometry<a class="headerlink" href="#sec-fem-femmodel-scalegeometry" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L846"><code class="docutils literal notranslate"><span class="pre">ScaleGeometry(self,</span> <span class="pre">factor,</span> <span class="pre">keepMatrices</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: scale the mesh by factor about the origin, e.g. factor=1e-3 for a mesh in mm (as of a model in mm-t-s) in a model in m: the node positions p become factor*p; the elements, the sets, the surfaces and the ties stay, as they do not depend on the size, and so do the node weights (normalized weights do not depend on it, the areas of GetNodeWeightsFromSurfaceAreas(normalizeWeights=False) are those of the earlier size); the modes, eigenvalues, post processing modes and interfaces are deleted, as they belong to the earlier geometry; the materials in metaData and metaData[‘units’] are not changed - set the materials in the units of the scaled mesh (SetMaterial). The mass and stiffness matrices depend on the units of mass and force as well, so that no factor of the geometry converts them: a mesh with matrices raises a ValueError, unless keepMatrices=True keeps them unchanged, e.g. to convert imported matrices of mm-t-s to SI by ScaleMassMatrix(1e3) (t to kg) and ScaleStiffnessMatrix(1e3) (N/mm to N/m); scale the geometry before ComputeMassAndStiffnessMatrices otherwise</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">factor</span></code>: the scale factor of the node positions, positive</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keepMatrices</span></code>: True to keep mass and stiffness matrices unchanged; False to refuse a mesh with matrices</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">ImportFromAbaqusInputFile</span><span class="p">(</span><span class="s1">'partInMillimeters.inp'</span><span class="p">)</span> <span class="c1">#with the materials of mm-t-s</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ScaleGeometry</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">)</span>                                 <span class="c1">#the mesh in m</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">SetMaterial</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-converttoquadraticelements">
+<span id="class-function-converttoquadraticelements"></span><h3>Class function: ConvertToQuadraticElements<a class="headerlink" href="#sec-fem-femmodel-converttoquadraticelements" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L877"><code class="docutils literal notranslate"><span class="pre">ConvertToQuadraticElements(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: convert the linear solid elements into quadratic ones with a mid node on each edge: Tet4 into Tet10, Hex8 into Hex20 and Wedge6 into Wedge15, in the node order of Abaqus; the mid node of an edge is shared by all elements at the edge, and is the existing mid node where the edge is an edge of a quadratic element of the mesh; the new nodes are added after the existing ones, at the midpoints of the straight edges, so that the geometry stays that of the linear mesh (a curved surface keeps its facets); the element numbers, the element sets and the surface sets [element, face] stay; a node set gets the mid nodes of the edges whose two nodes are in the set, with the weight 0 if the set has weights (compute the weights of the quadratic mesh again, e.g. by GetNodeWeightsFromSurfaceAreas); the surface is computed again (VolumeToSurfaceElements); the mass and stiffness matrices, the modes, the post processing modes and the interfaces are deleted, as they belong to the linear mesh; a mesh with Pyramid5 elements (there is no quadratic pyramid) or with ties (TieSurfaces) is refused</p></li>
+<li><p><strong>output</strong>: a numpy array of int with 2 columns, the nodes of the edge of each new node, in the order of the new nodes</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ImportFromAbaqusInputFile</span><span class="p">(</span><span class="s1">'partTet4.inp'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ConvertToQuadraticElements</span><span class="p">()</span>  <span class="c1">#the mesh of Tet10</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMesh</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-converttotetrahedra">
+<span id="class-function-converttotetrahedra"></span><h3>Class function: ConvertToTetrahedra<a class="headerlink" href="#sec-fem-femmodel-converttotetrahedra" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L976"><code class="docutils literal notranslate"><span class="pre">ConvertToTetrahedra(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: split the hexahedra, wedges and pyramids of the mesh into tetrahedra, e.g. for a material with a history (plasticity, viscoelasticity, a user law with a history), which the tetrahedra take: Hex8, Wedge6 and Pyramid5 into Tet4, Hex20 and Wedge15 into Tet10, in the node order of Abaqus and positively oriented; the tetrahedra stay. Each element is split into the tetrahedra from its corner of the smallest node number to the faces that do not contain it - 6 per hexahedron, 3 per wedge, 2 per pyramid -, and a quadrilateral face by its diagonal from its corner of the smallest node number, so that the tetrahedra of neighbouring elements share their faces in any conforming mesh (Dompierre et al., How to subdivide pyramids, prisms and hexahedra into tetrahedra, 1999) - a quadrilateral face that meets the two triangles of tetrahedra directly does not conform before the conversion and is not made to conform by it; a strongly distorted element, for which one of these tetrahedra would be turned inside out, is split about a new node at its centroid instead, and an element too distorted for this as well raises a ValueError. The quadratic elements keep their nodes; the new mid nodes of the tetrahedra - the centres of the quadrilateral faces, the centre of a hexahedron on its diagonal - are placed by the shape functions of the element, shared by the elements at the face. The tetrahedra of an element follow each other in the order of the elements; the element sets get the tetrahedra of their elements, the surface sets the faces of the tetrahedra on their faces, a node set the new nodes between two of its nodes (the weight 0 if the set has weights; compute the weights of the new mesh again, e.g. by GetNodeWeightsFromSurfaceAreas); the materials of the element sets stay; the surface is computed again (VolumeToSurfaceElements); the mass and stiffness matrices, the modes, the post processing modes and the interfaces are deleted, as they belong to the earlier elements; a mesh with ties (TieSurfaces) is refused</p></li>
+<li><p><strong>output</strong>: a numpy array of int, the element number of the original mesh of each tetrahedron, in the order of the element numbers of the converted mesh</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.2</span><span class="p">,</span><span class="mf">0.2</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Hex20'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ConvertToTetrahedra</span><span class="p">()</span>  <span class="c1">#the mesh of Tet10, 6 per hexahedron</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMesh</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-mergecoincidentnodes">
+<span id="class-function-mergecoincidentnodes"></span><h3>Class function: MergeCoincidentNodes<a class="headerlink" href="#sec-fem-femmodel-mergecoincidentnodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1150"><code class="docutils literal notranslate"><span class="pre">MergeCoincidentNodes(self,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-8)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices (summed) take the merged nodes, the surface is recomputed from the elements; the nodes are numbered in the order of their first one. The modes, post processing modes and interfaces are deleted, as they refer to the separate nodes</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: nodes closer than tolerance in each coordinate are merged, also along chains of such nodes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of int, the new number of each old node</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">Merge</span><span class="p">(</span><span class="n">otherFem</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">MergeCoincidentNodes</span><span class="p">(</span><span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-merge">
+<span id="class-function-merge"></span><h3>Class function: Merge<a class="headerlink" href="#sec-fem-femmodel-merge" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1219"><code class="docutils literal notranslate"><span class="pre">Merge(self,</span> <span class="pre">otherFem,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: add the mesh of another FEMmodel to this one: its nodes after those of this mesh, its element lists after those of this mesh (the element numbers of its element and surface sets shifted), its sets (the names must differ from those of this mesh) and its surface; the mass and stiffness matrices are joined block-diagonally if both meshes have them, else deleted; the materials are kept if both meshes have the same ones, else deleted (set them again with SetMaterial); with tolerance, MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">otherFem</span></code>: the FEMmodel added; it is not changed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: None to keep all nodes; else the tolerance of MergeCoincidentNodes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [nodesThis, nodesOther]: numpy arrays of the node numbers of the nodes of this mesh and of otherFem in the merged mesh</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">part0</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">();</span> <span class="n">part0</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
+  <span class="n">part1</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">();</span> <span class="n">part1</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="n">transformation</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+  <span class="n">part0</span><span class="o">.</span><span class="nf">Merge</span><span class="p">(</span><span class="n">part1</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span> <span class="c1">#one block of 4 x 2 x 2 cells</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-tiesurfaces">
+<span id="class-function-tiesurfaces"></span><h3>Class function: TieSurfaces<a class="headerlink" href="#sec-fem-femmodel-tiesurfaces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1285"><code class="docutils literal notranslate"><span class="pre">TieSurfaces(self,</span> <span class="pre">slaveSurfaceSet,</span> <span class="pre">masterSurfaceSet,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces closest to it, u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes of every element type (exudyn.cFEM.FaceShapeFunctions), the point by FaceClosestPoint, also on curved faces; the tie is stored in ties as constraints, one entry per size of the master faces, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and CheckStaticResponse add to their sparse solves, so that the modes of the tied parts are those of one body; the mass and stiffness matrices stay those of the separate parts, so that a model of the matrices (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave nodes that are nodes of the master faces are not tied; the faces of the slave are usually the finer ones; the tie of the nodes reproduces a linear field, but passes the patch test of a constant stress across the tie only where the slave faces subdivide the master faces, otherwise the stress near the tie is approximate</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">slaveSurfaceSet</span></code>: the name of the surface set of the slave faces (AddSurfaceSet)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">masterSurfaceSet</span></code>: the name of the surface set of the master faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest distance of a slave node from the master faces, in the length unit of the mesh; a node farther away raises a ValueError</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the number of tied slave nodes</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">AddSurfaceSet</span><span class="p">(</span><span class="s1">'fine'</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaces</span><span class="p">(</span><span class="n">nodesFine</span><span class="p">))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">AddSurfaceSet</span><span class="p">(</span><span class="s1">'coarse'</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaces</span><span class="p">(</span><span class="n">nodesCoarse</span><span class="p">))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">TieSurfaces</span><span class="p">(</span><span class="s1">'fine'</span><span class="p">,</span> <span class="s1">'coarse'</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-getsolidelementsbytype">
+<span id="class-function-getsolidelementsbytype"></span><h3>Class function: GetSolidElementsByType<a class="headerlink" href="#sec-fem-femmodel-getsolidelementsbytype" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1396"><code class="docutils literal notranslate"><span class="pre">GetSolidElementsByType(self,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solid elements of the mesh per element type, with their element numbers: the element numbers of the mesh count the elements of all blocks of elements in their order, in a block the types in their order (the numbering of the element sets, of the surface sets and of ImportFromAbaqusInputFile); with elementSet the elements of that set, numbered by their position in the set</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: None for all elements, or the name or the index of an element set of fem.elementSets</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict {elementType: (elementNumbers, elements)} of the types of the mesh (of the set), in the order in which they first occur: elementNumbers a numpy array of the element numbers (of the mesh, or the positions in the set), elements the rows of the mesh node numbers in the node order of Abaqus, 4 (Tet4), 10 (Tet10), 8 (Hex8), 20 (Hex20), 6 (Wedge6), 15 (Wedge15) or 5 (Pyramid5) columns</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">for</span> <span class="p">(</span><span class="n">elementType</span><span class="p">,</span> <span class="p">(</span><span class="n">numbers</span><span class="p">,</span> <span class="n">elements</span><span class="p">))</span> <span class="ow">in</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementsByType</span><span class="p">()</span><span class="o">.</span><span class="nf">items</span><span class="p">():</span>
+      <span class="nb">print</span><span class="p">(</span><span class="n">elementType</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">elements</span><span class="p">),</span> <span class="s1">'elements'</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-getsolidelements">
+<span id="class-function-getsolidelements"></span><h3>Class function: GetSolidElements<a class="headerlink" href="#sec-fem-femmodel-getsolidelements" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1441"><code class="docutils literal notranslate"><span class="pre">GetSolidElements(self,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">elementType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">padded</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solid elements of a mesh of one element type as one array, one element per row in the node order of Abaqus, as the importers and the mesh generators store them; the rows are the element numbers of the mesh (of the element sets and the surface sets, GetSolidElementsByType); with elementSet only the elements of that set, in its order; a mesh of several types gives the elements of one of them by elementType, or all of them with padded=True, as the elementNodes of ObjectSolidFEM take them</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: None for all elements, or the name or the index of an element set of fem.elementSets</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementType</span></code>: None for a mesh (or a set) of one type; else ‘Tet4’, ‘Tet10’, ‘Hex8’, ‘Hex20’, ‘Wedge6’, ‘Wedge15’ or ‘Pyramid5’, the elements of that type, whose element numbers are those of GetSolidElementsByType</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">padded</span></code>: True: the elements of all types, one row per element number, with as many columns as the largest element has nodes, the rows of the smaller elements ending with -1, so that the type of an element is the number of its nodes before the -1; for a mesh of one type the same array as without padded</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of the mesh node numbers, 4 columns (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5); with padded those of the largest type</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsolidelementfaces">
+<span id="class-function-getsolidelementfaces"></span><h3>Class function: GetSolidElementFaces<a class="headerlink" href="#sec-fem-femmodel-getsolidelementfaces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1481"><code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces(self,</span> <span class="pre">nodeNumbers,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces of the solid elements whose corner nodes are all in nodeNumbers, as rows [element, face], for GetSolidElementFaceNodes, the surface sets and convectionFaces of ObjectSolidFEM: the element number (of the mesh, or of the set, GetSolidElementsByType; for a mesh of one type the row of GetSolidElements(elementSet)), the local face 0, 1, … of its type as the faces S1, S2, … of Abaqus: of Tet4 and Tet10 face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; of Hex8 and Hex20 the faces of the corners 0-3, 4-7, 0-1-5-4, 1-2-6-5, 2-3-7-6, 3-0-4-7; of Wedge6 and Wedge15 the triangles 0-1-2, 3-4-5, then the quadrilaterals 0-1-4-3, 1-2-5-4, 2-0-3-5; of Pyramid5 the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4; with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code>: the mesh node numbers of the surface</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: as in GetSolidElements, the same as for CreateSolidFEM</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of int with 2 columns, one row [element, face] per face, sorted; empty (0 x 2) if no face is found</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getsolidelementfacenodes">
+<span id="class-function-getsolidelementfacenodes"></span><h3>Class function: GetSolidElementFaceNodes<a class="headerlink" href="#sec-fem-femmodel-getsolidelementfacenodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1508"><code class="docutils literal notranslate"><span class="pre">GetSolidElementFaceNodes(self,</span> <span class="pre">faces,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">nodesPerFace</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then the mid nodes of the face edges 0-1, 1-2, … (Tet10, Hex20, Wedge15); one array has faces of one size, so the triangles and the quadrilaterals of a surface of wedges or pyramids, or of a mesh of several types, go into two markers, by nodesPerFace</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">faces</span></code>: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element number of GetSolidElementsByType(elementSet) (for a mesh of one type the row of GetSolidElements(elementSet)), the local face 0, 1, … of its type</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: as in GetSolidElements</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodesPerFace</span></code>: None if all faces have the same number of nodes; else 3, 4, 6 or 8, the faces of that size only</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of int, one row of mesh node numbers per face: 3 (Tet4, the triangles of Wedge6 and Pyramid5), 4 (Hex8, the quadrilaterals of Wedge6 and Pyramid5), 6 (Tet10, the triangles of Wedge15) or 8 columns (Hex20, the quadrilaterals of Wedge15)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="o">..</span> <span class="n">code</span><span class="o">-</span><span class="n">block</span><span class="p">::</span> <span class="n">python</span>
+      <span class="p">[</span><span class="n">oMesh</span><span class="p">,</span> <span class="n">nodes</span><span class="p">]</span> <span class="o">=</span> <span class="nf">CreateSolidFEM</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">fem</span><span class="p">,</span> <span class="nc">material</span><span class="p">)</span>
+      <span class="n">top</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaceNodes</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaces</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])))</span>
+      <span class="n">mTop</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerSuperElementSurface</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oMesh</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="n">top</span><span class="p">))</span>
+      <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadSurfacePressure</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mTop</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">1e5</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-getsurfaceloadvector">
+<span id="class-function-getsurfaceloadvector"></span><h3>Class function: GetSurfaceLoadVector<a class="headerlink" href="#sec-fem-femmodel-getsurfaceloadvector" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1586"><code class="docutils literal notranslate"><span class="pre">GetSurfaceLoadVector(self,</span> <span class="pre">surfaceSet,</span> <span class="pre">pressure</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">traction</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the consistent nodal loads of a pressure and of a traction on faces of the solid elements, f_i = int N_i (-p n + t) dA over the faces with the shape functions N_i of the face nodes and the outward normal n: a positive pressure p pushes into the body, the traction t is a force per area in the coordinates of the mesh; for the faces of all element types, triangles of 3 and 6 nodes and quadrilaterals of 4 and 8 nodes, integrated with the points of LoadSurfacePressure, exactly for elements with straight edges: a 3-node triangle gives a third of its load to each corner, a 6-node triangle 0 to the corners and a third to each mid node, a 4-node rectangle a quarter to each corner, an 8-node rectangle -1/12 to each corner and 1/3 to each mid node; the loads of the reference configuration, which do not follow the deformation (LoadSurfacePressure on a MarkerSuperElementSurface follows it); the vector is the load of a model of the full mesh - forceVector of the ObjectGenericODE2 of CreateLinearFEMObjectGenericODE2, or a LoadForceVector per loaded node of CreateSolidFEM -, a load of the modes - loadVectors of ComputeInertiaReliefModes (the deformation of the free body under the load), forces of CheckStaticResponse, or a static mode K^-1 f of the supported mesh added to the basis -, and, projected on the mode basis Phi (modeBasis[‘matrix’]), the modal loads Phi^T f of a reduced body (ObjectFFRFreducedOrder), a LoadCoordinate on each coordinate of its modal node, which act in the body frame</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">surfaceSet</span></code>: the name of a surface set (AddSurfaceSet, the sets of the generators and the imports), or the faces as rows [element, face] of GetSolidSurfaceFaces, GetSolidElementFaces or GetSurfaceSet</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pressure</span></code>: the pressure on the faces, a force per area; positive into the body, against the outward normal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">traction</span></code>: None, or the traction on the faces, a 3D vector of force per area in the coordinates of the mesh</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a numpy array of the 3n nodal loads, x, y, z per node of the mesh</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Hex20'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+  <span class="n">top</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSolidElementFaces</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+  <span class="n">f</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetSurfaceLoadVector</span><span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">pressure</span><span class="o">=</span><span class="mf">1e5</span><span class="p">)</span>   <span class="c1">#the total force 1e5*0.1*[0, 0, -1]</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeEigenmodes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">excludeRigidBodyModes</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeInertiaReliefModes</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>                  <span class="c1">#the deformation under the pressure added to the modes</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-getembeddedpoint">
+<span id="class-function-getembeddedpoint"></span><h3>Class function: GetEmbeddedPoint<a class="headerlink" href="#sec-fem-femmodel-getembeddedpoint" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1641"><code class="docutils literal notranslate"><span class="pre">GetEmbeddedPoint(self,</span> <span class="pre">point,</span> <span class="pre">elementSet</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-8)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the element that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; for every element type and for meshes of several types; the natural coordinates by the Newton inverse map of exudyn.cFEM.LocalPosition with the shape functions of the elements (ShapeFunctions), also for distorted and curved elements; the weights sum to 1, and some are negative for the quadratic elements</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">point</span></code>: the point, a 3D list or numpy array, in the coordinates of the mesh</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSet</span></code>: as in GetSolidElements, to search only the elements of that set</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: a point outside an element by less than tolerance in its natural coordinates (the barycentric coordinates of the tetrahedra and the triangles of the wedges, the coordinates on [-1, 1] halved) counts as inside; of several elements, e.g. for a point on a face, the one the point is deepest in</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict with ‘nodes’ (the mesh node numbers of the element), ‘weights’ (the shape functions at the point, in the order of ‘nodes’), ‘element’ (the element number of GetSolidElementsByType(elementSet), for a mesh of one type the row of GetSolidElements(elementSet)), ‘elementType’ (‘Tet4’, ‘Hex8’, …) and ‘naturalCoordinates’ (xi, eta, zeta of ShapeFunctions: of the tetrahedra with the volume coordinates 1-xi-eta-zeta, xi, eta, zeta, of the hexahedra and pyramids in [-1, 1]^3, of the wedges the triangle (xi, eta) times zeta in [-1, 1])</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="o">..</span> <span class="n">code</span><span class="o">-</span><span class="n">block</span><span class="p">::</span> <span class="n">python</span>
+      <span class="n">embedded</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetEmbeddedPoint</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">])</span>
+      <span class="n">marker</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerSuperElementPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oBody</span><span class="p">,</span> <span class="n">meshNodeNumbers</span><span class="o">=</span><span class="n">embedded</span><span class="p">[</span><span class="s1">'nodes'</span><span class="p">],</span>
+                                                        <span class="n">weightingFactors</span><span class="o">=</span><span class="n">embedded</span><span class="p">[</span><span class="s1">'weights'</span><span class="p">]))</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-checkmesh">
+<span id="class-function-checkmesh"></span><h3>Class function: CheckMesh<a class="headerlink" href="#sec-fem-femmodel-checkmesh" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1703"><code class="docutils literal notranslate"><span class="pre">CheckMesh(self,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">returnDetails</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">jacobianTolerance</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">duplicateTolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: check the mesh of solid elements before computing with it: inverted and degenerate elements, nodes of no element, coincident nodes and the parts of the mesh that are not connected; for all element types, also in a mesh of several types; the nodes, elements and matrices are not changed - an element is checked by its Jacobian J = dX/d(xi, eta, zeta) at its corners - without the apex of a Pyramid5, where det J = 0 for every pyramid - and at its centroid, with the shape functions of ObjectSolidFEM (exudyn.cFEM.MeshJacobians); its quality is the smallest scaled Jacobian det J/(|J_0| |J_1| |J_2|) of the columns J_k there, 1 for a cube, about 0.7 at the corners of a regular tetrahedron, independent of the size; the element is inverted if it is below -jacobianTolerance, as for nodes not in the order of Abaqus (the corners positively oriented, as the importers and the mesh generators store them) or a mid node beyond the opposite edge, and degenerate if it is within jacobianTolerance of 0, as for an element of nodes in a plane or of a repeated node; ObjectSolidFEM and ObjectSolidElement refuse both - unused nodes are nodes of no solid element; they have no stiffness, so the stiffness matrix is singular - duplicate nodes are pairs of nodes closer than duplicateTolerance times the median size of the elements in each coordinate, e.g. of parts meshed separately, which are not connected unless merged (MergeCoincidentNodes) - the connected components are the parts of the mesh whose elements share no node, counted without the unused nodes; the ties of TieSurfaces connect their slave and master nodes; a mesh of several parts has more rigid body modes than one body</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: True to print a short report with exu.Print</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">returnDetails</span></code>: False to return True or False; True to return the dict of the findings</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jacobianTolerance</span></code>: the scaled Jacobian within which an element counts as degenerate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duplicateTolerance</span></code>: the distance of duplicate nodes, relative to the median size of the elements (the largest edge of the box of their corners)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: True if the mesh has no inverted, degenerate or unused nodes and elements, no duplicate nodes and one connected component, else False; with returnDetails a dict: ‘passed’ (this bool), ‘invertedElements’, ‘degenerateElements’ (numpy arrays of the element numbers of the mesh, GetSolidElementsByType), ‘minScaledJacobian’ (per element, its quality), ‘unusedNodes’ (numpy array of node numbers), ‘duplicateNodes’ (rows of two node numbers), ‘numberOfComponents’ and ‘elementComponents’ (the component of each element, numbered from 0 in the order of the elements)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ImportFromAbaqusInputFile</span><span class="p">(</span><span class="s1">'part.inp'</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMesh</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+      <span class="n">details</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMesh</span><span class="p">(</span><span class="n">returnDetails</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+      <span class="nb">print</span><span class="p">(</span><span class="s1">'inverted elements:'</span><span class="p">,</span> <span class="n">details</span><span class="p">[</span><span class="s1">'invertedElements'</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.misc.html" class="btn btn-neutral float-left" title="Module: FEM.misc" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEM.meshGenerators.html" class="btn btn-neutral float-right" title="Module: FEM.meshGenerators" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

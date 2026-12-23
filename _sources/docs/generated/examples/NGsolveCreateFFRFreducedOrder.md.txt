@@ -13,7 +13,8 @@ You can view and download this file on Github: [NGsolveCreateFFRFreducedOrder.py
 # Details:  New CreateFFRFReducedOrderObject function using NGsolve and ObjectGenericODE2;
 #           uses super-functions to simplify creating of flexible bodies
 #
-# Author:   Sebastian Weyrer, Johannes Gerstmayr
+# Author:   Sebastian Weyrer (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-12-27
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -53,15 +54,14 @@ geo = occ.OCCGeometry(cuboid)
 
 mesh = ngs.Mesh(geo.GenerateMesh(maxh=0.025))
 
-cuboidFemInterface = FEMinterface()
+cuboidFemInterface = FEMmodel()
 cuboidFemInterface.ImportMeshFromNGsolve(mesh=mesh,
                                          materials=materials,
                                          boundaryNamesList=boundaryNamesList,
                                          meshOrder=1)
 [boundaryNodesList, boundaryWeightsList] = cuboidFemInterface.GetBoundaryNodeSetsAsLists()
-cuboidFemInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
-                                                 nEigenModes=6,
-                                                 boundaryNodesWeights=boundaryWeightsList)
+cuboidFemInterface.ComputeHurtyCraigBamptonModes(interfaces=[cuboidFemInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
+                                                 nEigenModes=6, computationMode=HCBstaticModeSelection.RBE2)
 createFFRFObjectDict0 = mbs.CreateFFRFReducedOrderObject(name='cuboid0',
                                                         femInterface=cuboidFemInterface,
                                                         gravity=[0,0,-9.81])

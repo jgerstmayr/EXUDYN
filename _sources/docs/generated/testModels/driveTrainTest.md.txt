@@ -2,7 +2,7 @@
 (testmodels-drivetraintest)=
 # driveTrainTest.py
 
-You can view and download this file on Github: [driveTrainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/driveTrainTest.py)
+You can view and download this file on Github: [driveTrainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/driveTrainTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [driveTrainTest.py](https://githu
 #           the crank is elastically supported (except z-direction); 
 #           this makes a direct coupling of the rotation angle to the drivetrain more difficult
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-04-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -84,8 +85,8 @@ oRB0 = mbs.CreateRigidBody(inertia=inertiaCrank,
 
 nRB0 = mbs.GetObject(oRB0)['nodeNumber']
 
-mGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition = [0,0,-a]))
-mRigid0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localPosition = [0,0,-a]))
+mGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localHT=exu.HT(translation=[0,0,-a])))
+mRigid0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localHT=exu.HT(translation=[0,0,-a])))
 mRigid0RotationCoordinate = mbs.AddMarker(MarkerNodeRotationCoordinate(nodeNumber=nRB0, rotationCoordinate=2))#z-axis
 
 useElasticSupport=True
@@ -94,8 +95,8 @@ if not useElasticSupport:
                                constrainedAxes=[1,1,1, 1,1,0],
                                visualization= VObjectJointGeneric(axesRadius=a,axesLength=4*a)))
 else:
-    mGround0b = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition = [0,0,6*a]))
-    mRigid0b = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localPosition = [0,0,6*a]))
+    mGround0b = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localHT=exu.HT(translation=[0,0,6*a])))
+    mRigid0b = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localHT=exu.HT(translation=[0,0,6*a])))
     mbs.AddObject(GenericJoint(markerNumbers = [mRigid0,mGround0], 
                                constrainedAxes=[0,0,1, 1,1,0],
                                visualization= VObjectJointGeneric(axesRadius=a,axesLength=4*a)))
@@ -164,8 +165,8 @@ for i in range(4):
                            useGlobalFrame=False,
                            axesRadius=0.5*a,axesLength=2*a)
     #alternative, using markers and objects:
-    # mRigid01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localPosition = locPos0))  #connection crank->conrod
-    # mRigid10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB1, localPosition = [-0.5*L1,0,-a]))#connection conrod->crank
+    # mRigid01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB0, localHT=exu.HT(translation=locPos0)))  #connection crank->conrod
+    # mRigid10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB1, localHT=exu.HT(translation=[-0.5*L1,0,-a])))#connection conrod->crank
     # mbs.AddObject(GenericJoint(markerNumbers = [mRigid01,mRigid10], 
     #                            constrainedAxes=[1,1,1, 1,1,0],
     #                            visualization= VObjectJointGeneric(axesRadius=0.5*a,axesLength=2*a)))
@@ -192,8 +193,8 @@ for i in range(4):
                              constrainedAxes=[1,1,0], useGlobalFrame=False,
                              jointRadius=1.5*a)
     #alternatively, using markers and objects:
-    # mRigid11 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB1, localPosition = [ 0.5*L1,0,0])) #connection to piston
-    # mPiston = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston1, localPosition = [ 0,0,0]))
+    # mRigid11 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB1, localHT=exu.HT(translation=[ 0.5*L1,0,0]))) #connection to piston
+    # mPiston = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oPiston1))
     # mbs.AddObject(SphericalJoint(markerNumbers=[mRigid11,mPiston], 
     #                              constrainedAxes=[1,1,0],
     #                              visualization=VObjectJointSpherical(jointRadius=1.5*a)))
@@ -217,7 +218,7 @@ oDT0 = mbs.AddObject(Rotor1D(nodeNumber = nDT0,
                              referencePosition = [0,0,-2*a],
                              visualization=VObjectRotationalMass1D(graphicsData=[gGraphicsDiscBig0a,gGraphicsDiscBig0b])))
 
-mDT0Rigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oDT0, localPosition=[0,0,a]))
+mDT0Rigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oDT0, localHT=exu.HT(translation=[0,0,a])))
 mDT0Coordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nDT0, coordinate=0)) #coordinate for rotation
 
 mbs.AddObject(ObjectJointGeneric(markerNumbers=[mRigid0,mDT0Rigid],
@@ -318,7 +319,7 @@ simulationSettings.timeIntegration.generalizedAlpha.useNewmark = True
 
 simulationSettings.solution.file.information = "rigid body tests"
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 #simulationSettings.show.computationTime = True

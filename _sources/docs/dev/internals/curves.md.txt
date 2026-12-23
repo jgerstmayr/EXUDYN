@@ -19,7 +19,7 @@ closest points. What a user does is in the manual, [Curves in space](../../manua
 | `src/ImplObjects/CurveContactFunctions.h`, `CurveContact.h` | the closest points (`CurveContact::ClosestCurvePoint`, `ClosestPointsOfCurves`, `ClosestCurvePointToCircle`) and the pair of two tubes |
 | `src/ImplObjects/CObjectContactSphereCurve.cpp`, `CObjectContactCurveCurve.cpp`, `CObjectContactCircleCurve.cpp`, `CObjectContactCurveTriangle.cpp` | the tube contacts |
 | `src/Main/CSystemAssemble.cpp`, `src/Main/CSystemData.h` | the coordinates of a connector on a curve marker |
-| `python/exudyn/FEM/CMS.py` | `FEMinterface.CurveSamples`, the samples of `MarkerSuperElementCurve` |
+| `python/exudyn/FEM/CMS.py` | `FEMmodel.CurveSamples`, the samples of `MarkerSuperElementCurve` |
 
 ## 2. The curve
 
@@ -150,7 +150,7 @@ samples, whose coordinates `CObjectSuperElement::InitializeMarkerCoordinates` gi
 as `MarkerSuperElementPosition` in the frame of the body; with `referenceSegments` the reference curve is given in the
 body frame and turns with it, plus the B-spline of the sample displacements; the director is `director` in the body
 frame. On `ObjectFFRFreducedOrder` the mesh nodes are no nodes, so every segment has the frame and all modal
-coordinates. `FEMinterface.CurveSamples` embeds a curve in a mesh: per sample the `numberOfNodes` (at least 4) nearest
+coordinates. `FEMmodel.CurveSamples` embeds a curve in a mesh: per sample the `numberOfNodes` (at least 4) nearest
 mesh nodes with the affine weights of least norm that reproduce the point (one node with weight 1 where the point is a
 node), refused where they cannot reproduce it.
 
@@ -174,7 +174,7 @@ the segment that contains $s$).
 
 **`ObjectJointCurve`** (`JointCurve.h` for what it shares with `ObjectJointCurve2D`): the data node is
 `[segment, s]`; $s$ is the start-of-step value of data coordinate 1 plus the algebraic coordinate 0, its change in the
-step (as `ObjectJointSliding`). The algebraic coordinates: 0 the change of $s$, 1-3 the force $\boldsymbol{\lambda}$, 4-6 the
+step. The algebraic coordinates: 0 the change of $s$, 1-3 the force $\boldsymbol{\lambda}$, 4-6 the
 torque multipliers with rotation constraints. The equations are those of the item page: $\mathbf{r}(s) - \mathbf{p}_{m0}$,
 the locked axes $h_k = \mathbf{a}_i\cdot\mathbf{c}_j$ (turned by `twist` $\tau s$ about the tangent, curvature
 $\boldsymbol{\kappa} + \tau\mathbf{c}_0$), and for $s$ the tangential balance $\mathbf{r}'\cdot\boldsymbol{\lambda} + \sum_k\mu_k\,
@@ -245,5 +245,5 @@ The sphere, circle and tube-tube contacts take the coordinates of their active s
 `markerSuperElementCurveTest.py` (a cantilever of tetrahedra against the beam), `jointCurveTest.py`,
 `jointCurveTracksTest.py` (closed tracks of C1, C2 and C4, the jumps of the angular velocity and acceleration),
 `jointCurve2DTest.py`, `contactSphereCurveTest.py`, `contactCurveCurveTest.py`, `contactCurveCurveFrictionTest.py`,
-`contactCircleCurveTest.py`, `contactCurveTriangleTest.py`; the examples `curveMarkersDemo.py`, `rollerCoaster.py`,
-`rollerCoasterFlexible.py`, `flexibleBeamsFalling.py`.
+`contactCircleCurveTest.py`, `contactCurveTriangleTest.py`; the examples `demos/curveMarkersDemo.py`, `demos/rollerCoaster.py`,
+`demos/rollerCoasterFlexible.py`, `flexibleBeamsFalling.py`.

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectFFRFreducedOrder &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectFFRFreducedOrder &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectSolidFEM" href="ObjectSolidFEM.html" />
+    <link rel="next" title="ObjectGenericODE2" href="ObjectGenericODE2.html" />
     <link rel="prev" title="ObjectFFRF" href="ObjectFFRF.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -75,10 +77,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectSuperElementGeneral.html">General info for all super elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRF.html">ObjectFFRF</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectReducedSolidForces.html">ObjectReducedSolidForces</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectSolidFEM.html">ObjectSolidFEM</a></li>
 </ul>
 </li>
@@ -125,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,7 +151,7 @@
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectffrfreducedorder">
 <span id="objectffrfreducedorder"></span><h1>ObjectFFRFreducedOrder<a class="headerlink" href="#sec-item-objectffrfreducedorder" title="Link to this heading"></a></h1>
-<p>This object is used to represent modally reduced flexible bodies using the <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> and the <a class="reference internal" href="../abbreviations.html#cms"><span class="std std-ref">CMS</span></a>. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> in <a class="reference internal" href="../pythonUtilities/FEM.html#sec-fem-feminterface-init"><span class="std std-ref">Class function: init</span></a>. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> in C++ (<code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">True</span></code>); it is created with its nodes and markers by <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-createffrfreducedorderobject"><span class="std std-ref">Function: CreateFFRFReducedOrderObject</span></a>, or by <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder</span></code>, <a class="reference internal" href="../pythonUtilities/FEM.html#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder"><span class="std std-ref">Class function: AddObjectFFRFreducedOrder</span></a>. The user functions <code class="docutils literal notranslate"><span class="pre">UFmassFFRFreducedOrder</span></code> and <code class="docutils literal notranslate"><span class="pre">UFforceFFRFreducedOrder</span></code> of the FEM module compute the same terms in Python, about ten times slower, <a class="reference internal" href="../pythonUtilities/FEM.html#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions"><span class="std std-ref">Class function: AddObjectFFRFreducedOrderWithUserFunctions</span></a>.</p>
+<p>This object is used to represent modally reduced flexible bodies using the <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> and the <a class="reference internal" href="../abbreviations.html#cms"><span class="std std-ref">CMS</span></a>. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> in <a class="reference internal" href="../pythonUtilities/FEM.html#sec-fem-femmodel-init"><span class="std std-ref">Class function: init</span></a>. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> in C++ (<code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">True</span></code>); it is created with its nodes and markers by <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>, <a class="reference internal" href="../cInterface/MainSystem.html#sec-mainsystemextensions-createffrfreducedorderobject"><span class="std std-ref">Function: CreateFFRFReducedOrderObject</span></a>, or by <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder</span></code>, <a class="reference internal" href="../pythonUtilities/FEM.CMS.html#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder"><span class="std std-ref">Class function: AddObjectFFRFreducedOrder</span></a>. The user functions <code class="docutils literal notranslate"><span class="pre">UFmassFFRFreducedOrder</span></code> and <code class="docutils literal notranslate"><span class="pre">UFforceFFRFreducedOrder</span></code> of the FEM module compute the same terms in Python, about ten times slower, <a class="reference internal" href="../pythonUtilities/FEM.CMS.html#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions"><span class="std std-ref">Class function: AddObjectFFRFreducedOrderWithUserFunctions</span></a>.</p>
 <a class="reference internal image-reference" href="../../../_images/ObjectFFRFreducedOrder.png"><img alt="../../../_images/ObjectFFRFreducedOrder.png" src="../../../_images/ObjectFFRFreducedOrder.png" width="500" />
 </a>
 <p>Authors: Gerstmayr Johannes, Zwölfer Andreas</p>
@@ -203,133 +206,163 @@
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\Dm\indred \in \Rcal^{n_m \times n_m}\)</span>) body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix)</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>forceUserFunction</strong></p></td>
+<tr class="row-odd"><td><p><strong>geometricStiffnessMatrices</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Km_\mathrm{G} \in \Rcal^{6 n_m \times n_m}\)</span>) the six reduced geometric stiffness matrices <span class="math notranslate nohighlight">\(\bar \Km_{\mathrm{G},k}\)</span> of the load parameters <span class="math notranslate nohighlight">\(p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3\)</span>, with the angular velocity <span class="math notranslate nohighlight">\(\LU{b}{\tomega}\)</span> of the frame in body coordinates, stacked in this order, as <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeGeometricStiffeningMatrices</span></code> computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>parametricStiffnessMatrices</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Km_\mathrm{P} \in \Rcal^{n n_m \times n_m}\)</span>) the <span class="math notranslate nohighlight">\(n\)</span> reduced stiffness matrices <span class="math notranslate nohighlight">\(\bar \Km_1, \ldots, \bar \Km_n\)</span> of the powers <span class="math notranslate nohighlight">\(p, \ldots, p^n\)</span> of the speed parameter <span class="math notranslate nohighlight">\(p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2\)</span>, with <span class="math notranslate nohighlight">\(\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega}\)</span> the spin about the body axis <code class="docutils literal notranslate"><span class="pre">parametricStiffnessAxis</span></code>, stacked in this order, as the matrices 1 to <span class="math notranslate nohighlight">\(n\)</span> of <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeParametricStiffeningMatrices</span></code>, whose matrix 0 is <code class="docutils literal notranslate"><span class="pre">stiffnessMatrixReduced</span></code>; they add the stiffness of a large centrifugal prestress fitted over the speed, see the equations of motion; empty: no parametric stiffening; ignored with <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>parametricStiffnessOffsets</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Fm_\mathrm{P} \in \Rcal^{n \times n_m}\)</span>) the static offsets <span class="math notranslate nohighlight">\(\fv_1, \ldots, \fv_n\)</span> of the powers <span class="math notranslate nohighlight">\(p, \ldots, p^n\)</span> as rows, as the offsets 1 to <span class="math notranslate nohighlight">\(n\)</span> of <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeParametricStiffeningMatrices</span></code>, so that the reduced elastic force at the static centrifugal state is <span class="math notranslate nohighlight">\(\bar \Km(p)\tzeta - \fv(p)\)</span>; empty: no offset</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>parametricStiffnessReferenceSpeed</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Omega_\mathrm{ref}\)</span>) the reference speed [SI:rad/s] of the speed parameter <span class="math notranslate nohighlight">\(p\)</span> of <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code>, the largest speed of the fit; must be positive if <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code> is given</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>parametricStiffnessAxis</strong></p></td>
+<td><p>Vector3D</p></td>
+<td><p>3</p></td>
+<td><p>[0,0,1]</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\av}\)</span>) the unit vector of the axis of rotation of the fit in body coordinates, about which the spin <span class="math notranslate nohighlight">\(\omega_\mathrm{a}\)</span> of <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code> is measured</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>forceUserFunction</strong></p></td>
 <td><p>ObjectFFRFreducedOrderForceUserFunction</p></td>
 <td><p></p></td>
 <td><p>0</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\fv\induser \in \Rcal^{n_{ODE2}}\)</span>) A Python user function which computes the generalized user force vector for the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations; see description below</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>massMatrixUserFunction</strong></p></td>
+<tr class="row-odd"><td><p><strong>massMatrixUserFunction</strong></p></td>
 <td><p>ObjectFFRFreducedOrderMassMatrixUserFunction</p></td>
 <td><p></p></td>
 <td><p>0</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\Mm\induser \in \Rcal^{n_{ODE2}\times n_{ODE2}}\)</span>) A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>computeFFRFterms</strong></p></td>
+<tr class="row-even"><td><p><strong>computeFFRFterms</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>True</p></td>
-<td><p>flag decides whether the standard <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a>/<a class="reference internal" href="../abbreviations.html#cms"><span class="std std-ref">CMS</span></a> terms are computed; use this flag for user-defined definition of <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> terms in mass matrix and quadratic velocity vector</p></td>
+<td><p>flag decides whether the standard <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a>/<a class="reference internal" href="../abbreviations.html#cms"><span class="std std-ref">CMS</span></a> terms are computed - the mass matrix, the stiffness and damping terms and the quadratic velocity vector; use this flag for a user-defined definition of these terms</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>numericalJacobian</strong></p></td>
+<tr class="row-odd"><td><p><strong>numericalJacobian</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
-<td><p>False: the object computes its <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles (#3212)</p></td>
+<td><p>False: the object computes its <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>precomputeMarkerModes</strong></p></td>
+<tr class="row-even"><td><p><strong>precomputeMarkerModes</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>True</p></td>
 <td><p>True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>modeBasis</strong></p></td>
+<tr class="row-odd"><td><p><strong>modeBasis</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\tPsi} \in \Rcal^{n\indf \times n_{m}}\)</span>) mode basis, which transforms reduced coordinates to (full) nodal coordinates, written as a single vector <span class="math notranslate nohighlight">\([u_{x,n_0},\,u_{y,n_0},\,u_{z,n_0},\,\ldots,\,u_{x,n_n},\,u_{y,n_n},\,u_{z,n_n}]\tp\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>outputVariableModeBasis</strong></p></td>
+<tr class="row-even"><td><p><strong>outputVariableModeBasis</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\tPsi}_{OV} \in \Rcal^{n_n \times (n_{m}\cdot s_{OV})}\)</span>) mode basis, which transforms reduced coordinates to output variables per mode and per node; <span class="math notranslate nohighlight">\(s_{OV}\)</span> is the size of the output variable, e.g., 6 for stress modes (<span class="math notranslate nohighlight">\(S_{xx},...,S_{xy}\)</span>)</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>outputVariableTypeModeBasis</strong></p></td>
+<tr class="row-odd"><td><p><strong>outputVariableTypeModeBasis</strong></p></td>
 <td><p>OutputVariableType</p></td>
 <td><p></p></td>
 <td><p>OutputVariableType::_None</p></td>
 <td><p>this must be the output variable type of the outputVariableModeBasis, e.g. exu.OutputVariableType.Stress</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>referencePositions</strong></p></td>
+<tr class="row-even"><td><p><strong>referencePositions</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\xv}\cRef \in \Rcal^{n\indf}\)</span>) vector containing the reference positions of all flexible nodes, needed for graphics</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>objectIsInitialized</strong></p></td>
+<tr class="row-odd"><td><p><strong>objectIsInitialized</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
 <td><p>ALWAYS set to False! flag used to correctly initialize all <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> matrices; as soon as this flag is False, some internal (constant) <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> matrices are recomputed during Assemble()</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>mass</strong></p></td>
+<tr class="row-even"><td><p><strong>mass</strong></p></td>
 <td><p>UReal</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(m\)</span>) total mass [SI:kg] of FFRFreducedOrder object</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>inertia</strong></p></td>
+<tr class="row-odd"><td><p><strong>inertia</strong></p></td>
 <td><p>Matrix3D</p></td>
 <td><p>9</p></td>
 <td><p>[[1,0,0], [0,1,0], [0,0,1]]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\Jm_r \in \Rcal^{3 \times 3}\)</span>) inertia tensor [SI:kgm<span class="math notranslate nohighlight">\(^2\)</span>] of rigid body w.r.t. to the reference point of the body</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>centerOfMass</strong></p></td>
+<tr class="row-even"><td><p><strong>centerOfMass</strong></p></td>
 <td><p>Vector3D</p></td>
 <td><p>3</p></td>
 <td><p>[0.,0.,0.]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\bv}_{COM}\)</span>) local position of center of mass (<a class="reference internal" href="../abbreviations.html#com"><span class="std std-ref">COM</span></a>)</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>mPsiTildePsi</strong></p></td>
+<tr class="row-odd"><td><p><strong>mPsiTildePsi</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>mPsiTildePsiTilde</strong></p></td>
+<tr class="row-even"><td><p><strong>mPsiTildePsiTilde</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>mPhitTPsi</strong></p></td>
+<tr class="row-odd"><td><p><strong>mPhitTPsi</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>mPhitTPsiTilde</strong></p></td>
+<tr class="row-even"><td><p><strong>mPhitTPsiTilde</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>mXRefTildePsi</strong></p></td>
+<tr class="row-odd"><td><p><strong>mXRefTildePsi</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>mXRefTildePsiTilde</strong></p></td>
+<tr class="row-even"><td><p><strong>mXRefTildePsiTilde</strong></p></td>
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>special FFRFreducedOrder matrix, computed in ObjectFFRFreducedOrderInterface</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>centerOfMassTilde</strong></p></td>
+<tr class="row-odd"><td><p><strong>centerOfMassTilde</strong></p></td>
 <td><p>Matrix3D</p></td>
 <td><p>9</p></td>
 <td><p>[[0,0,0], [0,0,0], [0,0,0]]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\LU{b}{\tilde \bv}_{COM}\)</span>) tilde matrix from local position of <a class="reference internal" href="../abbreviations.html#com"><span class="std std-ref">COM</span></a>; autocomputed during initialization</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>tempUserFunctionForce</strong></p></td>
+<tr class="row-even"><td><p><strong>tempUserFunctionForce</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(\fv_{temp} \in \Rcal^{n_{ODE2}}\)</span>) temporary vector for UF force</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>visualization</strong></p></td>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectFFRFreducedOrder</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -337,7 +370,13 @@
 </tr>
 </tbody>
 </table>
-<p>Renamed parameters, still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>: <code class="docutils literal notranslate"><span class="pre">physicsMass</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">mass</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsInertia</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">inertia</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsCenterOfMass</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">centerOfMass</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsCenterOfMassTilde</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">centerOfMassTilde</span></code>.</p>
+<p><strong>Deprecated parameters</strong>, each still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> - a renamed one when it is given, one of the table above when it is set other than its default:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsMass</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">mass</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsInertia</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">inertia</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsCenterOfMass</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">centerOfMass</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsCenterOfMassTilde</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">centerOfMassTilde</span></code></p></li>
+</ul>
 </section>
 <section id="visualization-parameters">
 <h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
@@ -368,9 +407,15 @@
 <td><p>NumpyMatrixI</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame!</p></td>
+<td><p>the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, … -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>showNodes</strong></p></td>
+<tr class="row-odd"><td><p><strong>faceColors</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>showNodes</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
@@ -382,7 +427,7 @@
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
 <p>Drawn as <a class="reference internal" href="objectSuperElementGeneral.html#sec-drawing-objectssuperelement"><span class="std std-ref">all super elements</span></a>; its <code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> on the nodes of the mesh, deformed with <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, and with <code class="docutils literal notranslate"><span class="pre">showNodes</span></code> its nodes.</p>
-<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawNodesAsPoint</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
+<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawSimplified</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -482,7 +527,7 @@ Additionally, the contour drawing of the object can make use the <code class="do
 </tr>
 <tr class="row-odd"><td><p>number of rigid body coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(n\indrigid\)</span></p></td>
-<td><p>number of rigid body node coordinates: 6 in case of Euler angles (not fully available for ObjectFFRFreducedOrder) and 7 in case of Euler parameters</p></td>
+<td><p>number of rigid body node coordinates: 6 in case of Tait-Bryan angles and 7 in case of Euler parameters</p></td>
 </tr>
 <tr class="row-even"><td><p>number of flexible / mesh coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(n\indf = 3 \cdot n_n\)</span></p></td>
@@ -541,12 +586,12 @@ Additionally, the contour drawing of the object can make use the <code class="do
 and some input parameters, <a class="reference internal" href="ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, and
 can be found in Zwölfer and Gerstmayr <a class="reference internal" href="../references.html#ref-zwoelfergerstmayr2021"><span class="std std-ref">ZwoelferGerstmayr2021</span></a> with only small modifications in the notation.
 The notation of kinematics quantities follows the floating frame of reference idea with
-quantities given in the tables above and sketched in <a class="reference internal" href="#fig-objectffrfreducedorder-mesh"><span class="std std-numref">Fig. 56</span></a>.</p>
+quantities given in the tables above and sketched in <a class="reference internal" href="#fig-objectffrfreducedorder-mesh"><span class="std std-numref">Fig. 57</span></a>.</p>
 <figure class="align-default" id="id1">
 <span id="fig-objectffrfreducedorder-mesh"></span><a class="reference internal image-reference" href="../../../_images/ObjectFFRFsketch.png"><img alt="../../../_images/ObjectFFRFsketch.png" src="../../../_images/ObjectFFRFsketch.png" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 56 </span><span class="caption-text">Floating frame of reference with exemplary position of a mesh node <em>i</em></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 57 </span><span class="caption-text">Floating frame of reference with exemplary position of a mesh node <em>i</em></span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The reduced order <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> formulation is based on an approximation of flexible coordinates <span class="math notranslate nohighlight">\(\LU{b}{\qv\indf}\)</span>
@@ -554,16 +599,16 @@ by means of a reduction or mode basis <span class="math notranslate nohighlight"
 <div class="math notranslate nohighlight">
 \[\LU{b}{\qv\indf} \approx \LU{b}{\tPsi} \tzeta\]</div>
 <p>The mode basis <span class="math notranslate nohighlight">\(\LU{b}{\tPsi}\)</span> contains so-called mode shape vectors in its columns, which may be computed from eigen analysis, static computation or more advanced techniques,
-see the helper functions in module <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>, within the class FEMinterface.
-To compute eigen modes, use <code class="docutils literal notranslate"><span class="pre">FEMinterface.ComputeEigenmodes(...)</span></code> or
-<code class="docutils literal notranslate"><span class="pre">FEMinterface.ComputeHurtyCraigBamptonModes(...)</span></code>. For details on model order reduction and component mode synthesis, see <a class="reference internal" href="../../manual/theoryModal.html#sec-theory-cms"><span class="std std-ref">Model order reduction and component mode synthesis</span></a>.
+see the helper functions in module <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>, within the class FEMmodel.
+To compute eigen modes, use <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeEigenmodes(...)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeHurtyCraigBamptonModes(...)</span></code>. For details on model order reduction and component mode synthesis, see <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms"><span class="std std-ref">Modes and model order reduction</span></a>.
 In many applications, <span class="math notranslate nohighlight">\(n_m\)</span> typically ranges between 10 and 50, but also beyond – depending on the desired accuracy of the model.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> coordinates and <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-eom">(64)</a> (this is not done for user functions and <code class="docutils literal notranslate"><span class="pre">forceVector</span></code>) can be reduced by the matrix <span class="math notranslate nohighlight">\(\Hm \in \Rcal^{(n\indf+n\indrigid) \times n_{ODE2}}\)</span>,</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> coordinates and <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-eom">(61)</a> (this is not done for user functions and <code class="docutils literal notranslate"><span class="pre">forceVector</span></code>) can be reduced by the matrix <span class="math notranslate nohighlight">\(\Hm \in \Rcal^{(n\indf+n\indrigid) \times n_{ODE2}}\)</span>,</p>
 <div class="math notranslate nohighlight">
 \[\qv_{FFRF} = \vr{\qv\indt}{\ttheta}{\LU{b}{\qv\indf}} = \mr{\ImThree}{\Null}{\Null} {\Null}{\Im\indr}{\Null} {\Null}{\Null}{\LU{b}{\tPsi}} \vr{\qv\indt}{\ttheta}{\tzeta}
 = \Hm \, \qv\]</div>
 <p>with the <span class="math notranslate nohighlight">\(4\times 4\)</span> identity matrix <span class="math notranslate nohighlight">\(\Im\indr\)</span> in case of Euler parameters and the reduced coordinates <span class="math notranslate nohighlight">\(\qv\)</span>.</p>
-<p>The reduced equations follow from the reduction of system matrices in <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-eom">(64)</a>,</p>
+<p>The reduced equations follow from the reduction of system matrices in <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-eom">(61)</a>,</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{aligned}
 \Km\indred &amp;= \LU{b}{\tPsi}\tp \LU{b}{\Km} \LU{b}{\tPsi} \, , \\
@@ -574,7 +619,7 @@ In many applications, <span class="math notranslate nohighlight">\(n_m\)</span> 
 \[\begin{split}\begin{aligned}
 \LU{b}{\tTheta}\indu &amp;= \LUX{b}{\tilde \xv}{\cRef\tp} \LU{b}{\Mm} \LU{b}{\tilde \xv\cRef}\\
 \end{aligned}\end{split}\]</div>
-<p>the center of mass (and according tilde matrix), using <span class="math notranslate nohighlight">\(\tPhi\indt\)</span> from <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-phit">(61)</a>,</p>
+<p>the center of mass (and according tilde matrix), using <span class="math notranslate nohighlight">\(\tPhi\indt\)</span> from <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-phit">(58)</a>,</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{aligned}
 \LU{b}{\tchi}\indu &amp;= \frac{1}{m} \tPhi\tp\indt \LU{b}{\Mm} \LU{b}{\xv\cRef}\\
@@ -584,7 +629,7 @@ In many applications, <span class="math notranslate nohighlight">\(n_m\)</span> 
 <div class="math notranslate nohighlight">
 \[\Mm_{AB} = \Am\tp \LU{b}{\Mm} \Bm, \quad \mathrm{using} \quad \Am\Bm \in \left[\tPsi\tPsi ,\; \widetilde{\tPsi}\tPsi,\; \widetilde{\tPsi}\widetilde{\tPsi},\;
 \tPhi\indt\tPsi,\; \tPhi\indt\widetilde{\tPsi},\; \tilde\xv\cRef\tPsi,\; \tilde\xv\cRef\widetilde{\tPsi}\right]\]</div>
-<p>Note that the special tilde operator for vectors <span class="math notranslate nohighlight">\(\pv \in \Rcal^{n_f}\)</span> of <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-specialtilde">(62)</a> is frequently used.</p>
+<p>Note that the special tilde operator for vectors <span class="math notranslate nohighlight">\(\pv \in \Rcal^{n_f}\)</span> of <a class="reference internal" href="ObjectFFRF.html#equation-eq-objectffrf-specialtilde">(59)</a> is frequently used.</p>
 </section>
 <section id="equations-of-motion">
 <h3>Equations of motion<a class="headerlink" href="#equations-of-motion" title="Link to this heading"></a></h3>
@@ -597,6 +642,45 @@ In many applications, <span class="math notranslate nohighlight">\(n_m\)</span> 
 \end{aligned}\end{split}\]</div>
 <p>The mass terms <span class="math notranslate nohighlight">\(\Mm\indtt \ldots \Mm\indff\)</span> and the quadratic velocity vector <span class="math notranslate nohighlight">\(\fv_v\)</span> are computed by the object in C++;
 the user functions <span class="math notranslate nohighlight">\(\Mm_{user}\)</span> and <span class="math notranslate nohighlight">\(\fv_{user}\)</span> are added to them.</p>
+</section>
+<section id="sec-objectffrfreducedorder-geometricstiffening">
+<span id="geometric-stiffening"></span><h3>Geometric stiffening<a class="headerlink" href="#sec-objectffrfreducedorder-geometricstiffening" title="Link to this heading"></a></h3>
+<p>The quadratic velocity vector contains the centrifugal loads and the spin softening of a rotating body, but not the
+stiffening by the stresses of the centrifugal loads: a rotating beam then softens with the speed and becomes unstable.
+With <code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code> the stiffness of the modal coordinates becomes</p>
+<div class="math notranslate nohighlight">
+\[\Km\indff + \sum_{k=1}^{6} p_k \bar \Km_{\mathrm{G},k} \, , \qquad
+\pv = [\omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3]\tp \, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\LU{b}{\tomega} = [\omega_1,\, \omega_2,\, \omega_3]\tp\)</span> the angular velocity of the reference frame in body
+coordinates and <span class="math notranslate nohighlight">\(\bar \Km_{\mathrm{G},k} = \tPsi\tp \Km_\mathrm{G}(\tsigma_k) \tPsi\)</span> the reduced geometric stiffness
+matrix of the stress <span class="math notranslate nohighlight">\(\tsigma_k\)</span> of the unit load case <span class="math notranslate nohighlight">\(k\)</span>, rows <span class="math notranslate nohighlight">\(k\,n_m\)</span> to <span class="math notranslate nohighlight">\((k+1)\,n_m-1\)</span> of
+<code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code> (counting <span class="math notranslate nohighlight">\(k\)</span> from 0). The stiffening is exact to first order in the prestress, which
+follows the angular velocity at once; the prestress of the angular and translational accelerations of the frame is not
+included.
+<code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeGeometricStiffeningMatrices</span></code> computes the matrices, after the static shapes of the centrifugal loads
+have been added to the mode basis, and <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(...,</span> <span class="pre">geometricStiffening=True)</span></code> passes them
+to the object, see <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-modaltools"><span class="std std-ref">Checking modes and modal damping</span></a>. The potential energy does not contain the stiffening.</p>
+</section>
+<section id="sec-objectffrfreducedorder-parametricstiffening">
+<span id="parametric-stiffening"></span><h3>Parametric stiffening<a class="headerlink" href="#sec-objectffrfreducedorder-parametricstiffening" title="Link to this heading"></a></h3>
+<p>A large centrifugal prestress (a soft or thin blade, strains of percents) changes the stiffness nonlinearly with the
+speed and displaces the static state beyond the linear stretch. With <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code> the elastic force
+of the modal coordinates becomes</p>
+<div class="math notranslate nohighlight">
+\[\Km\indff \tzeta + \sum_{k=1}^{n} p^k \left(\bar \Km_k \tzeta - \fv_k\right) \, , \qquad
+p = \left(\frac{\omega_\mathrm{a}}{\Omega_\mathrm{ref}}\right)^2 \, , \qquad
+\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega} \, ,\]</div>
+<p>with the matrices <span class="math notranslate nohighlight">\(\bar \Km_k\)</span> stacked in <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code> (rows <span class="math notranslate nohighlight">\((k-1)\,n_m\)</span> to <span class="math notranslate nohighlight">\(k\,n_m-1\)</span>), the offsets
+<span class="math notranslate nohighlight">\(\fv_k\)</span> the rows of <code class="docutils literal notranslate"><span class="pre">parametricStiffnessOffsets</span></code>, the reference speed <span class="math notranslate nohighlight">\(\Omega_\mathrm{ref}\)</span>
+<code class="docutils literal notranslate"><span class="pre">parametricStiffnessReferenceSpeed</span></code> and the unit axis <span class="math notranslate nohighlight">\(\LU{b}{\av}\)</span> <code class="docutils literal notranslate"><span class="pre">parametricStiffnessAxis</span></code>. The speed is the spin
+<span class="math notranslate nohighlight">\(\omega_\mathrm{a}\)</span> about the body axis: the stiffness follows the spin of a rotor, whatever the orientation of its
+axis, and the angular velocity across the axis (a tilting or whirling rotor) does not change it.
+<code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeParametricStiffeningMatrices</span></code> fits <span class="math notranslate nohighlight">\(\Km\indff + \sum_k p^k \bar \Km_k\)</span> to the reduced tangent
+stiffness of the mesh at its nonlinear static centrifugal states, and the offsets so that the reduced elastic force is
+that of the mesh at these states; <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(...,</span> <span class="pre">parametricStiffening=True)</span></code> passes the
+matrices, the offsets, the reference speed and the axis of the fit to the object, see
+<a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-stiffening"><span class="std std-ref">The stiffening of rotating bodies</span></a>. The parametric stiffening contains the stiffening of the spin; it replaces the
+geometric stiffening, and <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> refuses <code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code> together with it. The potential energy does not contain it.</p>
 <p>Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.</p>
 <p>The single terms of the mass matrix are defined as<a class="reference internal" href="../references.html#ref-zwoelfergerstmayr2021"><span class="std std-ref">ZwoelferGerstmayr2021</span></a></p>
 <div class="math notranslate nohighlight">
@@ -643,12 +727,12 @@ the user functions <span class="math notranslate nohighlight">\(\Mm_{user}\)</sp
 &amp;\quad  + \left[ \Mm_{\tilde\xv\cRef{\Psi}}\tp + \Mm_{{\widetilde\Psi}{\Psi}}\tp\left( \tzeta \otimes \Im \right)
 \right] \LU{b}{\dot \Gm} \dot \ttheta \, .
 \end{aligned}\end{split}\]</div>
-<p>Note that terms including <span class="math notranslate nohighlight">\(\LU{b}{\dot \Gm} \dot \ttheta\)</span> vanish in case of Euler parameters or in case that <span class="math notranslate nohighlight">\(\LU{b}{\dot \Gm} = \Null\)</span>,
+<p>Note that the terms including <span class="math notranslate nohighlight">\(\LU{b}{\dot \Gm} \dot \ttheta\)</span> act only for Tait-Bryan angles (NodeRigidBodyRxyz); they vanish for Euler parameters and for the rotation vector of the Lie group nodes,
 and we use another Kronecker product with the unit matrix <span class="math notranslate nohighlight">\(\Im_\zeta \in \Rcal^{n_m \times n_m}\)</span>,</p>
 <div class="math notranslate nohighlight">
 \[\Im_\zeta \otimes \LU{b}{\tomega} = \mr{\LU{b}{\tomega}}{}{} {}{\ddots}{} {}{}{\LU{b}{\tomega}} \in \Rcal^{3n_m \times n_m}\]</div>
-<p>In case that <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">False</span></code>, the mass terms <span class="math notranslate nohighlight">\(\Mm\indtt \ldots \Mm\indff\)</span> are zero (not computed) and
-the quadratic velocity vector <span class="math notranslate nohighlight">\(\fv_Q = \Null\)</span>.
+<p>In case that <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">False</span></code>, the mass terms <span class="math notranslate nohighlight">\(\Mm\indtt \ldots \Mm\indff\)</span>, the stiffness and damping
+terms and the quadratic velocity vector <span class="math notranslate nohighlight">\(\fv_v\)</span> are zero (not computed).
 Note that the user functions <span class="math notranslate nohighlight">\(\fv_{user}(mbs, t,\qv,\dot \qv)\)</span> and
 <span class="math notranslate nohighlight">\(\Mm_{user}(mbs, t,\qv,\dot \qv)\)</span> may be empty (=0).
 The detailed equations of motion for this element can be found in <a class="reference internal" href="../references.html#ref-zwoelfergerstmayr2021"><span class="std std-ref">ZwoelferGerstmayr2021</span></a>.</p>
@@ -686,10 +770,12 @@ the matrix</p>
 <p>On Euler parameters and Tait-Bryan angles and without a forceUserFunction, the object computes its <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a>
 Jacobian, in parallel with the other objects: <span class="math notranslate nohighlight">\(\Km\indred\)</span> and <span class="math notranslate nohighlight">\(\Dm\indred\)</span>, and the derivatives of the
 quadratic velocity vector, analytic by the modal coordinates and their velocities and by differences of the vector
-by the rotation parameters and their velocities, which includes the direction along the Euler parameters. The
-derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
+by the rotation parameters and their velocities, which includes the direction along the Euler parameters; the
+geometric stiffening adds <span class="math notranslate nohighlight">\(\sum_k p_k \bar \Km_{\mathrm{G},k}\)</span> and its analytic derivatives by the rotation
+parameters and their velocities through <span class="math notranslate nohighlight">\(\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta\)</span>, and so does the parametric
+stiffening with <span class="math notranslate nohighlight">\(\sum_k p^k \bar \Km_k\)</span> and the derivative of <span class="math notranslate nohighlight">\(p\)</span> by <span class="math notranslate nohighlight">\(\LU{b}{\tomega}\)</span>. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
 <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span> <span class="pre">=</span> <span class="pre">True</span></code>, as on other nodes and with a forceUserFunction, the system differentiates the object
-numerically, serially (#3212).</p>
+numerically, serially.</p>
 </section>
 <section id="marker-interfaces">
 <h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
@@ -704,8 +790,9 @@ frame. This means, that a force to a <code class="docutils literal notranslate">
 results depend strongly on the choice of the reference frame (or the underlying mode shapes).</p>
 <p>CoordinateLoads are added for each <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinate on the RHS of the equations of motion.</p>
 <p>This object has no MiniExample, because it needs a finite element mesh and its modes; complete
-models are <code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code>, with NGsolve, and <code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderTest.py</span></code>, with a mesh and
-matrices from Abaqus files; both are in the examples below.</p>
+models are <code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code>, with NGsolve, the same model in <code class="docutils literal notranslate"><span class="pre">CMStutorial.py</span></code>, meshed by
+<code class="docutils literal notranslate"><span class="pre">CreateExtrudedMesh</span></code>, and <code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderTest.py</span></code>, with a mesh and matrices from Abaqus files; all are in
+the examples below.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t)</span></code>
 A user function, which computes a force vector depending on current time and states of object. Can be used to create any kind of mechanical system by using the object states.
 Note that itemNumber represents the index of the ObjectFFRFreducedOrder object in mbs, which can be used to retrieve additional data from the object through
@@ -782,7 +869,7 @@ A user function, which computes a mass matrix depending on current time and stat
 </tbody>
 </table>
 <p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePistonEngine.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderNetgen.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderAccelerations.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderAccelerations.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderShowModes.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderShowModes.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderStressModesTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderStressModesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/superElementRigidJointTest.py"><code class="docutils literal notranslate"><span class="pre">superElementRigidJointTest.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py"><code class="docutils literal notranslate"><span class="pre">CMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePistonEngine.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderNetgen.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderAccelerations.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderShowModes.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderShowModes.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderStressModesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/superElementRigidJointTest.py"><code class="docutils literal notranslate"><span class="pre">superElementRigidJointTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfGeometricStiffeningTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfParametricStiffeningRotorTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 </section>
@@ -792,7 +879,7 @@ A user function, which computes a mass matrix depending on current time and stat
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectFFRF.html" class="btn btn-neutral float-left" title="ObjectFFRF" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectSolidFEM.html" class="btn btn-neutral float-right" title="ObjectSolidFEM" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectGenericODE2.html" class="btn btn-neutral float-right" title="ObjectGenericODE2" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

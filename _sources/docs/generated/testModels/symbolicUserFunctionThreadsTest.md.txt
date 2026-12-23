@@ -2,7 +2,7 @@
 (testmodels-symbolicuserfunctionthreadstest)=
 # symbolicUserFunctionThreadsTest.py
 
-You can view and download this file on Github: [symbolicUserFunctionThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserFunctionThreadsTest.py)
+You can view and download this file on Github: [symbolicUserFunctionThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserFunctionThreadsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [symbolicUserFunctionThreadsTest.
 #           loop is then computed in the main thread. The positions with 4 threads equal those with 1 thread, also
 #           of a second system, built while the first lives, that takes the spring recordings of the first.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -102,7 +103,7 @@ def Solve(numberOfThreads, shared=None):
     nRigid = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, -2, 0] + list(RotationMatrix2EulerParameters(np.eye(3)))))
     oRigid = mbs.AddObject(RigidBody(nodeNumber=nRigid, mass=1, inertia=[0.1, 0.1, 0.1, 0, 0, 0]))
     nData = mbs.AddNode(NodeGenericData(initialCoordinates=[0], numberOfDataCoordinates=1))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[0, -2, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0, -2, 0])))
     mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid))
     mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=[mGround, mRigid], nodeNumber=nData,
                                                        stiffness=100*np.eye(6), damping=0.1*np.eye(6),

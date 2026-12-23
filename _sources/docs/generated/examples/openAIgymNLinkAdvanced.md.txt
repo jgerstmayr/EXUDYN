@@ -12,7 +12,8 @@ You can view and download this file on Github: [openAIgymNLinkAdvanced.py](https
 #
 # Details:  This file shows integration with OpenAI gym by testing a inverted quintuple pendulum example
 #
-# Author:    Johannes Gerstmayr
+# Author:    Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:    Modified by Anthropic Claude Code
 # edited by: Peter Manzl          
 # Date:      2022-05-25
 #
@@ -285,7 +286,7 @@ class InvertedNPendulumEnv(OpenAIGymInterfaceEnv):
         #marker on tip
         mTip = self.mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber = self.oKT, 
                                                     linkNumber = self.nLinks, 
-                                                    localPosition=[0,L,0]))
+                                                    localHT=exu.HT(translation=[0,L,0])))
         self.lTip = self.mbs.AddLoad(Force(markerNumber=mTip, loadVector=[0,0,0]))
 
         #%%++++++++++++++++++++++++

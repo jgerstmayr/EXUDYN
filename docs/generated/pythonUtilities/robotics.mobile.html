@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics.mobile &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: robotics.mobile &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -73,6 +75,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -80,6 +87,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -158,7 +185,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -184,13 +211,14 @@
 based on the EXUDYN example MecanumWheel RollingDiscPenality
 specific friction angle of rolling disc is used to model rolls of mecanum wheels</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Martin Sereinig, Peter Manzl and Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Martin Sereinig, Peter Manzl (Original implementation) and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2021-10-01 Updated:  2023-09-15</p></li>
-<li><p><strong>Notes</strong>: formulation is still under development</p></li>
+<li><p><strong>Notes</strong>: the kinematics of four-wheeled mecanum platforms (o- and x-configuration); the wheels turn about the platform y-axis</p></li>
 </ul>
 <section id="sec-mobile-mobilerobot2mbs">
 <span id="function-mobilerobot2mbs"></span><h2>Function: MobileRobot2MBS<a class="headerlink" href="#sec-mobile-mobilerobot2mbs" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L37"><code class="docutils literal notranslate"><span class="pre">MobileRobot2MBS(mbs,</span> <span class="pre">mobileRobot,</span> <span class="pre">markerGround,</span> <span class="pre">flagGraphicsRollers</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">*args,</span> <span class="pre">**kwargs)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L49"><code class="docutils literal notranslate"><span class="pre">MobileRobot2MBS(mbs,</span> <span class="pre">mobileRobot,</span> <span class="pre">markerGround,</span> <span class="pre">flagGraphicsRollers</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">*args,</span> <span class="pre">**kwargs)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: add items to existing mbs to build up a mobile robot platform, there are options that can be passed as args / kwargs, which can contains options as described below. The robot platform is built out of rigid bodies where the wheels can be modeled as rolling discs (mecanum wheel x/o configuration) or with a detailed mecanum wheel simulation approach</p></li>
 <li><p><strong>input</strong>:</p>
@@ -203,11 +231,11 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 <li><p><strong>output</strong>: the function returns a dictionary containing nodes, body, object and marker numbers of individual mobile robot parts nPlatformList, bPlatformList, oPlatformList, mPlatformList; nodes, bodies, objects and marker of the platform [nPlattform] [bPlattform] [oPlattform]  [] oAxisList, mAxlesList; objects and marker of the axles  [a1, a2, a3, a4] nWheelsList, bWheelsList, oRollingDiscsList, mWheelsList; nodes, bodys, objects and markers of the four wheels [w1, w2, w3, w4]</p></li>
 <li><p><strong>notes</strong>: for coordinate system, see Python function definition</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsMobileKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsMobileKinematicsTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-mobile-generatrix2polynomial">
 <span id="function-generatrix2polynomial"></span><h2>Function: Generatrix2Polynomial<a class="headerlink" href="#sec-mobile-generatrix2polynomial" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L407"><code class="docutils literal notranslate"><span class="pre">Generatrix2Polynomial(param,</span> <span class="pre">GeneratrixFunction,</span> <span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-14,</span> <span class="pre">nFit</span> <span class="pre">=</span> <span class="pre">101,</span> <span class="pre">nTest</span> <span class="pre">=</span> <span class="pre">1001)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L426"><code class="docutils literal notranslate"><span class="pre">Generatrix2Polynomial(param,</span> <span class="pre">GeneratrixFunction,</span> <span class="pre">tol</span> <span class="pre">=</span> <span class="pre">1e-14,</span> <span class="pre">nFit</span> <span class="pre">=</span> <span class="pre">101,</span> <span class="pre">nTest</span> <span class="pre">=</span> <span class="pre">1001)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: create a polynomial describing a generatrix function</p></li>
 <li><p><strong>input</strong>:</p>
@@ -218,11 +246,11 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 <li><p><strong>author</strong>: Peter Manzl</p></li>
 <li><p><strong>notes</strong>: create and fit a polynomial of an order high enough to approximate the given GeneratrixFunction with a given tolerance. The error is measured as the Chebyshev distance.</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryErrorsTest.py"><code class="docutils literal notranslate"><span class="pre">libraryErrorsTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/libraryErrorsTest.py"><code class="docutils literal notranslate"><span class="pre">libraryErrorsTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-mobile-generatrixroll">
 <span id="function-generatrixroll"></span><h2>Function: GeneratrixRoll<a class="headerlink" href="#sec-mobile-generatrixroll" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L471"><code class="docutils literal notranslate"><span class="pre">GeneratrixRoll(u,</span> <span class="pre">param)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L490"><code class="docutils literal notranslate"><span class="pre">GeneratrixRoll(u,</span> <span class="pre">param)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: generatrix function for a roll of a Mecanum wheel</p></li>
 <li><p><strong>input</strong>:</p>
@@ -237,7 +265,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 </section>
 <section id="sec-mobile-fundiffpoly">
 <span id="function-fundiffpoly"></span><h2>Function: FunDiffPoly<a class="headerlink" href="#sec-mobile-fundiffpoly" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L493"><code class="docutils literal notranslate"><span class="pre">FunDiffPoly(x,</span> <span class="pre">a)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L512"><code class="docutils literal notranslate"><span class="pre">FunDiffPoly(x,</span> <span class="pre">a)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: calculates the derivative of the polynomial <span class="math notranslate nohighlight">\(a0*x^n + ... \)</span></p></li>
 <li><p><strong>input</strong>:</p>
@@ -253,7 +281,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 </section>
 <section id="sec-mobile-funddiffpoly">
 <span id="function-funddiffpoly"></span><h2>Function: FunDDiffPoly<a class="headerlink" href="#sec-mobile-funddiffpoly" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L513"><code class="docutils literal notranslate"><span class="pre">FunDDiffPoly(x,</span> <span class="pre">a)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L532"><code class="docutils literal notranslate"><span class="pre">FunDDiffPoly(x,</span> <span class="pre">a)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: calculates the second derivative of a polynomial</p></li>
 <li><p><strong>input</strong>:</p>
@@ -269,17 +297,19 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 </section>
 <section id="sec-mobile-mecanumxyphi2wheelvelocities">
 <span id="function-mecanumxyphi2wheelvelocities"></span><h2>Function: MecanumXYphi2WheelVelocities<a class="headerlink" href="#sec-mobile-mecanumxyphi2wheelvelocities" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L539"><code class="docutils literal notranslate"><span class="pre">MecanumXYphi2WheelVelocities(xVel,</span> <span class="pre">yVel,</span> <span class="pre">angVel,</span> <span class="pre">R,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">wheeltype)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L558"><code class="docutils literal notranslate"><span class="pre">MecanumXYphi2WheelVelocities(xVel,</span> <span class="pre">yVel,</span> <span class="pre">angVel,</span> <span class="pre">R,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">wheeltype)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: DEPRECATED: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics</p></li>
+<li><p><strong>DEPRECATED</strong> (since 1.11.0, removed in 2029): use MobileKinematics</p></li>
+<li><p><strong>function description</strong>: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py"><code class="docutils literal notranslate"><span class="pre">laserScannerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">mecanumWheelRollingDiscTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileMecanumWheelRobotWithLidar.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/laserScannerTest.py"><code class="docutils literal notranslate"><span class="pre">laserScannerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py"><code class="docutils literal notranslate"><span class="pre">mecanumWheelRollingDiscTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-mobile-mecanumwheelvelocity2xyphi">
 <span id="function-mecanumwheelvelocity2xyphi"></span><h2>Function: MecanumWheelVelocity2XYphi<a class="headerlink" href="#sec-mobile-mecanumwheelvelocity2xyphi" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L564"><code class="docutils literal notranslate"><span class="pre">MecanumWheelVelocity2XYphi(w,</span> <span class="pre">R,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">wheeltype)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L583"><code class="docutils literal notranslate"><span class="pre">MecanumWheelVelocity2XYphi(w,</span> <span class="pre">R,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">wheeltype)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: DEPRECATED: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics</p></li>
+<li><p><strong>DEPRECATED</strong> (since 1.11.0, removed in 2029): use MobileKinematics</p></li>
+<li><p><strong>function description</strong>: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics</p></li>
 </ul>
 </section>
 <section id="sec-module-robotics-mobile-class-mobilekinematics">
@@ -287,19 +317,22 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 <p><strong>class description</strong>: calculate 4 wheel velocities for a mecanum wheel driven platform with given platform velocities</p>
 <ul class="simple">
 <li><p><strong>author</strong>: Peter Manzl, Johannes Gerstmayr</p></li>
-<li><p><strong>notes</strong>: still under development; wheel axis is mounted at y-axis; positive angVel rotates CCW in x/y plane viewed from top; for coordinate system, see Python class definition</p></li>
+<li><p><strong>notes</strong>: the wheels W1..W4 are at (+ly,+lx), (+ly,-lx), (-ly,+lx), (-ly,-lx) and turn about the platform y-axis, a positive wheel velocity drives in +x; o-configuration (wheeltype=0): w = (vx -+ vy -+ (lx+ly)*omega)/R; x-configuration (wheeltype=1): the rotation acts only through ly-lx, none for a square platform; a positive omega rotates CCW in the x/y plane viewed from top; the same convention as MobileRobot2MBS; for the coordinate system, see the Python class definition</p></li>
 </ul>
 <section id="sec-mobile-mobilekinematics-init">
 <span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-mobile-mobilekinematics-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L321"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">R,</span> <span class="pre">lx,</span> <span class="pre">ly,</span> <span class="pre">flagAdjusted</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">lcx</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">lcy</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">wheeltype</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L337"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">R,</span> <span class="pre">lx,</span> <span class="pre">ly,</span> <span class="pre">flagAdjusted</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">lcx</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">lcy</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">wheeltype</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize mobileKinematics class</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">R</span></code>: wheel radius</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">lx</span></code>: wheel track width</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ly</span></code>: wheel base</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">wheeltype</span></code>: 1=x-config (bad), 0=o-config (good)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lx</span></code>: half the wheel track (distance of the wheels from the x-axis)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ly</span></code>: half the wheel base (distance of the wheels from the y-axis)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flagAdjusted</span></code>: experimental kinematics adjusted to the center of mass at (lcx, lcy); it ignores wheeltype</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lcx</span></code>: x-coordinate of the center of mass, for flagAdjusted</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lcy</span></code>: y-coordinate of the center of mass, for flagAdjusted</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wheeltype</span></code>: 0=o-configuration, 1=x-configuration</p></li>
 </ul>
 </li>
 <li><p><strong>author</strong>: Peter Manzl</p></li>
@@ -307,7 +340,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 </section>
 <section id="sec-mobile-mobilekinematics-getwheelvelocities">
 <span id="class-function-getwheelvelocities"></span><h3>Class function: GetWheelVelocities<a class="headerlink" href="#sec-mobile-mobilekinematics-getwheelvelocities" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L353"><code class="docutils literal notranslate"><span class="pre">GetWheelVelocities(self,</span> <span class="pre">vDes)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L372"><code class="docutils literal notranslate"><span class="pre">GetWheelVelocities(self,</span> <span class="pre">vDes)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: calculate wheel velocities from Cartesian velocities</p></li>
 <li><p><strong>input</strong>:</p>
@@ -324,7 +357,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 </section>
 <section id="sec-mobile-mobilekinematics-getcartesianvelocities">
 <span id="class-function-getcartesianvelocities"></span><h3>Class function: GetCartesianVelocities<a class="headerlink" href="#sec-mobile-mobilekinematics-getcartesianvelocities" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L380"><code class="docutils literal notranslate"><span class="pre">GetCartesianVelocities(self,</span> <span class="pre">w)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L399"><code class="docutils literal notranslate"><span class="pre">GetCartesianVelocities(self,</span> <span class="pre">w)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: calculate Cartesian velocities from wheel velocities</p></li>
 <li><p><strong>input</strong>:</p>
@@ -335,7 +368,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 <li><p><strong>output</strong>: v: Cartesian velocity [vx, vy, omega] in the robot’s local frame vx: platform  translational velocity in local x direction vy: platform translational velocity in local y direction omega: platform rotational velocity around local z axis</p></li>
 <li><p><strong>author</strong>: Peter Manzl</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROSMobileManipulator.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsMobileKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsMobileKinematicsTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 </section>

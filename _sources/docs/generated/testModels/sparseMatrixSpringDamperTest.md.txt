@@ -2,7 +2,7 @@
 (testmodels-sparsematrixspringdampertest)=
 # sparseMatrixSpringDamperTest.py
 
-You can view and download this file on Github: [sparseMatrixSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sparseMatrixSpringDamperTest.py)
+You can view and download this file on Github: [sparseMatrixSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/sparseMatrixSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [sparseMatrixSpringDamperTest.py]
 #
 # Details:  Spring damper model for test of sparse matrix and sparse solver
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-11-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -35,7 +36,7 @@ nBodies2 = 6
 
 for j in range(nBodies2): 
     body = mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,j,0]})
-    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0]})
     for i in range(nBodies-1): 
         #2D:
         node = mbs.AddNode(NodePoint2D(referenceCoordinates=[i+1, j], initialCoordinates=[0, 0]))

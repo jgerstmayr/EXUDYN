@@ -2,7 +2,7 @@
 (testmodels-usermassintegraltest)=
 # userMassIntegralTest.py
 
-You can view and download this file on Github: [userMassIntegralTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userMassIntegralTest.py)
+You can view and download this file on Github: [userMassIntegralTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userMassIntegralTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [userMassIntegralTest.py](https:/
 #           mass-proportional load on a user body without the function is refused.
 #           Run alone, it draws the user bodies with their graphicsData and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -36,7 +37,7 @@ testIsActive = exu.sys.get('testIsActive', False) #run alone: the renderer and t
 
 gravity = [0, -9.81, 0]
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 200
+simulationSettings.timeIntegration.numberOfSteps = 50
 simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10

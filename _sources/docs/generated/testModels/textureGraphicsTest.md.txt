@@ -2,7 +2,7 @@
 (testmodels-texturegraphicstest)=
 # textureGraphicsTest.py
 
-You can view and download this file on Github: [textureGraphicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/textureGraphicsTest.py)
+You can view and download this file on Github: [textureGraphicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/textureGraphicsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [textureGraphicsTest.py](https://
 #           texture has its triangles drawn without; graphics.ImageFromFile reads a PNG written before and the JPEG of
 #           a wooden floor of the examples (testData/hardwood_small.jpg, OpenGameArt, CC0), drawn brown.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -29,6 +30,8 @@ import exudyn as exu
 import exudyn.graphics as graphics
 import numpy as np
 import os
+
+testIsActive = exu.sys.get('testIsActive', False)
 
 testError = 0
 def Check(condition, message):
@@ -152,13 +155,25 @@ Check(read.dtype == np.uint8 and read.shape[0:2] == (3, 5) and np.array_equal(re
 os.remove(fileName)
 
 #a real texture: the JPEG of a wooden floor (OpenGameArt, CC0) of the examples, brown on a quad in the raytracer
-wood = graphics.ImageFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Examples', 'testData', 'hardwood_small.jpg'))
+wood = graphics.ImageFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Examples', 'testData', 'hardwood_small.jpg'))
 meanColor = wood.reshape((-1, 3)).mean(axis=0)
 Check(wood.dtype == np.uint8 and wood.shape == (1024, 1024, 3) and meanColor[0] > meanColor[1] > meanColor[2],
       'hardwood_small.jpg: ' + str(wood.shape) + str(meanColor))
 SC.renderer.AddTexture('hardwood', wood, interpretation=exu.TextureInterpretation.RGB)
 im = Render([graphics.Quad(square, texture='hardwood', textureTiles=[2, 2])])
 Check(im[40, 40, 0] > im[40, 40, 1] > im[40, 40, 2], 'raytraced wood is not brown: ' + str(im[40, 40]))
+
+if not testIsActive: #the textured graphics side by side: wood, mask over green, cylinder, brick, sphere, checkerboard
+    SCview = exu.SystemContainer()
+    mbsView = SCview.AddSystem()
+    mbsView.CreateGround(graphicsDataList=[graphics.Quad(square, texture='hardwood', textureTiles=[2, 2]),
+                                           graphics.Move(graphics.Quad(square, texture='halfMask'), [3, 0, 0]), graphics.Move(green, [3, 0, 0]),
+                                           graphics.Move(cylinder, [6, 0, -1]), graphics.Move(brick, [9, 0, 0]),
+                                           graphics.Move(sphere, [12, 0, 0]), graphics.Move(board, [15, 0, 0])])
+    mbsView.Assemble()
+    SCview.renderer.Start()
+    SCview.renderer.DoIdleTasks()
+    SCview.renderer.Stop()
 
 for name in ['redBlue', 'halfMask', 'hardwood']:
     SC.renderer.RemoveTexture(name)

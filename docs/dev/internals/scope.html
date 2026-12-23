@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The scopes of the render window &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The scopes of the render window &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -102,23 +104,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -147,7 +157,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -184,7 +194,7 @@ mbs 0; <code class="docutils literal notranslate"><span class="pre">componentY</
 <code class="docutils literal notranslate"><span class="pre">StdArray22F</span></code>, #3251); the defaults are the right third of the width and a third of the height each, so that the
 three scopes fill the height (#3252);</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">minMaxX</span></code>, <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>: the ranges, both 0 fitted; <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code>: the last seconds, -1 all; <code class="docutils literal notranslate"><span class="pre">useGrid</span></code> (0, 1 at
-the ticks, 2 also at the sub-ticks); <code class="docutils literal notranslate"><span class="pre">showLegend</span></code>, <code class="docutils literal notranslate"><span class="pre">xLabel</span></code>, <code class="docutils literal notranslate"><span class="pre">yLabel</span></code>; <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> (1).</p></li>
+the ticks, 2 also at the sub-ticks); <code class="docutils literal notranslate"><span class="pre">logX</span></code>, <code class="docutils literal notranslate"><span class="pre">logY</span></code> (#4099); <code class="docutils literal notranslate"><span class="pre">showLegend</span></code>, <code class="docutils literal notranslate"><span class="pre">xLabel</span></code>, <code class="docutils literal notranslate"><span class="pre">yLabel</span></code>; <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> (1).</p></li>
 </ul>
 </li>
 <li><p><strong>Common to all scopes</strong> (<code class="docutils literal notranslate"><span class="pre">VSettingsScopes</span></code> at <code class="docutils literal notranslate"><span class="pre">visualizationSettings.sensors.scopes</span></code>, #3251): <code class="docutils literal notranslate"><span class="pre">frameColor</span></code>,
@@ -198,7 +208,8 @@ three sensors of mbs 0 that store their values, one per scope, over time, with a
 <span id="2-scopeplot-one-list-of-primitives-for-both-renderers"></span><h2>2. ScopePlot: one list of primitives for both renderers<a class="headerlink" href="#scopeplot-one-list-of-primitives-for-both-renderers" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">src/Graphics/ScopePlot.h/.cpp</span></code> builds the drawing of the scopes of a view as one list of primitives in <strong>pixels of
 the window</strong> from its bottom left corner - filled rectangles, lines with their own width and color, texts with a
-size and color (<code class="docutils literal notranslate"><span class="pre">ScopePlot::Graphics</span></code>). <code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> is called by both renderers:</p>
+size and color (<code class="docutils literal notranslate"><span class="pre">OverlayGraphics</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Graphics/OverlayGraphics.h</span></code>, which the controls and the icon bar share).
+<code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> is called by both renderers:</p>
 <ul class="simple">
 <li><p><strong>The data of a line</strong> (<code class="docutils literal notranslate"><span class="pre">LineSources</span></code>, <code class="docutils literal notranslate"><span class="pre">CollectCurve</span></code>): the stored rows of the sensor up to the visualization time
 of its system, as the sensor traces with <code class="docutils literal notranslate"><span class="pre">showPast</span></code> take them, within the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds, read under
@@ -206,29 +217,55 @@ the lock of the sensor. Over time they are reduced to <code class="docutils lite
 the minimum and the maximum of each pixel column in their order, so that peaks stay, with one value on each side
 outside the range. Over another sensor every value is taken, every (1/<code class="docutils literal notranslate"><span class="pre">xResolution</span></code>)-th for <code class="docutils literal notranslate"><span class="pre">xResolution</span></code> &lt; 1, and
 the last one (#3252).</p></li>
+<li><p><strong>The coordinates of the axes</strong>: the values, or on a logarithmic axis their decimal logarithms (<code class="docutils literal notranslate"><span class="pre">AxisCoordinate</span></code>,
+NaN for a value &lt;= 0). The curves and the static items stay in values and are mapped when drawn; a NaN breaks the
+polyline (<code class="docutils literal notranslate"><span class="pre">AddBrokenPolyline</span></code>), whereas a stored value that is not finite is skipped and the line goes on. The ranges, the bins of a
+line over time, the drawn range and the zoom of the mouse (<code class="docutils literal notranslate"><span class="pre">RenderState::ScopeView::range</span></code>, <code class="docutils literal notranslate"><span class="pre">drawnRange</span></code>) are in the
+coordinates of the axes, so that the zoom and the drag act on the logarithms without code of their own;
+<code class="docutils literal notranslate"><span class="pre">ScopeViewSettings</span></code> includes <code class="docutils literal notranslate"><span class="pre">logX</span></code> and <code class="docutils literal notranslate"><span class="pre">logY</span></code>, so that switching resets the zoom.</p></li>
 <li><p><strong>The ranges</strong> (<code class="docutils literal notranslate"><span class="pre">HorizontalRange</span></code>, <code class="docutils literal notranslate"><span class="pre">AddScope</span></code>): x from <code class="docutils literal notranslate"><span class="pre">minMaxX</span></code>, else over time the last <code class="docutils literal notranslate"><span class="pre">timeHistory</span></code> seconds
 (scrolling once the time exceeds them), else the values with 5 % margin; y from <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>, else the values with
-5 % margin, a constant signal +-1 % of its value (or +-1).</p></li>
+5 % margin, a constant signal +-1 % of its value (or +-1). On a logarithmic axis <code class="docutils literal notranslate"><span class="pre">minMaxX</span></code>, <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code> are values,
+a range with a value &lt;= 0 is fitted, only positive values and times count, and the margin is in the logarithm.</p></li>
 <li><p><strong>The layout</strong> (<code class="docutils literal notranslate"><span class="pre">AddScope</span></code>): background and frame; ticks at 1, 2 or 5 times a power of ten
 (<code class="docutils literal notranslate"><span class="pre">TickSpacing</span></code>), sub-ticks between them, labels with the digits the spacing needs (<code class="docutils literal notranslate"><span class="pre">TickLabel</span></code>); the left margin
 from the widest tick label; the grid by <code class="docutils literal notranslate"><span class="pre">useGrid</span></code>; <code class="docutils literal notranslate"><span class="pre">yLabel</span></code> (or <code class="docutils literal notranslate"><span class="pre">AutomaticYLabel</span></code> of the lines) turned by 90 degrees left of the tick labels -
 a text item with <code class="docutils literal notranslate"><span class="pre">vertical</span></code>, which OpenGL draws rotated about its start and the raytracer with its glyphs
-transposed - and <code class="docutils literal notranslate"><span class="pre">xLabel</span></code> below the tick labels; a small scope leaves the axis labels out.</p></li>
+transposed - and <code class="docutils literal notranslate"><span class="pre">xLabel</span></code> below the tick labels; a small scope leaves the axis labels out. The ticks of an axis are
+a list of <code class="docutils literal notranslate"><span class="pre">Tick</span></code> (position, major, label) from <code class="docutils literal notranslate"><span class="pre">LinearTicks</span></code> or <code class="docutils literal notranslate"><span class="pre">LogarithmicTicks</span></code>: on a logarithmic axis the
+decades, every 1, 2, 5, 10 … -th labeled so that the labels keep their distance (1.2 character heights, or 1.5
+characters between them horizontally), else the first and the last decade; sub-ticks at 2 to 9 times them where 9
+and 10 are 2.5 pixels apart, labeled at 5, 2, 3, … as far as they fit if fewer than two decades are labeled; with
+fewer than two labels, or fewer than three in less than a decade, the linear ticks of the values at their
+logarithms.</p></li>
 <li><p><strong>The lines</strong>: 16 colors, the first seven those of <code class="docutils literal notranslate"><span class="pre">PlotLineCode</span></code>, solid, beyond 16 dotted and beyond 32 dashed
 (<code class="docutils literal notranslate"><span class="pre">LineColor</span></code>, <code class="docutils literal notranslate"><span class="pre">LineStyle</span></code>), at most 48 lines; clipped to the plot area (Liang-Barsky), dotted and dashed by the
 length along the line (<code class="docutils literal notranslate"><span class="pre">AddPolyline</span></code>).</p></li>
 <li><p><strong>The legend</strong> in the top right corner of the plot, as many entries as fit: the sensor name and, for a sensor of
 more than one component, <code class="docutils literal notranslate"><span class="pre">-</span></code> and the component (<code class="docutils literal notranslate"><span class="pre">m0.Pos-X</span></code>; <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">Y</span></code>, <code class="docutils literal notranslate"><span class="pre">Z</span></code> for vectors, <code class="docutils literal notranslate"><span class="pre">XX</span></code> … <code class="docutils literal notranslate"><span class="pre">XY</span></code> for strain and
-stress, else <code class="docutils literal notranslate"><span class="pre">[i]</span></code>), and <code class="docutils literal notranslate"><span class="pre">m0.Pos-Y</span> <span class="pre">over</span> <span class="pre">m0.Pos-X</span></code> over another sensor (#3248); then the named static lines.</p></li>
+stress, else <code class="docutils literal notranslate"><span class="pre">[i]</span></code>), and <code class="docutils literal notranslate"><span class="pre">m0.Pos-Y</span> <span class="pre">over</span> <span class="pre">m0.Pos-X</span></code> over another sensor (#3248); with <code class="docutils literal notranslate"><span class="pre">componentNames</span></code> of the
+sensor its names for every component, also a single one (<code class="docutils literal notranslate"><span class="pre">bearing-mu</span></code>, <code class="docutils literal notranslate"><span class="pre">LineName</span></code>, #4100); then the named static
+lines.</p></li>
 <li><p><strong>The message</strong>: a line that cannot be shown (no such mbs or sensor, a sensor without <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code>, a component
 out of range, rows of a wrong length) gives one message per start of the renderer, as a renderer message for 30 s
 and in the console (<code class="docutils literal notranslate"><span class="pre">MessageIsNew</span></code>, <code class="docutils literal notranslate"><span class="pre">ResetMessage</span></code>).</p></li>
 </ul>
-<p><strong>OpenGL</strong> (<code class="docutils literal notranslate"><span class="pre">GlfwRenderer::RenderScopes</span></code>) converts the primitives to the modelview coordinates of the overlay and
-draws them after it, without depth test and before the image is saved - in saved images and animations, under the
-icon bar. <strong>The raytracer</strong> (<code class="docutils literal notranslate"><span class="pre">Raytracer::DrawScopes</span></code>) draws them into its image after the texts, before the image is
-scaled down: rectangles blended per pixel, lines as static lines with their width, texts with <code class="docutils literal notranslate"><span class="pre">DrawString</span></code>; a line
-shorter than a pixel is drawn one pixel long.</p>
+<p><strong>OpenGL</strong> (<code class="docutils literal notranslate"><span class="pre">RendererService::RenderScopes</span></code>) draws the primitives with <code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code> in a projection in pixels of the
+window, without depth test and, with <code class="docutils literal notranslate"><span class="pre">interactive.controls.showInImages</span></code>, before the image is saved - in saved
+images and animations, under the icon bar -, else after it; the lines are smoothed with <code class="docutils literal notranslate"><span class="pre">openGL.advanced.lineSmooth</span></code>.
+<strong>The raytracer</strong> (<code class="docutils literal notranslate"><span class="pre">Raytracer::DrawPixelGraphics</span></code>) draws them into its image after the texts, before the image is
+scaled down, in the window always (OpenGL does not draw them over a raytraced frame), into the images made without it
+with <code class="docutils literal notranslate"><span class="pre">interactive.controls.showInImages</span></code>: rectangles blended per pixel, lines as static lines with their width, texts with <code class="docutils literal notranslate"><span class="pre">DrawString</span></code>; a
+line shorter than a pixel is drawn one pixel long.</p>
+<p><strong>The buttons, sliders and labels</strong> of the render window use the same list: <code class="docutils literal notranslate"><span class="pre">RendererControls::BuildControls</span></code>
+(<code class="docutils literal notranslate"><span class="pre">RendererControls.cpp</span></code>, #4127) gives per element the background, a frame of one pixel and of a slider the track and
+the knob as rectangles, and the text centered on its capitals. <code class="docutils literal notranslate"><span class="pre">RendererService::DrawControls</span></code> draws them over every frame
+of the window; with <code class="docutils literal notranslate"><span class="pre">interactive.controls.showInImages</span></code> before the frame is saved, else after. The raytracer draws them
+with <code class="docutils literal notranslate"><span class="pre">DrawPixelGraphics</span></code> after the scopes, with the flag and only into the images made without the window
+(<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage(useRaytracer=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">isCalledFromMainThread</span></code>), since in the window OpenGL draws them over the
+raytraced frame. The icon bar is built as the same primitives, with the images of its icons from the <code class="docutils literal notranslate"><span class="pre">TextureStore</span></code>
+(<code class="docutils literal notranslate"><span class="pre">RendererService::IconBarBuild</span></code>), and drawn by <code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code>; the raytracer leaves the images out, so the icon bar is
+in no raytraced image.</p>
 </section>
 <section id="static-graphics-in-the-coordinates-of-the-graph">
 <span id="3-static-graphics-in-the-coordinates-of-the-graph"></span><h2>3. Static graphics in the coordinates of the graph<a class="headerlink" href="#static-graphics-in-the-coordinates-of-the-graph" title="Link to this heading"></a></h2>
@@ -240,7 +277,9 @@ is checked as a whole before it replaces the stored one.</p>
 atomic flag; <code class="docutils literal notranslate"><span class="pre">BuildScopes</span></code> copies those of its view under it, and <code class="docutils literal notranslate"><span class="pre">AddScope</span></code> draws the items with <code class="docutils literal notranslate"><span class="pre">front</span></code> False after
 the grid, then the sensor lines, then the items with <code class="docutils literal notranslate"><span class="pre">front</span></code> True, clipped to the plot area - a text only if its
 position is inside. They do not enter the automatic ranges; they are not settings, and stay until <code class="docutils literal notranslate"><span class="pre">ClearGraphics()</span></code>
-or <code class="docutils literal notranslate"><span class="pre">SC.Reset()</span></code>.</p>
+or <code class="docutils literal notranslate"><span class="pre">SC.Reset()</span></code>. Their points are values: on a logarithmic axis they are placed at their logarithms, the segment
+between two points is straight in the plot (not the line of the values), a line breaks at a value &lt;= 0, and a text
+or a point with one is left out.</p>
 </section>
 <section id="the-locks">
 <span id="4-the-locks"></span><h2>4. The locks<a class="headerlink" href="#the-locks" title="Link to this heading"></a></h2>
@@ -261,8 +300,11 @@ requests while holding it. Adding systems to a SystemContainer while the rendere
 <span id="5-tests"></span><h2>5. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">scopeTest.py</span></code> checks the settings, the automatic mode, a sensor without <code class="docutils literal notranslate"><span class="pre">storeInternal</span></code>, clipping by <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code>, a
 line over another sensor and the static graphics on the raytracer image, which <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> returns without a
-window; <code class="docutils literal notranslate"><span class="pre">scopeExample.py</span></code> shows them with a double pendulum; <code class="docutils literal notranslate"><span class="pre">rendererItemChangesTest.py</span></code> exercises the lock of the
-system.</p>
+window; <code class="docutils literal notranslate"><span class="pre">scopeLogAxesTest.py</span></code> the logarithmic axes on it - y = x^2 straight with slope 2 on log-log axes, the grid
+lines of the decades equally spaced, x - 1 left out below 1, a static point at (1, 1) in the center, the fitted range;
+<code class="docutils literal notranslate"><span class="pre">scopeExample.py</span></code> shows them with a double pendulum; <code class="docutils literal notranslate"><span class="pre">rendererItemChangesTest.py</span></code> exercises the lock of the
+system; <code class="docutils literal notranslate"><span class="pre">rendererControlsTest.py</span></code> measures the buttons, sliders and labels on the raytracer image - the frame of a
+button, its text centered, the knob of a linear and a logarithmic slider at its value, nothing without the flag.</p>
 </section>
 </section>
 

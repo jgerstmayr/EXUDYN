@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: symbolics.solvers &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: symbolics.solvers &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -71,6 +73,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -78,6 +85,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -150,7 +177,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -186,14 +213,15 @@ rejectedSteps. SolveExplicit eliminates coordinates fixed by algebraic equations
 eliminates CoordinateConstraints to the ground (#3238). The output is written at the exact times of the write
 periods, interpolated within the step (#3241).</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2026-10-26 (created)</p></li>
 </ul>
 <section id="sec-solvers-solveexplicit">
 <span id="function-solveexplicit"></span><h2>Function: SolveExplicit<a class="headerlink" href="#sec-solvers-solveexplicit" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/solvers.py#L334"><code class="docutils literal notranslate"><span class="pre">SolveExplicit(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/solvers.py#L335"><code class="docutils literal notranslate"><span class="pre">SolveExplicit(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: the explicit time integration of a SymbolicSystemBase by explicit Euler, RK44 or velocity Verlet, as Exudyn’s explicit solver computes them (#3112): the steps from timeIntegration.startTime, endTime and numberOfSteps, smaller with adaptiveStep where the post-Newton step of data coordinates rejects a step (#3220); the accelerations by the inverse per body with timeIntegration.explicit.computeMassMatrixInversePerBody, else by the sparse LU decomposition of the mass matrix, both once for a constant mass matrix (timeIntegration.reuseConstantMassMatrix); ODE1 coordinates in the stages of explicit Euler and RK44, with zero initial velocities, as Exudyn (#3134); nodes with Euler parameters: the accelerations with their constraint on acceleration level, 2 p^T a + 2 p_t^T p_t = 0, in [M C^T; C 0], and the parameters projected onto |p| = 1 and their velocities onto p^T p_t = 0 after each step, so that the norm holds and energy and momentum drift in the order of the error of the method (#3238); algebraic equations that fix one ODE2 coordinate each - linear in it and in nothing else, as a coordinate constraint to the ground - are eliminated with timeIntegration.explicit.eliminateConstraints, as Exudyn’s explicit solver eliminates CoordinateConstraints to the ground: the coordinate keeps the value of its equation, its velocity and acceleration are zero, and the other accelerations come from the mass matrix without its rows and columns; other algebraic equations are refused, and all of them are ignored with a warning with eliminateConstraints=False, as Exudyn does (#3238); for a SymbolicSystem the solution file, the sensors and the renderer of its mbs by simulationSettings.solution, as after SolveDynamic</p></li>
+<li><p><strong>function description</strong>: the explicit time integration of a SymbolicSystemBase by explicit Euler, RK44 or velocity Verlet, as Exudyn’s explicit solver computes them: the steps from timeIntegration.startTime, endTime and numberOfSteps, smaller with adaptiveStep where the post-Newton step of data coordinates rejects a step; the accelerations by the inverse per body with timeIntegration.explicit.computeMassMatrixInversePerBody, else by the sparse LU decomposition of the mass matrix, both once for a constant mass matrix (timeIntegration.reuseConstantMassMatrix); ODE1 coordinates in the stages of explicit Euler and RK44, with zero initial velocities, as Exudyn; nodes with Euler parameters: the accelerations with their constraint on acceleration level, 2 p^T a + 2 p_t^T p_t = 0, in [M C^T; C 0], and the parameters projected onto |p| = 1 and their velocities onto p^T p_t = 0 after each step, so that the norm holds and energy and momentum drift in the order of the error of the method; algebraic equations that fix one ODE2 coordinate each - linear in it and in nothing else, as a coordinate constraint to the ground - are eliminated with timeIntegration.explicit.eliminateConstraints, as Exudyn’s explicit solver eliminates CoordinateConstraints to the ground: the coordinate keeps the value of its equation, its velocity and acceleration are zero, and the other accelerations come from the mass matrix without its rows and columns; other algebraic equations are refused, and all of them are ignored with a warning with eliminateConstraints=False, as Exudyn does; for a SymbolicSystem the solution file, the sensors and the renderer of its mbs by simulationSettings.solution, as after SolveDynamic</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the system, a SymbolicSystemBase</p></li>
@@ -203,13 +231,13 @@ periods, interpolated within the step (#3241).</p>
 </li>
 <li><p><strong>output</strong>: dict with ‘time’ (n_out), ‘q’, ‘q_t’, ‘q_tt’ (n_out x nODE2) - with ODE1 coordinates ‘y’, ‘y_t’ (n_out x nODE1) - at the steps of solution.file.writePeriod and the last step, and the statistics ‘steps’, ‘forceEvaluations’, ‘massMatrixEvaluations’, ‘discontinuousIterations’, ‘rejectedSteps’</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSolverOutputTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSolverOutputTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSolversAdaptiveStepTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSolversAdaptiveStepTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemExportRobot.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemExportRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExplicitConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSolverOutputTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSolverOutputTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSolversAdaptiveStepTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSolversAdaptiveStepTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-solvers-solvegeneralizedalpha">
 <span id="function-solvegeneralizedalpha"></span><h2>Function: SolveGeneralizedAlpha<a class="headerlink" href="#sec-solvers-solvegeneralizedalpha" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/solvers.py#L484"><code class="docutils literal notranslate"><span class="pre">SolveGeneralizedAlpha(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/solvers.py#L485"><code class="docutils literal notranslate"><span class="pre">SolveGeneralizedAlpha(system,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: the implicit time integration of a SymbolicSystemBase by the generalized-alpha method in the form of Arnold and Bruls, as Exudyn’s MainSolverImplicitSecondOrder computes it (#3126, #3134): per step the predictor of the displacements, velocities and algorithmic accelerations, the ODE1 coordinates by the trapezoidal rule, then Newton’s method for the accelerations, the ODE1 coordinates and the algebraic coordinates with the residual of SystemResidual - r = M q_tt - f + C_q^T z, g - y_t, c - and its Jacobian, the ODE2 rows scaled by beta h^2 and the algebraic columns by 1/(beta h^2), as Exudyn; by timeIntegration: numberOfSteps, startTime, endTime, generalizedAlpha.spectralRadius, useNewmark with newmarkBeta and newmarkGamma, computeInitialAccelerations - with constraints of [M C_q^T; C_q 0] [q_tt; z] = [f; -(C_q q_t)_q q_t] -, storeInitialAlgebraicCoordinates, and newton.relativeTolerance, absoluteTolerance, maxIterations, useModifiedNewton (the Jacobian once per step) and weightTolerancePerCoordinate; for a SymbolicSystem the solution file, the sensors and the renderer of its mbs, as SolveExplicit. With adaptiveStep, a step rejected by the post-Newton step of data coordinates is repeated with a smaller step size, as in SolveExplicit (#3220); a step whose Newton iteration does not converge raises. The ODE1 velocities start from the right-hand side of the ODE1 equations at the initial state, as in Exudyn (#3258)</p></li>
+<li><p><strong>function description</strong>: the implicit time integration of a SymbolicSystemBase by the generalized-alpha method in the form of Arnold and Bruls, as Exudyn’s MainSolverImplicitSecondOrder computes it: per step the predictor of the displacements, velocities and algorithmic accelerations, the ODE1 coordinates by the trapezoidal rule, then Newton’s method for the accelerations, the ODE1 coordinates and the algebraic coordinates with the residual of SystemResidual - r = M q_tt - f + C_q^T z, g - y_t, c - and its Jacobian, the ODE2 rows scaled by beta h^2 and the algebraic columns by 1/(beta h^2), as Exudyn; by timeIntegration: numberOfSteps, startTime, endTime, generalizedAlpha.spectralRadius, useNewmark with newmarkBeta and newmarkGamma, computeInitialAccelerations - with constraints of [M C_q^T; C_q 0] [q_tt; z] = [f; -(C_q q_t)_q q_t] -, storeInitialAlgebraicCoordinates, and newton.relativeTolerance, absoluteTolerance, maxIterations, useModifiedNewton (the Jacobian once per step) and weightTolerancePerCoordinate; for a SymbolicSystem the solution file, the sensors and the renderer of its mbs, as SolveExplicit. With adaptiveStep, a step rejected by the post-Newton step of data coordinates is repeated with a smaller step size, as in SolveExplicit; a step whose Newton iteration does not converge raises. The ODE1 velocities start from the right-hand side of the ODE1 equations at the initial state, as in Exudyn</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: the system, a SymbolicSystemBase</p></li>
@@ -218,7 +246,7 @@ periods, interpolated within the step (#3241).</p>
 </li>
 <li><p><strong>output</strong>: dict with ‘time’ (n_out), ‘q’, ‘q_t’, ‘q_tt’ (n_out x nODE2), with ODE1 coordinates ‘y’, ‘y_t’, with algebraic equations ‘z’, at the steps of solution.file.writePeriod and the last step, and the statistics ‘steps’, ‘newtonIterations’, ‘jacobianEvaluations’, ‘discontinuousIterations’, ‘rejectedSteps’</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemRigidBodyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotUserKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">robotUserKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicGeneralizedAlphaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicGeneralizedAlphaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicMassMatrixDerivativeTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicMassMatrixDerivativeTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemRigidBodyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotUserKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">robotUserKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicGeneralizedAlphaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicGeneralizedAlphaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicImplicitRungeKuttaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicImplicitRungeKuttaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicMassMatrixDerivativeTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicMassMatrixDerivativeTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 

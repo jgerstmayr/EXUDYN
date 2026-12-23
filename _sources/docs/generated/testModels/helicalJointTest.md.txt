@@ -2,7 +2,7 @@
 (testmodels-helicaljointtest)=
 # helicalJointTest.py
 
-You can view and download this file on Github: [helicalJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/helicalJointTest.py)
+You can view and download this file on Github: [helicalJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/helicalJointTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [helicalJointTest.py](https://git
 #           torque, phi = M/(k h^2); (5) mbs.CreateHelicalJoint (#3423), activeConnector=False and what the joint refuses.
 #           Run alone, it draws the screw and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -156,7 +157,7 @@ exu.Print('helical joint against ObjectJointUser: largest difference of the coor
 def SolveReduced(jointType):
     mbs = SC.AddSystem()
     node, body = AddScrewBody(mbs)
-    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0.1, 0.05, 0])), loadVector=[0, 0.2, 0.3]))
+    mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[0.1, 0.05, 0]))), loadVector=[0, 0.2, 0.3]))
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localHT=exu.HT(rotation=Rzx)))
     mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(rotation=Rzx)))
     if jointType == 'helical0':
@@ -185,7 +186,7 @@ oHelical = mbs.CreateHelicalJoint(itemNumbers=[oGround, bNut], position=[0, 0, 0
                                   axisRadius=0.02, axisLength=0.6)
 k = 400.
 mbs.CreateCartesianSpringDamper(itemNumbers=[oGround, bNut], localPosition0=[0, 0, 0], localPosition1=[0, 0, 0], stiffness=[k, 0, 0], damping=[0, 0, 0])
-mbs.CreateTorque(bodyNumber=bNut, loadVector=[torque, 0, 0])
+mbs.CreateTorque(itemNumber=bNut, loadVector=[torque, 0, 0])
 mbs.Assemble()
 staticSettings = exu.SimulationSettings()
 staticSettings.staticSolver.numberOfLoadSteps = 10
@@ -204,7 +205,7 @@ oGround = mbs.CreateGround()
 bNut = mbs.CreateRigidBody(inertia=inertia, referencePosition=[0, 0, 0])
 oInactive = mbs.CreateHelicalJoint(itemNumbers=[oGround, bNut], position=[0, 0, 0], axis=[1, 0, 0], pitch=pitch)
 mbs.SetObjectParameter(oInactive, 'activeConnector', False)
-mbs.CreateTorque(bodyNumber=bNut, loadVector=[torque, 0, 0])
+mbs.CreateTorque(itemNumber=bNut, loadVector=[torque, 0, 0])
 mbs.Assemble()
 simulationSettings.timeIntegration.numberOfSteps = 10
 simulationSettings.timeIntegration.endTime = 0.1

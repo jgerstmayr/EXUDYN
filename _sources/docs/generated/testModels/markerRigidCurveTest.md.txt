@@ -2,7 +2,7 @@
 (testmodels-markerrigidcurvetest)=
 # markerRigidCurveTest.py
 
-You can view and download this file on Github: [markerRigidCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerRigidCurveTest.py)
+You can view and download this file on Github: [markerRigidCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/markerRigidCurveTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [markerRigidCurveTest.py](https:/
 #           a curve marker, on a coordinate marker and with wrong segments refused.
 #           The result is the number of passed checks plus the sum of some positions.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -141,7 +142,7 @@ tree = mbs.AddObject(ObjectKinematicTree(nodeNumber=nTree, jointTypes=[exu.Joint
                                          jointTransformations=exu.Matrix3DList([np.eye(3), np.eye(3)]), jointOffsets=exu.Vector3DList([[0, 0, 0], [0.5, 0, 0]]),
                                          linkInertiasCOM=exu.Matrix3DList([inertia.InertiaCOM()]*2), linkCOMs=exu.Vector3DList([inertia.COM()]*2),
                                          linkMasses=[inertia.Mass()]*2, baseOffset=[0, 0, 0], gravity=gravity))
-mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localPosition=[0.3, 0, 0]))
+mLink = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=1, localHT=exu.HT(translation=[0.3, 0, 0])))
 mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mLink, segments=segments))
 mbs.Assemble()
 mbs.SolveDynamic(s)

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Surfaces in space &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Surfaces in space &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Solvers and system equations" href="solver.html" />
+    <link rel="next" title="System, solvers and analysis" href="solver.html" />
     <link rel="prev" title="Curves in space" href="theoryCurves.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,19 +62,19 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Surfaces in space</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#patches">Patches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#smooth-surfaces-over-a-triangle-mesh">Smooth surfaces over a triangle mesh</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#deformable-surfaces">Deformable surfaces</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-normal-and-the-side-of-the-surface">The normal and the side of the surface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#the-closest-point-and-the-active-patch">The closest point and the active patch</a></li>
@@ -83,7 +83,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -119,7 +119,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -154,7 +154,7 @@ described on their pages:</p>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/items/MarkerRigidSurface.html#sec-item-markerrigidsurface"><span class="std std-ref">MarkerRigidSurface</span></a></p></td>
 <td><p>a surface fixed in the frame of a rigid marker - rigid bodies, rigid nodes, links of a kinematic tree, the frame of a superelement</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/MarkerPlateSurface.html#sec-item-markerplatesurface"><span class="std std-ref">MarkerPlateSurface</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/MarkerShellSurface.html#sec-item-markershellsurface"><span class="std std-ref">MarkerShellSurface</span></a></p></td>
 <td><p>the surface of elements of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>, its midsurface or a face, which deforms with the plate</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="../generated/items/MarkerSuperElementSurface.html#sec-item-markersuperelementsurface"><span class="std std-ref">MarkerSuperElementSurface</span></a></p></td>
@@ -163,17 +163,25 @@ described on their pages:</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectContactSphereSurface.html#sec-item-objectcontactspheresurface"><span class="std std-ref">ObjectContactSphereSurface</span></a></p></td>
 <td><p>a penalty contact of a sphere with a surface marker, with friction</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/ObjectContactCurveSurface.html#sec-item-objectcontactcurvesurface"><span class="std std-ref">ObjectContactCurveSurface</span></a></p></td>
+<td><p>a tube along a curve marker against a surface marker, a line contact by points along the curve: a rope over a sheave, a cable on a drum</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectContactSurfaceSurface.html#sec-item-objectcontactsurfacesurface"><span class="std std-ref">ObjectContactSurfaceSurface</span></a></p></td>
+<td><p>the points of the patches of one surface marker against another surface marker: a body resting or sliding on a surface</p></td>
+</tr>
 </tbody>
 </table>
 <p>The test model <code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code> has a ball on a plane, on an incline of three patches, in a bore and on a
 sphere, and a ball hitting a free plate; <code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code> a ball on a plate and on a solid
 block, compared with the same bodies under a point load, sliding across the elements of a plate and the triangles of a
-block, and hitting a free reduced body.</p>
+block, and hitting a free reduced body; <code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code> a beam on a plane and a rope over a drum, exact
+and as a smooth triangle mesh; <code class="docutils literal notranslate"><span class="pre">contactSurfaceSurfaceTest.py</span></code> a cube at rest and sliding on a plane and on the faces of
+a solid block.</p>
 <section id="patches">
 <h2>Patches<a class="headerlink" href="#patches" title="Link to this heading"></a></h2>
 <p>A surface is a set of patches, each a map of <span class="math notranslate nohighlight">\((u, v) \in [0, 1]^2\)</span> to a point <span class="math notranslate nohighlight">\(\rv(u, v)\)</span>. It is stored as a matrix
 with one row per patch, which the functions of <code class="docutils literal notranslate"><span class="pre">exudyn.surfaces</span></code> (<a class="reference internal" href="../generated/pythonUtilities/surfaces.html#sec-module-surfaces"><span class="std std-ref">Module: surfaces</span></a>) write and the markers and
-<code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Surface</span></code> (<a class="reference internal" href="../generated/cInterface/Exudyn.html#sec-cutilities-surface"><span class="std std-ref">Surface</span></a>) take. There are four kinds of patches:</p>
+<code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Surface</span></code> (<a class="reference internal" href="../generated/cInterface/Exudyn.html#sec-cutilities-surface"><span class="std std-ref">Surface</span></a>) take. There are five kinds of patches:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>patch</p></th>
@@ -198,12 +206,32 @@ with one row per patch, which the functions of <code class="docutils literal not
 <td><p><span class="math notranslate nohighlight">\(\rv = \sum_{i,j} B_i^p(u)\, B_j^q(v)\, \mathbf{P}_{ij}\)</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">BezierPatch(controlPoints)</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p>Gregory triangle</p></td>
+<td><p>a smooth triangle through three points with given normals there, on the collapsed square (see below)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GregoryTrianglePatch(points,</span> <span class="pre">normals)</span></code>, <code class="docutils literal notranslate"><span class="pre">SmoothTriangleMesh(points,</span> <span class="pre">triangles,</span> <span class="pre">normals)</span></code></p></td>
+</tr>
 </tbody>
 </table>
 <p>The cylinder, the sphere and the ellipsoid are exact: a ball in a bore sees a circle, not a polygon. A patch is
 evaluated with its derivatives <span class="math notranslate nohighlight">\(\rv_{,u}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,v}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,uu}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,uv}\)</span>, <span class="math notranslate nohighlight">\(\rv_{,vv}\)</span>, its unit normal <span class="math notranslate nohighlight">\(\nv\)</span> and the
 derivatives of the normal, which the contact Jacobians need; also outside <span class="math notranslate nohighlight">\([0, 1]^2\)</span>, where its map continues.
 Neighbouring patches need not share their edges: the surface is the set of its patches, as a contact sees it.</p>
+</section>
+<section id="smooth-surfaces-over-a-triangle-mesh">
+<h2>Smooth surfaces over a triangle mesh<a class="headerlink" href="#smooth-surfaces-over-a-triangle-mesh" title="Link to this heading"></a></h2>
+<p>A rigid body given by a triangle mesh - a gear, a cam, a wheel, a scanned part - has flat faces, whose normal jumps at
+the edges: a ball rolling or sliding across them is kicked at every edge. <code class="docutils literal notranslate"><span class="pre">surfaces.SmoothTriangleMesh(points,</span> <span class="pre">triangles,</span> <span class="pre">normals=None)</span></code> replaces every triangle by a Gregory triangle (Walton, Meek 1996): a quartic triangle whose
+three interior points are blended rationally from two values each. It passes through the corners with the normals
+given there - by default the mean of the normals of the triangles at a point weighted by their angles there, which
+does not depend on how a planar polygon is split into triangles, or the exact normals of a known surface -, its edges are cubic curves in the tangent planes of their end points, and its derivative across an
+edge is built from the corners and normals of that edge only. So two triangles that share an edge have the same
+tangent plane along all of it: the surface is tangent plane continuous (G1) everywhere, also at points with any
+number of triangles. With the normal of the face at all three corners, a Gregory triangle is the flat triangle. In a
+bore of 24 x 2 triangles, the contact force on a ball follows that of the exact cylinder within 6 percent of its weight,
+on the flat triangles it jumps by 4 times the weight at each edge
+(<a class="reference download internal" download="" href="../../_downloads/135d34e3c3c38c03a6f7c29e635473c2/smoothTriangleMeshTest.py"><span class="xref download myst">smoothTriangleMeshTest.py</span></a>). The same smooth triangles over the
+faces of a deformable mesh are <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code> with <code class="docutils literal notranslate"><span class="pre">patchType=1</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/55fde70275f1ba1a76d2a9e3907815f7/smoothMeshSurfaceTest.py"><span class="xref download myst">smoothMeshSurfaceTest.py</span></a>).</p>
 </section>
 <section id="deformable-surfaces">
 <h2>Deformable surfaces<a class="headerlink" href="#deformable-surfaces" title="Link to this heading"></a></h2>
@@ -216,13 +244,17 @@ Neighbouring patches need not share their edges: the surface is the set of its p
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerPlateSurface</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code></p></td>
 <td><p>an element of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>, its local coordinates <span class="math notranslate nohighlight">\(\xi = 2u - 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 2v - 1\)</span>; the midsurface, or the surface parallel to it at <code class="docutils literal notranslate"><span class="pre">offset</span></code> along the normal - a face of the plate</p></td>
 <td><p>continuous with the tangent</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code></p></td>
 <td><p>a triangle of 3 mesh nodes (flat) or 6 (curved, with the mid nodes), as the faces of Tet4 and Tet10 meshes</p></td>
 <td><p>continuous, with a kink of the normal</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">patchType=1</span></code></p></td>
+<td><p>the Gregory triangle over the corners of a face, with the normals of the faces at a mesh node averaged by their angles, from the current positions</p></td>
+<td><p>tangent plane continuous</p></td>
 </tr>
 </tbody>
 </table>
@@ -241,37 +273,77 @@ curved one enlarged by a tenth of its size.</p>
 <section id="the-normal-and-the-side-of-the-surface">
 <h2>The normal and the side of the surface<a class="headerlink" href="#the-normal-and-the-side-of-the-surface" title="Link to this heading"></a></h2>
 <p>The normal of a plane and of a Bezier patch is <span class="math notranslate nohighlight">\(\rv_{,u} \times \rv_{,v}\)</span> normalized, so the order of the edges, or of
-the control points along <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, decides its side. The normal of a cylinder and of an ellipsoid is that of the
+the control points along <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, decides its side; a Gregory triangle has the side of the normals at its corners,
+which must point to the side of <span class="math notranslate nohighlight">\((\pv_1 - \pv_0) \times (\pv_2 - \pv_0)\)</span>, the corners counterclockwise about them. The normal of a cylinder and of an ellipsoid is that of the
 exact surface, the normalized gradient of <span class="math notranslate nohighlight">\((x/a)^2 + (y/b)^2 + (z/c)^2\)</span>, pointing outward, or inward with
 <code class="docutils literal notranslate"><span class="pre">inward=True</span></code> - for a ball in a bore or in a spherical cup. It is defined also at the poles <span class="math notranslate nohighlight">\(\theta = \pm\pi/2\)</span> of an
-ellipsoid, where <span class="math notranslate nohighlight">\(\rv_{,u}\)</span> vanishes; the closest point converges more slowly there, so a contact is better placed
-away from the poles by the rotation of the patch.</p>
-<p>A contact acts on the side of the normal: a sphere whose center has passed the surface is pushed back to that side.</p>
+ellipsoid, where <span class="math notranslate nohighlight">\(\rv_{,u}\)</span> vanishes; the closest point leaves the pole towards the point, a bowl may have its pole at
+the bottom.</p>
+<p>A contact acts on the side of the normal: a sphere whose center has passed the surface is pushed back to that side.
+That is right for the boundary of a body - a rigid body of patches, the faces of a FE mesh, a bore with <code class="docutils literal notranslate"><span class="pre">inward=True</span></code></p>
+<ul class="simple">
+<li><p>but not for a thin body: an object that gets behind a plate or beside a bowl would count as deeply penetrated.
+With <code class="docutils literal notranslate"><span class="pre">twoSided=True</span></code> a surface marker is the mid-surface of a layer of the thickness <span class="math notranslate nohighlight">\(t\)</span> (<code class="docutils literal notranslate"><span class="pre">thickness</span></code>): the gap is
+<span class="math notranslate nohighlight">\(|d| - t/2 - r\)</span> for the signed distance <span class="math notranslate nohighlight">\(d\)</span> of the point along the normal and the radius <span class="math notranslate nohighlight">\(r\)</span> of the sphere, the curve
+or 0 for a point, and the contact pushes to the side the point is on. A point passes to the other side only if it
+penetrates by more than <span class="math notranslate nohighlight">\(t/2 + r\)</span> within a step. <code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code> is two-sided by default, with the thickness of
+its elements, the other surface markers one-sided; a two-sided surface needs <span class="math notranslate nohighlight">\(t &gt; 0\)</span>, as a point of the surface-surface
+contact would otherwise never penetrate it.</p></li>
+</ul>
+<p>The contact items draw the surfaces of their markers: <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.surfaces</span></code> the patches, each
+subdivided by its curvature as the curved triangles (<code class="docutils literal notranslate"><span class="pre">openGL.advanced.curvedTriangleTilingAngle</span></code>, at most
+<code class="docutils literal notranslate"><span class="pre">curvedTriangleMaxTiling</span></code> times) and at least <code class="docutils literal notranslate"><span class="pre">contact.surfaceMinTiling</span></code> times, and <code class="docutils literal notranslate"><span class="pre">contact.show.surfaceNormals</span></code> the
+normals of the patches, so that a surface whose normals point into the body shows. The surface markers themselves draw
+what they are based on: the point of the marker underneath, the nodes of the plate elements, the mesh nodes of the faces.</p>
 </section>
 <section id="the-closest-point-and-the-active-patch">
 <h2>The closest point and the active patch<a class="headerlink" href="#the-closest-point-and-the-active-patch" title="Link to this heading"></a></h2>
 <p>The closest point of a patch to a point <span class="math notranslate nohighlight">\(\xv\)</span> is the root of <span class="math notranslate nohighlight">\((\rv - \xv) \cdot \rv_{,u} = 0\)</span> and <span class="math notranslate nohighlight">\((\rv - \xv) \cdot
 \rv_{,v} = 0\)</span>, found by a Newton iteration in <span class="math notranslate nohighlight">\((u, v)\)</span> that starts from the last result, bounded to the patch: a
 parameter at the edge of the patch stays there while the distance would decrease beyond it, so the closest point of a
-point beyond an edge is on the edge. Where the iteration fails, it starts again from the best of <span class="math notranslate nohighlight">\(9 \times 9\)</span> points
-of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
-patch, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
-patches whose boxes are in reach.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> keeps the active patch and <span class="math notranslate nohighlight">\((u, v)\)</span> in its data node. During the Newton iteration of a
-step the closest point is that of the active patch; after the step it is searched again over the patches whose boxes
-are closer than the point found, and a patch with a closer point becomes the active one - as the segments of the
-curves (<a class="reference internal" href="theoryCurves.html#sec-theory-curves"><span class="std std-ref">Curves in space</span></a>), the switch happens after a step, never inside the Newton iteration. At the edge of a
-patch the contact is with the edge, a rounded edge, until the neighbouring patch gives the closer point.</p>
+point beyond an edge is on the edge. Far from the point, where the Hessian of the squared distance is not positive,
+the iteration takes the Gauss-Newton matrix of the tangents; where it still fails, it starts again from the best of
+<span class="math notranslate nohighlight">\(9 \times 9\)</span> points of the patch. Each patch has a box that contains it - of the corners of a plane, of the control points of a Bezier
+patch or a Gregory triangle, from the angular ranges of a cylinder or an ellipsoid - and the closest point over a surface is searched on the
+patches whose boxes are in reach. Each surface marker knows the neighbour of each patch across each of its four
+edges <span class="math notranslate nohighlight">\(u = 0\)</span>, <span class="math notranslate nohighlight">\(u = 1\)</span>, <span class="math notranslate nohighlight">\(v = 0\)</span>, <span class="math notranslate nohighlight">\(v = 1\)</span>: on a rigid surface the patch whose edge has the same end and middle points,
+on a plate the element that shares the two nodes of the edge, on a mesh the face that shares its two corners;
+<code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerSurfaceOutput</span></code> gives them as <code class="docutils literal notranslate"><span class="pre">neighbours</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> keeps the active patch and <span class="math notranslate nohighlight">\((u, v)\)</span> in its data node. The closest point starts on the
+active patch; where it stops at an edge with the distance still decreasing outward, it continues on the neighbour
+across that edge, if the neighbour has a closer point - also during the Newton iteration of a step, so that the force
+is that of the true closest point and a sphere slides or rolls over the edges of a smooth surface as over one patch.
+After the step the closest point is searched again over the patches whose boxes are closer than the point found and
+than twice the radius, for another part of the surface that came near, and the patch of the closest point becomes
+the active one. At a free edge, where no neighbour is, the contact is with the edge, a rounded edge.</p>
+<p>The line and the area contacts are many such points. <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveSurface</span></code> places 4 Gauss points on each segment
+of the curve, <code class="docutils literal notranslate"><span class="pre">ObjectContactSurfaceSurface</span></code> <code class="docutils literal notranslate"><span class="pre">pointsPerPatch</span></code> <span class="math notranslate nohighlight">\(\times\)</span> <code class="docutils literal notranslate"><span class="pre">pointsPerPatch</span></code> points on each patch of its first
+surface (all patches, or those of <code class="docutils literal notranslate"><span class="pre">patches0</span></code>). Each point is a sphere - of the tube radius on the curve, of radius 0
+on the surface - against the second surface, with its own active patch, <span class="math notranslate nohighlight">\((u, v)\)</span>, gap and friction state in the data
+node, 6 values per point; the forces are per length of the curve or per area of the surface, weighted by the Gauss
+rule. The points stay at their parameters on the curve or on the first surface, so the load follows their material
+points. On a surface whose coordinates depend on the patch, the contact has the coordinates of the active patches of
+all points and of their neighbours, so that a point continues onto a neighbour without new coordinates; a point that
+reaches a patch beyond them within a step takes it after the step. A contact of two surfaces acts in one direction: the points of the first do not penetrate the second, but
+an edge of the second can enter the first between its points; a second item with the markers swapped makes it
+symmetric.</p>
 </section>
 <section id="limits">
 <h2>Limits<a class="headerlink" href="#limits" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>The deformable surfaces are the shapes of the elements: the normal of the triangles of a mesh jumps at their edges,
-which a sliding contact feels on a curved mesh.</p></li>
+<li><p>The deformable surfaces are the shapes of the elements: with <code class="docutils literal notranslate"><span class="pre">patchType=0</span></code> the normal of the triangles of a mesh
+jumps at their edges, which a sliding contact feels on a curved mesh; <code class="docutils literal notranslate"><span class="pre">patchType=1</span></code> makes them tangent plane
+continuous.</p></li>
 <li><p>The closest point is local: a sphere that starts far from its closest point, or a surface with several points at
 the same distance (the center of a sphere patch), needs a sensible start, which the search over the patches at the
 first step gives.</p></li>
-<li><p>The Jacobian of the contact is computed numerically.</p></li>
+<li><p>The closest point continues across at most three edges in one evaluation, and on a deformable surface only onto
+the neighbours of the active patches; a point that moves farther within a step takes its patch after the step, with
+the force of the edge until then. Edges that meet only in a corner, or along parts of an edge (a T-junction of the
+patches), are no neighbours.</p></li>
+<li><p>The Jacobians of the sphere, the line and the area contacts come from the derivatives of the force of each point
+by its position and velocity, without the change of the Jacobians of the markers; the sphere contact with a contact
+force user function is differentiated numerically.</p></li>
 </ul>
 </section>
 </section>
@@ -281,7 +353,7 @@ first step gives.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="theoryCurves.html" class="btn btn-neutral float-left" title="Curves in space" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="solver.html" class="btn btn-neutral float-right" title="Solvers and system equations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="solver.html" class="btn btn-neutral float-right" title="System, solvers and analysis" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

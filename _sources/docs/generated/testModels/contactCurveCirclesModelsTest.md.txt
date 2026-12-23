@@ -2,7 +2,7 @@
 (testmodels-contactcurvecirclesmodelstest)=
 # contactCurveCirclesModelsTest.py
 
-You can view and download this file on Github: [contactCurveCirclesModelsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveCirclesModelsTest.py)
+You can view and download this file on Github: [contactCurveCirclesModelsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveCirclesModelsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -25,7 +25,8 @@ You can view and download this file on Github: [contactCurveCirclesModelsTest.py
 #             it reaches x = -0.4 on the other side (energy conserved by the trapezoidal rule).
 #           Run alone, it shows the bowl in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

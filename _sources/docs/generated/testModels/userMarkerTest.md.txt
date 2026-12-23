@@ -2,7 +2,7 @@
 (testmodels-usermarkertest)=
 # userMarkerTest.py
 
-You can view and download this file on Github: [userMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userMarkerTest.py)
+You can view and download this file on Github: [userMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userMarkerTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [userMarkerTest.py](https://githu
 #           on it without the Jacobian functions at Assemble (#3107) -, and the type it reports.
 #           Run alone, it draws the pendulum and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -110,7 +111,7 @@ def SolvePendulum(kind, show=False):
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D(),
                                          visualization=VObjectRigidBody(graphicsData=[graphics.Brick(size=[1, 0.1, 0.1], color=graphics.color.steelblue)])))
     if kind == 'builtIn':
-        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=pLocal))
+        marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=pLocal)))
     else:
         jacobians = {} if kind == 'numerical' else {'positionJacobianUserFunction': UFpositionJacobian, 'rotationJacobianUserFunction': UFrotationJacobian}
         marker = mbs.AddMarker(MarkerBodyUser(bodyNumbers=[body], providedMarkerType=exu.MarkerType.Position | exu.MarkerType.Orientation,

@@ -12,7 +12,7 @@ A 3D point/slope vector node for thin ANCF (absolute nodal coordinate formulatio
 
 - Provides: `Position`, `Orientation`, `PointSlope12`
 - Node markers that can be attached: [](#sec-item-markernodeposition), [](#sec-item-markernoderigid), [](#sec-item-markernoderotationcoordinate)
-- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfthinplate)
+- Objects that take this node: [](#sec-item-objectmasspoint), [](#sec-item-objectancfthinplate), [](#sec-item-objectsolidelement)
 
 ## Parameters
 
@@ -38,9 +38,9 @@ The parameters of `VNodePointSlope12`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (red and green, the x- and y-axes); as arrows, or as lines with `nodes.drawNodesAsPoint`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.
+Drawn as [all nodes](#sec-drawing-nodes); with `nodes.showNodalSlopes`, also its slope vectors, each of length `nodes.basisSize` times its length, in the color of its axis (red and green, the x- and y-axes); as arrows, or as lines with `nodes.drawSimplified`. With `nodes.showBasis`, also the frame of the slopes, as the frame of a rigid body node.
 
-Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes), [`nodes.basisSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`general.axesTiling`](#sec-vsettingsgeneral), [`nodes.showBasis`](#sec-vsettingsnodes).
+Settings beyond those of all nodes: [`nodes.showNodalSlopes`](#sec-vsettingsnodes), [`nodes.basisSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`general.axesTiling`](#sec-vsettingsgeneral), [`nodes.showBasis`](#sec-vsettingsnodes).
 
 ## Output variables
 
@@ -142,4 +142,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(corner, exu.OutputVariableType.Displac
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/massPointNodesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/massPointNodesTest.py) (TM)

@@ -83,7 +83,7 @@ A ground and two markers, to attach the first node of the cable with a generic j
 
 ```python
 oGround = mbs.CreateGround(referencePosition=[0,0,0])
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 mCable = mbs.AddMarker(MarkerNodeRigid(nodeNumber=cableData['nodes'][0]))
 ```
 
@@ -125,7 +125,7 @@ simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 simulationSettings.timeIntegration.newton.useModifiedNewton = True #for faster simulation
 
 SC.visualizationSettings.nodes.defaultSize = 0.01
-SC.visualizationSettings.nodes.drawNodesAsPoint = False #show beam nodes
+SC.visualizationSettings.nodes.drawSimplified = False #show beam nodes
 SC.visualizationSettings.bodies.beams.crossSectionFilled = True
 SC.visualizationSettings.loads.show = False  #the gravity loads of the nodes
 SC.visualizationSettings.general.showSolverInformation = False
@@ -143,6 +143,10 @@ is clamped at its left end; the support of the upper beam is translated and rota
 ```python
 mbs.SolveDynamic(simulationSettings)
 image = ShowImage(SC, size=[1280,640]) #the state at t=10 s
+```
+
+```text
+diagnostics.solver: SolveDynamic of mbs 0 at t = 0.97: Newton accepted at the round-off level of the residual (further 'newtonRoundOff' events are only counted, see exudyn.diagnostics.solver)
 ```
 
 ```{image} images/tutorialFlexibleBeams_1.png

@@ -4,21 +4,21 @@ How the interface elements FlexibleIE and PolynomialIE extend the RBE3 and RBE2 
 modes by polynomial fields, how `MarkerSuperElementInterface` gives the pose and the field amplitudes of an interface,
 and how `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper` join two interfaces. What a user does, with
 the measurements on the C profile, is in the manual, {ref}`sec-theory-cms-interfacetie` and the section before it in
-[Model order reduction](../../manual/theoryModal.md); the rotation of the pose is that of `MarkerSuperElementRigid`
+[Modes and model order reduction](../../manual/FEMmodes.md); the rotation of the pose is that of `MarkerSuperElementRigid`
 ([superElements.md](superElements.md), sections 4 and 5).
 
 ## 1. The files
 
 | file | what |
 |---|---|
-| `python/exudyn/FEM/CMS.py` | `FEMinterface.GetInterface`, the modes of `HCBstaticModeSelection.FlexibleIE` and `.PolynomialIE` in `ComputeHurtyCraigBamptonModes`, `InterfaceQuadrature` |
+| `python/exudyn/FEM/CMS.py` | `FEMmodel.GetInterface`, the modes of `HCBstaticModeSelection.FlexibleIE` and `.PolynomialIE` in `ComputeHurtyCraigBamptonModes`, `InterfaceQuadrature` |
 | `src/ImplMarkers/CMarkerSuperElementInterface.cpp` | `MarkerSuperElementInterface`: the pose, the amplitudes, the fields at any $(u, v)$ |
 | `src/ImplObjects/CObjectJointInterface.cpp` | `ObjectJointInterface`, the poses and amplitudes equal by Lagrange multipliers |
 | `src/ImplObjects/CObjectConnectorInterfaceSpringDamper.cpp` | `ObjectConnectorInterfaceSpringDamper`, an elastic layer integrated over the interface |
 
 ## 2. The interface: GetInterface
 
-`FEMinterface.GetInterface(nodeList, weights, fields)` (at least 3 nodes; the weights of
+`FEMmodel.GetInterface(nodeList, weights, fields)` (at least 3 nodes; the weights of
 `GetNodeWeightsFromSurfaceAreas` by default, normalized to the sum 1):
 
 - **The frame**: the center $\mathbf{c} = \sum_i w_i\mathbf{x}_i$; the eigenvectors of the weighted second moments
@@ -43,7 +43,7 @@ the measurements on the C profile, is in the manual, {ref}`sec-theory-cms-interf
 
 `ComputeHurtyCraigBamptonModes(..., computationMode, interfaceFields)` calls `GetInterface` per interface for
 FlexibleIE and PolynomialIE (and refuses `interfaceFields` with the other modes) and keeps the results in
-`FEMinterface.interfaces`.
+`FEMmodel.interfaces`.
 
 - **PolynomialIE**, on the code of RBE2: the mapping $\mathbf{T}$ of the rigid motion of an interface to its nodes gets the
   fields as further columns; the static modes are $[\mathbf{T};\, -\mathbf{K}_{ii}^{-1}\mathbf{K}_{ib}\mathbf{T}]$, one per rigid motion
@@ -55,8 +55,8 @@ FlexibleIE and PolynomialIE (and refuses `interfaceFields` with the other modes)
   the others zero. The interface is otherwise free; the eigenmodes are computed in the null space of the
   constraints of all interfaces (by the SVD of $\mathbf{C}$), so they leave all amplitudes zero.
 
-With `excludeRigidBodyMotion` the rigid motion of the first interface, which defines the frame, is left out; its fields
-stay. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.
+With the frames `firstInterface` and `meanAxis` (`HCBframe`) the rigid motion of the first interface is left out; its
+fields stay. `meanAxis` then removes the rigid body part of all modes. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.
 
 ## 4. MarkerSuperElementInterface
 
@@ -72,7 +72,7 @@ marker plus `Marker::Coordinates`; the amplitudes $\mathbf{a}$ are `vectorValue`
   w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\boldsymbol{\Psi}^{(i)}$ ($k \times n_{modes}$, `fieldModes`) from `interfaceFields` and the
   mode basis.
 - **The amplitudes**: on `ObjectFFRFreducedOrder` $\mathbf{a} = \mathbf{A}\mathbf{q}_m$, the Jacobian $[\mathbf{0} \,|\, \mathbf{A}]$ in the
-  columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (`ObjectSolidFEM`),
+  columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (`ObjectSolidFEM`, `ObjectGenericODE2`),
   the displacements relative to the best-fit rigid motion $\mathbf{R}$ of the interface (`rotationMode` BestFit),
   $a_j = \sum_i w_i\boldsymbol{\Phi}_j^{(i)}\cdot(\mathbf{R}^{\mathrm{T}}(\mathbf{x}_i - \bar{\mathbf{x}}) - (\mathbf{X}_i - \bar{\mathbf{X}}))$,
   the Jacobian $w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\mathbf{R}^{\mathrm{T}}$ in the columns of the mesh node, without the derivatives of
@@ -142,7 +142,9 @@ moments are those of the area, while the node weights follow the mesh.
 ## 8. Tests
 
 `interfaceElementsTorsionTest.py` (the C profile cut into two reduced bodies: RBE2, RBE3, FlexibleIE and PolynomialIE
-against the one body), `interfaceSpringDamperFFRFTest.py` (the joined C profile statically, against `ObjectSolidFEM`
+against the one body), `interfaceGenericODE2Test.py` (two linear `ObjectGenericODE2` blocks joined by the joint and by
+the layer against one block, the amplitudes against the projection relative to the best-fit motion),
+`interfaceSpringDamperFFRFTest.py` (the joined C profile statically, against `ObjectSolidFEM`
 at 0.3 rad, after a moment step; a reduced half joined to a solid half), `interfaceJointFFRFTest.py` (the joint against
 the stiff spring-damper, its multipliers, a rigid body on a reduced end, the stresses of the joined profile),
 `interfaceLayerTest.py` (two rigid bodies joined by a layer of four points against the resultant formulas; a bilinear

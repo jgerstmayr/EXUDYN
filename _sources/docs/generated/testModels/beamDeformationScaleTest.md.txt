@@ -2,7 +2,7 @@
 (testmodels-beamdeformationscaletest)=
 # beamDeformationScaleTest.py
 
-You can view and download this file on Github: [beamDeformationScaleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamDeformationScaleTest.py)
+You can view and download this file on Github: [beamDeformationScaleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamDeformationScaleTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [beamDeformationScaleTest.py](htt
 #           The cross section of a twisted ObjectBeamGeometricallyExact is drawn turned by the scaled twist.
 #           The result is the number of passed checks plus the drawn tip deflection of the ANCF beam with the scale 3.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

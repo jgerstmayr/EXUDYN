@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Releasing Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Releasing Exudyn &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -121,7 +123,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -169,7 +171,7 @@ two modes are in <a class="reference internal" href="WORKFLOW.html"><span class=
 <td><p>the maintainer, <strong>after</strong> GitHub CI is green</p></td>
 </tr>
 <tr class="row-odd"><td><p>GitHub CI <code class="docutils literal notranslate"><span class="pre">wheels.yml</span></code></p></td>
-<td><p>24 jobs: Windows, Linux x86-64, Linux ARM, macOS (universal2), Python 3.10-3.15 each; cibuildwheel builds and runs the test suite with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>; the artifact <code class="docutils literal notranslate"><span class="pre">merged-wheels</span></code> holds all wheels</p></td>
+<td><p>16 build jobs: Windows, Linux x86-64, Linux ARM, Python 3.11-3.15 each, and one macOS job for all five versions and the renderer images on macOS, as macOS runners are scarce; cibuildwheel builds and runs the test suite with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>; the artifact <code class="docutils literal notranslate"><span class="pre">merged-wheels</span></code> holds all wheels</p></td>
 <td><p>a push to <code class="docutils literal notranslate"><span class="pre">master</span></code>, a pull request, or <em>Run workflow</em> - <strong>not</strong> a tag</p></td>
 </tr>
 <tr class="row-even"><td><p>GitHub Pages <code class="docutils literal notranslate"><span class="pre">documentation.yaml</span></code></p></td>
@@ -207,7 +209,8 @@ upload touch a remote; each push to GitHub needs the 2FA.</p>
 <section id="prepare">
 <span id="1-prepare"></span><h3>1. Prepare<a class="headerlink" href="#prepare" title="Link to this heading"></a></h3>
 <ol class="arabic">
-<li><p>All issues of the release resolved, the working tree clean, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span></code> green.</p></li>
+<li><p>All issues of the release resolved, the working tree clean, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--complete</span></code> green, and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">minimal</span></code>
+green: the minimal source list of <code class="docutils literal notranslate"><span class="pre">sources.json</span></code> links (a build in a scratch copy, about 1.5 minutes; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span></code> runs it as well).</p></li>
 <li><p>The release version - a decision of the maintainer (<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md">CLAUDE.md</a>, <em>Ask before</em>):</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-release</span>
 <span class="n">exudev</span> <span class="n">issue</span> <span class="n">bump</span> <span class="p">-</span><span class="n">-minor</span>
@@ -230,16 +233,17 @@ published version, no details and no summary (#2924) - and the pdf of the docume
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">--tag</span></code> does this too, together with the local build of every Windows wheel, both test
-suites per version, the performance tests, the examples and the Linux wheels in Docker. It is the local
+suites per version (the C++ exports of the test models compiled, <code class="docutils literal notranslate"><span class="pre">--compile-exports</span></code>), the performance tests, the examples and the Linux wheels in Docker. It is the local
 check of a release; the published wheels are the ones of GitHub CI, which builds and tests all four
 platforms from the tagged commit.</p>
 </li>
 <li><p>The tag, with the release notes as its message:</p>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">tag</span> <span class="n">-a</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span> <span class="o">-F</span> <span class="n">dist</span><span class="p">/</span><span class="n">RELEASE_NOTES</span><span class="p">.</span><span class="nb">md</span>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">tag</span> <span class="n">-a</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span> <span class="p">-</span><span class="n">-cleanup</span><span class="p">=</span><span class="n">verbatim</span> <span class="o">-F</span> <span class="n">dist</span><span class="p">/</span><span class="n">RELEASE_NOTES</span><span class="p">.</span><span class="nb">md</span>
 <span class="n">git</span> <span class="n">show</span> <span class="n">vX</span><span class="p">.</span><span class="n">Y</span><span class="p">.</span><span class="n">Z</span> <span class="p">-</span><span class="n">-no-patch</span>
 </pre></div>
 </div>
-<p>If <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">--tag</span></code> stops with “the working tree is dirty” because the build rewrote
+<p><code class="docutils literal notranslate"><span class="pre">--cleanup=verbatim</span></code> keeps the heading <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">Exudyn</span> <span class="pre">X.Y.Z</span></code>; the default cleanup removes the lines starting with <code class="docutils literal notranslate"><span class="pre">#</span></code>.
+If <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">--tag</span></code> stops with “the working tree is dirty” because the build rewrote
 <code class="docutils literal notranslate"><span class="pre">python/exudyn/__init__.pyi</span></code> and <code class="docutils literal notranslate"><span class="pre">symbolic.pyi</span></code> (only their line endings; #2915), restore them with
 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">--</span> <span class="pre">python/exudyn/__init__.pyi</span> <span class="pre">python/exudyn/symbolic.pyi</span></code> and tag by hand.</p>
 </li>
@@ -307,7 +311,9 @@ attachment <code class="docutils literal notranslate"><span class="pre">dist/exu
 <li><div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">exudev</span> <span class="n">issue</span> <span class="n">mode</span> <span class="p">-</span><span class="n">-dev</span>
 </pre></div>
 </div>
-<p>Regenerate, the gates, commit on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>. The logs of the release go in with it
+<p>It records X.Y.Z as the published version of the release in <code class="docutils literal notranslate"><span class="pre">releases.json</span></code>, and the changelog lists the
+current release alone from then on, the release before it on the tracker page.
+Regenerate, the gates, commit on <code class="docutils literal notranslate"><span class="pre">v2-dev</span></code>. The logs of the release go in with it
 (<code class="docutils literal notranslate"><span class="pre">python/logs/*/*X.Y.Z*</span></code>); the pre-commit hook refuses a personal path in them, written as <code class="docutils literal notranslate"><span class="pre">%USERPROFILE%</span></code>
 instead.</p>
 </li>
@@ -359,8 +365,8 @@ artifacts before anything is uploaded.</p></li>
 <tr class="row-odd"><td><p>the PyPI description is the inline text of <code class="docutils literal notranslate"><span class="pre">[project.readme]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, part of every wheel</p></td>
 <td><p>check it, and its links, before the wheels are built - a wrong text needs a new version</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> exists only on x86-64 Windows and Linux (no macOS, no Linux ARM)</p></td>
-<td><p>its compiler options are x86-64 ones; setup.py decides where it is built</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> is in the wheels of x86-64 Windows and Linux only (not macOS, not Linux ARM)</p></td>
+<td><p>on Linux ARM its compiler options are x86-64 ones; on macOS setup.py builds it only when asked for by name, as it would double the build time on the scarce macOS runners - a fast macOS wheel for PyPI may be built on a local Mac</p></td>
 </tr>
 <tr class="row-odd"><td><p>the test suite in CI runs with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code>; the reference values are the Windows ones</p></td>
 <td><p>known platform differences are in <code class="docutils literal notranslate"><span class="pre">UnresolvedOnLinux()</span></code> and <code class="docutils literal notranslate"><span class="pre">UnresolvedOnMacOS()</span></code>, the latter also for Linux ARM (<a class="reference internal" href="WORKFLOW.html"><span class="std std-doc">WORKFLOW.md</span></a> §5)</p></td>

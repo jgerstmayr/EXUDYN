@@ -2,7 +2,7 @@
 (testmodels-jointcurvetest)=
 # jointCurveTest.py
 
-You can view and download this file on Github: [jointCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointCurveTest.py)
+You can view and download this file on Github: [jointCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointCurveTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,10 +12,11 @@ You can view and download this file on Github: [jointCurveTest.py](https://githu
 #
 # Details:  ObjectJointCurve on MarkerRigidCurve:
 #           (a) a mass point slides under gravity down a helix of two segments on the ground: the curve parameter
-#               follows s = g sin(alpha) t^2/2 of the constant slope of the helix, the point stays on the helix, and the
-#               segment is switched on the way;
-#           (b) the same slide on a quarter circle of 4 cubic Hermite segments, against ObjectJointSliding on 4 ANCF
-#               cables of the same nodes, whose coordinates are all fixed: the same rigid curve, the same motion;
+#               follows s = g sin(alpha) t^2/2 of the constant slope of the helix, the point stays on the helix, the
+#               segment is switched on the way, and modified Newton in the local frame needs few Jacobians;
+#           (b) the same slide on a quarter circle of 4 cubic Hermite segments, against ObjectJointCurve on the curve
+#               of the elements of 4 ANCF cables of the same nodes, whose coordinates are all fixed: the same rigid
+#               curve, the same motion;
 #           (c) a rigid body with all rotations locked on a circle in a vertical plane: its frame follows the frame
 #               of the curve, the energy is kept;
 #           (d) a mass point on a circle on a rigid disc that turns freely about a vertical axis, without gravity:
@@ -27,7 +28,8 @@ You can view and download this file on Github: [jointCurveTest.py](https://githu
 #           (e) refused: an explicit solver, and a marker m1 that is no curve marker.
 #           The result is the number of passed checks plus the curve parameter of (a) at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -50,6 +52,7 @@ g = 9.81
 def Settings(endTime, steps):
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
+    settings.timeIntegration.newton.relativeTolerance = 1e-12 #the constraints are checked to 1e-10, below the default Newton tolerance
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
@@ -90,13 +93,16 @@ sExact = 0.5*g*sinAlpha*tEnd**2
 point = helix.Evaluate(helix.FindSegment(s), s)['position'][0]
 position = mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Position)
 segment = mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates)[0]
-exu.Print('(a) s =', s, ', exact', sExact, ', distance to the helix', cMath.norm(position - point), ', segment', segment)
-checks += [abs(s - sExact) < 1e-5, cMath.norm(position - point) < 1e-10, segment == 1]
+#modified Newton in the local frame: the point and the joint turn with the frame of the helix at s, 7 Jacobians in 2000
+#steps; in the global frame 1723
+jacobians = mbs.sys['dynamicSolver'].it.newtonJacobiCount
+exu.Print('(a) s =', s, ', exact', sExact, ', distance to the helix', cMath.norm(position - point), ', segment', segment, ', Jacobians', jacobians)
+checks += [abs(s - sExact) < 1e-5, cMath.norm(position - point) < 1e-10, segment == 1, jacobians < 50]
 resultA = s
 SCa, mbsA = SC, mbs
 
 #(b) a quarter circle in the x-y plane of 4 cubic Hermite segments, the same as 4 ANCF cables on these nodes
-def QuarterCircle(useSlidingJoint):
+def QuarterCircle(elementShape):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     R, nElements = 1., 4
@@ -109,7 +115,7 @@ def QuarterCircle(useSlidingJoint):
                                graphicsDataList=[graphics.Sphere(radius=0.04, color=graphics.color.red)])
     mMass = mbs.AddMarker(MarkerBodyPosition(bodyNumber=mass))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
-    if useSlidingJoint:
+    if elementShape:
         nodes = [mbs.AddNode(NodePointSlope1(referenceCoordinates=list(points[i]) + list(tangents[i]))) for i in range(nElements + 1)]
         elements = [mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=L, massPerLength=1,
                                                   bendingStiffness=1, axialStiffness=1)) for i in range(nElements)]
@@ -118,10 +124,8 @@ def QuarterCircle(useSlidingJoint):
             for k in range(6):
                 mbs.AddObject(CoordinateConstraint(markerNumbers=[mFixed, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=node, coordinate=k))],
                                                    visualization=VCoordinateConstraint(show=False)))
-        cableMarkers = [mbs.AddMarker(MarkerBodyBeamShape(bodyNumber=e)) for e in elements]
-        joint = mbs.AddObject(ObjectJointSliding(markerNumbers=[mMass, cableMarkers[0]], slidingMarkerNumbers=cableMarkers,
-                                                 slidingMarkerOffsets=[L*i for i in range(nElements)], nodeNumber=nData,
-                                                 constrainRotations=[0, 0, 0]))
+        mCables = mbs.AddMarker(MarkerBeamCurve(bodyNumbers=elements, elementShape=True))
+        joint = mbs.AddObject(ObjectJointCurve(markerNumbers=[mMass, mCables], nodeNumber=nData))
     else:
         segments = curves.CurveMatrix([curves.HermiteSegment(points[i], points[i+1], tangents[i], tangents[i+1], length=L)
                                        for i in range(nElements)])
@@ -135,7 +139,7 @@ def QuarterCircle(useSlidingJoint):
 
 pCurve, sCurve = QuarterCircle(False)
 pSliding, sSliding = QuarterCircle(True)
-exu.Print('(b) curve joint', pCurve, sCurve, ', sliding joint on fixed cables', pSliding, sSliding)
+exu.Print('(b) curve joint', pCurve, sCurve, ', on the curve of the fixed cables', pSliding, sSliding)
 checks += [cMath.norm(pCurve - pSliding) < 1e-8, abs(sCurve - sSliding) < 1e-8]
 
 #(c) a rigid body with all rotations locked on a vertical circle (a looping), started at the bottom

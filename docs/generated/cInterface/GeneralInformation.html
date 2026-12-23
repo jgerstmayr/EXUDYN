@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General information &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>General information &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Exudyn module functions" href="Exudyn.html" />
+    <link rel="next" title="Item indices and handles" href="ItemIndices.html" />
     <link rel="prev" title="Python-C++ interface" href="cInterfaceIndex.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,16 +60,20 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">General information</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#sec-generalpythoninterface">General information on Python-C++ interface</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="ItemIndices.html">Item indices and handles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cFEM.html">exudyn.cFEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
@@ -116,7 +120,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -215,21 +219,8 @@ Solver terminated successfully after 0.0003141 seconds.
 </pre></div>
 </div>
 <p>If you run a parameter variation (check <code class="docutils literal notranslate"><span class="pre">Examples/parameterVariationExample.py</span></code>), you may reset or delete the created <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> <code class="docutils literal notranslate"><span class="pre">mbs</span></code> and the <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code> <code class="docutils literal notranslate"><span class="pre">SC</span></code> before creating new instances in order to avoid memory growth.</p>
-<section id="sec-itemindex">
-<span id="item-index"></span><h3>Item index<a class="headerlink" href="#sec-itemindex" title="Link to this heading"></a></h3>
-<p>Many functions will work with node numbers (<code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>), object numbers (<code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>),marker numbers (<code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>) and others. These numbers are special Python objects, which have been introduced in order to avoid mixing up, e.g., node and object numbers.</p>
-<p>For example, the command <code class="docutils literal notranslate"><span class="pre">mbs.AddNode(...)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>. For these indices, the following rules apply:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs.Add[Node|Object|...](...)</span></code> returns a specific <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>, …</p></li>
-<li><p>You can create any item index, e.g., using <code class="docutils literal notranslate"><span class="pre">ni</span> <span class="pre">=</span> <span class="pre">NodeIndex(42)</span></code> or <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">=</span> <span class="pre">ObjectIndex(42)</span></code></p></li>
-<li><p>The benefit of these indices comes as they may not be mixed up, e.g., using an object index instead of a node index.</p></li>
-<li><p>You can convert any item index, e.g., NodeIndex <code class="docutils literal notranslate"><span class="pre">ni</span></code> into an integer number using <code class="docutils literal notranslate"><span class="pre">int(ni)</span></code> of <code class="docutils literal notranslate"><span class="pre">ni.GetIndex()</span></code></p></li>
-<li><p>Still, you can use integers as initialization for item numbers, e.g.:  <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(MassPoint(nodeNumber=13,</span> <span class="pre">...))</span></code>  However, it must be a pure integer type.</p></li>
-<li><p>You can make integer calculations with such indices, e.g., <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">=</span> <span class="pre">2*ObjectIndex(42)+1</span></code> restricing to addition, subtraction and multiplication. Currently, the result of such calculations is a <code class="docutils literal notranslate"><span class="pre">int</span></code> type andoperating on mixed indices is not checked (but may raise exceptions in future).</p></li>
-<li><p>You can also print item indices, e.g., <code class="docutils literal notranslate"><span class="pre">print(ni)</span></code> as it converts to string by default.</p></li>
-<li><p>If you are unsure about the type of an index, use <code class="docutils literal notranslate"><span class="pre">ni.GetTypeString()</span></code> to show the index type.</p></li>
-</ul>
-</section>
+<p>The items of a system are given by their typed indices, <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>, …, and the index that
+the system returns is a handle of its item, <code class="docutils literal notranslate"><span class="pre">oMass.mass</span> <span class="pre">=</span> <span class="pre">2</span></code>: see <a class="reference internal" href="ItemIndices.html#sec-itemindex"><span class="std std-ref">Item index</span></a>.</p>
 <section id="sec-generalpythoninterface-copyref">
 <span id="copying-and-referencing-c-objects"></span><h3>Copying and referencing C++ objects<a class="headerlink" href="#sec-generalpythoninterface-copyref" title="Link to this heading"></a></h3>
 <p>As a key concept to working with Exudyn , most data which is retrieved by C++ interface functions is copied.
@@ -353,7 +344,7 @@ The following code snippets and comments should explain this behavior:</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="cInterfaceIndex.html" class="btn btn-neutral float-left" title="Python-C++ interface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="Exudyn.html" class="btn btn-neutral float-right" title="Exudyn module functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ItemIndices.html" class="btn btn-neutral float-right" title="Item indices and handles" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

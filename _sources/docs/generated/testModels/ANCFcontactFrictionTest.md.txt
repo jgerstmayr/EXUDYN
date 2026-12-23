@@ -2,7 +2,7 @@
 (testmodels-ancfcontactfrictiontest)=
 # ANCFcontactFrictionTest.py
 
-You can view and download this file on Github: [ANCFcontactFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFcontactFrictionTest.py)
+You can view and download this file on Github: [ANCFcontactFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/ANCFcontactFrictionTest.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [ANCFcontactFrictionTest.py](http
 # Details:  Test model for cable with contact and friction; test model for ObjectContactFrictionCircleCable2D,
 #           which models frictional contact between 2D ANCF element and circular object, using contact and stick-slip friction;
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-08-15 (created)
 # Date:     2022-07-20 (last modified)
 #
@@ -121,7 +122,7 @@ if useCircleContact:
     vRigidBody = VObjectRigidBody2D(graphicsData = [rGraphics])
     nRigid = mbs.AddNode(Rigid2D(referenceCoordinates=posRoll2))
     oRigid = mbs.AddObject(RigidBody2D(nodeNumber = nRigid, mass = 1, inertia=0.001, visualization=vRigidBody))
-    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRigid, localPosition=[0,0,0]))
+    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRigid))
     # mRigid = mbs.AddMarker(MarkerNodeRigid(nodeNumber = nRigid)) #gives identical result
 
     mbs.AddLoad(Torque(markerNumber=mRigid, loadVector=[0,0,-0.1]))
@@ -181,8 +182,10 @@ SC.visualizationSettings.bodies.showNumbers = False
 SC.visualizationSettings.nodes.defaultSize = 0.01
 SC.visualizationSettings.markers.defaultSize = 0.01
 SC.visualizationSettings.connectors.defaultSize = 0.01
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.005
-SC.visualizationSettings.connectors.showContact = 1
+SC.visualizationSettings.contact.pointsSize = 0.005
+SC.visualizationSettings.contact.show.curves = 1
+SC.visualizationSettings.contact.show.circles = 1
+SC.visualizationSettings.contact.show.points = 1
 
 simulationSettings.solution.file.information = "ANCF cable with rigid contact"
 

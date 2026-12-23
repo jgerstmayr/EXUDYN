@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Building Exudyn from source &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Building Exudyn from source &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -125,7 +127,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -191,7 +193,7 @@ on the <code class="docutils literal notranslate"><span class="pre">objectType</
 </thead>
 <tbody>
 <tr class="row-even"><td><p><strong>Python</strong></p></td>
-<td><p>3.10 – 3.15, <strong>64 bit</strong>. There is no 32-bit build.</p></td>
+<td><p>3.11 – 3.15, <strong>64 bit</strong>. There is no 32-bit build.</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>A C++17 compiler</strong></p></td>
 <td><p>Visual Studio 2022 on Windows, GCC on Linux, clang (Xcode command line tools) on macOS.</p></td>
@@ -287,6 +289,11 @@ if the render window stays black.</p>
 <p>Exudyn compiles on a <strong>RaspberryPi 4b</strong> (Ubuntu Mate, Python 3.8) with the same
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span> <span class="pre">-w</span> <span class="pre">dist</span> <span class="pre">--no-deps</span></code>, uses all cores, and is fast enough to be interesting for a
 realtime application — with a fan.</p>
+<p>Without OpenGL 4.1 the modern renderer is not available and Exudyn draws with the legacy OpenGL 1.x
+renderer, which it takes by itself. To build the legacy renderer alone (no sokol_gfx, a smaller module), set
+<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_RENDERER=0</span></code> for the build (<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_RENDERER=0</span> <span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span> <span class="pre">-w</span> <span class="pre">dist</span> <span class="pre">--no-deps</span></code>),
+or use <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--no-modern-renderer</span></code>, or <code class="docutils literal notranslate"><span class="pre">modernRenderer</span> <span class="pre">=</span> <span class="pre">false</span></code> in <code class="docutils literal notranslate"><span class="pre">[tool.exudyn]</span></code> of <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>;
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.hasModernRenderer</span></code> is then False.</p>
 <p>The <strong>release</strong> wheels for Linux are not built this way: they are built in the manylinux docker
 image, so that they run on distributions older than the build machine. That is
 <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">linux</span></code>; see <a class="reference internal" href="../../tools/exudev/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">tools/exudev/README.md</span></code></span></a>.</p>
@@ -312,8 +319,9 @@ therefore has to hand the renderer time itself:</p>
 </div>
 </li>
 <li><p><strong>multiprocessing</strong> and the progress bars that use it do not work in all cases;</p></li>
-<li><p>the <strong>fast module is not built</strong> on macOS (<code class="docutils literal notranslate"><span class="pre">universal2</span></code> compiles both architectures in one pass,
-and AVX2 does not exist on ARM); <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code> says so and continues.</p></li>
+<li><p>the <strong>fast module is built only when asked for by name</strong> on macOS (<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code>,
+<code class="docutils literal notranslate"><span class="pre">setup.py</span> <span class="pre">--fast</span></code>, <code class="docutils literal notranslate"><span class="pre">EXUDYN_COMPILE_EXUDYN_FAST=1</span></code>), so the wheels of the CI have none; it has no
+vector extensions and only drops the range checks.</p></li>
 </ul>
 </section>
 <section id="when-the-build-works-and-the-import-does-not">

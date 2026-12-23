@@ -2,7 +2,7 @@
 (testmodels-contourcolorinterpolationtest)=
 # contourColorInterpolationTest.py
 
-You can view and download this file on Github: [contourColorInterpolationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contourColorInterpolationTest.py)
+You can view and download this file on Github: [contourColorInterpolationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/contourColorInterpolationTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [contourColorInterpolationTest.py
 #           corners, is red in the middle of a face with the default 4, and blue with 1, as one flat triangle; no pixel
 #           of the face has contourColorMax, which round-off at the end of the range gave before (#3541).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -89,12 +90,12 @@ Check(green[1] > 2*green[0] and green[1] > 2*green[2], 'green in the middle')
 Check(yellow[0] > 2*yellow[2] and yellow[1] > 2*yellow[2], 'yellow at three quarters')
 
 #a cube of TET10 with a quadratic velocity field: the minimum tiling of the 6-node triangles with contour colors
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 SC2 = exu.SystemContainer()
 mbs2 = SC2.AddSystem()
-fem = FEMinterface()
-fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2, position=[0, 0, 0])
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], elementType='Tet10')
 [oBlock, blockNodes] = CreateSolidFEM(mbs2, fem, mbs2.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3)))
 for n in blockNodes: #the mid-side nodes move, the corners do not
     p = mbs2.GetNodeParameter(n, 'referenceCoordinates')

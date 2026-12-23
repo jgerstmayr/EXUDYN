@@ -1,0 +1,527 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The geometrically nonlinear reduced body inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ObjectANCFBeam inside" href="ancfBeam.html" />
+    <link rel="prev" title="The stiffening of reduced bodies inside" href="reducedStiffening.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The geometrically nonlinear reduced body inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/reducedNonlinear.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-geometrically-nonlinear-reduced-body-inside">
+<h1>The geometrically nonlinear reduced body inside<a class="headerlink" href="#the-geometrically-nonlinear-reduced-body-inside" title="Link to this heading"></a></h1>
+<p>How a reduced body (<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>) reaches large deflections: its constant basis enriched by modal
+derivatives and nonlinear static snapshots, its whole elastic force evaluated on a few sampled elements with positive
+weights (energy-conserving sampling and weighting, ECSW) by the item <code class="docutils literal notranslate"><span class="pre">ObjectReducedSolidForces</span></code>, the exact cubic force
+of St. Venant-Kirchhoff material as the reference, and the interface markers in BestFit. What a user does, with the
+measurements, is in the manual, <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-enrichedbasis"><span class="std std-ref">The enriched basis of a geometrically nonlinear body</span></a> and <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-hyperreduction"><span class="std std-ref">The hyper-reduced elastic force</span></a>; the
+equations of the item are on its page, <a class="reference internal" href="../../generated/items/ObjectReducedSolidForces.html#sec-item-objectreducedsolidforces"><span class="std std-ref">ObjectReducedSolidForces</span></a>. The element formulas come from
+<code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code> of <a class="reference internal" href="solidElements.html"><span class="std std-doc">solidElements.md</span></a>, the package around it is <a class="reference internal" href="femPackage.html"><span class="std std-doc">femPackage.md</span></a>, the
+stiffening of a prestress, which the hyper-reduced force replaces, is <a class="reference internal" href="reducedStiffening.html"><span class="std std-doc">reducedStiffening.md</span></a>;
+what is still open is in section 6 of the design note <code class="docutils literal notranslate"><span class="pre">docs/dev/design/FEMredesign.md</span></code>.</p>
+<section id="the-files">
+<span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/reducedNonlinear.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_ReducedNonlinearMixin</span></code> of <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeModalDerivatives</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeNonlinearSnapshots</span></code> with <code class="docutils literal notranslate"><span class="pre">_StaticPath</span></code> (Newton’s method of one load path), <code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code>, <code class="docutils literal notranslate"><span class="pre">TrainECSW</span></code> with <code class="docutils literal notranslate"><span class="pre">_NNLS</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeReducedSVKTensors</span></code>; <code class="docutils literal notranslate"><span class="pre">_ReducedSolidForcesData</span></code>, the parameters of the item from <code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/stiffening.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_MeshEvaluator</span></code> and <code class="docutils literal notranslate"><span class="pre">_TangentDerivative</span></code>, the derivative of the tangent along a displacement, shared with the stiffening</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/nonlinear.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Pymodules/PySolidMeshEvaluator.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code>: <code class="docutils literal notranslate"><span class="pre">InternalForces</span></code>, <code class="docutils literal notranslate"><span class="pre">TangentStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">TangentDirectionalDerivative</span></code>, <code class="docutils literal notranslate"><span class="pre">ProjectedElementForces</span></code> of all or of a subset of the elements, in C++ and parallel; <code class="docutils literal notranslate"><span class="pre">_MaterialsOfElements</span></code>, the materials of the evaluator and of the item</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/CMS.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_InertiaRelief</span></code>, <code class="docutils literal notranslate"><span class="pre">_InterfaceNodesAndWeights</span></code>; <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code>, which takes the parameters of the item and adds it in <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder(hyperReduction=True)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/FEMcore.py</span></code></p></td>
+<td><p>the data member <code class="docutils literal notranslate"><span class="pre">hyperReduction</span></code>, saved with the file; the setter of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code>, which clears it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/linearAlgebra.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_Factorize</span></code> (one factorization of <span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span> for all modal derivatives), <code class="docutils literal notranslate"><span class="pre">_ModeSigns</span></code> (the sign of the appended columns)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/mainSystemExtensions.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(...,</span> <span class="pre">hyperReduction=True)</span></code>: the item, and the interface markers in <code class="docutils literal notranslate"><span class="pre">MarkerRotationMode.BestFit</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">definitions/itemDefsObjects.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectReducedSolidForces.cpp</span></code></p></td>
+<td><p>the item: parameters, description, <code class="docutils literal notranslate"><span class="pre">PreCompute</span></code>, <code class="docutils literal notranslate"><span class="pre">ReducedForces</span></code> (force, Jacobian, strain energy)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesObjects.cpp</span></code></p></td>
+<td><p>the checks of the item at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidKernel.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/System/CMaterialSolid.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Solids::ReferenceData</span></code>, <code class="docutils literal notranslate"><span class="pre">ElementForces</span></code>, <code class="docutils literal notranslate"><span class="pre">StrainEnergy</span></code>, shared with <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>; the Green-Lagrange strain from the displacement gradient</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="what-stays-exact-and-what-becomes-nonlinear">
+<span id="2-what-stays-exact-and-what-becomes-nonlinear"></span><h2>2. What stays exact, and what becomes nonlinear<a class="headerlink" href="#what-stays-exact-and-what-becomes-nonlinear" title="Link to this heading"></a></h2>
+<p>The kinetic energy of the reduced body, <span class="math notranslate nohighlight">\(\mathbf{p} = \mathbf{r} + \mathbf{A}(\mathbf{X} + \boldsymbol{\Psi}\mathbf{q})\)</span>,
+gives the mass matrix and the quadratic velocity vector of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> exactly for any constant basis
+<span class="math notranslate nohighlight">\(\boldsymbol{\Psi}\)</span> (Zwölfer and Gerstmayr 2021). The strain energy <span class="math notranslate nohighlight">\(U(\boldsymbol{\Psi}\mathbf{q})\)</span> of the
+total-Lagrangian mesh does not change under the rigid motion, so the elastic force acts on the modal coordinates only:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{f}_r(\mathbf{q}) = \boldsymbol{\Psi}^\mathrm{T}\,\mathbf{f}_\mathrm{int}(\boldsymbol{\Psi}\mathbf{q}), \qquad
+\mathbf{K}_r(\mathbf{q}) = \boldsymbol{\Psi}^\mathrm{T}\,\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q})\,\boldsymbol{\Psi}.\]</div>
+<p>The basis therefore stays linear and constant, enriched by nonlinear shapes: the mass matrix, the quadratic velocity
+vector, the markers and their Jacobians are unchanged, and the error lies in the span of <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}\)</span> and in the
+approximation of <span class="math notranslate nohighlight">\(\mathbf{f}_r\)</span>. A linear basis cannot represent large rotations inside the body; a link bent by 3.5
+rad between its interfaces is reached (section 6), beyond that several bodies, <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> or beams.</p>
+</section>
+<section id="the-enriched-basis">
+<span id="3-the-enriched-basis"></span><h2>3. The enriched basis<a class="headerlink" href="#the-enriched-basis" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ComputeModalDerivatives</span></code></strong>: <span class="math notranslate nohighlight">\(\mathbf{K}_0\boldsymbol{\theta}_{ij} = -(\partial\mathbf{K}_T/\partial\mathbf{u}\cdot\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i\)</span>
+for the pairs <span class="math notranslate nohighlight">\(i \le j\)</span> of <code class="docutils literal notranslate"><span class="pre">modeIndices</span></code> (by default the columns that vanish at the interface nodes, without rigid
+motions). The derivative of the tangent is <code class="docutils literal notranslate"><span class="pre">_TangentDerivative</span></code>, the central difference of two tangents of
+<code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code>, exact for St. Venant-Kirchhoff; one per <span class="math notranslate nohighlight">\(j\)</span>, and one factorization of <span class="math notranslate nohighlight">\(\mathbf{K}_0\)</span> for all pairs. The
+support follows the basis: the nodes of all its interfaces clamped (the derivatives vanish there, consistent with the
+fixed-interface modes), inertia relief (<code class="docutils literal notranslate"><span class="pre">_InertiaRelief</span></code>, <span class="math notranslate nohighlight">\(\mathbf{R}^\mathrm{T}\mathbf{M}\boldsymbol{\theta} = 0\)</span>)
+for a basis without interfaces. The pairs are weighted by <span class="math notranslate nohighlight">\(a_ia_j\lVert\boldsymbol{\theta}_{ij}\rVert_M\)</span>, the
+amplitudes by default of equal strain energy (<span class="math notranslate nohighlight">\(a_i \sim 1/(\omega_i\sqrt{m_i})\)</span>), and those below <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> times the
+largest are dropped.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ComputeNonlinearSnapshots</span></code></strong>: the nonlinear static states of load paths, <code class="docutils literal notranslate"><span class="pre">_StaticPath</span></code> per path. An interface with
+the nodes <span class="math notranslate nohighlight">\(\mathbf{X}_i\)</span> and the weighted center <span class="math notranslate nohighlight">\(\mathbf{X}_c\)</span> is moved as a rigid surface by
+<span class="math notranslate nohighlight">\(\mathbf{t} + (\mathbf{R}(\boldsymbol{\theta}) - \mathbf{I})(\mathbf{X}_i - \mathbf{X}_c)\)</span>, the second-order rigid
+motion that the linear rotation <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\times\mathbf{r}\)</span> of a constraint mode lacks by a strain of
+<span class="math notranslate nohighlight">\(\theta^2/2\)</span>; the six directions with both signs (12 paths) and, with <code class="docutils literal notranslate"><span class="pre">pairs</span></code>, two directions with the four
+combinations of signs (60 more), the first interface clamped; <code class="docutils literal notranslate"><span class="pre">loadVectors</span></code> as further paths, by inertia relief for a
+free body with the loads balanced and <span class="math notranslate nohighlight">\(\mathbf{R}^\mathrm{T}\mathbf{M}\mathbf{u} = 0\)</span> by multipliers scaled to the
+stiffness. Newton’s method from the state of the previous step, the step halved where it fails, an error when it falls
+below 1e-4 of a load step. The prescribed increment of a moved interface is carried into the free coordinates by the first tangent
+(the linearized predictor): moved alone it distorts the elements at the interface, and Newton took 5 to 16 iterations
+instead of 4 to 5. Snapshots that move the interface at which a basis of <code class="docutils literal notranslate"><span class="pre">frame='firstInterface'</span></code> is clamped by more
+than 1e-3 of their largest displacement put its rigid-body motion into the basis as soft modes (a mode of 7 rad/s and
+twice the deflection in the spin-up beam); the warning <code class="docutils literal notranslate"><span class="pre">FEM.snapshotsMoveClampedInterface</span></code> measures this condition.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code></strong>: the part of the shapes in the span of the basis removed,
+<span class="math notranslate nohighlight">\(\mathbf{r} = \mathbf{u} - \boldsymbol{\Psi}(\boldsymbol{\Psi}^\mathrm{T}\mathbf{M}\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^\mathrm{T}\mathbf{M}\mathbf{u}\)</span>
+(twice, for the round-off), for a basis in the mean-axis frame also the rigid-body part, so that the frame stays;
+shapes inside the span (1e-8) dropped; with <code class="docutils literal notranslate"><span class="pre">normalize</span></code> each remainder scaled to the mass norm 1; the singular value
+decomposition in the mass metric (<code class="docutils literal notranslate"><span class="pre">eigh</span></code> of <span class="math notranslate nohighlight">\(\mathbf{X}^\mathrm{T}\mathbf{M}\mathbf{X}\)</span>), the directions above
+<code class="docutils literal notranslate"><span class="pre">tolerance</span></code> times the largest kept, projected once more, mass-orthonormalized and signed by <code class="docutils literal notranslate"><span class="pre">_ModeSigns</span></code>. The existing
+columns stay as they are, so that the coordinates of the constraint modes and <code class="docutils literal notranslate"><span class="pre">fem.interfaces</span></code> keep their meaning; the
+setter of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code> clears the stiffening data and <code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code>. The added columns near the cut of the
+tolerance are fixed only to the conditioning of the truncated decomposition: a perturbation of the shapes of 1e-13
+moves their span by 2e-9.</p>
+</section>
+<section id="the-hyper-reduced-force">
+<span id="4-the-hyper-reduced-force"></span><h2>4. The hyper-reduced force<a class="headerlink" href="#the-hyper-reduced-force" title="Link to this heading"></a></h2>
+<p><strong>The approximation</strong> (Farhat et al.):
+<span class="math notranslate nohighlight">\(\mathbf{f}_r(\mathbf{q}) \approx \sum_e \xi_e\,\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q})\)</span>,
+<span class="math notranslate nohighlight">\(\xi_e &gt; 0\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}_e\)</span> the rows of the basis of the nodes of element <span class="math notranslate nohighlight">\(e\)</span>. It is the gradient of
+<span class="math notranslate nohighlight">\(\sum_e\xi_eU_e(\boldsymbol{\Psi}_e\mathbf{q})\)</span>: the tangent is symmetric, positive where the element tangents are, and
+a time integration conserves the energy as with the mesh; any elastic law of the kernel.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">TrainECSW</span></code></strong>, the training matrix <span class="math notranslate nohighlight">\(\mathbf{G}\)</span>, one column per element (<code class="docutils literal notranslate"><span class="pre">ProjectedElementForces</span></code>):</p>
+<ul class="simple">
+<li><p>the projected element forces at the snapshots <span class="math notranslate nohighlight">\(\mathbf{q}_s\)</span> (coordinates, or mesh displacements projected in the
+mass metric), each snapshot block scaled by the norm of its target <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}^\mathrm{T}\mathbf{f}(\boldsymbol{\Psi}\mathbf{q}_s)\)</span>,
+which is always the force of the whole mesh (<code class="docutils literal notranslate"><span class="pre">InternalForces</span></code>);</p></li>
+<li><p>with <code class="docutils literal notranslate"><span class="pre">linearStiffness</span></code> the <span class="math notranslate nohighlight">\(m^2\)</span> entries of <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e(\mathbf{0})\boldsymbol{\Psi}_e\)</span>,
+by central differences of the projected forces at <span class="math notranslate nohighlight">\(\pm\varepsilon\boldsymbol{\psi}_j\)</span>
+(<span class="math notranslate nohighlight">\(\varepsilon\max|\boldsymbol{\psi}_j|\)</span> = 1e-4 of the mesh size), each entry scaled by <span class="math notranslate nohighlight">\(\sqrt{K_{ii}K_{jj}}\)</span> and the
+block then to the norm 1, so that the soft modes count as the stiff ones.</p></li>
+</ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">_NNLS</span></code></strong>: Lawson-Hanson, numpy only, stopped when <span class="math notranslate nohighlight">\(\lVert\mathbf{G}\boldsymbol{\xi}-\mathbf{b}\rVert \le
+\tau\lVert\mathbf{b}\rVert\)</span>, started from the weights of the former blocks (<code class="docutils literal notranslate"><span class="pre">scipy.optimize.nnls</span></code> has no early stop).
+Of the columns within 1e-6 of the largest decrease the first is taken: the mirror elements of a symmetric mesh tie to
+1e-11, and a choice by round-off gave another set of the same training residual whose link differed by 4 percent
+between environments (#4161); real gaps are 1e-3 and more.</p>
+<p><strong>Streamed</strong> (P20): the elements in a fixed random order (seed 0), blocks of <code class="docutils literal notranslate"><span class="pre">memoryLimit</span></code>/<span class="math notranslate nohighlight">\((8(N_s + 2m)m)\)</span> elements,
+each block trained together with the elements kept so far, only the positive weights kept; up to three sweeps over
+the blocks while the residual stays above the tolerance (one sweep lost elements dropped early: 2.3e-4 instead of
+1e-4); a warning <code class="docutils literal notranslate"><span class="pre">FEM.trainingTolerance</span></code> if it is not reached. The result, <code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code> = {‘elementNumbers’
+(sorted), ‘weights’, ‘tolerance’, ‘error’, ‘basisColumns’, ‘material’ (dicts, None for the stored materials),
+‘numberOfIntegrationPoints’, ‘enforceFullIntegration’, ‘linearStiffness’, ‘numberOfSnapshots’, ‘numberOfBlocks’}, is
+saved with the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> file and cleared by a new basis; the parameters of the item made from it
+(<code class="docutils literal notranslate"><span class="pre">_ReducedSolidForcesData</span></code>) are saved with the file of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code>.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">ComputeReducedSVKTensors</span></code></strong>: for St. Venant-Kirchhoff
+<span class="math notranslate nohighlight">\(\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q}) = \mathbf{K}_0 + \mathbf{A}_1(\boldsymbol{\Psi}\mathbf{q}) + \mathbf{A}_2(\boldsymbol{\Psi}\mathbf{q},\boldsymbol{\Psi}\mathbf{q})\)</span>;
+<span class="math notranslate nohighlight">\(B_{kij} = \boldsymbol{\psi}_i^\mathrm{T}\mathbf{A}_1(\boldsymbol{\psi}_k)\boldsymbol{\psi}_j\)</span> by <code class="docutils literal notranslate"><span class="pre">_TangentDerivative</span></code>,
+<span class="math notranslate nohighlight">\(C_{klij}\)</span> by <code class="docutils literal notranslate"><span class="pre">TangentDirectionalDerivative</span></code><span class="math notranslate nohighlight">\((a\boldsymbol{\psi}_k, \boldsymbol{\psi}_l)\)</span> minus <span class="math notranslate nohighlight">\(B_l\)</span>, divided by <span class="math notranslate nohighlight">\(2a\)</span>
+(exact for any <span class="math notranslate nohighlight">\(a\)</span>; a large <span class="math notranslate nohighlight">\(a\)</span> reduces the round-off: 2.9e-9 at 0.3 of the size against 3.7e-7 at 1e-2), so
+<span class="math notranslate nohighlight">\(m(m+3)/2\)</span> derivatives; <span class="math notranslate nohighlight">\(f_i = K^{(1)}_{ij}q_j + K^{(2)}_{ijk}q_jq_k + K^{(3)}_{ijkl}q_jq_kq_l\)</span> with <span class="math notranslate nohighlight">\(K^{(2)}\)</span> and
+<span class="math notranslate nohighlight">\(K^{(3)}\)</span> symmetrized in the indices of <span class="math notranslate nohighlight">\(\mathbf{q}\)</span>. Its cost grows with <span class="math notranslate nohighlight">\(m^2\)</span> derivatives and <span class="math notranslate nohighlight">\(m^4\)</span> for the force.</p>
+</section>
+<section id="in-the-system-objectreducedsolidforces">
+<span id="5-in-the-system-objectreducedsolidforces"></span><h2>5. In the system: ObjectReducedSolidForces<a class="headerlink" href="#in-the-system-objectreducedsolidforces" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">_ReducedSolidForcesData</span></code> turns <code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code> into the parameters: the sampled rows of
+<code class="docutils literal notranslate"><span class="pre">GetSolidElements(padded=True)</span></code> renumbered into their own nodes, the tetrahedra positively oriented (NETGEN orders
+them the other way), the reference positions and the rows of the basis of these nodes, the weights, the materials of
+the training (<code class="docutils literal notranslate"><span class="pre">_MaterialsOfElements</span></code>, as the evaluator of the training took them) and the index of the material of
+each element if there are several; a hyper-reduction of another number of columns is refused. <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code>
+computes it when the interface is created and keeps the error message if it fails, which <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder</span></code>
+raises only for <code class="docutils literal notranslate"><span class="pre">hyperReduction=True</span></code>. <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder</span></code> sets <code class="docutils literal notranslate"><span class="pre">stiffnessMatrixReduced</span></code> zero (the item gives
+the whole elastic force), builds the damping from the linear reduced stiffness, and adds the item on the
+<code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code> of the body (<code class="docutils literal notranslate"><span class="pre">oReducedSolidForces</span></code> in the returned dict).</p>
+<p>The item is a body on one node with an empty mass matrix, so that the system assembles it as any body; objects may
+share nodes. <code class="docutils literal notranslate"><span class="pre">PreCompute</span></code> (before the parallel loops, again when a change counter of its materials moves) stores per
+element the gradients and weights of the integration points (<code class="docutils literal notranslate"><span class="pre">Solids::ReferenceData</span></code>) and the rows of the basis,
+contiguous. <code class="docutils literal notranslate"><span class="pre">ReducedForces</span></code> loops serially over the sampled elements: <span class="math notranslate nohighlight">\(\mathbf{u}_e = \boldsymbol{\Psi}_e\mathbf{q}\)</span>,
+<code class="docutils literal notranslate"><span class="pre">Solids::ElementForces</span></code> at rest, the projection; the Jacobian <span class="math notranslate nohighlight">\(\sum_e\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e\)</span>
+dense in the block of the modal coordinates; <code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code> the weighted <code class="docutils literal notranslate"><span class="pre">Solids::StrainEnergy</span></code>. The checks at
+<code class="docutils literal notranslate"><span class="pre">Assemble</span></code>: the node a <code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code> of <span class="math notranslate nohighlight">\(m\)</span> coordinates, the rows of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code>, the padded rows and their types,
+the orientation of the corners, positive weights, the integration rule of every type present, elastic materials only
+(no history, no <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>), <code class="docutils literal notranslate"><span class="pre">elementMaterials</span></code> empty or one per element.</p>
+<p>Measured (one thread, TET10, the default module): per sampled element the force 1.1 µs for <span class="math notranslate nohighlight">\(m = 38\)</span> and 1.4 µs for
+<span class="math notranslate nohighlight">\(m = 71\)</span>, the Jacobian 16 and 32 µs, of which <span class="math notranslate nohighlight">\(\mathbf{K}_e\)</span> is about 5 µs and the rest its projection
+(<span class="math notranslate nohighlight">\(n^2m + nm^2\)</span> products, <span class="math notranslate nohighlight">\(n = 30\)</span>); the inner loops of the projection run on raw pointers, as the range checks of
+the matrices of the default module cost more than the products (#4202). Forming the projection from the
+integration points instead of <span class="math notranslate nohighlight">\(\mathbf{K}_e\)</span> costs about the same <span class="math notranslate nohighlight">\(nm^2\)</span> (the rank of <span class="math notranslate nohighlight">\(\mathbf{K}_e\)</span> is <span class="math notranslate nohighlight">\(n\)</span>), so
+it saves only the 5 µs of <span class="math notranslate nohighlight">\(\mathbf{K}_e\)</span>; a parallel loop over the elements would nest in the loop of the system over
+the objects. The default modified Newton updates the Jacobian rarely: a cantilever (<span class="math notranslate nohighlight">\(m = 71\)</span>, 227 elements, 400
+steps) takes 13 Jacobians in 2173 iterations, 8 percent of the time, the right-hand side the rest; the link of
+<code class="docutils literal notranslate"><span class="pre">ffrfHyperReducedLinkTest.py</span></code> (<span class="math notranslate nohighlight">\(m = 67\)</span>, 37 Jacobians in 737 iterations) 30 percent. The Green-Lagrange strain is formed from the displacement gradient,
+<span class="math notranslate nohighlight">\(\frac12(\mathbf{H} + \mathbf{H}^\mathrm{T} + \mathbf{H}^\mathrm{T}\mathbf{H})\)</span> (#4151): from
+<span class="math notranslate nohighlight">\(\frac12(\mathbf{F}^\mathrm{T}\mathbf{F} - \mathbf{I})\)</span> the stiff coordinates of modal derivatives and snapshots had a
+residual floor above the default <code class="docutils literal notranslate"><span class="pre">newton.absoluteTolerance</span></code> (the spin-up beam 28 s instead of 0.87 s).</p>
+<p><strong>The interface markers.</strong> <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> acts on the constant rows of <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}\)</span> of its nodes;
+the added columns add Jacobian columns. Modal derivatives with clamped interfaces have zero interface rows; snapshot
+columns move the interface nodes by the second-order rigid motion plus stretch. BestFit (the polar decomposition)
+ignores the stretch; Alternative (the rotation vector of the displacements) has an error of second order,
+<span class="math notranslate nohighlight">\(\tfrac12\mathbf{W}^{-1}(\mathbf{J}\boldsymbol{\theta})\times\boldsymbol{\theta}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{J} = \sum_i w_i\mathbf{p}_i\mathbf{p}_i^\mathrm{T}\)</span>.
+<code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject(hyperReduction=True)</span></code> therefore gives its markers BestFit; an RBE2 interface is rigid
+only in the span of the basis, and the markers average it as RBE3 does.</p>
+</section>
+<section id="measurements-behind-the-decisions">
+<span id="6-measurements-behind-the-decisions"></span><h2>6. Measurements behind the decisions<a class="headerlink" href="#measurements-behind-the-decisions" title="Link to this heading"></a></h2>
+<p>On the cantilever <span class="math notranslate nohighlight">\(1\times0.1\times0.1\)</span> of TET10 20 x 2 x 2 (480 elements), SVK, tip load 100 (nonlinear deflection
+0.349), static, the full mesh by Newton on <code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code>; trained on 5 load paths, validated on others; the largest
+error of the tip:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>basis</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(m\)</span></p></th>
+<th class="head"><p>all elements</p></th>
+<th class="head"><p>ECSW 1e-2 / 1e-3 / 1e-4: elements and error</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>6 clamped eigenmodes</p></td>
+<td><p>6</p></td>
+<td><p>0.83</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>+ 10 modal derivatives of modes 1-4</p></td>
+<td><p>16</p></td>
+<td><p>5.5e-3</p></td>
+<td><p>28: 1.4e-2 / 51: 9.7e-3 / 79: 5.4e-3</p></td>
+</tr>
+<tr class="row-even"><td><p>+ 5 snapshots</p></td>
+<td><p>11</p></td>
+<td><p>2.1e-3</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>+ modal derivatives + snapshots</p></td>
+<td><p>21</p></td>
+<td><p>3.1e-4</p></td>
+<td><p>62: 2.2e-3 / 97: 6.6e-4 / 151: 2.6e-4</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>ECSW of the nonlinear remainder on top of the exact <span class="math notranslate nohighlight">\(\mathbf{K}_r\mathbf{q}\)</span> needs fewer elements (22 at 1e-3) but
+fails on validation: errors of 0.2 to 3 and an indefinite reduced tangent; the remainder is a small difference of
+large element forces.</p></li>
+<li><p>The linear rows bring the linear frequencies of the sampled model to the tolerance (1.1e-3 at 1e-4 against 2.1e-2
+without, scaled as one block by <span class="math notranslate nohighlight">\(\lVert\mathbf{K}_r\rVert\)</span> 5.6e-3, by the diagonal 8.5e-4 at 1e-3) for 5 to 20
+percent more elements.</p></li>
+<li><p>DEIM with as many interpolation coordinates as modes, or all of the force POD: 40 to 60 elements, errors 0.1 to 10,
+a tangent asymmetric by 1e-2.</p></li>
+<li><p>The sample depends on the basis and the tolerance, not on the mesh: 93 elements at 1e-3 on 3840 elements, 92 on 480.</p></li>
+<li><p>Cost on TET10 block meshes (32 threads): an internal force 0.074 s and a tangent 0.19 s at <span class="math notranslate nohighlight">\(10^5\)</span> elements;
+<code class="docutils literal notranslate"><span class="pre">ProjectedElementForces</span></code> 1-2 µs per element and snapshot; <span class="math notranslate nohighlight">\(\mathbf{G}\)</span> of all <span class="math notranslate nohighlight">\(10^5\)</span> elements for <span class="math notranslate nohighlight">\(N_s = 100\)</span>,
+<span class="math notranslate nohighlight">\(m = 30\)</span> is 2.4 GB and about a second: memory, not time, limits the training.</p></li>
+<li><p>The SVK tensors against the item, per evaluation: <span class="math notranslate nohighlight">\(m = 7\)</span> 0.007 ms (force) against 0.018 / 0.28 ms (force / Jacobian of
+the item); <span class="math notranslate nohighlight">\(m = 18\)</span> 0.018 against 0.055 / 1.0 ms; <span class="math notranslate nohighlight">\(m = 67\)</span> 4.5 ms and 154 MB, built in 6.8 s, against 0.20 / 7.8 ms.</p></li>
+<li><p>BestFit on the link of <code class="docutils literal notranslate"><span class="pre">ffrfHyperReducedLinkTest.py</span></code> (<span class="math notranslate nohighlight">\(m = 67\)</span>, trained at 1 rad), the error of the end / of the joint
+torque: 0.66 / 6.1 percent at 1 rad, 1.2 / 12 at 2 rad, 4.7 / 23 at 3.5 rad, the same with all elements (the error
+of the basis); Alternative 1.8 / 25 at 0.5 rad, 14 percent / three times at 1 rad, no solution beyond 2 rad. Trained
+at 1.5 rad it is worse (4.8 / 36 at 1.5 rad); without the pairs 9 percent at 1 rad.</p></li>
+</ul>
+</section>
+<section id="decisions">
+<span id="7-decisions"></span><h2>7. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>a constant basis, enriched, no quadratic manifold (P23 of FEMredesign.md)</p></td>
+<td><p>the inertia terms and markers stay exact; a manifold makes every inertia term configuration dependent and needs a new object</p></td>
+</tr>
+<tr class="row-odd"><td><p>modal derivatives for every solid basis, snapshots where an interface turns</p></td>
+<td><p>without them a bent solid lacks the axial and thickness shapes (83 percent); a turning interface needs the second-order rigid motion</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code> appends and never changes the existing columns</p></td>
+<td><p>the constraint-mode coordinates of a Hurty-Craig-Bampton basis keep their meaning</p></td>
+</tr>
+<tr class="row-odd"><td><p>the whole elastic force by ECSW, the linear stiffness rows in the training, <code class="docutils literal notranslate"><span class="pre">stiffnessMatrixReduced</span></code> zero (P19, replaces P8)</p></td>
+<td><p>the remainder on top of the exact <span class="math notranslate nohighlight">\(\mathbf{K}_r\)</span> loses the stability of ECSW (section 6)</p></td>
+</tr>
+<tr class="row-even"><td><p>ECSW, not DEIM</p></td>
+<td><p>symmetric tangent, a potential, energy conserving; DEIM was unstable on validation</p></td>
+</tr>
+<tr class="row-odd"><td><p>the training streamed in blocks, the target of the whole mesh (P20)</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{G}\)</span> grows with <span class="math notranslate nohighlight">\(N_smn_e\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>an own NNLS with early stop and the fixed choice of ties</p></td>
+<td><p>few elements; the same sample on every platform (#4161)</p></td>
+</tr>
+<tr class="row-odd"><td><p>one item <code class="docutils literal notranslate"><span class="pre">ObjectReducedSolidForces</span></code> on the modal node (P11), SVK and the hyperelastic laws, no history (P10)</p></td>
+<td><p>the kernel of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> in one place; the strain energy does not depend on the frame</p></td>
+</tr>
+<tr class="row-even"><td><p>exclusive with geometric and parametric stiffening (P18)</p></td>
+<td><p>the nonlinear force contains the stiffening when the basis has the centrifugal shapes</p></td>
+</tr>
+<tr class="row-odd"><td><p>the SVK tensors a Python function, the reference, no evaluation of the item (P21)</p></td>
+<td><p>faster than the item only to <span class="math notranslate nohighlight">\(m \approx 20\)</span>, twenty times slower and 154 MB at the <span class="math notranslate nohighlight">\(m = 67\)</span> of a link; SVK only</p></td>
+</tr>
+<tr class="row-even"><td><p>BestFit for the interface markers with <code class="docutils literal notranslate"><span class="pre">hyperReduction=True</span></code>, Alternative otherwise (P22)</p></td>
+<td><p>Alternative is usable to about 0.25 rad of a nonlinear interface</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tests">
+<span id="8-tests"></span><h2>8. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test</p></th>
+<th class="head"><p>what it checks</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fem/femEnrichedBasisTest.py</span></code></p></td>
+<td><p>the cantilever with the force of the mesh projected: linear basis, modal derivatives, snapshots against the full mesh; the derivatives symmetric and against differences of static solutions; <code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code> mass-orthonormal with the existing columns unchanged; the warning of snapshots that move the clamped root; a turned interface; a free body by inertia relief</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fem/femHyperReducedForceTest.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TrainECSW</span></code>: the stored dict, <code class="docutils literal notranslate"><span class="pre">ProjectedElementForces</span></code> of a subset, the count of elements with the tolerance, streamed against one block, the static tip against the full mesh apart from the training, the linear frequencies; the SVK tensors against the projected force; save and clearing</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fem/femReducedSolidForcesTest.py</span></code></p></td>
+<td><p>the item against the prototype (force to round-off, the analytic against the numerical Jacobian, symmetry); free vibration against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> and against the prototype through a <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>; the energy of the undamped vibration; Neo-Hooke static against the full mesh; the CPU times</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ffrf/ffrfSpinUpSolidTest.py</span></code></p></td>
+<td><p>the hyper-reduced spin-up beam (6 modes, the stretch, the modal derivatives of two modes, the snapshots of centrifugal and tip loads, 55 of 60 elements) against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ffrf/ffrfHyperReducedLinkTest.py</span></code></p></td>
+<td><p>a link between two joints bent by 1 rad and twisted by 0.5 rad while its frame turns by 90 degrees, against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with the same joints; BestFit against Alternative</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/MiniExamples/ObjectReducedSolidForces.py</span></code></p></td>
+<td><p>one TET4 on one modal coordinate, stiffer than linear</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reducedStiffening.html" class="btn btn-neutral float-left" title="The stiffening of reduced bodies inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ancfBeam.html" class="btn btn-neutral float-right" title="ObjectANCFBeam inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

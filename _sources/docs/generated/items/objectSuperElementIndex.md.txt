@@ -7,9 +7,10 @@ A SuperElement is a special Object which acts on a set of nodes. Essentially, Su
 :maxdepth: 1
 
 objectSuperElementGeneral
-ObjectGenericODE2
-ObjectKinematicTree
 ObjectFFRF
 ObjectFFRFreducedOrder
+ObjectGenericODE2
+ObjectKinematicTree
+ObjectReducedSolidForces
 ObjectSolidFEM
 ```

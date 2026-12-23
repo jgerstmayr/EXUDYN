@@ -2,7 +2,7 @@
 (testmodels-manualexplicitintegrator)=
 # manualExplicitIntegrator.py
 
-You can view and download this file on Github: [manualExplicitIntegrator.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/manualExplicitIntegrator.py)
+You can view and download this file on Github: [manualExplicitIntegrator.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/manualExplicitIntegrator.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [manualExplicitIntegrator.py](htt
 #
 # Details:  ANCF Cable2D cantilever bent with manual explicit integrator
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-01-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -82,7 +83,7 @@ mANCF2 = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber = nc0, coordinate=3))
 
 mANCFLast = mbs.AddMarker(MarkerNodePosition(nodeNumber=nLast)) #force
 mbs.AddLoad(Force(markerNumber = mANCFLast, loadVector = [0, -1000, 0])) #will be changed in load steps
-#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localPosition=[lElem,0,0])) #local position L = beam tip
+#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localHT=exu.HT(translation=[lElem,0,0]))) #local position L = beam tip
 #mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*0.25*mypi]))
 #mANCFnode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nLast)) #local position L = beam tip
 #mbs.AddLoad(Torque(markerNumber = mANCFnode, loadVector = [0, 0, 0.4*E*I*0.25*mypi]))

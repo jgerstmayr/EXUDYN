@@ -2,7 +2,7 @@
 (testmodels-createspherequadcontact2)=
 # createSphereQuadContact2.py
 
-You can view and download this file on Github: [createSphereQuadContact2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createSphereQuadContact2.py)
+You can view and download this file on Github: [createSphereQuadContact2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createSphereQuadContact2.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [createSphereQuadContact2.py](htt
 #
 # Details:  Test for CreateSphereQuadContact, combining sphere-sphere and 2 sphere-triangle contacts
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-06-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -57,7 +58,7 @@ oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,0]
                                                                    alternatingColor=graphics.color.lightgrey2[0:3]+[graphics.material.indexChrome],
                                                                    ), ])
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
 
 #for explicit solver, we need Lie group node:
 nodeType=exu.NodeType.RotationRotationVector if isExplicitSolver else exu.NodeType.RotationEulerParameters
@@ -174,7 +175,9 @@ simulationSettings.show.statistics = True
 simulationSettings.timeIntegration.verboseMode = 1
 SC.visualizationSettings.view0.scene.drawCoordinateSystem = False
 SC.visualizationSettings.general.showSolverInformation = False
-SC.visualizationSettings.connectors.showContact = False
+SC.visualizationSettings.contact.show.curves = False
+SC.visualizationSettings.contact.show.circles = False
+SC.visualizationSettings.contact.show.points = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 1.5*radius
 #SC.visualizationSettings.openGL.advanced.depthSorting = True

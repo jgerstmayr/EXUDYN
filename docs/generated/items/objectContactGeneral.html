@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General info for all contacts &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>General info for all contacts &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,27 +84,29 @@
 <li class="toctree-l2 current"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">General info for all contacts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCable2D.html">ObjectContactCircleCable2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactFrictionCircleCable2D.html">ObjectContactFrictionCircleCable2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCircles.html">ObjectContactCurveCircles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveSurface.html">ObjectContactCurveSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactFrictionCircleCable2D.html">ObjectContactFrictionCircleCable2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSurfaceSurface.html">ObjectContactSurfaceSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
@@ -142,7 +146,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -177,14 +181,17 @@ signed distance of the shapes, negative for a penetration, also where the contac
 <span id="damping-and-the-end-of-a-contact"></span><h2>Damping and the end of a contact<a class="headerlink" href="#sec-contact-damping" title="Link to this heading"></a></h2>
 <p>The linear contact damping <span class="math notranslate nohighlight">\(d_c\)</span> adds a force proportional to the velocity of the penetration. While the shapes
 separate, this force pulls, and shortly before the end of a contact the contact force may become negative: the
-shapes stick to each other for a moment. The contact nevertheless stays active as long as the shapes penetrate - it
+shapes stick to each other for a moment; this pulling force has no friction - the friction is that of the pressing
+normal force only, as a friction of the pulling force would hold the shapes as if they were sticky. The contact
+nevertheless stays active as long as the shapes penetrate - it
 switches by the gap, not by the sign of its force -, so that it behaves as the linear spring-damper between the two
 bodies, with the same dissipation, and does not jump at the change of sign. A contact law without such a pulling
 force is based on the coefficient of restitution: the impact models <code class="docutils literal notranslate"><span class="pre">ContactImpactModel.HuntCrossley</span></code> and
 <code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code> (parameter <code class="docutils literal notranslate"><span class="pre">impactModel</span></code>) have a damping that vanishes with the penetration, see
 <a class="reference internal" href="../cInterface/TypeDefinitions.html#sec-contactimpactmodel"><span class="std std-ref">ContactImpactModel</span></a>. <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCircles</span></code> switches its contact regions by the
-geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
-by a pressing force instead, unless <code class="docutils literal notranslate"><span class="pre">keepContactWhilePenetrating</span></code> is True.</p>
+geometry as well, after each Newton iteration; GeneralContact switches its contacts by a pressing force instead (with
+the explicit solvers, its sphere-triangle and ANCFCable2D-circle contacts by the gap), unless
+<code class="docutils literal notranslate"><span class="pre">keepContactWhilePenetrating</span></code> is True.</p>
 </section>
 <section id="the-data-node-and-the-active-set">
 <h2>The data node and the active set<a class="headerlink" href="#the-data-node-and-the-active-set" title="Link to this heading"></a></h2>
@@ -266,7 +273,7 @@ velocity, so a body under a constant torque below the limit - a sphere on a slop
 rolling resistance, a body twisted about the normal - does not rest but creeps slowly, with an angular velocity up
 to the zone, and a rolling wheel is slowed down by the rolling resistance but does not stop completely by it alone.
 Unlike the sliding friction, whose bristle keeps a body at rest under a load below the Coulomb limit, this is
-intended: the resistance models the dissipation of rolling, not a static holding torque (#3590).</p>
+intended: the resistance models the dissipation of rolling, not a static holding torque.</p>
 </section>
 <section id="create-functions">
 <h2>Create functions<a class="headerlink" href="#create-functions" title="Link to this heading"></a></h2>
@@ -279,7 +286,7 @@ contact; the theory of the contacts between primitive shapes is in <a class="ref
 <span id="drawing"></span><h2>Drawing<a class="headerlink" href="#sec-drawing-objectscontact" title="Link to this heading"></a></h2>
 <p>A contact is drawn as a connector, if <code class="docutils literal notranslate"><span class="pre">connectors.show</span></code> and its own <code class="docutils literal notranslate"><span class="pre">show</span></code> are True: the shapes switched on in
 <code class="docutils literal notranslate"><span class="pre">contact.show</span></code>, in the colors of <code class="docutils literal notranslate"><span class="pre">contact.color</span></code> or its own <code class="docutils literal notranslate"><span class="pre">color</span></code>, and, for the contacts of primitive shapes, with
-<code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code> the force of each contact point; <code class="docutils literal notranslate"><span class="pre">connectors.showNumbers</span></code> writes its number. The forces act
+<code class="docutils literal notranslate"><span class="pre">contact.show.forces</span></code> the force of each contact point; <code class="docutils literal notranslate"><span class="pre">connectors.showNumbers</span></code> writes its number. The forces act
 inside the shapes and are visible only through transparent faces: the colors of <code class="docutils literal notranslate"><span class="pre">contact.color</span></code> have the alpha value
 0.8 by default, and the graphics of the bodies have to be made transparent by the alpha value of their colors.</p>
 <p>The settings: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.defaultColor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.defaultSize</span></code></span></a>.</p>

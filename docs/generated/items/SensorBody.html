@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SensorBody &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>SensorBody &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="SensorSuperElement" href="SensorSuperElement.html" />
-    <link rel="prev" title="SensorObject" href="SensorObject.html" /> 
+    <link rel="next" title="SensorKinematicTree" href="SensorKinematicTree.html" />
+    <link rel="prev" title="General info for all sensors" href="sensorGeneral.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -84,13 +86,13 @@
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="sensorIndex.html">Sensor</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="sensorGeneral.html">General info for all sensors</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorBody</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorNode.html">SensorNode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorObject.html">SensorObject</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorBody</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorSuperElement.html">SensorSuperElement</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorUserFunction.html">SensorUserFunction</a></li>
 </ul>
 </li>
@@ -128,7 +130,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -207,6 +209,18 @@
 <td><p>False</p></td>
 <td><p>true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available</p></td>
 </tr>
+<tr class="row-odd"><td><p><strong>componentNames</strong></p></td>
+<td><p>StringList</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>names of the sensor values, one per value, as the legends of the scopes and <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code> show them, e.g. <code class="docutils literal notranslate"><span class="pre">['mu','h0','eps']</span></code>; empty: the names follow from the output variable, as X, Y, Z or [0], [1], …; a number of names different from the number of values is an error at the start of a simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>forceSources</strong></p></td>
+<td><p>UInt</p></td>
+<td><p></p></td>
+<td><p>15</p></td>
+<td><p>the items whose forces the outputs Force, ForceLocal, Torque, TorqueLocal and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them</p></td>
+</tr>
 <tr class="row-odd"><td><p><strong>visualization</strong></p></td>
 <td><p>VSensorBody</p></td>
 <td><p></p></td>
@@ -257,6 +271,32 @@ is <code class="docutils literal notranslate"><span class="pre">referencePositio
 lists them under <strong>Output variables</strong> - e.g. <code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">Displacement</span></code>,
 <code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code>; for a flexible body also strains or forces along its axis.</p>
 </section>
+<section id="the-force-on-a-mass-point-a-rigid-body-an-ffrf-body-or-a-superelement">
+<h3>The force on a mass point, a rigid body, an FFRF body or a superelement<a class="headerlink" href="#the-force-on-a-mass-point-a-rigid-body-an-ffrf-body-or-a-superelement" title="Link to this heading"></a></h3>
+<p>For <code class="docutils literal notranslate"><span class="pre">ObjectMassPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectMassPoint2D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectMass1D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D</span></code>, <code class="docutils literal notranslate"><span class="pre">Force</span></code> is
+the force that acts on the body, computed when the sensor is evaluated, at the current state, from the items acting
+on its coordinates: the connectors - spring-dampers, joints with penalty, contact objects - by their forces on the
+body (the negative of their contributions to the left-hand side of the equations of motion), the constraints by
+their reaction forces with the current Lagrange multipliers, the loads on markers of the body or its node, with the
+load factor of the static solver, and the contacts of a <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code>. <code class="docutils literal notranslate"><span class="pre">forceSources</span></code> selects them; without the
+loads, for example, the force of a spring holding a mass under gravity is <span class="math notranslate nohighlight">\(-m g\)</span>, with all sources it is 0 at rest.
+The force is global; of a 2D body with a zero third component, of a 1D mass along its axis. It costs nothing during
+the solution; a <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is evaluated once more for the sensor.</p>
+<p>Of a rigid body, <code class="docutils literal notranslate"><span class="pre">Force</span></code> is the sum of the forces, <code class="docutils literal notranslate"><span class="pre">Torque</span></code> their moment about the reference point of the body,
+both global; <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> and <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code> are the same in the body frame. The torque follows from the generalized
+forces <span class="math notranslate nohighlight">\(\mathbf{Q}_\theta\)</span> on the rotation parameters with the matrix <span class="math notranslate nohighlight">\(\mathbf{G}\)</span> of the node,
+<span class="math notranslate nohighlight">\(\boldsymbol{\omega} = \mathbf{G} \dot{\boldsymbol{\theta}}\)</span>: <span class="math notranslate nohighlight">\(\boldsymbol{\tau} = (\mathbf{G}\mathbf{G}\tp)^{-1}
+\mathbf{G} \mathbf{Q}_\theta\)</span>, which is <span class="math notranslate nohighlight">\(\mathbf{G}^{-\mathrm{T}} \mathbf{Q}_\theta\)</span> for three rotation parameters
+and leaves out the normalization of Euler parameters; Tait-Bryan or Euler angles at their singular orientation
+raise an error. <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> is not used. A node shared with another body or object with equations of its own is
+refused, as the force between them cannot be separated.</p>
+<p>Of an <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> or <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">Force</span></code>, <code class="docutils literal notranslate"><span class="pre">Torque</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> and <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code> are those of its
+reference frame, as of a rigid body: the sum of the forces on the body and their moment about the reference point,
+the local values in the reference frame; the elastic, damping and inertia forces of the body are not part of them.
+<code class="docutils literal notranslate"><span class="pre">ForceCoordinates</span></code>, for all these bodies and for every superelement (<code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, …), is the vector of
+the generalized forces on the coordinates of the body, in their order - for an FFRF body the coordinates of the
+reference frame and then the flexible ones.</p>
+</section>
 </section>
 <section id="miniexample-sensorbody">
 <span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-sensorbody" title="Link to this heading"></a></h2>
@@ -274,7 +314,7 @@ lists them under <strong>Output variables</strong> - e.g. <code class="docutils 
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sPoint</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="c1">#0.7</span>
 </pre></div>
 </div>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialSpringDamperCreate.py"><code class="docutils literal notranslate"><span class="pre">tutorialSpringDamperCreate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialRigidBody.py"><code class="docutils literal notranslate"><span class="pre">tutorialRigidBody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialRigidBodyCreate.py"><code class="docutils literal notranslate"><span class="pre">tutorialRigidBodyCreate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py"><code class="docutils literal notranslate"><span class="pre">fourBarMechanism3D.py</span></code></a> (Ex)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialSpringDamperCreate.py"><code class="docutils literal notranslate"><span class="pre">tutorialSpringDamperCreate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialRigidBody.py"><code class="docutils literal notranslate"><span class="pre">tutorialRigidBody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/notebooks/tutorialRigidBodyCreate.py"><code class="docutils literal notranslate"><span class="pre">tutorialRigidBodyCreate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py"><code class="docutils literal notranslate"><span class="pre">fourBarMechanism3D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/sensorBodyForceMassPointTest.py"><code class="docutils literal notranslate"><span class="pre">sensorBodyForceMassPointTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/sensorBodyForceRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">sensorBodyForceRigidBodyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/sensorBodyForceFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">sensorBodyForceFFRFTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -282,8 +322,8 @@ lists them under <strong>Output variables</strong> - e.g. <code class="docutils 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="SensorObject.html" class="btn btn-neutral float-left" title="SensorObject" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="SensorSuperElement.html" class="btn btn-neutral float-right" title="SensorSuperElement" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="sensorGeneral.html" class="btn btn-neutral float-left" title="General info for all sensors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SensorKinematicTree.html" class="btn btn-neutral float-right" title="SensorKinematicTree" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

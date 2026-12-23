@@ -13,7 +13,8 @@ You can view and download this file on Github: [netgenSTLtest.py](https://github
 # Details:  Example to import .stl mesh, mesh with Netgen, create FEM model, 
 #           reduced order CMS and simulate under gravity
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-04-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -37,7 +38,7 @@ import time
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 
 nModes = 16
 
@@ -94,7 +95,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     boundaryList = [nodesOnCyl] 
             
     print("compute HCB modes... (may take some seconds)")
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
@@ -109,12 +110,12 @@ if True: #now import mesh as mechanical model to EXUDYN
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
     if True:
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                       outputVariableType=varType)
+        fem.ComputePostProcessingModes(material=mat,
+                                       outputVariableType=varType, backend='ngsolve')
         SC.visualizationSettings.contour.reduceRange=False
         SC.visualizationSettings.contour.outputVariable = varType
         SC.visualizationSettings.contour.outputVariableComponent = -1 #norm
@@ -153,7 +154,7 @@ if True: #now import mesh as mechanical model to EXUDYN
         print('marker0 ref pos=', pm0)
 
         mGroundCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                    localPosition=pm0,
+                                                    localHT=exu.HT(translation=pm0),
                                                     visualization=VMarkerBodyRigid(show=True)))
         mbs.AddObject(GenericJoint(markerNumbers=[mGroundCyl, mCyl], 
                                     constrainedAxes = [1]*6,
@@ -197,7 +198,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

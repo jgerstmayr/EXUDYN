@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General info for all finite elements &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>General info for all finite elements &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectANCFCable" href="ObjectANCFCable.html" />
+    <link rel="next" title="ObjectALEANCFCable2D" href="ObjectALEANCFCable2D.html" />
     <link rel="prev" title="Object (FiniteElement)" href="objectFiniteElementIndex.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -77,13 +79,14 @@
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">General info for all finite elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable2D.html">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectALEANCFCable2D.html">ObjectALEANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFBeam.html">ObjectANCFBeam</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable2D.html">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidElement.html">ObjectSolidElement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectSolidTetrahedron.html">ObjectSolidTetrahedron</a></li>
 </ul>
 </li>
@@ -128,7 +131,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -182,8 +185,8 @@ only its own.</p>
 <td><p>axial, bending; no torsion</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code></p></td>
-<td><p>2 <code class="docutils literal notranslate"><span class="pre">NodePointSlope23</span></code></p></td>
-<td><p>ANCF, shear deformable (under development)</p></td>
+<td><p>2 or 3 <code class="docutils literal notranslate"><span class="pre">NodePointSlope23</span></code></p></td>
+<td><p>ANCF, shear deformable, 3D</p></td>
 <td><p>axial, shear, torsion, bending, cross section</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact2D</span></code></p></td>
@@ -193,12 +196,12 @@ only its own.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code></p></td>
 <td><p>2 rigid body nodes</p></td>
-<td><p>geometrically exact, 3D (under development)</p></td>
+<td><p>geometrically exact, 3D</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code></p></td>
 <td><p>4 <code class="docutils literal notranslate"><span class="pre">NodePointSlope12</span></code></p></td>
-<td><p>ANCF, Kirchhoff plate (under construction)</p></td>
+<td><p>ANCF, Kirchhoff plate</p></td>
 <td><p>in-plane, bending</p></td>
 </tr>
 </tbody>
@@ -240,7 +243,7 @@ the values along it. <code class="docutils literal notranslate"><span class="pre
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="objectFiniteElementIndex.html" class="btn btn-neutral float-left" title="Object (FiniteElement)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectANCFCable.html" class="btn btn-neutral float-right" title="ObjectANCFCable" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectALEANCFCable2D.html" class="btn btn-neutral float-right" title="ObjectALEANCFCable2D" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

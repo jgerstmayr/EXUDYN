@@ -2,7 +2,7 @@
 (testmodels-usernodetest)=
 # userNodeTest.py
 
-You can view and download this file on Github: [userNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userNodeTest.py)
+You can view and download this file on Github: [userNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userNodeTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [userNodeTest.py](https://github.
 #           Assemble (#3107) -; the node drawn in the graphics data. Run directly, the SolutionViewer shows case (2)
 #           with NodeUser, the node drawn with its frame.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -53,7 +54,7 @@ def Solve(mbs, endTime=0.5, steps=200, show=''):
     if not testIsActive and show != '':
         visualizationSettings = mbs.GetSystemContainer().visualizationSettings
         visualizationSettings.general.renderWindowString = show
-        visualizationSettings.nodes.drawNodesAsPoint = False
+        visualizationSettings.nodes.drawSimplified = False
         visualizationSettings.nodes.showBasis = True
         visualizationSettings.nodes.defaultSize = 0.05
         visualizationSettings.nodes.basisSize = 0.3
@@ -94,7 +95,7 @@ for kind in ['jacobian']:
 u = float(np.sum(np.abs(reference)))
 
 #the node is drawn, in the main thread
-SC1.visualizationSettings.nodes.drawNodesAsPoint = False
+SC1.visualizationSettings.nodes.drawSimplified = False
 data = SC1.renderer.GetGraphicsData()
 Check(any(item[1] == int(exu.ItemType.Node) for item in data['spheres']['items'].tolist() + data['triangles']['items'].tolist()),
       'the node is not drawn')
@@ -142,7 +143,7 @@ def RigidModel(kind, show=''):
     mbs.AddObject(ObjectGenericODE2(nodeNumbers=[node], massMatrixUserFunction=MassMatrix, forceUserFunction=Force,
                                     massMatrix=np.eye(6)))
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0.5, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localHT=exu.HT(translation=[0.5, 0, 0])))
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, mNode], stiffness=np.diag([100, 100, 100, 10, 20, 30]),
                                         damping=np.diag([1, 1, 1, 0.1, 0.1, 0.1])))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mNode, loadVector=[0.5, -0.2, 0.1]))

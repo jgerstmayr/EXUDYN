@@ -2,7 +2,7 @@
 (testmodels-contactcirclecable2dtest)=
 # contactCircleCable2DTest.py
 
-You can view and download this file on Github: [contactCircleCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCircleCable2DTest.py)
+You can view and download this file on Github: [contactCircleCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCircleCable2DTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [contactCircleCable2DTest.py](htt
 #           thickness of the cable). At rest the two agree (to 1e-6; contact switching lets round-off grow on the way), and
 #           with the offset the cable rests higher by about the offset than without it. Run directly, the SolutionViewer shows the frictionless one.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -42,7 +43,7 @@ def Run(friction, offset):
     cable = ObjectANCFCable2D(massPerLength=1, bendingStiffness=10, axialStiffness=1e4, bendingDamping=1, axialDamping=10)
     beamInfo = GenerateBeamElementsAlongLine(mbs, positionStart=[0, 0, 0], positionEnd=[1, 0, 0], numberOfElements=4, beamTemplate=cable,
                                              gravity=[0, -9.81, 0], groundConstraintsStart=[1, 1, 0, 1])
-    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.8, -0.12, 0]))
+    mCircle = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.8, -0.12, 0])))
     for e in beamInfo['elements']:
         mShape = mbs.AddMarker(MarkerBodyCable2DShape(bodyNumber=e, numberOfSegments=nSegments))
         if friction:

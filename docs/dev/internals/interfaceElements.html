@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The interface elements inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The interface elements inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -174,8 +184,8 @@
 <p>How the interface elements FlexibleIE and PolynomialIE extend the RBE3 and RBE2 interfaces of the Hurty-Craig-Bampton
 modes by polynomial fields, how <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> gives the pose and the field amplitudes of an interface,
 and how <code class="docutils literal notranslate"><span class="pre">ObjectJointInterface</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectConnectorInterfaceSpringDamper</span></code> join two interfaces. What a user does, with
-the measurements on the C profile, is in the manual, <a class="reference internal" href="../../manual/theoryModal.html#sec-theory-cms-interfacetie"><span class="std std-ref">Joining reduced bodies at an interface</span></a> and the section before it in
-<a class="reference internal" href="../../manual/theoryModal.html"><span class="std std-doc">Model order reduction</span></a>; the rotation of the pose is that of <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>
+the measurements on the C profile, is in the manual, <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-interfacetie"><span class="std std-ref">Joining reduced bodies at an interface</span></a> and the section before it in
+<a class="reference internal" href="../../manual/FEMmodes.html"><span class="std std-doc">Modes and model order reduction</span></a>; the rotation of the pose is that of <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>
 (<a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a>, sections 4 and 5).</p>
 <section id="the-files">
 <span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
@@ -187,7 +197,7 @@ the measurements on the C profile, is in the manual, <a class="reference interna
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/CMS.py</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">FEMinterface.GetInterface</span></code>, the modes of <code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.FlexibleIE</span></code> and <code class="docutils literal notranslate"><span class="pre">.PolynomialIE</span></code> in <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code>, <code class="docutils literal notranslate"><span class="pre">InterfaceQuadrature</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.GetInterface</span></code>, the modes of <code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.FlexibleIE</span></code> and <code class="docutils literal notranslate"><span class="pre">.PolynomialIE</span></code> in <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code>, <code class="docutils literal notranslate"><span class="pre">InterfaceQuadrature</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerSuperElementInterface.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code>: the pose, the amplitudes, the fields at any <span class="math notranslate nohighlight">\((u, v)\)</span></p></td>
@@ -203,7 +213,7 @@ the measurements on the C profile, is in the manual, <a class="reference interna
 </section>
 <section id="the-interface-getinterface">
 <span id="2-the-interface-getinterface"></span><h2>2. The interface: GetInterface<a class="headerlink" href="#the-interface-getinterface" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">FEMinterface.GetInterface(nodeList,</span> <span class="pre">weights,</span> <span class="pre">fields)</span></code> (at least 3 nodes; the weights of
+<p><code class="docutils literal notranslate"><span class="pre">FEMmodel.GetInterface(nodeList,</span> <span class="pre">weights,</span> <span class="pre">fields)</span></code> (at least 3 nodes; the weights of
 <code class="docutils literal notranslate"><span class="pre">GetNodeWeightsFromSurfaceAreas</span></code> by default, normalized to the sum 1):</p>
 <ul class="simple">
 <li><p><strong>The frame</strong>: the center <span class="math notranslate nohighlight">\(\mathbf{c} = \sum_i w_i\mathbf{x}_i\)</span>; the eigenvectors of the weighted second moments
@@ -229,7 +239,7 @@ the field amplitudes <span class="math notranslate nohighlight">\(w_i\boldsymbol
 <span id="3-the-modes"></span><h2>3. The modes<a class="headerlink" href="#the-modes" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes(...,</span> <span class="pre">computationMode,</span> <span class="pre">interfaceFields)</span></code> calls <code class="docutils literal notranslate"><span class="pre">GetInterface</span></code> per interface for
 FlexibleIE and PolynomialIE (and refuses <code class="docutils literal notranslate"><span class="pre">interfaceFields</span></code> with the other modes) and keeps the results in
-<code class="docutils literal notranslate"><span class="pre">FEMinterface.interfaces</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">FEMmodel.interfaces</span></code>.</p>
 <ul class="simple">
 <li><p><strong>PolynomialIE</strong>, on the code of RBE2: the mapping <span class="math notranslate nohighlight">\(\mathbf{T}\)</span> of the rigid motion of an interface to its nodes gets the
 fields as further columns; the static modes are <span class="math notranslate nohighlight">\([\mathbf{T};\, -\mathbf{K}_{ii}^{-1}\mathbf{K}_{ib}\mathbf{T}]\)</span>, one per rigid motion
@@ -241,8 +251,8 @@ factorized once, for unit values of the constraints of one interface (the rotati
 the others zero. The interface is otherwise free; the eigenmodes are computed in the null space of the
 constraints of all interfaces (by the SVD of <span class="math notranslate nohighlight">\(\mathbf{C}\)</span>), so they leave all amplitudes zero.</p></li>
 </ul>
-<p>With <code class="docutils literal notranslate"><span class="pre">excludeRigidBodyMotion</span></code> the rigid motion of the first interface, which defines the frame, is left out; its fields
-stay. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.</p>
+<p>With the frames <code class="docutils literal notranslate"><span class="pre">firstInterface</span></code> and <code class="docutils literal notranslate"><span class="pre">meanAxis</span></code> (<code class="docutils literal notranslate"><span class="pre">HCBframe</span></code>) the rigid motion of the first interface is left out; its
+fields stay. <code class="docutils literal notranslate"><span class="pre">meanAxis</span></code> then removes the rigid body part of all modes. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.</p>
 </section>
 <section id="markersuperelementinterface">
 <span id="4-markersuperelementinterface"></span><h2>4. MarkerSuperElementInterface<a class="headerlink" href="#markersuperelementinterface" title="Link to this heading"></a></h2>
@@ -258,7 +268,7 @@ from their weighted center along <code class="docutils literal notranslate"><spa
 w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\boldsymbol{\Psi}^{(i)}\)</span> (<span class="math notranslate nohighlight">\(k \times n_{modes}\)</span>, <code class="docutils literal notranslate"><span class="pre">fieldModes</span></code>) from <code class="docutils literal notranslate"><span class="pre">interfaceFields</span></code> and the
 mode basis.</p></li>
 <li><p><strong>The amplitudes</strong>: on <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> <span class="math notranslate nohighlight">\(\mathbf{a} = \mathbf{A}\mathbf{q}_m\)</span>, the Jacobian <span class="math notranslate nohighlight">\([\mathbf{0} \,|\, \mathbf{A}]\)</span> in the
-columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>),
+columns of the rigid node and the modal coordinates. On a superelement whose mesh nodes are nodes (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>),
 the displacements relative to the best-fit rigid motion <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> of the interface (<code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> BestFit),
 <span class="math notranslate nohighlight">\(a_j = \sum_i w_i\boldsymbol{\Phi}_j^{(i)}\cdot(\mathbf{R}^{\mathrm{T}}(\mathbf{x}_i - \bar{\mathbf{x}}) - (\mathbf{X}_i - \bar{\mathbf{X}}))\)</span>,
 the Jacobian <span class="math notranslate nohighlight">\(w_i\boldsymbol{\Phi}^{(i)\mathrm{T}}\mathbf{R}^{\mathrm{T}}\)</span> in the columns of the mesh node, without the derivatives of
@@ -347,7 +357,9 @@ moments are those of the area, while the node weights follow the mesh.</p>
 <section id="tests">
 <span id="8-tests"></span><h2>8. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">interfaceElementsTorsionTest.py</span></code> (the C profile cut into two reduced bodies: RBE2, RBE3, FlexibleIE and PolynomialIE
-against the one body), <code class="docutils literal notranslate"><span class="pre">interfaceSpringDamperFFRFTest.py</span></code> (the joined C profile statically, against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>
+against the one body), <code class="docutils literal notranslate"><span class="pre">interfaceGenericODE2Test.py</span></code> (two linear <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code> blocks joined by the joint and by
+the layer against one block, the amplitudes against the projection relative to the best-fit motion),
+<code class="docutils literal notranslate"><span class="pre">interfaceSpringDamperFFRFTest.py</span></code> (the joined C profile statically, against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>
 at 0.3 rad, after a moment step; a reduced half joined to a solid half), <code class="docutils literal notranslate"><span class="pre">interfaceJointFFRFTest.py</span></code> (the joint against
 the stiff spring-damper, its multipliers, a rigid body on a reduced end, the stresses of the joined profile),
 <code class="docutils literal notranslate"><span class="pre">interfaceLayerTest.py</span></code> (two rigid bodies joined by a layer of four points against the resultant formulas; a bilinear

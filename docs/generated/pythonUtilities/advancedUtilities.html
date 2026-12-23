@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: advancedUtilities &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: advancedUtilities &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Module: artificialIntelligence" href="artificialIntelligence.html" />
+    <link rel="next" title="Module: analysis.nonlinear" href="analysis.nonlinear.html" />
     <link rel="prev" title="Exudyn Python Modules" href="utilitiesIndex.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -114,6 +116,11 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-module-advancedutilities-class-tcpipdata">CLASS TCPIPdata (in module advancedUtilities)</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -121,6 +128,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -189,7 +216,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -214,12 +241,13 @@
 <p>Advanced utility functions only depending on numpy or specified exudyn modules;
 Here, we gather special functions, which are depending on other modules and do not fit into exudyn.utilities as they cannot be imported e.g. in rigidBodyUtilities</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2023-01-06 (created)</p></li>
 </ul>
 <section id="sec-advancedutilities-plotlinecode">
 <span id="function-plotlinecode"></span><h2>Function: PlotLineCode<a class="headerlink" href="#sec-advancedutilities-plotlinecode" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L40"><code class="docutils literal notranslate"><span class="pre">PlotLineCode(index)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L41"><code class="docutils literal notranslate"><span class="pre">PlotLineCode(index)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: helper functions for matplotlib, returns a list of 28 line codes to be used in plot, e.g. ‘r-’ for red solid line</p></li>
 <li><p><strong>input</strong>: index in range(0:28)</p></li>
@@ -228,7 +256,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-findobjectindex">
 <span id="function-findobjectindex"></span><h2>Function: FindObjectIndex<a class="headerlink" href="#sec-advancedutilities-findobjectindex" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L67"><code class="docutils literal notranslate"><span class="pre">FindObjectIndex(i,</span> <span class="pre">globalVariables)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L68"><code class="docutils literal notranslate"><span class="pre">FindObjectIndex(i,</span> <span class="pre">globalVariables)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: simple function to find object index i within the local or global scope of variables</p></li>
 <li><p><strong>input</strong>: i, the integer object number and  globalVariables=globals()</p></li>
@@ -241,7 +269,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-findnodeindex">
 <span id="function-findnodeindex"></span><h2>Function: FindNodeIndex<a class="headerlink" href="#sec-advancedutilities-findnodeindex" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L87"><code class="docutils literal notranslate"><span class="pre">FindNodeIndex(i,</span> <span class="pre">globalVariables)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L88"><code class="docutils literal notranslate"><span class="pre">FindNodeIndex(i,</span> <span class="pre">globalVariables)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: simple function to find node index i within the local or global scope of variables</p></li>
 <li><p><strong>input</strong>: i, the integer node number and  globalVariables=globals()</p></li>
@@ -254,7 +282,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-islistorarray">
 <span id="function-islistorarray"></span><h2>Function: IsListOrArray<a class="headerlink" href="#sec-advancedutilities-islistorarray" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L107"><code class="docutils literal notranslate"><span class="pre">IsListOrArray(data,</span> <span class="pre">checkIfNoneEmpty</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L108"><code class="docutils literal notranslate"><span class="pre">IsListOrArray(data,</span> <span class="pre">checkIfNoneEmpty</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: checks, if data is of type list or np.array; used in functions to check input data</p></li>
 <li><p><strong>input</strong>:</p>
@@ -268,129 +296,129 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-raisetypeerror">
 <span id="function-raisetypeerror"></span><h2>Function: RaiseTypeError<a class="headerlink" href="#sec-advancedutilities-raisetypeerror" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L149"><code class="docutils literal notranslate"><span class="pre">RaiseTypeError(where</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">argumentName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">received</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">expectedType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">dim</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">cols</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L150"><code class="docutils literal notranslate"><span class="pre">RaiseTypeError(where</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">argumentName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">received</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">expectedType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">dim</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">cols</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: internal function which is used to raise common errors in case of wrong types; dim is used for vectors and square matrices, cols is used for non-square matrices</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-isnone">
 <span id="function-isnone"></span><h2>Function: IsNone<a class="headerlink" href="#sec-advancedutilities-isnone" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L183"><code class="docutils literal notranslate"><span class="pre">IsNone(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L184"><code class="docutils literal notranslate"><span class="pre">IsNone(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is None; works also for numpy arrays or structures</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isnotnone">
 <span id="function-isnotnone"></span><h2>Function: IsNotNone<a class="headerlink" href="#sec-advancedutilities-isnotnone" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L188"><code class="docutils literal notranslate"><span class="pre">IsNotNone(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L189"><code class="docutils literal notranslate"><span class="pre">IsNotNone(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is not None; works also for numpy arrays or structures</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-isvalidbool">
 <span id="function-isvalidbool"></span><h2>Function: IsValidBool<a class="headerlink" href="#sec-advancedutilities-isvalidbool" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L193"><code class="docutils literal notranslate"><span class="pre">IsValidBool(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L194"><code class="docutils literal notranslate"><span class="pre">IsValidBool(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidrealint">
 <span id="function-isvalidrealint"></span><h2>Function: IsValidRealInt<a class="headerlink" href="#sec-advancedutilities-isvalidrealint" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L203"><code class="docutils literal notranslate"><span class="pre">IsValidRealInt(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L204"><code class="docutils literal notranslate"><span class="pre">IsValidRealInt(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidint">
 <span id="function-isvalidint"></span><h2>Function: IsValidInt<a class="headerlink" href="#sec-advancedutilities-isvalidint" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L214"><code class="docutils literal notranslate"><span class="pre">IsValidInt(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L215"><code class="docutils literal notranslate"><span class="pre">IsValidInt(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is int, np.integer or similar types that can be automatically casted to pybind11</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py"><code class="docutils literal notranslate"><span class="pre">createSphereTriangleContact.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-isvalidprealint">
 <span id="function-isvalidprealint"></span><h2>Function: IsValidPRealInt<a class="headerlink" href="#sec-advancedutilities-isvalidprealint" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L223"><code class="docutils literal notranslate"><span class="pre">IsValidPRealInt(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L224"><code class="docutils literal notranslate"><span class="pre">IsValidPRealInt(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is valid Real/Int and positive</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidurealint">
 <span id="function-isvalidurealint"></span><h2>Function: IsValidURealInt<a class="headerlink" href="#sec-advancedutilities-isvalidurealint" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L230"><code class="docutils literal notranslate"><span class="pre">IsValidURealInt(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L231"><code class="docutils literal notranslate"><span class="pre">IsValidURealInt(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is valid Real/Int and unsigned (non-negative)</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isreal">
 <span id="function-isreal"></span><h2>Function: IsReal<a class="headerlink" href="#sec-advancedutilities-isreal" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L237"><code class="docutils literal notranslate"><span class="pre">IsReal(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L238"><code class="docutils literal notranslate"><span class="pre">IsReal(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is any python or numpy float type; could also be called IsFloat(), but Real has special meaning in Exudyn</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isinteger">
 <span id="function-isinteger"></span><h2>Function: IsInteger<a class="headerlink" href="#sec-advancedutilities-isinteger" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L245"><code class="docutils literal notranslate"><span class="pre">IsInteger(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L246"><code class="docutils literal notranslate"><span class="pre">IsInteger(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is any python or numpy float type</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvector">
 <span id="function-isvector"></span><h2>Function: IsVector<a class="headerlink" href="#sec-advancedutilities-isvector" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L253"><code class="docutils literal notranslate"><span class="pre">IsVector(v,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L254"><code class="docutils literal notranslate"><span class="pre">IsVector(v,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isintvector">
 <span id="function-isintvector"></span><h2>Function: IsIntVector<a class="headerlink" href="#sec-advancedutilities-isintvector" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L268"><code class="docutils literal notranslate"><span class="pre">IsIntVector(v,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L269"><code class="docutils literal notranslate"><span class="pre">IsIntVector(v,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-issquarematrix">
 <span id="function-issquarematrix"></span><h2>Function: IsSquareMatrix<a class="headerlink" href="#sec-advancedutilities-issquarematrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L284"><code class="docutils literal notranslate"><span class="pre">IsSquareMatrix(m,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L285"><code class="docutils literal notranslate"><span class="pre">IsSquareMatrix(m,</span> <span class="pre">expectedSize</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidobjectindex">
 <span id="function-isvalidobjectindex"></span><h2>Function: IsValidObjectIndex<a class="headerlink" href="#sec-advancedutilities-isvalidobjectindex" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L302"><code class="docutils literal notranslate"><span class="pre">IsValidObjectIndex(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L303"><code class="docutils literal notranslate"><span class="pre">IsValidObjectIndex(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is valid exudyn object index</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidnodeindex">
 <span id="function-isvalidnodeindex"></span><h2>Function: IsValidNodeIndex<a class="headerlink" href="#sec-advancedutilities-isvalidnodeindex" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L309"><code class="docutils literal notranslate"><span class="pre">IsValidNodeIndex(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L310"><code class="docutils literal notranslate"><span class="pre">IsValidNodeIndex(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is valid exudyn node index</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isvalidmarkerindex">
 <span id="function-isvalidmarkerindex"></span><h2>Function: IsValidMarkerIndex<a class="headerlink" href="#sec-advancedutilities-isvalidmarkerindex" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L316"><code class="docutils literal notranslate"><span class="pre">IsValidMarkerIndex(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L317"><code class="docutils literal notranslate"><span class="pre">IsValidMarkerIndex(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is valid exudyn marker index</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-isemptylist">
 <span id="function-isemptylist"></span><h2>Function: IsEmptyList<a class="headerlink" href="#sec-advancedutilities-isemptylist" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L323"><code class="docutils literal notranslate"><span class="pre">IsEmptyList(x)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L324"><code class="docutils literal notranslate"><span class="pre">IsEmptyList(x)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: return True, if x is an empty list (or empty list converted from numpy array), otherwise return False</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-fillinsubmatrix">
 <span id="function-fillinsubmatrix"></span><h2>Function: FillInSubMatrix<a class="headerlink" href="#sec-advancedutilities-fillinsubmatrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L332"><code class="docutils literal notranslate"><span class="pre">FillInSubMatrix(subMatrix,</span> <span class="pre">destinationMatrix,</span> <span class="pre">destRow,</span> <span class="pre">destColumn)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L333"><code class="docutils literal notranslate"><span class="pre">FillInSubMatrix(subMatrix,</span> <span class="pre">destinationMatrix,</span> <span class="pre">destRow,</span> <span class="pre">destColumn)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: fill submatrix into given destinationMatrix; all matrices must be numpy arrays</p></li>
 <li><p><strong>input</strong>:</p>
@@ -404,11 +432,11 @@ Here, we gather special functions, which are depending on other modules and do n
 <li><p><strong>output</strong>: destinationMatrix is changed after function call</p></li>
 <li><p><strong>notes</strong>: may be erased in future!</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-sweepsin">
 <span id="function-sweepsin"></span><h2>Function: SweepSin<a class="headerlink" href="#sec-advancedutilities-sweepsin" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L358"><code class="docutils literal notranslate"><span class="pre">SweepSin(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L364"><code class="docutils literal notranslate"><span class="pre">SweepSin(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute sin sweep at given time t</p></li>
 <li><p><strong>input</strong>:</p>
@@ -421,11 +449,11 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: evaluation of sin sweep (in range -1..+1)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-sweepcos">
 <span id="function-sweepcos"></span><h2>Function: SweepCos<a class="headerlink" href="#sec-advancedutilities-sweepcos" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L373"><code class="docutils literal notranslate"><span class="pre">SweepCos(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L379"><code class="docutils literal notranslate"><span class="pre">SweepCos(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute cos sweep at given time t</p></li>
 <li><p><strong>input</strong>:</p>
@@ -438,11 +466,11 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: evaluation of cos sweep (in range -1..+1)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py"><code class="docutils literal notranslate"><span class="pre">rigidRotor3DbasicBehaviour.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py"><code class="docutils literal notranslate"><span class="pre">rigidRotor3Drunup.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py"><code class="docutils literal notranslate"><span class="pre">rigidRotor3DbasicBehaviour.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py"><code class="docutils literal notranslate"><span class="pre">rigidRotor3Drunup.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-frequencysweep">
 <span id="function-frequencysweep"></span><h2>Function: FrequencySweep<a class="headerlink" href="#sec-advancedutilities-frequencysweep" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L388"><code class="docutils literal notranslate"><span class="pre">FrequencySweep(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L394"><code class="docutils literal notranslate"><span class="pre">FrequencySweep(t,</span> <span class="pre">t1,</span> <span class="pre">f0,</span> <span class="pre">f1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: frequency according to given sweep functions SweepSin, SweepCos</p></li>
 <li><p><strong>input</strong>:</p>
@@ -455,11 +483,11 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: frequency in Hz</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py"><code class="docutils literal notranslate"><span class="pre">objectGenericODE2Test.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-smoothstep">
 <span id="function-smoothstep"></span><h2>Function: SmoothStep<a class="headerlink" href="#sec-advancedutilities-smoothstep" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L402"><code class="docutils literal notranslate"><span class="pre">SmoothStep(x,</span> <span class="pre">x0,</span> <span class="pre">x1,</span> <span class="pre">value0,</span> <span class="pre">value1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L408"><code class="docutils literal notranslate"><span class="pre">SmoothStep(x,</span> <span class="pre">x0,</span> <span class="pre">x1,</span> <span class="pre">value0,</span> <span class="pre">value1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: step function with smooth transition from value0 to value1; transition is computed with cos function</p></li>
 <li><p><strong>input</strong>:</p>
@@ -473,11 +501,11 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: returns f(x)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py"><code class="docutils literal notranslate"><span class="pre">beltDriveALE.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">beltDriveReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py"><code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/craneReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">craneReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py"><code class="docutils literal notranslate"><span class="pre">leggedRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainDriveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainPolygonEffectTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py"><code class="docutils literal notranslate"><span class="pre">beltDriveALE.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">beltDriveReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py"><code class="docutils literal notranslate"><span class="pre">chainDriveExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py"><code class="docutils literal notranslate"><span class="pre">gearBacklash.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainDriveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py"><code class="docutils literal notranslate"><span class="pre">rollerChainPolygonEffectTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-advancedutilities-smoothstepderivative">
 <span id="function-smoothstepderivative"></span><h2>Function: SmoothStepDerivative<a class="headerlink" href="#sec-advancedutilities-smoothstepderivative" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L425"><code class="docutils literal notranslate"><span class="pre">SmoothStepDerivative(x,</span> <span class="pre">x0,</span> <span class="pre">x1,</span> <span class="pre">value0,</span> <span class="pre">value1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L431"><code class="docutils literal notranslate"><span class="pre">SmoothStepDerivative(x,</span> <span class="pre">x0,</span> <span class="pre">x1,</span> <span class="pre">value0,</span> <span class="pre">value1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: derivative of SmoothStep using same arguments</p></li>
 <li><p><strong>input</strong>:</p>
@@ -491,11 +519,11 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: returns d/dx(f(x))</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py"><code class="docutils literal notranslate"><span class="pre">leggedRobot.py</span></code></a> (Ex)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py"><code class="docutils literal notranslate"><span class="pre">gearBacklash.py</span></code></a> (Ex)</p>
 </section>
 <section id="sec-advancedutilities-indexfromvalue">
 <span id="function-indexfromvalue"></span><h2>Function: IndexFromValue<a class="headerlink" href="#sec-advancedutilities-indexfromvalue" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L445"><code class="docutils literal notranslate"><span class="pre">IndexFromValue(data,</span> <span class="pre">value,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-7,</span> <span class="pre">assumeConstantSampleRate</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">rangeWarning</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L451"><code class="docutils literal notranslate"><span class="pre">IndexFromValue(data,</span> <span class="pre">value,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-7,</span> <span class="pre">assumeConstantSampleRate</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">rangeWarning</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: get index from value in given data vector (numpy array); usually used to get specific index of time vector; this function is slow (linear search), if sampling rate is non-constant; otherwise set assumeConstantSampleRate=True!</p></li>
 <li><p><strong>input</strong>:</p>
@@ -512,7 +540,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-roundmatrix">
 <span id="function-roundmatrix"></span><h2>Function: RoundMatrix<a class="headerlink" href="#sec-advancedutilities-roundmatrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L488"><code class="docutils literal notranslate"><span class="pre">RoundMatrix(matrix,</span> <span class="pre">treshold</span> <span class="pre">=</span> <span class="pre">1e-14)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L494"><code class="docutils literal notranslate"><span class="pre">RoundMatrix(matrix,</span> <span class="pre">treshold</span> <span class="pre">=</span> <span class="pre">1e-14)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: set all entries in matrix to zero which are smaller than given treshold; operates directly on matrix</p></li>
 <li><p><strong>input</strong>: matrix as np.array, treshold as positive value</p></li>
@@ -521,37 +549,37 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-convertscipysparsetodict">
 <span id="function-convertscipysparsetodict"></span><h2>Function: ConvertScipySparseToDict<a class="headerlink" href="#sec-advancedutilities-convertscipysparsetodict" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L505"><code class="docutils literal notranslate"><span class="pre">ConvertScipySparseToDict(sparseMatrix)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L511"><code class="docutils literal notranslate"><span class="pre">ConvertScipySparseToDict(sparseMatrix)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Function to convert a scipy sparse matrix to a dictionary</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-convertdicttoscipysparse">
 <span id="function-convertdicttoscipysparse"></span><h2>Function: ConvertDictToScipySparse<a class="headerlink" href="#sec-advancedutilities-convertdicttoscipysparse" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L520"><code class="docutils literal notranslate"><span class="pre">ConvertDictToScipySparse(sparseDict)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L526"><code class="docutils literal notranslate"><span class="pre">ConvertDictToScipySparse(sparseDict)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Function to convert a dictionary back to a scipy sparse matrix</p></li>
 </ul>
 </section>
 <section id="sec-advancedutilities-savedicttohdf5">
 <span id="function-savedicttohdf5"></span><h2>Function: SaveDictToHDF5<a class="headerlink" href="#sec-advancedutilities-savedicttohdf5" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L566"><code class="docutils literal notranslate"><span class="pre">SaveDictToHDF5(fileName,</span> <span class="pre">dataDict,</span> <span class="pre">compression</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L572"><code class="docutils literal notranslate"><span class="pre">SaveDictToHDF5(fileName,</span> <span class="pre">dataDict,</span> <span class="pre">compression</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: recursively saves a hierarchical dictionary dataDict to a HDF5 file with given fileName; limitations for certain types and Python or symbolic user functions</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: file name (possibly including path) for HDF5 file, including file ending</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dataDict</span></code>: the dictionary containing the hierarchical data to be saved; the data may contain the following data types in hierarchical form: int, bool, float, str (utf-8), list, dict, numpy array, scipy csr_matrix, exudyn.MatrixContainer, the lists exudyn.Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList, Python function; a list of only int or only float values is stored as one dataset</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">compression</span></code>: None, or a compression of h5py such as ‘gzip’, for the arrays in the file (#3387)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compression</span></code>: None, or a compression of h5py such as ‘gzip’, for the arrays in the file</p></li>
 </ul>
 </li>
 <li><p><strong>output</strong>: None</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePistonEngine.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py"><code class="docutils literal notranslate"><span class="pre">testHDF5loadSave.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py"><code class="docutils literal notranslate"><span class="pre">hdf5ExudynTypesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py"><code class="docutils literal notranslate"><span class="pre">pickleCopyMbs.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py"><code class="docutils literal notranslate"><span class="pre">robotDictionaryTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePistonEngine.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py"><code class="docutils literal notranslate"><span class="pre">testHDF5loadSave.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py"><code class="docutils literal notranslate"><span class="pre">hdf5ExudynTypesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py"><code class="docutils literal notranslate"><span class="pre">pickleCopyMbs.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py"><code class="docutils literal notranslate"><span class="pre">robotDictionaryTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-advancedutilities-loaddictfromhdf5">
 <span id="function-loaddictfromhdf5"></span><h2>Function: LoadDictFromHDF5<a class="headerlink" href="#sec-advancedutilities-loaddictfromhdf5" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L696"><code class="docutils literal notranslate"><span class="pre">LoadDictFromHDF5(fileName,</span> <span class="pre">callerGlobals</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L702"><code class="docutils literal notranslate"><span class="pre">LoadDictFromHDF5(fileName,</span> <span class="pre">callerGlobals</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: recursively loads a hierarchical dictionary from a HDF5 file with given fileName</p></li>
 <li><p><strong>input</strong>:</p>
@@ -562,13 +590,13 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: dict which contains loaded data</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py"><code class="docutils literal notranslate"><span class="pre">testHDF5loadSave.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/spotReinforcementLearning.py"><code class="docutils literal notranslate"><span class="pre">robotics/spotReinforcementLearning.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py"><code class="docutils literal notranslate"><span class="pre">hdf5ExudynTypesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py"><code class="docutils literal notranslate"><span class="pre">pickleCopyMbs.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py"><code class="docutils literal notranslate"><span class="pre">robotDictionaryTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py"><code class="docutils literal notranslate"><span class="pre">testHDF5loadSave.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py"><code class="docutils literal notranslate"><span class="pre">robotics/quadrupedsFloatingBase.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotUR5MultiTurn.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotUR5MultiTurn.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotURDF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py"><code class="docutils literal notranslate"><span class="pre">hdf5ExudynTypesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py"><code class="docutils literal notranslate"><span class="pre">pickleCopyMbs.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py"><code class="docutils literal notranslate"><span class="pre">robotDictionaryTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-advancedutilities-convertfunctiontosymbolic">
 <span id="function-convertfunctiontosymbolic"></span><h2>Function: ConvertFunctionToSymbolic<a class="headerlink" href="#sec-advancedutilities-convertfunctiontosymbolic" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L955"><code class="docutils literal notranslate"><span class="pre">ConvertFunctionToSymbolic(mbs,</span> <span class="pre">function,</span> <span class="pre">userFunctionName,</span> <span class="pre">itemIndex</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">itemTypeName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">optimize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L961"><code class="docutils literal notranslate"><span class="pre">ConvertFunctionToSymbolic(mbs,</span> <span class="pre">function,</span> <span class="pre">userFunctionName,</span> <span class="pre">itemIndex</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">itemTypeName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">optimize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: Internal function to convert a Python user function into a dictionary containing the symbolic representation; this function is under development and should be used with care</p></li>
+<li><p><strong>function description</strong>: Internal function to convert a Python user function into a dictionary containing the symbolic representation</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: MainSystem, needed currently for interface</p></li>
@@ -578,7 +606,7 @@ Here, we gather special functions, which are depending on other modules and do n
 <li><p><code class="docutils literal notranslate"><span class="pre">itemIndex</span></code>: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">userFunctionName</span></code>: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if &gt; 0, according output is printed</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code>: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded (#3085)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code>: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded</p></li>
 </ul>
 </li>
 <li><p><strong>output</strong>: return dictionary with ‘functionName’, ‘argList’, and ‘returnList’</p></li>
@@ -586,18 +614,18 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-createsymbolicuserfunction">
 <span id="function-createsymbolicuserfunction"></span><h2>Function: CreateSymbolicUserFunction<a class="headerlink" href="#sec-advancedutilities-createsymbolicuserfunction" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1193"><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction(mbs,</span> <span class="pre">function,</span> <span class="pre">userFunctionName,</span> <span class="pre">itemIndex</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">itemTypeName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">optimize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1198"><code class="docutils literal notranslate"><span class="pre">CreateSymbolicUserFunction(mbs,</span> <span class="pre">function,</span> <span class="pre">userFunctionName,</span> <span class="pre">itemIndex</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">itemTypeName</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">optimize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>function description</strong>: Helper function to convert a Python user function into a symbolic user function; this function is under development and should be used with care</p></li>
+<li><p><strong>function description</strong>: Helper function to convert a Python user function into a symbolic user function</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: MainSystem, needed currently for interface</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">function</span></code>: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises (#2984)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">function</span></code>: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">itemIndex</span></code>: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">itemTypeName</span></code>: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">userFunctionName</span></code>: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if &gt; 0, according output may be printed</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code>: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded (#3085)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimize</span></code>: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded</p></li>
 </ul>
 </li>
 <li><p><strong>output</strong>: returns symbolic user function; this can be transfered into an item using TransferUserFunction2Item</p></li>
@@ -618,11 +646,11 @@ Here, we gather special functions, which are depending on other modules and do n
   <span class="n">exudyn</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="n">symbolicFunc</span><span class="o">.</span><span class="nf">Evaluate</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span>  <span class="mf">100.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">13.</span><span class="p">)</span> <span class="p">)</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py"><code class="docutils literal notranslate"><span class="pre">cartesianSpringDamperUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py"><code class="docutils literal notranslate"><span class="pre">SpringDamperMassUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionMasses.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">contactUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAESymbolicTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAESymbolicTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py"><code class="docutils literal notranslate"><span class="pre">cartesianSpringDamperUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py"><code class="docutils literal notranslate"><span class="pre">frictionBeltChaos.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py"><code class="docutils literal notranslate"><span class="pre">SpringDamperMassUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionMasses.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">contactUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateSpringDamperExtPostNewtonUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py"><code class="docutils literal notranslate"><span class="pre">frictionBeltChaosTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-advancedutilities-createtcpipconnection">
 <span id="function-createtcpipconnection"></span><h2>Function: CreateTCPIPconnection<a class="headerlink" href="#sec-advancedutilities-createtcpipconnection" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1340"><code class="docutils literal notranslate"><span class="pre">CreateTCPIPconnection(sendSize,</span> <span class="pre">receiveSize,</span> <span class="pre">IPaddress</span> <span class="pre">=</span> <span class="pre">'127.0.0.1',</span> <span class="pre">port</span> <span class="pre">=</span> <span class="pre">52421,</span> <span class="pre">bigEndian</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1344"><code class="docutils literal notranslate"><span class="pre">CreateTCPIPconnection(sendSize,</span> <span class="pre">receiveSize,</span> <span class="pre">IPaddress</span> <span class="pre">=</span> <span class="pre">'127.0.0.1',</span> <span class="pre">port</span> <span class="pre">=</span> <span class="pre">52421,</span> <span class="pre">bigEndian</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: function which has to be called before simulation to setup TCP/IP socket (server) for sending and receiving data; can be used to communicate with other Python interpreters or for communication with MATLAB/Simulink</p></li>
 <li><p><strong>input</strong>:</p>
@@ -675,7 +703,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-tcpipsendreceive">
 <span id="function-tcpipsendreceive"></span><h2>Function: TCPIPsendReceive<a class="headerlink" href="#sec-advancedutilities-tcpipsendreceive" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1411"><code class="docutils literal notranslate"><span class="pre">TCPIPsendReceive(TCPIPobject,</span> <span class="pre">sendData)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1415"><code class="docutils literal notranslate"><span class="pre">TCPIPsendReceive(TCPIPobject,</span> <span class="pre">sendData)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: call this function at every simulation step at which you intend to communicate with other programs via TCPIP; e.g., call this function in preStepUserFunction of a mbs model</p></li>
 <li><p><strong>input</strong>:</p>
@@ -696,7 +724,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-closetcpipconnection">
 <span id="function-closetcpipconnection"></span><h2>Function: CloseTCPIPconnection<a class="headerlink" href="#sec-advancedutilities-closetcpipconnection" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1439"><code class="docutils literal notranslate"><span class="pre">CloseTCPIPconnection(TCPIPobject)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1443"><code class="docutils literal notranslate"><span class="pre">CloseTCPIPconnection(TCPIPobject)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: close a previously created TCPIP connection</p></li>
 </ul>
@@ -708,7 +736,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-module-advancedutilities-class-parameterlayout">
 <span id="class-parameterlayout-in-module-advancedutilities"></span><h2>CLASS ParameterLayout (in module advancedUtilities)<a class="headerlink" href="#sec-module-advancedutilities-class-parameterlayout" title="Link to this heading"></a></h2>
-<p><strong>class description</strong>: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser (#3056): named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: <code class="docutils literal notranslate"><span class="pre">ToVector</span></code> gives the <code class="docutils literal notranslate"><span class="pre">parameters</span></code> of each item, <code class="docutils literal notranslate"><span class="pre">ToDict</span></code> names them inside the user functions. <code class="docutils literal notranslate"><span class="pre">ToDict</span></code> works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python <code class="docutils literal notranslate"><span class="pre">if</span></code> - cannot come from the parameters of a symbolic function and stays a constant of the Python code.</p>
+<p><strong>class description</strong>: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser: named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: <code class="docutils literal notranslate"><span class="pre">ToVector</span></code> gives the <code class="docutils literal notranslate"><span class="pre">parameters</span></code> of each item, <code class="docutils literal notranslate"><span class="pre">ToDict</span></code> names them inside the user functions. <code class="docutils literal notranslate"><span class="pre">ToDict</span></code> works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python <code class="docutils literal notranslate"><span class="pre">if</span></code> - cannot come from the parameters of a symbolic function and stays a constant of the Python code.</p>
 <ul class="simple">
 <li><p><strong>input</strong>:</p>
 <ul>
@@ -726,7 +754,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </div>
 <section id="sec-advancedutilities-parameterlayout-size">
 <span id="class-function-size"></span><h3>Class function: Size<a class="headerlink" href="#sec-advancedutilities-parameterlayout-size" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1268"><code class="docutils literal notranslate"><span class="pre">Size(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1272"><code class="docutils literal notranslate"><span class="pre">Size(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: The length of the parameter vector.</p></li>
 <li><p><strong>output</strong>: the sum of the sizes of the entries</p></li>
@@ -734,7 +762,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-parameterlayout-tovector">
 <span id="class-function-tovector"></span><h3>Class function: ToVector<a class="headerlink" href="#sec-advancedutilities-parameterlayout-tovector" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1276"><code class="docutils literal notranslate"><span class="pre">ToVector(self,</span> <span class="pre">values)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1280"><code class="docutils literal notranslate"><span class="pre">ToVector(self,</span> <span class="pre">values)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: The parameter vector of named quantities.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -747,7 +775,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </section>
 <section id="sec-advancedutilities-parameterlayout-todict">
 <span id="class-function-todict"></span><h3>Class function: ToDict<a class="headerlink" href="#sec-advancedutilities-parameterlayout-todict" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1300"><code class="docutils literal notranslate"><span class="pre">ToDict(self,</span> <span class="pre">parameters)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1304"><code class="docutils literal notranslate"><span class="pre">ToDict(self,</span> <span class="pre">parameters)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: The named quantities of a parameter vector.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -757,7 +785,7 @@ Here, we gather special functions, which are depending on other modules and do n
 </li>
 <li><p><strong>output</strong>: dict with a number - or symbolic Real - for size 1 and a list otherwise</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userANCFCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userOutputVariablesTest.py"><code class="docutils literal notranslate"><span class="pre">userOutputVariablesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userParametersTest.py"><code class="docutils literal notranslate"><span class="pre">userParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userANCFCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userOutputVariablesTest.py"><code class="docutils literal notranslate"><span class="pre">userOutputVariablesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userParametersTest.py"><code class="docutils literal notranslate"><span class="pre">userParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 <section id="sec-module-advancedutilities-class-tcpipdata">
@@ -771,7 +799,7 @@ Here, we gather special functions, which are depending on other modules and do n
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="utilitiesIndex.html" class="btn btn-neutral float-left" title="Exudyn Python Modules" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="artificialIntelligence.html" class="btn btn-neutral float-right" title="Module: artificialIntelligence" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="analysis.nonlinear.html" class="btn btn-neutral float-right" title="Module: analysis.nonlinear" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

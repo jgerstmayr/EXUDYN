@@ -18,9 +18,9 @@ install requirements.
 | package | needed for |
 |---|---|
 | numpy | required, always |
-| scipy | FEM, eigenvalue computations, sparse solvers — **pin to 1.15.2**, see note below |
+| scipy | FEM, eigenvalue computations, sparse solvers |
 | matplotlib | plotting in examples and `exudyn.plot` |
-| ngsolve, h5py | FEM mesh import and `FEMinterface` |
+| ngsolve, h5py | FEM mesh import and `FEMmodel` |
 | numpy-stl | the optional second STL reader, `graphics.FromSTLfile(..., useNumpySTL=True)` |
 | numba | a few accelerated example kernels |
 | torch, stable-baselines3 | reinforcement learning examples |
@@ -40,7 +40,7 @@ conda create -n venvExuP313 python=3.13 -y
 conda activate venvExuP313
 cd EXUDYN_git                                 #the repository root, where pyproject.toml is
 python -m pip install --upgrade pip           #dependency groups need pip >= 25.1
-pip install --group dev                       #docs, lint, build, test and IDE tools, scipy pin, jinja2, griffe
+pip install --group dev                       #docs, lint, build, test and IDE tools, scipy, jinja2, griffe
 pip wheel . -w dist --no-deps                 #build Exudyn
 pip install --pre --find-links=dist "exudyn[tests]"   #the local wheel plus what TestModels/ needs
 ```
@@ -54,7 +54,7 @@ pip install --pre --find-links=dist "exudyn[tests]"   #the local wheel plus what
 | `test` | `pytest`, `pytest-xdist`, `quickjs` | `pytest -n 8`; the suite itself runs without them |
 | `ide` | `spyder-kernels`, `ipykernel`, `ipywidgets` | Spyder and Jupyter |
 | `release` | `twine>=6.1`, `pkginfo>=1.12`, which read the metadata of the wheels | the upload to PyPI, [RELEASE.md](../dev/RELEASE.md) |
-| `dev` | all of the above except `release`, plus `scipy==1.15.2` (any scipy on macOS and Python 3.14+), `jinja2`, `griffe` | the development environment |
+| `dev` | all of the above except `release`, plus `scipy`, `jinja2`, `griffe` | the development environment |
 
 Groups are never published with the wheel, unlike the extras (`exudyn[tests]` etc.) below, which
 users see. A single group can be installed alone, e.g. `pip install --group docs`.
@@ -63,11 +63,6 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 > `python -m build` install it themselves under build isolation. A direct
 > `python setup.py bdist_wheel` does **not** use build isolation, so there it has to be present in
 > the environment.
-
-> **Why scipy 1.15.2?** scipy 1.18.0 slows the Exudyn test suite from ~22 s to over 10 minutes,
-> apparently in the eigensolver path. The pin is in
-> the `dev` group; `exudyn[tests]` itself does not pin scipy. It does not apply on macOS and on Python 3.14 and later,
-> where scipy 1.15.2 has no wheel and `pip install --group dev` would fail (#2886); there the suite may be slower.
 
 > **Linux: jagged fonts in the dialogs?** The `tk` package of the Anaconda channel is built without Xft, so tkinter
 > draws its fonts without anti-aliasing and in few sizes; the dialogs of Exudyn say so once when they open. The
@@ -82,9 +77,15 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 > **spyder-kernels** in the `ide` group is `3.*`, matching Spyder 6; for an older Spyder see the
 > table below and install the matching version afterwards.
 
-Test environments per Python version are named `venvP310` ... `venvP315` and carry an Exudyn build
-for that version. `--py all` of `exudev` means these six; a newer Python is used when named, e.g.
-`--py 316` with `venvP316`, until wheels are built for it (#2891).
+Test environments per Python version are named `venvP311` ... `venvP315` and carry an Exudyn build
+for that version. `--py all` of `exudev` means these five; a newer Python is used when named, e.g.
+`--py 316` with `venvP316`, until wheels are built for it (#2891). numpy and scipy come from pip, as in the CI and
+in `venvExuP313`: the numpy of conda (MKL) sums in another order, and the test models differ from their references in
+the last digits. `venvP314` has the current NGsolve, so that the matrix runs the comparisons of the test models with
+NGsolve with it; the results of the test models do not depend on the version of NGsolve.
+
+`venvROS2`, outside the matrix, holds ROS 2 by RoboStack (conda-forge) with an Exudyn build, for the manual test of
+the ROS 2 interface and its examples; how to create it is in docs/dev/internals/ros2.md.
 
 ### Documentation toolchain only
 

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics.special &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: robotics.special &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -73,6 +75,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -80,6 +87,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -157,7 +184,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -184,11 +211,12 @@ The library is built on Denavit-Hartenberg Parameters and
 Homogeneous Transformations (HT) to describe transformations and coordinate systems</p>
 <ul class="simple">
 <li><p><strong>Author</strong>: Martin Sereinig</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2021-22-09</p></li>
 </ul>
 <section id="sec-special-velocitymanipulability">
 <span id="function-velocitymanipulability"></span><h2>Function: VelocityManipulability<a class="headerlink" href="#sec-special-velocitymanipulability" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L29"><code class="docutils literal notranslate"><span class="pre">VelocityManipulability(robot,</span> <span class="pre">HT,</span> <span class="pre">mode)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L30"><code class="docutils literal notranslate"><span class="pre">VelocityManipulability(robot,</span> <span class="pre">HT,</span> <span class="pre">mode)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute velocity manipulability measure for given pose (homogeneous  transformation)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -202,10 +230,11 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: compute velocity dependent manipulability definded by Yoshikawa, see <a class="reference internal" href="../references.html#ref-yoshikawa1985"><span class="std std-ref">Yoshikawa1985</span></a></p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-special-forcemanipulability">
 <span id="function-forcemanipulability"></span><h2>Function: ForceManipulability<a class="headerlink" href="#sec-special-forcemanipulability" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L63"><code class="docutils literal notranslate"><span class="pre">ForceManipulability(robot,</span> <span class="pre">HT,</span> <span class="pre">mode,</span> <span class="pre">singularWeight</span> <span class="pre">=</span> <span class="pre">100)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L64"><code class="docutils literal notranslate"><span class="pre">ForceManipulability(robot,</span> <span class="pre">HT,</span> <span class="pre">mode,</span> <span class="pre">singularWeight</span> <span class="pre">=</span> <span class="pre">100)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute force manipulability measure for given pose (homogeneous  transformation)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -220,10 +249,11 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: compute force dependent manipulability definded by Yoshikawa, see <a class="reference internal" href="../references.html#ref-yoshikawa1985"><span class="std std-ref">Yoshikawa1985</span></a></p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-special-stiffnessmanipulability">
 <span id="function-stiffnessmanipulability"></span><h2>Function: StiffnessManipulability<a class="headerlink" href="#sec-special-stiffnessmanipulability" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L104"><code class="docutils literal notranslate"><span class="pre">StiffnessManipulability(robot,</span> <span class="pre">JointStiffness,</span> <span class="pre">HT,</span> <span class="pre">mode,</span> <span class="pre">singularWeight</span> <span class="pre">=</span> <span class="pre">1000)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L105"><code class="docutils literal notranslate"><span class="pre">StiffnessManipulability(robot,</span> <span class="pre">JointStiffness,</span> <span class="pre">HT,</span> <span class="pre">mode,</span> <span class="pre">singularWeight</span> <span class="pre">=</span> <span class="pre">1000)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute cartesian stiffness measure for given pose (homogeneous transformation)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -237,8 +267,8 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 </li>
 <li><p><strong>output</strong>: stiffness manipulability measure as scalar value, defined as minimum Eigenvalaue of the Cartesian stiffness matrix Cartesian stiffness matrix</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>status</strong>: this function is <strong>currently under development</strong> and under testing!</p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-special-jointjacobian">
 <span id="function-jointjacobian"></span><h2>Function: JointJacobian<a class="headerlink" href="#sec-special-jointjacobian" title="Link to this heading"></a></h2>
@@ -255,6 +285,7 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: runs over number of HTs given in HT (may be less than number of links), caclulations in link coordinate system located at the end of each link regarding Standard  Denavid-Hartenberg parameters, see <a class="reference internal" href="../references.html#ref-corke2013"><span class="std std-ref">Corke2013</span></a></p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-special-massmatrix">
 <span id="function-massmatrix"></span><h2>Function: MassMatrix<a class="headerlink" href="#sec-special-massmatrix" title="Link to this heading"></a></h2>
@@ -272,7 +303,7 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: Mass Matrix calculation calculated in joint coordinates regarding (std) DH parameter: Dynamic equations in minimal coordinates as described in Mehrkörpersysteme by Woernle, <a class="reference internal" href="../references.html#ref-woernle2016"><span class="std std-ref">woernle2016</span></a>, p206, eq6.90. Calculations in link coordinate system at the end of each link</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemRigidBodyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicParameterJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicParameterJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicRigidBodyInertiaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicRigidBodyInertiaTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicScalarExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSparseMatrixTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemRigidBodyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemSpringDamper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py"><code class="docutils literal notranslate"><span class="pre">robotics/leggedRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicParameterJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicParameterJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicRigidBodyInertiaTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicRigidBodyInertiaTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-special-dynamicmanipulability">
 <span id="function-dynamicmanipulability"></span><h2>Function: DynamicManipulability<a class="headerlink" href="#sec-special-dynamicmanipulability" title="Link to this heading"></a></h2>
@@ -292,8 +323,8 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 <li><p><strong>output</strong>: dynamic manipulability measure as scalar value, defined as minimum Eigenvalaue of the dynamic manipulability matrix N dynamic manipulability matrix</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
 <li><p><strong>notes</strong>: acceleration dependent manipulability definded by Chiacchio, see <a class="reference internal" href="../references.html#ref-chiacchio1998"><span class="std std-ref">Chiacchio1998</span></a>, eq.32. The eigenvectors and eigenvalues of N ([eigenvec eigenval]=eig(N))gives the direction and value of minimal and maximal accaleration )</p></li>
-<li><p><strong>status</strong>: this function is <strong>currently under development</strong> and under testing!</p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-special-calculateallmeasures">
 <span id="function-calculateallmeasures"></span><h2>Function: CalculateAllMeasures<a class="headerlink" href="#sec-special-calculateallmeasures" title="Link to this heading"></a></h2>
@@ -313,8 +344,8 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 </li>
 <li><p><strong>output</strong>: [mv,mf,mst,mstM,ma,maM]</p></li>
 <li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>status</strong>: this function is <strong>currently under development</strong> and under testing!</p></li>
 </ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: shells &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: shells &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -71,6 +73,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -78,6 +85,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -158,7 +185,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -185,12 +212,13 @@ flat or mapped onto a surface (SurfaceMap), with constant or varying thickness; 
 boundary conditions, edge loads and springs of such a mesh. The slopes of a mapped mesh follow from the
 derivatives of the map, computed with exu.symbolic; a component of the map may be a plain float.</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr, Michael Pieber (symbolic and numeric mappings)</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber (Original co-implementation of the symbolic and numeric mappings)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2026-01-11 (created)</p></li>
 </ul>
 <section id="sec-shells-addnodeconstraints">
 <span id="function-addnodeconstraints"></span><h2>Function: AddNodeConstraints<a class="headerlink" href="#sec-shells-addnodeconstraints" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L910"><code class="docutils literal notranslate"><span class="pre">AddNodeConstraints(mbs,</span> <span class="pre">nodeNumber,</span> <span class="pre">dofs,</span> <span class="pre">refNodeNumber</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L911"><code class="docutils literal notranslate"><span class="pre">AddNodeConstraints(mbs,</span> <span class="pre">nodeNumber,</span> <span class="pre">dofs,</span> <span class="pre">refNodeNumber</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: constrain selected coordinates (0-8) of an ANCF plate node to their reference values, or to the same coordinates of another node; one CoordinateConstraint per coordinate, to a NodePointGround at the reference position of the node</p></li>
 <li><p><strong>input</strong>:</p>
@@ -203,11 +231,11 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </li>
 <li><p><strong>output</strong>: list of CoordinateConstraint object indices.</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateHemisphericalShellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlatePinchedCylinderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateRevisionTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateHemisphericalShellTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateHemisphericalShellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlatePinchedCylinderTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlatePinchedCylinderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateRevisionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateRevisionTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-shells-addsphericaljointtoground">
 <span id="function-addsphericaljointtoground"></span><h2>Function: AddSphericalJointToGround<a class="headerlink" href="#sec-shells-addsphericaljointtoground" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L945"><code class="docutils literal notranslate"><span class="pre">AddSphericalJointToGround(mbs,</span> <span class="pre">nodeNumber)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L946"><code class="docutils literal notranslate"><span class="pre">AddSphericalJointToGround(mbs,</span> <span class="pre">nodeNumber)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: pin an ANCF plate node to the ground: its position (coordinates 0-2) fixed, its slopes free</p></li>
 <li><p><strong>input</strong>:</p>
@@ -218,11 +246,11 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </li>
 <li><p><strong>output</strong>: list of CoordinateConstraint object indices</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateFallingTaperedPlateTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateFallingTaperedPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateFallingTaperedPlateTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-shells-addclamptoground">
 <span id="function-addclamptoground"></span><h2>Function: AddClampToGround<a class="headerlink" href="#sec-shells-addclamptoground" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L958"><code class="docutils literal notranslate"><span class="pre">AddClampToGround(mbs,</span> <span class="pre">nodeNumber,</span> <span class="pre">fixedConstraints</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L959"><code class="docutils literal notranslate"><span class="pre">AddClampToGround(mbs,</span> <span class="pre">nodeNumber,</span> <span class="pre">fixedConstraints</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: clamp an ANCF plate node to the ground: the selected coordinates keep their reference values</p></li>
 <li><p><strong>input</strong>:</p>
@@ -234,11 +262,11 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </li>
 <li><p><strong>output</strong>: list of CoordinateConstraint object indices</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSlitAnnularPlateTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateSlitAnnularPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSlitAnnularPlateTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-shells-addslopeconformityconstraints">
 <span id="function-addslopeconformityconstraints"></span><h2>Function: AddSlopeConformityConstraints<a class="headerlink" href="#sec-shells-addslopeconformityconstraints" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1089"><code class="docutils literal notranslate"><span class="pre">AddSlopeConformityConstraints(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">direction</span> <span class="pre">=</span> <span class="pre">'x',</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1,</span> <span class="pre">2))</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1090"><code class="docutils literal notranslate"><span class="pre">AddSlopeConformityConstraints(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">direction</span> <span class="pre">=</span> <span class="pre">'x',</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1,</span> <span class="pre">2))</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Suppress the non-conforming transverse-slope modes of ALL plate elements. The blended (ACM-type) ANCFThinPlate basis interpolates the transverse slope r_,x along edge lines NON-conformingly: between the nodes it deviates from the linear nodal interpolation by contributions of the far-node DOFs.  This deviation is CONSTANT in xi (the eta-nonlinear terms of sf_,xi carry only constant-in-xi factors), so constraining it on ONE face per element removes it from the whole element; analogously for r_,y in eta. Effect: with direction=’x’, the membrane strain field of a beam-like strip (ny=1) reproduces ANCFCable2D EXACTLY (verified: identical L2/max membrane error vs fine cable reference), eliminating the spurious self-equilibrated strain oscillations across the width at clamps and inter-element lines. CAUTION: this stiffens the element (removes the non-conforming modes that contribute to 2D bending/twist softness).  Intended for beam-like verification/benchmark setups, not for general shell meshes. Do NOT combine with AddDistributedClampToEdge on the same elements (duplicate equations -&gt; singular Jacobian). LIMITATION: direction=’both’ creates REDUNDANT constraints (singular Jacobian) on meshes with ny&gt;=2 (rank check: the y-direction rows of stacked element rows become dependent); use ‘both’ only for ny=1 (and ‘y’+nx&gt;=2 analogously untested) – for the beam-like strip use the default ‘x’.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -251,11 +279,11 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </li>
 <li><p><strong>output</strong>: list of constraint object indices.</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-shells-adddistributedclamptoedge">
 <span id="function-adddistributedclamptoedge"></span><h2>Function: AddDistributedClampToEdge<a class="headerlink" href="#sec-shells-adddistributedclamptoedge" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1143"><code class="docutils literal notranslate"><span class="pre">AddDistributedClampToEdge(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">edgeKey,</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1,</span> <span class="pre">2))</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1144"><code class="docutils literal notranslate"><span class="pre">AddDistributedClampToEdge(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">edgeKey,</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1,</span> <span class="pre">2))</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Constrain the TRANSVERSE slope field along a clamped edge at the 2 interior Gauss points of every edge element (‘distributed clamp’). Background: nodal clamps (AddClampToGround) fix the edge POSITION field completely (it is conforming), but the transverse slope r_,n along the edge is the classic ACM-type NON-CONFORMING field: between the nodes it receives contributions from the interior/far-node DOFs of the edge element, so the clamp condition is violated mid-edge.  This produces a spurious self-equilibrated strain oscillation across the clamped edge (boundary layer). Constraint formulation (per edge element, per Gauss point +-1/sqrt(3), per component): the transverse slope at the interior edge point must equal the LINEAR interpolation of the two nodal transverse slopes, r_,n(s*) - [(1-s*)/2 r_,n(-1) + (1+s*)/2 r_,n(+1)] = 0. This kills exactly the non-conforming deviation while leaving the nodal slope DOFs (e.g. free axial stretch sx_x of a clamp like [1,1,1, 0,1,1, 1,0,1]) untouched – mirroring an ideal 1D (cable-like) clamp.  Since the transverse slope is cubic along the edge, 2 interior points reduce it exactly to the linear nodal interpolation.  Each constraint is a LINEAR multipoint constraint on the element’s 36 ODE2 coordinates (MarkerObjectODE2Coordinates + ObjectConnectorCoordinateVector with exact constant Jacobian). NOTE: this makes the strain AT the clamp face exact (matches an ideal 1D clamp), but the suppressed non-conforming mode reappears at the next inter-element line (overall L2 error barely changes).  To suppress the non-conformity in the WHOLE mesh (e.g. to reproduce ANCFCable2D exactly with a beam-like strip), use AddSlopeConformityConstraints instead – but do not combine both on the same elements (duplicate equations -&gt; singular Jacobian).</p></li>
 <li><p><strong>input</strong>:</p>
@@ -271,7 +299,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-applyedgeload">
 <span id="function-applyedgeload"></span><h2>Function: ApplyEdgeLoad<a class="headerlink" href="#sec-shells-applyedgeload" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1215"><code class="docutils literal notranslate"><span class="pre">ApplyEdgeLoad(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">edgeKey,</span> <span class="pre">loadVector</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">torqueVector</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">distributed</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1216"><code class="docutils literal notranslate"><span class="pre">ApplyEdgeLoad(mbs,</span> <span class="pre">plateMesh,</span> <span class="pre">edgeKey,</span> <span class="pre">loadVector</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">torqueVector</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">distributed</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Apply a uniformly distributed force/torque along one plate edge. Accepts the TOTAL load/torque; the force is distributed in one of two ways: distributed=False (default, nodal): Trapezoidal rule on the edge nodes: corner nodes receive 1x the per-element base, interior nodes receive 2x, so the sum equals the total exactly.  NOTE: nodal point forces are NOT work-equivalent to a uniform line load on the cubic (Hermite) edge interpolation – the slope-conjugate load components are missing, which excites a spurious Saint-Venant boundary layer (local membrane/bending oscillation across the width) at the loaded edge. distributed=True (consistent line load): Work-equivalent uniform line load: per edge element, the force is applied at the 2 Gauss points of the edge (local coordinate +-1/sqrt(3)) via MarkerBodyPosition with weight 1/2 each.  Since the edge field is cubic and the load direction is constant, 2-point Gauss integration of f = int S^T(edge) q ds is EXACT – including the Hermite slope-conjugate components that nodal forces miss.  Use this to reproduce ideal beam-like load introduction (e.g. matching an ANCFCable2D tip load on a beam-like strip). Torques are always applied nodally (trapezoidal rule).</p></li>
 <li><p><strong>input</strong>:</p>
@@ -285,11 +313,11 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </ul>
 </li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSlitAnnularPlateTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateSlitAnnularPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSlitAnnularPlateTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-shells-addrotationalspringdamper">
 <span id="function-addrotationalspringdamper"></span><h2>Function: AddRotationalSpringDamper<a class="headerlink" href="#sec-shells-addrotationalspringdamper" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1305"><code class="docutils literal notranslate"><span class="pre">AddRotationalSpringDamper(mbs,</span> <span class="pre">nodeA,</span> <span class="pre">nodeB,</span> <span class="pre">dofs,</span> <span class="pre">stiffness,</span> <span class="pre">damping</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1306"><code class="docutils literal notranslate"><span class="pre">AddRotationalSpringDamper(mbs,</span> <span class="pre">nodeA,</span> <span class="pre">nodeB,</span> <span class="pre">dofs,</span> <span class="pre">stiffness,</span> <span class="pre">damping</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Add a CoordinateSpringDamper on each selected DOF between nodeA and nodeB. Used to add a rotational spring/damper at an ANCF plate hinge: dofs=[3,4,5]  resists relative rotation about the y-edge-axis (sx slopes). dofs=[6,7,8]  resists relative twist about the x-edge-axis (sy slopes).</p></li>
 <li><p><strong>input</strong>:</p>
@@ -307,7 +335,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-addedgespringdamper">
 <span id="function-addedgespringdamper"></span><h2>Function: AddEdgeSpringDamper<a class="headerlink" href="#sec-shells-addedgespringdamper" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1336"><code class="docutils literal notranslate"><span class="pre">AddEdgeSpringDamper(mbs,</span> <span class="pre">nodesA,</span> <span class="pre">nodesB,</span> <span class="pre">dofs,</span> <span class="pre">totalStiffness,</span> <span class="pre">totalDamping</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L1337"><code class="docutils literal notranslate"><span class="pre">AddEdgeSpringDamper(mbs,</span> <span class="pre">nodesA,</span> <span class="pre">nodesB,</span> <span class="pre">dofs,</span> <span class="pre">totalStiffness,</span> <span class="pre">totalDamping</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Distribute a total rotational spring-damper along matching edge node lists. Mirrors ApplyEdgeLoad: distributes totalStiffness via the trapezoidal rule so that the effective stiffness per unit length is uniform regardless of mesh refinement.  Corner nodes (first/last) receive 1x the base weight; interior nodes receive 2x, giving the correct trapezoidal integration.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -328,7 +356,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 <p><strong>class description</strong>: a mesh of plates or shells: the nodes and ObjectANCFThinPlate elements of a rectangle, flat or mapped onto a surface</p>
 <section id="sec-shells-shellmesh-init">
 <span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-shells-shellmesh-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L36"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">vertices</span> <span class="pre">=</span> <span class="pre">[[-1,-1,0],[</span> <span class="pre">1,-1,0],[</span> <span class="pre">1,</span> <span class="pre">1,0],[-1,</span> <span class="pre">1,0]],</span> <span class="pre">numberOfElementsX</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">numberOfElementsY</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">youngsModulus</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">poissonsRatio</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">density</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thickness</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">massProportionalDamping</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thicknessAtNodes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thicknessFunction</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">stiffnessProportionalDamping</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">surfaceMap</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">plateSection</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L37"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">vertices</span> <span class="pre">=</span> <span class="pre">[[-1,-1,0],[</span> <span class="pre">1,-1,0],[</span> <span class="pre">1,</span> <span class="pre">1,0],[-1,</span> <span class="pre">1,0]],</span> <span class="pre">numberOfElementsX</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">numberOfElementsY</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">youngsModulus</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">poissonsRatio</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">density</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thickness</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">massProportionalDamping</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thicknessAtNodes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">thicknessFunction</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">stiffnessProportionalDamping</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">surfaceMap</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">plateSection</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize rectangular shell mesh with geometry, discretization and physics parameters</p></li>
 <li><p><strong>input</strong>:</p>
@@ -353,7 +381,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-shellmesh-createancfthinplateelements">
 <span id="class-function-createancfthinplateelements"></span><h3>Class function: CreateANCFThinPlateElements<a class="headerlink" href="#sec-shells-shellmesh-createancfthinplateelements" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L373"><code class="docutils literal notranslate"><span class="pre">CreateANCFThinPlateElements(self,</span> <span class="pre">mbs,</span> <span class="pre">VthicknessFactor</span> <span class="pre">=</span> <span class="pre">1.0,</span> <span class="pre">useReducedOrderIntegration</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L374"><code class="docutils literal notranslate"><span class="pre">CreateANCFThinPlateElements(self,</span> <span class="pre">mbs,</span> <span class="pre">VthicknessFactor</span> <span class="pre">=</span> <span class="pre">1.0,</span> <span class="pre">useReducedOrderIntegration</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: add the nodes (NodePointSlope12) and the elements (ObjectANCFThinPlate) of the mesh to mbs; fills nodeNumbers, elementNumbers and boundaryNodeNumbers</p></li>
 <li><p><strong>input</strong>:</p>
@@ -364,7 +392,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </ul>
 </li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateFallingTaperedPlateTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateHemisphericalShellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlatePinchedCylinderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateRevisionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRotationTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateRotationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateSchwabPlateTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py"><code class="docutils literal notranslate"><span class="pre">contactFlexiblePlate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateCantileverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateFallingTaperedPlateTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateFallingTaperedPlateTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateHemisphericalShellTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateHemisphericalShellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlatePinchedCylinderTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlatePinchedCylinderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateRevisionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFThinPlateRevisionTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-shells-class-surfacemap">
@@ -372,7 +400,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 <p><strong>class description</strong>: Maps of a rectangle onto a surface, for ShellMesh(surfaceMap=…): each static method returns a function f(x, y) -&gt; [X, Y, Z] of the position (x, y) in the rectangle of the vertices of the mesh. A map written by the user has the same form. It is called with exu.symbolic.Real values for x and y, so that the slopes of the nodes follow exactly from its derivatives: use exu.symbolic.sin, exu.symbolic.cos and the other functions of exu.symbolic, which take floats as well; a map that computes with numpy (BezierStrip, ConeFrustum, Cylinder) gets its slopes by central differences.</p>
 <section id="sec-shells-surfacemap-skewparallelogram">
 <span id="class-function-skewparallelogram"></span><h3>Class function: SkewParallelogram<a class="headerlink" href="#sec-shells-surfacemap-skewparallelogram" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L611"><code class="docutils literal notranslate"><span class="pre">SkewParallelogram(skewY</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">skewX</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L612"><code class="docutils literal notranslate"><span class="pre">SkewParallelogram(skewY</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">skewX</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: skew the rectangle into a parallelogram</p></li>
 <li><p><strong>input</strong>:</p>
@@ -386,7 +414,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-trapezoid">
 <span id="class-function-trapezoid"></span><h3>Class function: Trapezoid<a class="headerlink" href="#sec-shells-surfacemap-trapezoid" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L627"><code class="docutils literal notranslate"><span class="pre">Trapezoid(Lx,</span> <span class="pre">Ly,</span> <span class="pre">topScale</span> <span class="pre">=</span> <span class="pre">1.0,</span> <span class="pre">aboutMidline</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L628"><code class="docutils literal notranslate"><span class="pre">Trapezoid(Lx,</span> <span class="pre">Ly,</span> <span class="pre">topScale</span> <span class="pre">=</span> <span class="pre">1.0,</span> <span class="pre">aboutMidline</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: a trapezoid: the width in x scaled linearly with y</p></li>
 <li><p><strong>input</strong>:</p>
@@ -402,7 +430,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-curvededge">
 <span id="class-function-curvededge"></span><h3>Class function: CurvedEdge<a class="headerlink" href="#sec-shells-surfacemap-curvededge" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L653"><code class="docutils literal notranslate"><span class="pre">CurvedEdge(Lx,</span> <span class="pre">Ly,</span> <span class="pre">amp</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">mode</span> <span class="pre">=</span> <span class="pre">'top',</span> <span class="pre">shape</span> <span class="pre">=</span> <span class="pre">'sin',</span> <span class="pre">aboutMidline</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L654"><code class="docutils literal notranslate"><span class="pre">CurvedEdge(Lx,</span> <span class="pre">Ly,</span> <span class="pre">amp</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">mode</span> <span class="pre">=</span> <span class="pre">'top',</span> <span class="pre">shape</span> <span class="pre">=</span> <span class="pre">'sin',</span> <span class="pre">aboutMidline</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: curve one edge by a shift in x that grows with y and varies with x</p></li>
 <li><p><strong>input</strong>:</p>
@@ -420,7 +448,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-outofplanewarp">
 <span id="class-function-outofplanewarp"></span><h3>Class function: OutOfPlaneWarp<a class="headerlink" href="#sec-shells-surfacemap-outofplanewarp" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L688"><code class="docutils literal notranslate"><span class="pre">OutOfPlaneWarp(Lx,</span> <span class="pre">Ly,</span> <span class="pre">amp</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L689"><code class="docutils literal notranslate"><span class="pre">OutOfPlaneWarp(Lx,</span> <span class="pre">Ly,</span> <span class="pre">amp</span> <span class="pre">=</span> <span class="pre">0.0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: an initial warp out of the plane, zero at the four edges: z = amp<em>sin(pi</em>x/Lx)<em>sin(pi</em>y/Ly)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -435,7 +463,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-bezierstrip">
 <span id="class-function-bezierstrip"></span><h3>Class function: BezierStrip<a class="headerlink" href="#sec-shells-surfacemap-bezierstrip" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L709"><code class="docutils literal notranslate"><span class="pre">BezierStrip(P0,</span> <span class="pre">P1,</span> <span class="pre">P2,</span> <span class="pre">P3,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">up</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">1),</span> <span class="pre">useArcLength</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">nArc</span> <span class="pre">=</span> <span class="pre">400)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L710"><code class="docutils literal notranslate"><span class="pre">BezierStrip(P0,</span> <span class="pre">P1,</span> <span class="pre">P2,</span> <span class="pre">P3,</span> <span class="pre">Lx,</span> <span class="pre">Ly,</span> <span class="pre">up</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">1),</span> <span class="pre">useArcLength</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">nArc</span> <span class="pre">=</span> <span class="pre">400)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: a strip along a cubic Bezier curve: x in [0, Lx] follows the curve, y in [0, Ly] goes across the strip</p></li>
 <li><p><strong>input</strong>:</p>
@@ -456,7 +484,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-conefrustum">
 <span id="class-function-conefrustum"></span><h3>Class function: ConeFrustum<a class="headerlink" href="#sec-shells-surfacemap-conefrustum" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L787"><code class="docutils literal notranslate"><span class="pre">ConeFrustum(Lx,</span> <span class="pre">Ly,</span> <span class="pre">r0,</span> <span class="pre">r1,</span> <span class="pre">phiDeg</span> <span class="pre">=</span> <span class="pre">20.0,</span> <span class="pre">thetaCenterDeg</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">centered</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">yMode</span> <span class="pre">=</span> <span class="pre">&quot;arclength&quot;)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L788"><code class="docutils literal notranslate"><span class="pre">ConeFrustum(Lx,</span> <span class="pre">Ly,</span> <span class="pre">r0,</span> <span class="pre">r1,</span> <span class="pre">phiDeg</span> <span class="pre">=</span> <span class="pre">20.0,</span> <span class="pre">thetaCenterDeg</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">centered</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">yMode</span> <span class="pre">=</span> <span class="pre">&quot;arclength&quot;)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the mantle of a conical frustum about the x-axis: x in [0, Lx] along the axis, y in [0, Ly] around it</p></li>
 <li><p><strong>input</strong>:</p>
@@ -476,7 +504,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-cylinder">
 <span id="class-function-cylinder"></span><h3>Class function: Cylinder<a class="headerlink" href="#sec-shells-surfacemap-cylinder" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L826"><code class="docutils literal notranslate"><span class="pre">Cylinder(Lx,</span> <span class="pre">Ly,</span> <span class="pre">R,</span> <span class="pre">phiDeg</span> <span class="pre">=</span> <span class="pre">90.0,</span> <span class="pre">thetaCenterDeg</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">centered</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">yMode</span> <span class="pre">=</span> <span class="pre">'arclength')</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L827"><code class="docutils literal notranslate"><span class="pre">Cylinder(Lx,</span> <span class="pre">Ly,</span> <span class="pre">R,</span> <span class="pre">phiDeg</span> <span class="pre">=</span> <span class="pre">90.0,</span> <span class="pre">thetaCenterDeg</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">centered</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">yMode</span> <span class="pre">=</span> <span class="pre">'arclength')</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the mantle of a cylinder of radius R about the x-axis: ConeFrustum with r0 = r1 = R</p></li>
 <li><p><strong>input</strong>:</p>
@@ -495,7 +523,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-hemisphericalshell">
 <span id="class-function-hemisphericalshell"></span><h3>Class function: HemisphericalShell<a class="headerlink" href="#sec-shells-surfacemap-hemisphericalshell" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L847"><code class="docutils literal notranslate"><span class="pre">HemisphericalShell(Lx,</span> <span class="pre">Ly,</span> <span class="pre">R,</span> <span class="pre">alpha,</span> <span class="pre">center</span> <span class="pre">=</span> <span class="pre">(0.0,0.0,0.0),</span> <span class="pre">thetaOffset</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">thetaRange</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L848"><code class="docutils literal notranslate"><span class="pre">HemisphericalShell(Lx,</span> <span class="pre">Ly,</span> <span class="pre">R,</span> <span class="pre">alpha,</span> <span class="pre">center</span> <span class="pre">=</span> <span class="pre">(0.0,0.0,0.0),</span> <span class="pre">thetaOffset</span> <span class="pre">=</span> <span class="pre">0.0,</span> <span class="pre">thetaRange</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: a hemispherical shell with a circular cutout at the apex: x goes around the z-axis, y from the cutout (y = 0) to the equator (y = Ly)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -514,7 +542,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 </section>
 <section id="sec-shells-surfacemap-toroidalpanel">
 <span id="class-function-toroidalpanel"></span><h3>Class function: ToroidalPanel<a class="headerlink" href="#sec-shells-surfacemap-toroidalpanel" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L884"><code class="docutils literal notranslate"><span class="pre">ToroidalPanel(Lx,</span> <span class="pre">Ly,</span> <span class="pre">r1</span> <span class="pre">=</span> <span class="pre">1.5,</span> <span class="pre">r2</span> <span class="pre">=</span> <span class="pre">0.5)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/shells.py#L885"><code class="docutils literal notranslate"><span class="pre">ToroidalPanel(Lx,</span> <span class="pre">Ly,</span> <span class="pre">r1</span> <span class="pre">=</span> <span class="pre">1.5,</span> <span class="pre">r2</span> <span class="pre">=</span> <span class="pre">0.5)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: a panel of a torus: x gives the meridional angle in [-pi/2, pi/2], y the azimuthal angle in [0, pi/2]</p></li>
 <li><p><strong>input</strong>:</p>

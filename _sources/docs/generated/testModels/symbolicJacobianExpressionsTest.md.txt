@@ -2,7 +2,7 @@
 (testmodels-symbolicjacobianexpressionstest)=
 # symbolicJacobianExpressionsTest.py
 
-You can view and download this file on Github: [symbolicJacobianExpressionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicJacobianExpressionsTest.py)
+You can view and download this file on Github: [symbolicJacobianExpressionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicJacobianExpressionsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [symbolicJacobianExpressionsTest.
 #           without a rule raises, and a number has the derivative zero. The sizes of the programs and the times of an
 #           evaluation of the Jacobian program against EvaluateJacobian are printed, not judged.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -2,7 +2,7 @@
 (testmodels-reevingsystemtangenttest)=
 # reevingSystemTangentTest.py
 
-You can view and download this file on Github: [reevingSystemTangentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/reevingSystemTangentTest.py)
+You can view and download this file on Github: [reevingSystemTangentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/reevingSystemTangentTest.py)
 
 ```{code-block} python
 :linenos:
@@ -15,7 +15,8 @@ You can view and download this file on Github: [reevingSystemTangentTest.py](htt
 #           of the rope, the output variable Distance, compared with the tangent computed here by an independent
 #           parametrization of the two circles (#3412)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -45,8 +46,8 @@ RB = 0.3
 gA = graphics.Cylinder(pAxis=pA-0.05*aA, vAxis=0.1*aA, radius=RA, color=graphics.color.dodgerblue, nTiles=32)
 gB = graphics.Cylinder(pAxis=pB-0.05*aB, vAxis=0.1*aB, radius=RB, color=graphics.color.dodgerblue, nTiles=32)
 oGround = mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsData=[gA, gB])))
-mA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pA))
-mB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pB))
+mA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pA)))
+mB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pB)))
 
 oRS = mbs.AddObject(ReevingSystemSprings(markerNumbers=[mA, mB], hasCoordinateMarkers=False,
                                          stiffnessPerLength=1e5, dampingPerLength=0, referenceLength=3,

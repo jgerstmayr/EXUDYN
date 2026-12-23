@@ -2,7 +2,7 @@
 (testmodels-generalcontactcylindertest)=
 # generalContactCylinderTest.py
 
-You can view and download this file on Github: [generalContactCylinderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalContactCylinderTest.py)
+You can view and download this file on Github: [generalContactCylinderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/generalContactCylinderTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [generalContactCylinderTest.py](h
 #
 # Details:  model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-03-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -117,7 +118,7 @@ for phiI in range(nPhi):
         x = rCylMod*sin(phi)
         z = rCylMod*cos(phi)
     
-        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localPosition=[x,y,z]))
+        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localHT=exu.HT(translation=[x,y,z])))
         gContact.AddSphereWithMarker(m, radius=rMarker, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
     
 
@@ -149,7 +150,7 @@ SC.visualizationSettings.bodies.show=True
 SC.visualizationSettings.markers.show=False
 
 SC.visualizationSettings.nodes.show=True
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
 SC.visualizationSettings.nodes.tiling = 4
 

@@ -152,7 +152,7 @@ join other beams; it shares `_BeamNode` with the curve, not the rest. `GenerateB
 
 ## 7. Tests
 
-`TestModels/curveBuilderBeamsTest.py`:
+`TestModels/beams/curveBuilderBeamsTest.py`:
 
 - a line, a transition, an arc, a transition, a line, a helix, points and a twist: the jumps of position, tangent and
   frame at all joints below $3\cdot10^{-15}$, of the curvature at the joints with a transition about $10^{-13}$;

@@ -1,0 +1,324 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>harmonicBalanceTest.py &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">harmonicBalanceTest.py</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/testModels/harmonicBalanceTest.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="testmodels-harmonicbalancetest">
+<span id="harmonicbalancetest-py"></span><span id="harmonicbalancetestpy"></span><h1>harmonicBalanceTest.py<a class="headerlink" href="#testmodels-harmonicbalancetest" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/harmonicBalanceTest.py">harmonicBalanceTest.py</a></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">  2</span><span class="c1"># This is an EXUDYN example</span>
+<span class="linenos">  3</span><span class="c1">#</span>
+<span class="linenos">  4</span><span class="c1"># Details:  exudyn.analysis.nonlinear.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against</span>
+<span class="linenos">  5</span><span class="c1">#           its analytic solution; the frequency response of the forced Duffing oscillator through its two folds</span>
+<span class="linenos">  6</span><span class="c1">#           against shooting, with the stability by the Floquet multipliers; a forced pendulum as a mass point on a</span>
+<span class="linenos">  7</span><span class="c1">#           distance constraint - the constraint and its Lagrange multiplier balanced with the motion - against</span>
+<span class="linenos">  8</span><span class="c1">#           shooting on the pendulum in its angle, at one frequency and through the folds of its softening response;</span>
+<span class="linenos">  9</span><span class="c1">#           the limit cycle of the van der Pol oscillator with its frequency as an unknown.</span>
+<span class="linenos"> 10</span><span class="c1">#</span>
+<span class="linenos"> 11</span><span class="c1"># Author:   Johannes Gerstmayr (Maintainer / Prompting)</span>
+<span class="linenos"> 12</span><span class="c1"># AI-use:   Implemented by Anthropic Claude Code</span>
+<span class="linenos"> 13</span><span class="c1"># Date:     2026-12-06</span>
+<span class="linenos"> 14</span><span class="c1">#</span>
+<span class="linenos"> 15</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos"> 16</span><span class="c1">#</span>
+<span class="linenos"> 17</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 18</span>
+<span class="linenos"> 19</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="linenos"> 20</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span> <span class="c1">#includes itemInterface and rigidBodyUtilities</span>
+<span class="linenos"> 21</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.advancedUtilities</span><span class="w"> </span><span class="kn">import</span> <span class="nf">CreateSymbolicUserFunction</span>
+<span class="linenos"> 22</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="nf">HarmonicBalance</span><span class="p">,</span> <span class="nf">ContinuationOfHarmonicBalance</span><span class="p">,</span> <span class="nf">PeriodicSolution</span><span class="p">,</span>
+<span class="linenos"> 23</span>                                      <span class="nf">ContinuationOfPeriodicSolutions</span><span class="p">)</span>
+<span class="linenos"> 24</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="kn">import</span> <span class="n">cMath</span> <span class="c1">#the math functions of the C++ code, the same bits on every platform</span>
+<span class="linenos"> 25</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="linenos"> 26</span><span class="n">esym</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">symbolic</span>
+<span class="linenos"> 27</span>
+<span class="linenos"> 28</span><span class="n">testIsActive</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'testIsActive'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="n">checks</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 31</span><span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="k">def</span><span class="w"> </span><span class="nf">CreateOscillator</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="nc">Force</span><span class="p">,</span> <span class="n">damping</span><span class="p">,</span> <span class="n">stiffness</span><span class="p">,</span> <span class="n">variable</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="linenos"> 34</span><span class="w">    </span><span class="sd">"""a new mbs in SC with x_tt + damping x_t + stiffness x = Force(mbs, t, x, x_t), Force a symbolic user function</span>
+<span class="linenos"> 35</span><span class="sd">    that reads the named variable; returns mbs"""</span>
+<span class="linenos"> 36</span>    <span class="n">SC</span><span class="o">.</span><span class="nf">Reset</span><span class="p">()</span>
+<span class="linenos"> 37</span>    <span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="linenos"> 38</span>    <span class="n">esym</span><span class="o">.</span><span class="n">Real</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">mbs</span><span class="p">)</span>
+<span class="linenos"> 39</span>    <span class="k">def</span><span class="w"> </span><span class="nf">UFforce</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemNumber</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">q_t</span><span class="p">):</span>
+<span class="linenos"> 40</span>        <span class="k">return</span> <span class="p">[</span><span class="nc">Force</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">q_t</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+<span class="linenos"> 41</span>    <span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE2</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates_t</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<span class="linenos"> 42</span>                                       <span class="n">numberOfODE2Coordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="linenos"> 43</span>    <span class="n">oscillator</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGenericODE2</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="nf">massMatrix</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="linenos"> 44</span>                                                 <span class="nf">stiffnessMatrix</span><span class="o">=</span><span class="n">stiffness</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="linenos"> 45</span>                                                 <span class="n">dampingMatrix</span><span class="o">=</span><span class="n">damping</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">forceUserFunction</span><span class="o">=</span><span class="nf">UFforce</span><span class="p">))</span>
+<span class="linenos"> 46</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SetObjectParameter</span><span class="p">(</span><span class="n">oscillator</span><span class="p">,</span> <span class="s1">'forceUserFunction'</span><span class="p">,</span>
+<span class="linenos"> 47</span>                           <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="nf">UFforce</span><span class="p">,</span> <span class="s1">'forceUserFunction'</span><span class="p">,</span> <span class="n">oscillator</span><span class="p">))</span>
+<span class="linenos"> 48</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="linenos"> 49</span>    <span class="k">return</span> <span class="n">mbs</span>
+<span class="linenos"> 50</span>
+<span class="linenos"> 51</span><span class="k">def</span><span class="w"> </span><span class="nf">SetOmega</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="linenos"> 52</span>    <span class="n">mbs</span><span class="o">.</span><span class="n">symbolicVariables</span><span class="o">.</span><span class="nf">Set</span><span class="p">(</span><span class="s1">'Omega'</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 55</span><span class="c1">#the forced Duffing oscillator x_tt + 2 zeta x_t + x + beta x^3 = F cos(Omega t)</span>
+<span class="linenos"> 56</span><span class="p">(</span><span class="n">zeta</span><span class="p">,</span> <span class="n">F</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="linenos"> 57</span><span class="k">def</span><span class="w"> </span><span class="nf">Duffing</span><span class="p">(</span><span class="n">beta</span><span class="p">):</span>
+<span class="linenos"> 58</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Force</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">x_t</span><span class="p">):</span>
+<span class="linenos"> 59</span>        <span class="k">return</span> <span class="o">-</span><span class="n">beta</span><span class="o">*</span><span class="n">x</span><span class="o">**</span><span class="mi">3</span> <span class="o">+</span> <span class="n">F</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="n">symbolicVariables</span><span class="o">.</span><span class="nf">Get</span><span class="p">(</span><span class="s1">'Omega'</span><span class="p">)</span><span class="o">*</span><span class="n">t</span><span class="p">)</span> <span class="c1">#checkPythonMath: allowed - a symbolic.Real</span>
+<span class="linenos"> 60</span>    <span class="k">return</span> <span class="nc">Force</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span><span class="c1">#the linear oscillator is exact with one harmonic: x = A cos(Omega t - phi)</span>
+<span class="linenos"> 63</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">CreateOscillator</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="n">Duffing</span><span class="p">(</span><span class="mf">0.</span><span class="p">),</span> <span class="mi">2</span><span class="o">*</span><span class="n">zeta</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="s1">'Omega'</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="linenos"> 64</span><span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 65</span><span class="k">for</span> <span class="n">Omega</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">]:</span>
+<span class="linenos"> 66</span>    <span class="n">SetOmega</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">Omega</span><span class="p">)</span>
+<span class="linenos"> 67</span>    <span class="n">result</span> <span class="o">=</span> <span class="nf">HarmonicBalance</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="n">Omega</span><span class="p">,</span> <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos"> 68</span>    <span class="n">A</span> <span class="o">=</span> <span class="n">F</span><span class="o">/</span><span class="n">cMath</span><span class="o">.</span><span class="nf">sqrt</span><span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">Omega</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">zeta</span><span class="o">*</span><span class="n">Omega</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 69</span>    <span class="n">phi</span> <span class="o">=</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">atan2</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">zeta</span><span class="o">*</span><span class="n">Omega</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">Omega</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 70</span>    <span class="n">errors</span> <span class="o">+=</span> <span class="p">[</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'coefficients'</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="n">A</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">phi</span><span class="p">),</span> <span class="n">A</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">phi</span><span class="p">)])</span><span class="o">/</span><span class="n">A</span><span class="p">]</span>
+<span class="linenos"> 71</span>    <span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">result</span><span class="p">[</span><span class="s1">'stable'</span><span class="p">]]</span>
+<span class="linenos"> 72</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'linear oscillator: the relative errors of the coefficients'</span><span class="p">,</span> <span class="n">errors</span><span class="p">)</span>
+<span class="linenos"> 73</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">]</span>
+<span class="linenos"> 74</span>
+<span class="linenos"> 75</span><span class="c1">#the frequency response by harmonic balance against shooting</span>
+<span class="linenos"> 76</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">CreateOscillator</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="n">Duffing</span><span class="p">(</span><span class="mf">1.</span><span class="p">),</span> <span class="mi">2</span><span class="o">*</span><span class="n">zeta</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="s1">'Omega'</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="linenos"> 77</span><span class="n">balance</span> <span class="o">=</span> <span class="nf">ContinuationOfHarmonicBalance</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SetOmega</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="n">stepSize</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="k">lambda</span> <span class="n">Omega</span><span class="p">:</span> <span class="n">Omega</span><span class="p">,</span>
+<span class="linenos"> 78</span>                                        <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="linenos"> 79</span><span class="n">shooting</span> <span class="o">=</span> <span class="nf">ContinuationOfPeriodicSolutions</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SetOmega</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="n">stepSize</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="k">lambda</span> <span class="n">Omega</span><span class="p">:</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="n">Omega</span><span class="p">,</span>
+<span class="linenos"> 80</span>                                           <span class="n">numberOfSteps</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+<span class="linenos"> 81</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">,</span> <span class="n">foldsShooting</span><span class="p">)</span> <span class="o">=</span> <span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s1">'parameter'</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">r</span><span class="p">[</span><span class="s1">'specialPoints'</span><span class="p">]]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">[</span><span class="n">balance</span><span class="p">,</span> <span class="n">shooting</span><span class="p">])</span>
+<span class="linenos"> 82</span><span class="n">amplitudes</span> <span class="o">=</span> <span class="n">balance</span><span class="p">[</span><span class="s1">'amplitudes'</span><span class="p">][:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="c1">#per point the harmonics 0 to 5</span>
+<span class="linenos"> 83</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'Duffing:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">balance</span><span class="p">[</span><span class="s1">'parameter'</span><span class="p">]),</span> <span class="s1">'points by harmonic balance, folds'</span><span class="p">,</span> <span class="n">foldsBalance</span><span class="p">,</span> <span class="s1">', by shooting'</span><span class="p">,</span>
+<span class="linenos"> 84</span>          <span class="n">foldsShooting</span><span class="p">,</span> <span class="s1">'; the largest amplitudes of the harmonics'</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="linenos"> 85</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[[</span><span class="n">p</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">balance</span><span class="p">[</span><span class="s1">'specialPoints'</span><span class="p">]]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'limit'</span><span class="p">,</span> <span class="s1">'limit'</span><span class="p">]]</span>
+<span class="linenos"> 86</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">foldsShooting</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">)</span> <span class="o">-</span> <span class="n">foldsShooting</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-5</span><span class="p">]</span>
+<span class="linenos"> 87</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">amplitudes</span><span class="p">[:,</span> <span class="mi">5</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">]</span> <span class="c1">#odd harmonics only</span>
+<span class="linenos"> 88</span><span class="p">(</span><span class="n">k0</span><span class="p">,</span> <span class="n">k1</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="n">balance</span><span class="p">[</span><span class="s1">'specialPoints'</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s1">'index'</span><span class="p">],</span> <span class="n">balance</span><span class="p">[</span><span class="s1">'specialPoints'</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="s1">'index'</span><span class="p">])</span>
+<span class="linenos"> 89</span><span class="n">counts</span> <span class="o">=</span> <span class="n">balance</span><span class="p">[</span><span class="s1">'unstableDirections'</span><span class="p">]</span>
+<span class="linenos"> 90</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">counts</span><span class="p">[:</span><span class="n">k0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">k0</span><span class="p">:</span><span class="n">k1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">k1</span><span class="p">:]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="linenos"> 91</span><span class="c1">#one point against shooting: the state at t = 0</span>
+<span class="linenos"> 92</span><span class="n">SetOmega</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="linenos"> 93</span><span class="n">pointBalance</span> <span class="o">=</span> <span class="nf">HarmonicBalance</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="linenos"> 94</span><span class="n">pointShooting</span> <span class="o">=</span> <span class="nf">PeriodicSolution</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">numberOfSteps</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="linenos"> 95</span><span class="n">x0</span> <span class="o">=</span> <span class="n">pointBalance</span><span class="p">[</span><span class="s1">'TimeHistory'</span><span class="p">](</span><span class="mf">0.</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="linenos"> 96</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'Duffing at Omega = 1: x(0) by harmonic balance'</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="s1">', by shooting'</span><span class="p">,</span> <span class="n">pointShooting</span><span class="p">[</span><span class="s1">'state'</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 97</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="n">x0</span> <span class="o">-</span> <span class="n">pointShooting</span><span class="p">[</span><span class="s1">'state'</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-7</span><span class="p">]</span>
+<span class="linenos"> 98</span>
+<span class="linenos"> 99</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">100</span><span class="c1">#a pendulum of length 1 and mass 1 under gravity 1: a mass point on a distance constraint to the origin, a viscous</span>
+<span class="linenos">101</span><span class="c1">#damper d on its velocity and a horizontal force F cos(Omega t); in the angle: phi_tt + d phi_t + sin(phi) =</span>
+<span class="linenos">102</span><span class="c1">#F cos(phi) cos(Omega t)</span>
+<span class="linenos">103</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">Fp</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="linenos">104</span><span class="n">SC</span><span class="o">.</span><span class="nf">Reset</span><span class="p">()</span>
+<span class="linenos">105</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="linenos">106</span><span class="n">esym</span><span class="o">.</span><span class="n">Real</span><span class="p">(</span><span class="s1">'Omega'</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">mbs</span><span class="p">)</span>
+<span class="linenos">107</span><span class="n">node</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint2D</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+<span class="linenos">108</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">MassPoint2D</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">mass</span><span class="o">=</span><span class="mf">1.</span><span class="p">))</span>
+<span class="linenos">109</span><span class="n">mMass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">))</span>
+<span class="linenos">110</span><span class="n">mOrigin</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGround</span><span class="p">()),</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">111</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">DistanceConstraint</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mOrigin</span><span class="p">,</span> <span class="n">mMass</span><span class="p">],</span> <span class="n">distance</span><span class="o">=</span><span class="mf">1.</span><span class="p">))</span>
+<span class="linenos">112</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">CartesianSpringDamper</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mOrigin</span><span class="p">,</span> <span class="n">mMass</span><span class="p">],</span> <span class="n">stiffness</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">damping</span><span class="o">=</span><span class="p">[</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">113</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">Force</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mMass</span><span class="p">,</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">114</span><span class="k">def</span><span class="w"> </span><span class="nf">UFload</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">load</span><span class="p">):</span>
+<span class="linenos">115</span>    <span class="k">return</span> <span class="p">[</span><span class="n">Fp</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="n">symbolicVariables</span><span class="o">.</span><span class="nf">Get</span><span class="p">(</span><span class="s1">'Omega'</span><span class="p">)</span><span class="o">*</span><span class="n">t</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="c1">#checkPythonMath: allowed - a symbolic.Real</span>
+<span class="linenos">116</span><span class="n">load</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">Force</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mMass</span><span class="p">,</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">loadVectorUserFunction</span><span class="o">=</span><span class="n">UFload</span><span class="p">))</span>
+<span class="linenos">117</span><span class="n">mbs</span><span class="o">.</span><span class="nf">SetLoadParameter</span><span class="p">(</span><span class="n">load</span><span class="p">,</span> <span class="s1">'loadVectorUserFunction'</span><span class="p">,</span> <span class="nf">CreateSymbolicUserFunction</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">UFload</span><span class="p">,</span> <span class="s1">'loadVectorUserFunction'</span><span class="p">,</span> <span class="n">load</span><span class="p">))</span>
+<span class="linenos">118</span><span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="linenos">119</span><span class="n">pendulum</span> <span class="o">=</span> <span class="n">mbs</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span><span class="k">def</span><span class="w"> </span><span class="nf">PendulumAngle</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">phi_t</span><span class="p">):</span>
+<span class="linenos">122</span>    <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span> <span class="o">+</span> <span class="n">Fp</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">mbs</span><span class="o">.</span><span class="n">symbolicVariables</span><span class="o">.</span><span class="nf">Get</span><span class="p">(</span><span class="s1">'Omega'</span><span class="p">)</span><span class="o">*</span><span class="n">t</span><span class="p">)</span> <span class="c1">#checkPythonMath: allowed - a symbolic.Real</span>
+<span class="linenos">123</span><span class="n">SCangle</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="linenos">124</span><span class="n">angle</span> <span class="o">=</span> <span class="n">CreateOscillator</span><span class="p">(</span><span class="n">SCangle</span><span class="p">,</span> <span class="n">PendulumAngle</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">'Omega'</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">)</span> <span class="c1">#sin(phi) is in the force</span>
+<span class="linenos">125</span>
+<span class="linenos">126</span><span class="n">Omega</span> <span class="o">=</span> <span class="mf">0.6</span>
+<span class="linenos">127</span><span class="k">for</span> <span class="n">system</span> <span class="ow">in</span> <span class="p">[</span><span class="n">pendulum</span><span class="p">,</span> <span class="n">angle</span><span class="p">]:</span>
+<span class="linenos">128</span>    <span class="n">SetOmega</span><span class="p">(</span><span class="n">system</span><span class="p">,</span> <span class="n">Omega</span><span class="p">)</span>
+<span class="linenos">129</span><span class="n">result</span> <span class="o">=</span> <span class="nf">HarmonicBalance</span><span class="p">(</span><span class="n">pendulum</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="n">Omega</span><span class="p">,</span> <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="linenos">130</span><span class="n">reference</span> <span class="o">=</span> <span class="nf">PeriodicSolution</span><span class="p">(</span><span class="n">angle</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="n">Omega</span><span class="p">,</span> <span class="n">numberOfSteps</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="linenos">131</span><span class="n">phi0</span> <span class="o">=</span> <span class="n">reference</span><span class="p">[</span><span class="s1">'state'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">132</span><span class="nf">q0</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'TimeHistory'</span><span class="p">](</span><span class="mf">0.</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">133</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'pendulum at Omega ='</span><span class="p">,</span> <span class="n">Omega</span><span class="p">,</span> <span class="s1">': the mass point at t = 0 by harmonic balance'</span><span class="p">,</span> <span class="nf">q0</span><span class="p">,</span> <span class="s1">', in the angle by shooting'</span><span class="p">,</span>
+<span class="linenos">134</span>          <span class="p">[</span><span class="n">cMath</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">phi0</span><span class="p">),</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">phi0</span><span class="p">)],</span> <span class="s1">'; the tension a0'</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">'algebraicCoefficients'</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="s1">', multipliers'</span><span class="p">,</span>
+<span class="linenos">135</span>          <span class="n">result</span><span class="p">[</span><span class="s1">'multipliers'</span><span class="p">])</span>
+<span class="linenos">136</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="nf">q0</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">phi0</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="nb">abs</span><span class="p">(</span><span class="nf">q0</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">phi0</span><span class="p">)))</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">'multipliers'</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+<span class="linenos">137</span>
+<span class="linenos">138</span><span class="c1">#the softening response through its folds, against shooting in the angle</span>
+<span class="linenos">139</span><span class="n">balance</span> <span class="o">=</span> <span class="nf">ContinuationOfHarmonicBalance</span><span class="p">(</span><span class="n">pendulum</span><span class="p">,</span> <span class="n">SetOmega</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="n">stepSize</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="k">lambda</span> <span class="n">Omega</span><span class="p">:</span> <span class="n">Omega</span><span class="p">,</span>
+<span class="linenos">140</span>                                        <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="linenos">141</span><span class="n">shooting</span> <span class="o">=</span> <span class="nf">ContinuationOfPeriodicSolutions</span><span class="p">(</span><span class="n">angle</span><span class="p">,</span> <span class="n">SetOmega</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="n">stepSize</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="k">lambda</span> <span class="n">Omega</span><span class="p">:</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="n">Omega</span><span class="p">,</span>
+<span class="linenos">142</span>                                           <span class="n">numberOfSteps</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+<span class="linenos">143</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">,</span> <span class="n">foldsShooting</span><span class="p">)</span> <span class="o">=</span> <span class="p">([</span><span class="n">p</span><span class="p">[</span><span class="s1">'parameter'</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">r</span><span class="p">[</span><span class="s1">'specialPoints'</span><span class="p">]</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'limit'</span><span class="p">]</span>
+<span class="linenos">144</span>                                 <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">[</span><span class="n">balance</span><span class="p">,</span> <span class="n">shooting</span><span class="p">])</span>
+<span class="linenos">145</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'pendulum:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">balance</span><span class="p">[</span><span class="s1">'parameter'</span><span class="p">]),</span> <span class="s1">'points, folds by harmonic balance'</span><span class="p">,</span> <span class="n">foldsBalance</span><span class="p">,</span> <span class="s1">', by shooting'</span><span class="p">,</span>
+<span class="linenos">146</span>          <span class="n">foldsShooting</span><span class="p">)</span>
+<span class="linenos">147</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">foldsShooting</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">balance</span><span class="p">[</span><span class="s1">'unstableDirections'</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
+<span class="linenos">148</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">foldsBalance</span><span class="p">)</span> <span class="o">-</span> <span class="n">foldsShooting</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-5</span><span class="p">]</span>
+<span class="linenos">149</span>
+<span class="linenos">150</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">151</span><span class="c1">#van der Pol, x_tt - mu (1 - x^2) x_t + x = 0 at mu = 1: the frequency 2 pi/6.6632868593231 as an unknown</span>
+<span class="linenos">152</span><span class="k">def</span><span class="w"> </span><span class="nf">VanDerPol</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">x_t</span><span class="p">):</span>
+<span class="linenos">153</span>    <span class="k">return</span> <span class="n">mbs</span><span class="o">.</span><span class="n">symbolicVariables</span><span class="o">.</span><span class="nf">Get</span><span class="p">(</span><span class="s1">'mu'</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">x_t</span>
+<span class="linenos">154</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">CreateOscillator</span><span class="p">(</span><span class="n">SC</span><span class="p">,</span> <span class="n">VanDerPol</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="s1">'mu'</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="linenos">155</span><span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">SetODE2Coordinates</span><span class="p">([</span><span class="mf">2.</span><span class="p">],</span> <span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Initial</span><span class="p">)</span> <span class="c1">#the amplitude of the guess</span>
+<span class="linenos">156</span><span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos">157</span><span class="k">for</span> <span class="n">H</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">]:</span>
+<span class="linenos">158</span>    <span class="n">result</span> <span class="o">=</span> <span class="nf">HarmonicBalance</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">frequency</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">numberOfHarmonics</span><span class="o">=</span><span class="n">H</span><span class="p">,</span> <span class="n">autonomous</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="linenos">159</span>    <span class="n">errors</span> <span class="o">+=</span> <span class="p">[</span><span class="nb">abs</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="n">result</span><span class="p">[</span><span class="s1">'frequency'</span><span class="p">]</span> <span class="o">-</span> <span class="mf">6.6632868593231</span><span class="p">)]</span>
+<span class="linenos">160</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'van der Pol: the error of the period with 5, 10 and 20 harmonics'</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="s1">', multipliers'</span><span class="p">,</span>
+<span class="linenos">161</span>          <span class="n">result</span><span class="p">[</span><span class="s1">'multipliers'</span><span class="p">])</span>
+<span class="linenos">162</span><span class="n">checks</span> <span class="o">+=</span> <span class="p">[</span><span class="n">errors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">errors</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">errors</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">errors</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">'stable'</span><span class="p">]]</span>
+<span class="linenos">163</span>
+<span class="linenos">164</span><span class="n">failed</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">(</span><span class="n">checks</span><span class="p">)</span>
+<span class="linenos">165</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'failed checks:'</span><span class="p">,</span> <span class="n">failed</span><span class="p">,</span> <span class="n">checks</span><span class="p">)</span>
+<span class="linenos">166</span><span class="n">testResult</span> <span class="o">=</span> <span class="n">failed</span>
+<span class="linenos">167</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'solution of harmonicBalanceTest='</span><span class="p">,</span> <span class="n">testResult</span><span class="p">)</span>
+<span class="linenos">168</span><span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">testResult</span>
+</pre></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

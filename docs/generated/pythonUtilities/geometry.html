@@ -1,0 +1,1209 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: geometry &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: geometry.modelDescription" href="geometry.modelDescription.html" />
+    <link rel="prev" title="Module: FEM.nonlinear" href="FEM.nonlinear.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: geometry</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-box">Function: Box</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-cylinder">Function: Cylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-sphere">Function: Sphere</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-cone">Function: Cone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-torus">Function: Torus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-extrudepolygon">Function: ExtrudePolygon</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-revolvepolygon">Function: RevolvePolygon</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-assembly">Function: Assembly</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-fromdict">Function: FromDict</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-importstep">Function: ImportSTEP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-importiges">Function: ImportIGES</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-importbrep">Function: ImportBREP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-geometry-class-geometrybackend">CLASS GeometryBackend (in module geometry)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-geometry-class-geometry">CLASS Geometry (in module geometry)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-geometry-class-selection">CLASS Selection (in module geometry)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: geometry</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/geometry.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-geometry">
+<span id="module-geometry"></span><h1>Module: geometry<a class="headerlink" href="#sec-module-geometry" title="Link to this heading"></a></h1>
+<p>exudyn.geometry: solid and B-rep geometry from CAD - imported from STEP, IGES and BREP files or built in a
+script - with named solids, faces and edges, queries by type, direction, position and size, exact mass
+properties, and STEP export. The backend is netgen.occ (pip install netgen-mesher), loaded on first use.
+The package consists of geometryCore (Geometry, Selection, the generation functions, the backend contract),
+netgenBackend, modelDescription (ModelDescription), geometryViewer (GeometryViewer, RenderImage, GeometryScene,
+FaceRoles; its Qt dialog in geometryDialog) and multibodyModel (CreateMultibodyModel).</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-19</p></li>
+</ul>
+<p>The modules of the package, each on a page of its own with its functions and classes and the methods it gives to the classes of the package:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="geometry.modelDescription.html"><span class="std std-doc">geometry.modelDescription</span></a>: The model description of an assembly: its materials, its parts with body type, material, color and visibility, the named faces with their roles, and the couplings of the contact pairs by part pair; a dict that is printed, saved as a JSON file beside the script and read again, with queries instead of ids, so that it stays valid for a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyModel.</p></li>
+<li><p><a class="reference internal" href="geometry.geometryViewer.html"><span class="std std-doc">geometry.geometryViewer</span></a>: Showing geometries of exudyn.geometry in the renderer of Exudyn without a mesh: the parts (solids, faces or whole geometries) as ground objects of a separate SystemContainer, with labels, colors, transparency and an explosion view; GeometryViewer opens the render window with a dialog of the parts, RenderImage writes a raytraced image without a window.</p></li>
+<li><p><a class="reference internal" href="geometry.multibodyModel.html"><span class="std std-doc">geometry.multibodyModel</span></a>: The multibody model of an assembly: one rigid body per group of parts that are tied together, the parts named as ground fixed, joints from the contact pairs with a revolute or spherical coupling; with a model description, the parts of the body types ‘ffrf’ and ‘fem’ meshed by netgen as reduced flexible bodies (ObjectFFRFreducedOrder) or nonlinear finite element bodies (ObjectSolidFEM), their joints on interfaces.</p></li>
+</ul>
+<section id="sec-geometry-box">
+<span id="function-box"></span><h2>Function: Box<a class="headerlink" href="#sec-geometry-box" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1350"><code class="docutils literal notranslate"><span class="pre">Box(pMin,</span> <span class="pre">pMax,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a box between the corners pMin and pMax (in meters), as a Geometry</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pMin</span></code>: the corner of the smallest coordinates [x, y, z]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pMax</span></code>: the corner of the largest coordinates [x, y, z]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of its solid</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.geometry</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eg</span>
+  <span class="n">plate</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Box</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">])</span> <span class="o">-</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.005</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py"><code class="docutils literal notranslate"><span class="pre">geometryAssemblyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py"><code class="docutils literal notranslate"><span class="pre">geometryFacePicking.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCreateFFRFreducedOrder.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCreateFFRFreducedOrder.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ACFtest.py"><code class="docutils literal notranslate"><span class="pre">ACFtest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py"><code class="docutils literal notranslate"><span class="pre">connectorOutputsVisualizationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCylinderCylinderRollingTest.py"><code class="docutils literal notranslate"><span class="pre">contactCylinderCylinderRollingTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-geometry-cylinder">
+<span id="function-cylinder"></span><h2>Function: Cylinder<a class="headerlink" href="#sec-geometry-cylinder" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1371"><code class="docutils literal notranslate"><span class="pre">Cylinder(point,</span> <span class="pre">axis,</span> <span class="pre">radius,</span> <span class="pre">height,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a cylinder with the center of its base at point, its axis along axis, as a Geometry</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py"><code class="docutils literal notranslate"><span class="pre">beltDriveALE.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">beltDriveReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py"><code class="docutils literal notranslate"><span class="pre">beltDrivesComparison.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py"><code class="docutils literal notranslate"><span class="pre">bicycleIftommBenchmark.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py"><code class="docutils literal notranslate"><span class="pre">ANCFbeltDrive.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFgeneralContactCircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFgeneralContactCircle.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactBeamImpactTest.py"><code class="docutils literal notranslate"><span class="pre">contactBeamImpactTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-geometry-sphere">
+<span id="function-sphere"></span><h2>Function: Sphere<a class="headerlink" href="#sec-geometry-sphere" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1377"><code class="docutils literal notranslate"><span class="pre">Sphere(center,</span> <span class="pre">radius,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a sphere, as a Geometry</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py"><code class="docutils literal notranslate"><span class="pre">bicycleIftommBenchmark.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py"><code class="docutils literal notranslate"><span class="pre">bungeeJump.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py"><code class="docutils literal notranslate"><span class="pre">chatGPTupdate.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurvePolynomial.py"><code class="docutils literal notranslate"><span class="pre">contactCurvePolynomial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/actuatorLoadsCraneTest.py"><code class="docutils literal notranslate"><span class="pre">actuatorLoadsCraneTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/bicycleLinearizationTest.py"><code class="docutils literal notranslate"><span class="pre">bicycleLinearizationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/CartesianSpringDamperTest.py"><code class="docutils literal notranslate"><span class="pre">CartesianSpringDamperTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-geometry-cone">
+<span id="function-cone"></span><h2>Function: Cone<a class="headerlink" href="#sec-geometry-cone" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1382"><code class="docutils literal notranslate"><span class="pre">Cone(point,</span> <span class="pre">axis,</span> <span class="pre">radius1,</span> <span class="pre">radius2,</span> <span class="pre">height,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a truncated cone with the center of its base (radius1) at point and the top (radius2) at point + height*axis, as a Geometry; one of the radii may be 0</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePistonEngine.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/coneContactTest.py"><code class="docutils literal notranslate"><span class="pre">coneContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py"><code class="docutils literal notranslate"><span class="pre">geometryContactPairsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-torus">
+<span id="function-torus"></span><h2>Function: Torus<a class="headerlink" href="#sec-geometry-torus" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1392"><code class="docutils literal notranslate"><span class="pre">Torus(center,</span> <span class="pre">axis,</span> <span class="pre">majorRadius,</span> <span class="pre">minorRadius,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a torus about the axis through center, as a Geometry; minorRadius &lt; majorRadius</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py"><code class="docutils literal notranslate"><span class="pre">graphicsCurvedShapes.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereTorusRollingTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereTorusRollingTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py"><code class="docutils literal notranslate"><span class="pre">orientTrianglesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-extrudepolygon">
+<span id="function-extrudepolygon"></span><h2>Function: ExtrudePolygon<a class="headerlink" href="#sec-geometry-extrudepolygon" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1435"><code class="docutils literal notranslate"><span class="pre">ExtrudePolygon(points,</span> <span class="pre">height,</span> <span class="pre">holes</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">origin</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">normal</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">1],</span> <span class="pre">xAxis</span> <span class="pre">=</span> <span class="pre">[1,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">edgeNames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a prism: a polygon in a plane, extruded along the normal of the plane, as a Geometry</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points [x, y] of the polygon in the plane, in either sense of rotation; closed by the function</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: the length of the extrusion along normal (&gt; 0)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">holes</span></code>: a list of polygons of holes inside, in either sense of rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">origin</span></code>: the origin of the plane in 3D</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the normal of the plane, the direction of the extrusion</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xAxis</span></code>: the direction of x of the plane (made orthogonal to normal); y = normal x xAxis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeNames</span></code>: a name (or None) per edge of the polygon (edge i from point i to point i+1): the names of the side faces of the prism</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the solid</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">lProfile</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ExtrudePolygon</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span><span class="mf">0.01</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span><span class="mf">0.01</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span><span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.05</span><span class="p">]],</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+                               <span class="n">edgeNames</span><span class="o">=</span><span class="p">[</span><span class="s1">'bottom'</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'back'</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/driveTrainFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/excavatorFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/gearboxFlexibleFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/gearboxFlexibleFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-revolvepolygon">
+<span id="function-revolvepolygon"></span><h2>Function: RevolvePolygon<a class="headerlink" href="#sec-geometry-revolvepolygon" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1461"><code class="docutils literal notranslate"><span class="pre">RevolvePolygon(points,</span> <span class="pre">angle</span> <span class="pre">=</span> <span class="pre">2*np.pi,</span> <span class="pre">holes</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">origin</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">normal</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">1],</span> <span class="pre">xAxis</span> <span class="pre">=</span> <span class="pre">[1,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">axisPoint</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">axis</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">1,</span> <span class="pre">0],</span> <span class="pre">edgeNames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a solid of revolution: a polygon in a plane, revolved about an axis in this plane, as a Geometry</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points [x, y] of the polygon in the plane, in either sense of rotation; on one side of the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: the angle of the revolution in radians, up to 2*pi</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">holes</span></code>: a list of polygons of holes inside, as in ExtrudePolygon</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">origin</span></code>: the origin of the plane in 3D</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: the normal of the plane</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xAxis</span></code>: the direction of x of the plane, as in ExtrudePolygon</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axisPoint</span></code>: a point of the axis in 3D</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>: the direction of the axis in 3D</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeNames</span></code>: a name (or None) per edge of the polygon, as in ExtrudePolygon</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the solid</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#a ring of rectangular cross section about the global y-axis, drawn in the x-y plane</span>
+  <span class="n">ring</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">RevolvePolygon</span><span class="p">([[</span><span class="mf">0.04</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span><span class="mf">0.01</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.04</span><span class="p">,</span><span class="mf">0.01</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-assembly">
+<span id="function-assembly"></span><h2>Function: Assembly<a class="headerlink" href="#sec-geometry-assembly" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1490"><code class="docutils literal notranslate"><span class="pre">Assembly(geometries,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">glue</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: an assembly of geometries built in a script: their solids side by side in one Geometry, each geometry a part named by its name (Parts, as of an assembly read from STEP); the solids stay separate, ContactPairs finds where they touch; with glue=True the touching faces are shared by the two solids (ContactPairs: ‘shared’), so that a mesh of the assembly is conforming</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometries</span></code>: a list of Geometry objects, each the part of its name (an empty name gives ‘part<k>’)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the assembly</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">glue</span></code>: if True, the touching faces are shared; the geometries must not overlap</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry with Parts</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">shaft</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'shaft'</span><span class="p">)</span>
+  <span class="n">hub</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'hub'</span><span class="p">)</span> <span class="o">-</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">)</span>
+  <span class="n">asm</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Assembly</span><span class="p">([</span><span class="n">shaft</span><span class="p">,</span> <span class="n">hub</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s1">'shaftHub'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">asm</span><span class="o">.</span><span class="nf">DescribePairs</span><span class="p">(</span><span class="n">asm</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">()))</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py"><code class="docutils literal notranslate"><span class="pre">geometryAssemblyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py"><code class="docutils literal notranslate"><span class="pre">geometryFacePicking.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/driveTrainFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/excavatorFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/gearboxFlexibleFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/gearboxFlexibleFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py"><code class="docutils literal notranslate"><span class="pre">geometryContactPairsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">geometryFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py"><code class="docutils literal notranslate"><span class="pre">geometryModelDescriptionTest.py</span></code></a> (TM), …</p>
+</section>
+<section id="sec-geometry-fromdict">
+<span id="function-fromdict"></span><h2>Function: FromDict<a class="headerlink" href="#sec-geometry-fromdict" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1538"><code class="docutils literal notranslate"><span class="pre">FromDict(d)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Geometry of a dict written by Geometry.ToDict, with the same names, colors, mesh sizes and ids</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">d</span></code>: the dict of ToDict</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py"><code class="docutils literal notranslate"><span class="pre">geometryContactPairsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py"><code class="docutils literal notranslate"><span class="pre">geometryModelDescriptionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-importstep">
+<span id="function-importstep"></span><h2>Function: ImportSTEP<a class="headerlink" href="#sec-geometry-importstep" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1974"><code class="docutils literal notranslate"><span class="pre">ImportSTEP(fileName,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: read a STEP file (AP203, AP214, AP242; extension .step or .stp in any case) into a Geometry in meters, with the names and colors of its solids and faces; the unit of the file is read and converted</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name incl. path</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the geometry in its texts; default: the file name</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.geometry</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eg</span>
+  <span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'bracket.step'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">geo</span><span class="o">.</span><span class="nf">Describe</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py"><code class="docutils literal notranslate"><span class="pre">geometryAssemblyPendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py"><code class="docutils literal notranslate"><span class="pre">geometryViewerDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/driveTrainFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/excavatorFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/gearboxFlexibleFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/gearboxFlexibleFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py"><code class="docutils literal notranslate"><span class="pre">geometryModelDescriptionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-geometry-importiges">
+<span id="function-importiges"></span><h2>Function: ImportIGES<a class="headerlink" href="#sec-geometry-importiges" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1992"><code class="docutils literal notranslate"><span class="pre">ImportIGES(fileName,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: read an IGES file (extension .iges or .igs) into a Geometry in meters; IGES has no names of faces, and STEP is preferred where the CAD system writes it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name incl. path</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the geometry in its texts; default: the file name</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-importbrep">
+<span id="function-importbrep"></span><h2>Function: ImportBREP<a class="headerlink" href="#sec-geometry-importbrep" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L2005"><code class="docutils literal notranslate"><span class="pre">ImportBREP(fileName,</span> <span class="pre">unit,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: read a BREP file of OpenCASCADE into a Geometry in meters; BREP has neither names nor a unit</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name incl. path (extension .brep)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code>: the length of the unit of the file in meters: 1 for meters, 0.001 for millimeters</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the geometry in its texts; default: the file name</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Geometry</p></li>
+</ul>
+</section>
+<section id="sec-module-geometry-class-geometrybackend">
+<span id="class-geometrybackend-in-module-geometry"></span><h2>CLASS GeometryBackend (in module geometry)<a class="headerlink" href="#sec-module-geometry-class-geometrybackend" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the contract of a backend of exudyn.geometry: the functions that Geometry calls; one class per package (netgenBackend.NetgenBackend first), so that a script using only Geometry and its selections runs on any backend; the shapes are kept in the length unit of the backend (lengthUnit, in meters), every function takes and gives meters</p>
+<section id="sec-geometry-geometrybackend-isshape">
+<span id="class-function-isshape"></span><h3>Class function: IsShape<a class="headerlink" href="#sec-geometry-geometrybackend-isshape" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L46"><code class="docutils literal notranslate"><span class="pre">IsShape(self,</span> <span class="pre">shape)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if shape is a shape of this backend</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-readfile">
+<span id="class-function-readfile"></span><h3>Class function: ReadFile<a class="headerlink" href="#sec-geometry-geometrybackend-readfile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L50"><code class="docutils literal notranslate"><span class="pre">ReadFile(self,</span> <span class="pre">fileName,</span> <span class="pre">fileType)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (shape, unit, parts) of a STEP (‘step’), IGES (‘iges’) or BREP (‘brep’) file: the shape in the units of the file as the backend reads them, the length of this unit in meters (None if the file has none), and the leaves of the product structure as a list of dicts with ‘name’ (as the backend names the leaf, the STEP instance id), ‘path’ (the names of the assemblies above it), ‘solids’ (indices into Entities(shape, ‘solid’)), ‘rotation’ and ‘position’ (in the units of the file)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-writestep">
+<span id="class-function-writestep"></span><h3>Class function: WriteSTEP<a class="headerlink" href="#sec-geometry-geometrybackend-writestep" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L58"><code class="docutils literal notranslate"><span class="pre">WriteSTEP(self,</span> <span class="pre">shape,</span> <span class="pre">fileName)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: write the shape to a STEP file in millimeters, with the names and colors</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-scale">
+<span id="class-function-scale"></span><h3>Class function: Scale<a class="headerlink" href="#sec-geometry-geometrybackend-scale" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L62"><code class="docutils literal notranslate"><span class="pre">Scale(self,</span> <span class="pre">shape,</span> <span class="pre">factor)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape scaled about the origin by the factor, with its names and colors</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-entities">
+<span id="class-function-entities"></span><h3>Class function: Entities<a class="headerlink" href="#sec-geometry-geometrybackend-entities" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L66"><code class="docutils literal notranslate"><span class="pre">Entities(self,</span> <span class="pre">shape,</span> <span class="pre">kind)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the list of the distinct entities of the kind (‘solid’, ‘face’, ‘edge’) of the shape, in the order of the backend</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-entityrow">
+<span id="class-function-entityrow"></span><h3>Class function: EntityRow<a class="headerlink" href="#sec-geometry-geometrybackend-entityrow" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L71"><code class="docutils literal notranslate"><span class="pre">EntityRow(self,</span> <span class="pre">entity,</span> <span class="pre">kind,</span> <span class="pre">attributesOnly</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a dict of the entity (with attributesOnly only ‘name’, ‘color’, ‘maxh’): ‘center’, ‘size’ (volume, area, length), ‘box’ ([min, max]), ‘type’ (surface or curve type), ‘normal’ (outward normal of planes), ‘axis’ and ‘axisPoint’ (cylinders, cones, spheres, tori, circles), ‘radius’ (cylinders, spheres, circles, and the reference radius of cones), ‘radius2’ (the minor radius of tori, the semi-angle of cones in radians), ‘name’, ‘color’, ‘maxh’</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-edgefaces">
+<span id="class-function-edgefaces"></span><h3>Class function: EdgeFaces<a class="headerlink" href="#sec-geometry-geometrybackend-edgefaces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L78"><code class="docutils literal notranslate"><span class="pre">EdgeFaces(self,</span> <span class="pre">shape,</span> <span class="pre">faces,</span> <span class="pre">edges)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: for each edge the list of the indices of the faces (in the list faces) that contain it</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-setattribute">
+<span id="class-function-setattribute"></span><h3>Class function: SetAttribute<a class="headerlink" href="#sec-geometry-geometrybackend-setattribute" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L82"><code class="docutils literal notranslate"><span class="pre">SetAttribute(self,</span> <span class="pre">entity,</span> <span class="pre">attribute,</span> <span class="pre">value)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set ‘name’, ‘color’ or ‘maxh’ of an entity</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-massproperties">
+<span id="class-function-massproperties"></span><h3>Class function: MassProperties<a class="headerlink" href="#sec-geometry-geometrybackend-massproperties" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L86"><code class="docutils literal notranslate"><span class="pre">MassProperties(self,</span> <span class="pre">shape)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (volume, center, inertia tensor about the center for density 1) of the solids of the shape</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-boundingbox">
+<span id="class-function-boundingbox"></span><h3>Class function: BoundingBox<a class="headerlink" href="#sec-geometry-geometrybackend-boundingbox" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L90"><code class="docutils literal notranslate"><span class="pre">BoundingBox(self,</span> <span class="pre">shape)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: [min, max] of the shape</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-tessellate">
+<span id="class-function-tessellate"></span><h3>Class function: Tessellate<a class="headerlink" href="#sec-geometry-geometrybackend-tessellate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L94"><code class="docutils literal notranslate"><span class="pre">Tessellate(self,</span> <span class="pre">shape,</span> <span class="pre">faces,</span> <span class="pre">edges,</span> <span class="pre">deflection,</span> <span class="pre">angle)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the triangles of the surface: (points, normals, triangles, face of each triangle as an index into faces, segments of the edges as an array (n, 2, 3), edge of each segment as an index into edges); the normals are those of the exact surface per point, pointing outward, the triangles oriented accordingly; deflection is the largest distance of the triangles from the surface, angle the largest angle between neighboring normals</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-tobrep">
+<span id="class-function-tobrep"></span><h3>Class function: ToBREP<a class="headerlink" href="#sec-geometry-geometrybackend-tobrep" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L101"><code class="docutils literal notranslate"><span class="pre">ToBREP(self,</span> <span class="pre">shape)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the BREP text of the shape</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-meshsolids">
+<span id="class-function-meshsolids"></span><h3>Class function: MeshSolids<a class="headerlink" href="#sec-geometry-geometrybackend-meshsolids" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L105"><code class="docutils literal notranslate"><span class="pre">MeshSolids(self,</span> <span class="pre">solids,</span> <span class="pre">faces,</span> <span class="pre">maxMeshSize,</span> <span class="pre">order,</span> <span class="pre">faceSizes)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the tetrahedral mesh of the solids (entities of the backend), for FEMmodel.MeshFromGeometry: a dict with ‘points’ (n x 3, in meters), ‘elements’ (the nodes of the Tet4 (order 1) or Tet10 (order 2) elements in the order of Abaqus C3D4 and C3D10, positively oriented), ‘elementSolids’ (the index into solids of each element), ‘triangles’ (the surface elements: 3 corners counterclockwise seen from outside, then for order 2 the mid nodes of the edges 0-1, 1-2, 2-0) and ‘triangleFaces’ (the index into faces of each surface element, -1 for none); maxMeshSize is the largest element size in meters, faceSizes a dict {index into faces: size}; the mid nodes of order 2 lie on the exact surface</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-makebox">
+<span id="class-function-makebox"></span><h3>Class function: MakeBox<a class="headerlink" href="#sec-geometry-geometrybackend-makebox" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L116"><code class="docutils literal notranslate"><span class="pre">MakeBox(self,</span> <span class="pre">pMin,</span> <span class="pre">pMax)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the box between two corners</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-makecylinder">
+<span id="class-function-makecylinder"></span><h3>Class function: MakeCylinder<a class="headerlink" href="#sec-geometry-geometrybackend-makecylinder" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L120"><code class="docutils literal notranslate"><span class="pre">MakeCylinder(self,</span> <span class="pre">point,</span> <span class="pre">axis,</span> <span class="pre">radius,</span> <span class="pre">height)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the cylinder with the center of its base at point</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-makesphere">
+<span id="class-function-makesphere"></span><h3>Class function: MakeSphere<a class="headerlink" href="#sec-geometry-geometrybackend-makesphere" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L124"><code class="docutils literal notranslate"><span class="pre">MakeSphere(self,</span> <span class="pre">center,</span> <span class="pre">radius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the sphere</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-makecone">
+<span id="class-function-makecone"></span><h3>Class function: MakeCone<a class="headerlink" href="#sec-geometry-geometrybackend-makecone" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L128"><code class="docutils literal notranslate"><span class="pre">MakeCone(self,</span> <span class="pre">point,</span> <span class="pre">axis,</span> <span class="pre">radius1,</span> <span class="pre">radius2,</span> <span class="pre">height)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the truncated cone with the center of its base (radius1) at point</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-maketorus">
+<span id="class-function-maketorus"></span><h3>Class function: MakeTorus<a class="headerlink" href="#sec-geometry-geometrybackend-maketorus" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L132"><code class="docutils literal notranslate"><span class="pre">MakeTorus(self,</span> <span class="pre">center,</span> <span class="pre">axis,</span> <span class="pre">majorRadius,</span> <span class="pre">minorRadius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the torus</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-makepolygonface">
+<span id="class-function-makepolygonface"></span><h3>Class function: MakePolygonFace<a class="headerlink" href="#sec-geometry-geometrybackend-makepolygonface" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L136"><code class="docutils literal notranslate"><span class="pre">MakePolygonFace(self,</span> <span class="pre">origin,</span> <span class="pre">normal,</span> <span class="pre">xAxis,</span> <span class="pre">points,</span> <span class="pre">holes,</span> <span class="pre">edgeNames)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the planar face of a counter-clockwise polygon (2D points in the plane given by origin, normal and xAxis) with counter-clockwise holes, the edges of the outer polygon named by edgeNames (a list or None)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-extrude">
+<span id="class-function-extrude"></span><h3>Class function: Extrude<a class="headerlink" href="#sec-geometry-geometrybackend-extrude" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L141"><code class="docutils literal notranslate"><span class="pre">Extrude(self,</span> <span class="pre">face,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solid of a face moved along vector</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-revolve">
+<span id="class-function-revolve"></span><h3>Class function: Revolve<a class="headerlink" href="#sec-geometry-geometrybackend-revolve" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L145"><code class="docutils literal notranslate"><span class="pre">Revolve(self,</span> <span class="pre">face,</span> <span class="pre">point,</span> <span class="pre">axis,</span> <span class="pre">angle)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solid of a face revolved about an axis</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-boolean">
+<span id="class-function-boolean"></span><h3>Class function: Boolean<a class="headerlink" href="#sec-geometry-geometrybackend-boolean" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L149"><code class="docutils literal notranslate"><span class="pre">Boolean(self,</span> <span class="pre">shape1,</span> <span class="pre">shape2,</span> <span class="pre">operation)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: ‘fuse’, ‘cut’ or ‘common’ of two shapes</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-move">
+<span id="class-function-move"></span><h3>Class function: Move<a class="headerlink" href="#sec-geometry-geometrybackend-move" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L153"><code class="docutils literal notranslate"><span class="pre">Move(self,</span> <span class="pre">shape,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape moved</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-rotate">
+<span id="class-function-rotate"></span><h3>Class function: Rotate<a class="headerlink" href="#sec-geometry-geometrybackend-rotate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L157"><code class="docutils literal notranslate"><span class="pre">Rotate(self,</span> <span class="pre">shape,</span> <span class="pre">point,</span> <span class="pre">axis,</span> <span class="pre">angle)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape rotated about an axis</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-fillet">
+<span id="class-function-fillet"></span><h3>Class function: Fillet<a class="headerlink" href="#sec-geometry-geometrybackend-fillet" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L161"><code class="docutils literal notranslate"><span class="pre">Fillet(self,</span> <span class="pre">shape,</span> <span class="pre">edges,</span> <span class="pre">radius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape with the edges rounded</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-chamfer">
+<span id="class-function-chamfer"></span><h3>Class function: Chamfer<a class="headerlink" href="#sec-geometry-geometrybackend-chamfer" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L165"><code class="docutils literal notranslate"><span class="pre">Chamfer(self,</span> <span class="pre">shape,</span> <span class="pre">edges,</span> <span class="pre">distance)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape with the edges chamfered</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-frombrep">
+<span id="class-function-frombrep"></span><h3>Class function: FromBREP<a class="headerlink" href="#sec-geometry-geometrybackend-frombrep" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L169"><code class="docutils literal notranslate"><span class="pre">FromBREP(self,</span> <span class="pre">text)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shape of a BREP text</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-compound">
+<span id="class-function-compound"></span><h3>Class function: Compound<a class="headerlink" href="#sec-geometry-geometrybackend-compound" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L174"><code class="docutils literal notranslate"><span class="pre">Compound(self,</span> <span class="pre">shapes)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the compound of the shapes, which stay separate solids</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-glue">
+<span id="class-function-glue"></span><h3>Class function: Glue<a class="headerlink" href="#sec-geometry-geometrybackend-glue" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L178"><code class="docutils literal notranslate"><span class="pre">Glue(self,</span> <span class="pre">shapes)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the shapes as separate solids whose touching faces are shared (a conforming mesh)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-distance">
+<span id="class-function-distance"></span><h3>Class function: Distance<a class="headerlink" href="#sec-geometry-geometrybackend-distance" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L182"><code class="docutils literal notranslate"><span class="pre">Distance(self,</span> <span class="pre">shape1,</span> <span class="pre">shape2)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the smallest distance of two shapes</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-commonface">
+<span id="class-function-commonface"></span><h3>Class function: CommonFace<a class="headerlink" href="#sec-geometry-geometrybackend-commonface" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L186"><code class="docutils literal notranslate"><span class="pre">CommonFace(self,</span> <span class="pre">face1,</span> <span class="pre">face2)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (area, center) of the common part of two faces, (0, None) if they have none, None if the backend fails</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometrybackend-faceisconvex">
+<span id="class-function-faceisconvex"></span><h3>Class function: FaceIsConvex<a class="headerlink" href="#sec-geometry-geometrybackend-faceisconvex" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L190"><code class="docutils literal notranslate"><span class="pre">FaceIsConvex(self,</span> <span class="pre">face,</span> <span class="pre">axisPoint,</span> <span class="pre">axis)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: True if the outward normal of a cylinder, cone or sphere points away from its axis (a shaft, a ball), False if towards it (a bore, a socket); axis None for a sphere with the center axisPoint</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-module-geometry-class-geometry">
+<span id="class-geometry-in-module-geometry"></span><h2>CLASS Geometry (in module geometry)<a class="headerlink" href="#sec-module-geometry-class-geometry" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a solid, a compound or an assembly of a CAD backend (netgen.occ) in meters, with a table of its solids, faces and edges: their ids, names, surface or curve types, sizes, centers, normals, axes and radii; the entities are selected by queries (Faces, Edges, Solids) and named, and the geometry describes itself as text (Describe) and as a dict (Summary)</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">shape</span></code>: a shape of the backend (e.g. a netgen.occ shape built in a script), in the length unit given by unit</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the geometry, used in its texts</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source</span></code>: where it comes from (a file name); set by the import functions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileUnit</span></code>: the length unit of the file in meters (0.001 for mm), for the texts; set by the import functions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code>: the length unit of shape in meters: 1 for a shape built in meters, 0.001 in millimeters; the geometry keeps the shape in the unit of the backend (geo.backend.lengthUnit; millimeters for netgen.occ, for which its tolerances are made) and gives every length in meters</p></li>
+</ul>
+</li>
+<li><p><strong>notes</strong>: the ids of the entities are numbers 0, 1, … per kind, ordered by the center (x, then y, then z, rounded to 1e-9 of the size of the geometry) and then by the size; so they do not depend on the order of the backend, but they change when the geometry changes; names and queries are the reference across changes and runs</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">import</span><span class="w"> </span><span class="nn">netgen.occ</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">occ</span>
+  <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.geometry</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eg</span>
+  <span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nc">Geometry</span><span class="p">(</span><span class="n">occ</span><span class="o">.</span><span class="nf">Box</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span><span class="mf">0.04</span><span class="p">,</span><span class="mf">0.02</span><span class="p">))</span> <span class="o">-</span> <span class="n">occ</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">((</span><span class="mf">0.08</span><span class="p">,</span><span class="mf">0.02</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="n">occ</span><span class="o">.</span><span class="n">Z</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mf">0.006</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">0.02</span><span class="p">))</span>
+  <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">)</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'bore'</span><span class="p">)</span>
+  <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'bottom'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">geo</span><span class="o">.</span><span class="nf">Describe</span><span class="p">())</span>
+</pre></div>
+</div>
+<section id="sec-geometry-geometry-solids">
+<span id="class-function-solids"></span><h3>Class function: Solids<a class="headerlink" href="#sec-geometry-geometry-solids" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L357"><code class="docutils literal notranslate"><span class="pre">Solids(self,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">inBox</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">near</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">extreme</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solids that fulfil all given conditions, as a Selection; the arguments as in Faces</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-faces">
+<span id="class-function-faces"></span><h3>Class function: Faces<a class="headerlink" href="#sec-geometry-geometry-faces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L361"><code class="docutils literal notranslate"><span class="pre">Faces(self,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">surfaceType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">normal</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">axis</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">radius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">inBox</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">near</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">extreme</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">ofSolids</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angleTolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces that fulfil all given conditions, as a Selection (possibly empty; check the count with Expect)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: a name or a list of names, with the wildcards * and ? (fnmatch); None for all</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">surfaceType</span></code>: ‘plane’, ‘cylinder’, ‘cone’, ‘sphere’, ‘torus’, ‘bspline’, ‘bezier’, ‘revolution’, ‘extrusion’, ‘offset’ or ‘other’, or a list of them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normal</span></code>: a direction: the planes whose outward normal points in this direction</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>: a direction: the cylinders, cones, spheres and tori whose axis is parallel to it (either sign)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: a value (equal within 1e-9 of the size of the geometry) or a range [min, max]: the radius of cylinders and spheres, the reference radius of cones, the major radius of tori</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inBox</span></code>: [pMin, pMax]: the faces whose bounding box is inside this box (within 1e-6 of the size of the geometry, as the boxes of OCC include the tolerances of the shapes)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">near</span></code>: a point: the one face whose center is closest to it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">extreme</span></code>: a text like ‘max z’, ‘min x’: the faces whose center coordinate is the largest or the smallest (within 1e-9 of the size), after the other conditions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: [min, max] of the area</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ofSolids</span></code>: a Selection of solids: only their faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleTolerance</span></code>: the tolerance in radians of normal and axis</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Selection of faces, in the order of their ids (near and extreme: the selected faces only)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="p">[</span><span class="mf">0.005</span><span class="p">,</span> <span class="mf">0.007</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+  <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">extreme</span><span class="o">=</span><span class="s1">'min z'</span><span class="p">)</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'mount'</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-edges">
+<span id="class-function-edges"></span><h3>Class function: Edges<a class="headerlink" href="#sec-geometry-geometry-edges" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L393"><code class="docutils literal notranslate"><span class="pre">Edges(self,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">curveType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">direction</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">axis</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">radius</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">inBox</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">near</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">extreme</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">ofFaces</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angleTolerance</span> <span class="pre">=</span> <span class="pre">1e-6)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the edges that fulfil all given conditions, as a Selection</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: a name or a list of names, with the wildcards * and ?</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">curveType</span></code>: ‘line’, ‘circle’, ‘ellipse’, ‘hyperbola’, ‘parabola’, ‘bspline’, ‘bezier’, ‘offset’ or ‘other’, or a list of them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">direction</span></code>: a direction: the lines parallel to it (either sign)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">axis</span></code>: a direction: the circles whose axis is parallel to it (either sign)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: a value or a range [min, max]: the radius of circles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inBox</span></code>: [pMin, pMax]: the edges whose bounding box is inside this box, as in Faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">near</span></code>: a point: the one edge whose center is closest to it, as in Faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">extreme</span></code>: a text like ‘max z’, ‘min x’, as in Faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: [min, max] of the length</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ofFaces</span></code>: a Selection of faces: only the edges of these faces</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleTolerance</span></code>: the tolerance in radians of direction and axis</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Selection of edges</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-select">
+<span id="class-function-select"></span><h3>Class function: Select<a class="headerlink" href="#sec-geometry-geometry-select" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L418"><code class="docutils literal notranslate"><span class="pre">Select(self,</span> <span class="pre">query,</span> <span class="pre">count</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the entities of a query given as data (Selection.QueryArgs, as stored in a JSON file), as a Selection checked by Expect(count)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">query</span></code>: a dict with ‘kind’ (‘solid’, ‘face’, ‘edge’) and the arguments of Solids, Faces or Edges, or ‘id’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">count</span></code>: the expected number of entities, or a range [min, max]; None: no check</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a Selection</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">geo</span><span class="o">.</span><span class="nf">Select</span><span class="p">({</span><span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'face'</span><span class="p">,</span> <span class="s1">'surfaceType'</span><span class="p">:</span> <span class="s1">'cylinder'</span><span class="p">,</span> <span class="s1">'radius'</span><span class="p">:</span> <span class="mf">0.006</span><span class="p">,</span> <span class="s1">'near'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">]})</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-parts">
+<span id="class-function-parts"></span><h3>Class function: Parts<a class="headerlink" href="#sec-geometry-geometry-parts" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L554"><code class="docutils literal notranslate"><span class="pre">Parts(self,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the parts of an assembly read from a STEP file: per placed part (an instance of a product) its name, the name of the instance, the assemblies above it, its solids and its placement; the unnamed solids of a part carry its name, so that Solids(name=…) finds all instances of a part; a geometry built in a script or changed by an operation has no parts</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: only the parts of this name (wildcards * and ? allowed); default all</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: list of dicts with ‘name’ (of the product, e.g. ‘Gear wheel’), ‘instance’ (e.g. ‘Gear wheel-2’), ‘path’ (the names of the assemblies above it), ‘solids’ (a Selection), ‘rotation’ (3x3) and ‘position’ (in meters): the placement of the part frame of the CAD system in the frame of the file</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'gearbox.step'</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">geo</span><span class="o">.</span><span class="nf">Parts</span><span class="p">():</span>
+      <span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s1">'name'</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s1">'solids'</span><span class="p">]),</span> <span class="n">p</span><span class="p">[</span><span class="s1">'position'</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-contactpairs">
+<span id="class-function-contactpairs"></span><h3>Class function: ContactPairs<a class="headerlink" href="#sec-geometry-geometry-contactpairs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L616"><code class="docutils literal notranslate"><span class="pre">ContactPairs(self,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">clearance</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">angleTolerance</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">couplings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces of different solids that touch each other, or face each other with a small gap: the places where the parts of an assembly are tied, joined or coupled; found from the entity table, with the overlap computed by the backend; faces that meet only along an edge or at a point are not pairs - planes with opposite normals in one plane (‘planar’), or at a distance up to clearance - coaxial cylinders with equal radii or radii differing up to clearance, overlapping along the axis (‘cylindrical’: a shaft in a bore, a bearing seat) - concentric spheres (‘spherical’), coaxial cones of equal angle (‘conical’) - equal tori and other surface types (B-splines, …) that touch and overlap (‘surface’) - a face shared by two solids of Glue or of an Assembly with glue=True (‘shared’)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the distance up to which faces touch; default 1e-6 of the diagonal of the geometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clearance</span></code>: the largest gap of planar, cylindrical and spherical pairs that are reported as well (a bearing seat with clearance); 0 for touching faces only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleTolerance</span></code>: the tolerance in radians of the normals and axes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">couplings</span></code>: switches that change the suggested couplings, a dict (the keys not given keep the default, which leaves the suggestions as below) or ‘machine’ for {‘looseFit’: 0.01, ‘shaft’: ‘revolute’, ‘thrust’: ‘contact’}, a preselection for machines with rotating shafts; ‘looseFit’: a cylindrical pair with a gap of at least looseFit times the radius is ‘tie’ (a screw in a clearance hole; bearings have 0.001 to 0.003), default None; ‘shaft’: the coupling of touching cylinders where the solid inside reaches beyond the outer face along the axis on both sides, or on one side by more than two diameters (a shaft in a bearing drawn as one solid, a pin through a link; a hub on a shaft as well, which stays on it by a key; a dowel pin reaches less far), default ‘tie’; ‘cylinder’: the coupling of all touching cylinders, before ‘shaft’, default ‘tie’; ‘thrust’: the coupling of touching planes normal to the axis of a revolute pair of one of their solids that would tie the two sides of a revolute pair into one body (the shoulder of a shaft against its bearing; a washer, a nut or a circlip stays ‘tie’), default ‘tie’; a hub held on its shaft only by friction then rotates freely and needs its pair set to ‘tie’ in the script; ‘none’ leaves the pairs of a switch unconnected</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a list of dicts, sorted by the solids and faces, with ‘faces’ [i, j] and ‘solids’ [a, b] (ids, a &lt; b; face i belongs to solid a), ‘names’ (the names of the two solids, None if unnamed), ‘kind’, ‘gap’ (the distance of the faces, negative for a small overlap of planes), ‘area’ (of the common part of touching faces; None for a pair with a gap), ‘point’ (the center of the common part of planes, the center of the overlap on the axis of cylinders and cones, the center of spheres), ‘axis’ (the normal of face i for planes, the axis for cylinders and cones; None for spheres) and ‘coupling’, the suggestion: ‘tie’ (bonded) for touching faces, ‘revolute’ for cylinders and ‘spherical’ for spheres with a clearance, ‘contact’ for planes with a gap, ‘shared’ for a shared face (the mesh is conforming, no coupling needed); couplings changes these suggestions</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'gearbox.step'</span><span class="p">)</span>
+  <span class="n">pairs</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">(</span><span class="n">clearance</span><span class="o">=</span><span class="mf">0.0002</span><span class="p">,</span> <span class="n">couplings</span><span class="o">=</span><span class="s1">'machine'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">geo</span><span class="o">.</span><span class="nf">DescribePairs</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-describepairs">
+<span id="class-function-describepairs"></span><h3>Class function: DescribePairs<a class="headerlink" href="#sec-geometry-geometry-describepairs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L853"><code class="docutils literal notranslate"><span class="pre">DescribePairs(self,</span> <span class="pre">pairs,</span> <span class="pre">maxLines</span> <span class="pre">=</span> <span class="pre">50)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a text with one line per contact pair of ContactPairs: the solids by name, the kind with its gap, area and radius, the faces and the suggested coupling</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairs</span></code>: the list of ContactPairs (or a part of it)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxLines</span></code>: the largest number of lines; the rest are counted</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the text</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-boundingbox">
+<span id="id1"></span><span id="class-function-boundingbox-1"></span><h3>Class function: BoundingBox<a class="headerlink" href="#sec-geometry-geometry-boundingbox" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L883"><code class="docutils literal notranslate"><span class="pre">BoundingBox(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: [pMin, pMax] of the geometry in meters, as numpy arrays</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-massproperties">
+<span id="id2"></span><span id="class-function-massproperties-1"></span><h3>Class function: MassProperties<a class="headerlink" href="#sec-geometry-geometry-massproperties" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L887"><code class="docutils literal notranslate"><span class="pre">MassProperties(self,</span> <span class="pre">density,</span> <span class="pre">solids</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass, the center of mass and the inertia of the solids for a constant density, exact from the B-rep</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">density</span></code>: the density in kg/m^3</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solids</span></code>: a Selection of solids: only these (the parts of one body); default all</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a RigidBodyInertia (exudyn.rigidBodyUtilities) with the inertia tensor about the center of mass; give it to mbs.CreateRigidBody(inertia=…); its mass divided by the density is the volume</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">inertia</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">MassProperties</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">inertia</span><span class="o">.</span><span class="n">mass</span><span class="p">,</span> <span class="n">inertia</span><span class="o">.</span><span class="nf">COM</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-volume">
+<span id="class-function-volume"></span><h3>Class function: Volume<a class="headerlink" href="#sec-geometry-geometry-volume" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L916"><code class="docutils literal notranslate"><span class="pre">Volume(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the volume of the solids in m^3</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-tessellate">
+<span id="id3"></span><span id="class-function-tessellate-1"></span><h3>Class function: Tessellate<a class="headerlink" href="#sec-geometry-geometry-tessellate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L922"><code class="docutils literal notranslate"><span class="pre">Tessellate(self,</span> <span class="pre">deflection</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angle</span> <span class="pre">=</span> <span class="pre">0.15,</span> <span class="pre">faces</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the triangles of the surface of the geometry, with the normals of the exact surface, without a mesh</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">deflection</span></code>: the largest distance of the triangles from the surface in meters; default 1e-3 of the diagonal of the bounding box; netgen before 6.2.2608 ignores deflection and angle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: the largest angle in radians between the normals of neighboring points; smaller for thin tubes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faces</span></code>: a Selection of faces: only these; default all</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘points’ (n, 3), ‘normals’ (n, 3, outward), ‘triangles’ (m, 3, counter-clockwise from outside), ‘faceIds’ (m, the face id of each triangle), ‘segments’ (k, 2, 3, the polylines of the edges) and ‘edgeIds’ (k)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-graphicsdata">
+<span id="class-function-graphicsdata"></span><h3>Class function: GraphicsData<a class="headerlink" href="#sec-geometry-geometry-graphicsdata" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L961"><code class="docutils literal notranslate"><span class="pre">GraphicsData(self,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">[0.7,</span> <span class="pre">0.7,</span> <span class="pre">0.7,</span> <span class="pre">1.],</span> <span class="pre">faceColors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useColors</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">faces</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">addEdges</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">edgeColor</span> <span class="pre">=</span> <span class="pre">[0.1,</span> <span class="pre">0.1,</span> <span class="pre">0.1,</span> <span class="pre">1.],</span> <span class="pre">deflection</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angle</span> <span class="pre">=</span> <span class="pre">0.15)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the GraphicsData of the surface for the renderer (a graphicsDataList of a body or the ground), from the tessellation with the normals of the exact surface, so that curved faces are drawn smooth; the edges of the B-rep as lines</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: the color [r, g, b, a] of the faces without another color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faceColors</span></code>: a dict {name: color} of the faces with these names (wildcards * and ?) and {face id: color} of single faces, the colors [r, g, b] or [r, g, b, a]; over the colors of the geometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useColors</span></code>: if True, the colors of the faces in the geometry (from STEP or Selection.Color)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faces</span></code>: a Selection of faces: only these; default all</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addEdges</span></code>: if True, the edges of the B-rep as lines (the feature edges, not the edges of the triangles)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edgeColor</span></code>: the color of the edges</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deflection</span></code>: of the tessellation, see Tessellate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: of the tessellation, see Tessellate</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: GraphicsData (a dict of type ‘TriangleList’) in meters, in the coordinates of the geometry</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">gData</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">GraphicsData</span><span class="p">(</span><span class="n">faceColors</span><span class="o">=</span><span class="p">{</span><span class="s1">'bore*'</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]})</span>
+  <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateGround</span><span class="p">(</span><span class="n">graphicsDataList</span><span class="o">=</span><span class="p">[</span><span class="n">gData</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-describe">
+<span id="class-function-describe"></span><h3>Class function: Describe<a class="headerlink" href="#sec-geometry-geometry-describe" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1045"><code class="docutils literal notranslate"><span class="pre">Describe(self,</span> <span class="pre">maxLines</span> <span class="pre">=</span> <span class="pre">20)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a short text of the geometry: the counts, the unit of the file, the bounding box, the volume and center, the named entities with their type and size, and the counts of the unnamed faces by type</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxLines</span></code>: the largest number of names listed per kind; the rest are counted</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the text (several lines)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-summary">
+<span id="class-function-summary"></span><h3>Class function: Summary<a class="headerlink" href="#sec-geometry-geometry-summary" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1103"><code class="docutils literal notranslate"><span class="pre">Summary(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a dict of the geometry, JSON-able and in a deterministic order: ‘name’, ‘source’, ‘fileUnit’, ‘cadSystem’, ‘counts’, ‘boundingBox’, ‘volume’, ‘center’, per kind (‘solids’, ‘faces’, ‘edges’) a list of dicts with ‘id’, ‘name’, ‘type’, ‘size’, ‘center’ and, where defined, ‘normal’, ‘axis’, ‘axisPoint’, ‘radius’, ‘radius2’, and ‘parts’ as in Parts with the ids of the solids</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-savestep">
+<span id="class-function-savestep"></span><h3>Class function: SaveSTEP<a class="headerlink" href="#sec-geometry-geometry-savestep" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1142"><code class="docutils literal notranslate"><span class="pre">SaveSTEP(self,</span> <span class="pre">fileName)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: write the geometry to a STEP file (AP214, in millimeters as CAD systems expect it), with the names and colors of the solids, faces and edges and the mesh sizes; read it again with ImportSTEP</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name incl. path, e.g. ‘part.step’</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-todict">
+<span id="class-function-todict"></span><h3>Class function: ToDict<a class="headerlink" href="#sec-geometry-geometry-todict" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1153"><code class="docutils literal notranslate"><span class="pre">ToDict(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the geometry as a dict of texts, numbers and lists, to be stored inside other data (a FEMmodel, a model saved to JSON or HDF5): the BREP text of the shape, and per entity its name, color and mesh size; FromDict restores it, with the same ids</p></li>
+<li><p><strong>output</strong>: dict with ‘format’, ‘backend’, ‘name’, ‘source’, ‘fileUnit’, ‘cadSystem’, ‘lengthUnit’ (of the BREP text, in meters), ‘brep’, ‘attributes’ and ‘parts’</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-move">
+<span id="id4"></span><span id="class-function-move-1"></span><h3>Class function: Move<a class="headerlink" href="#sec-geometry-geometry-move" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1206"><code class="docutils literal notranslate"><span class="pre">Move(self,</span> <span class="pre">vector)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the geometry moved by vector (in meters); a new Geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-rotate">
+<span id="id5"></span><span id="class-function-rotate-1"></span><h3>Class function: Rotate<a class="headerlink" href="#sec-geometry-geometry-rotate" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1210"><code class="docutils literal notranslate"><span class="pre">Rotate(self,</span> <span class="pre">point,</span> <span class="pre">axis,</span> <span class="pre">angle)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the geometry rotated about the axis through point by angle in radians (right-hand rule); a new Geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-fillet">
+<span id="id6"></span><span id="class-function-fillet-1"></span><h3>Class function: Fillet<a class="headerlink" href="#sec-geometry-geometry-fillet" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1258"><code class="docutils literal notranslate"><span class="pre">Fillet(self,</span> <span class="pre">edges,</span> <span class="pre">radius)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the geometry with the edges of the selection rounded with the radius; the new faces are named ‘fillet’</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">edges</span></code>: a Selection of edges of this geometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: the radius; it must leave a part of every face at the selected edges</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a new Geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-chamfer">
+<span id="id7"></span><span id="class-function-chamfer-1"></span><h3>Class function: Chamfer<a class="headerlink" href="#sec-geometry-geometry-chamfer" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1271"><code class="docutils literal notranslate"><span class="pre">Chamfer(self,</span> <span class="pre">edges,</span> <span class="pre">distance)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the geometry with the edges of the selection chamfered by the distance; the new faces are named ‘chamfer’</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">edges</span></code>: a Selection of edges of this geometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distance</span></code>: the distance; it must leave a part of every face at the selected edges</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a new Geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-rigidbodyparameters">
+<span id="class-function-rigidbodyparameters"></span><h3>Class function: RigidBodyParameters<a class="headerlink" href="#sec-geometry-geometry-rigidbodyparameters" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1284"><code class="docutils literal notranslate"><span class="pre">RigidBodyParameters(self,</span> <span class="pre">density,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">[0.7,</span> <span class="pre">0.7,</span> <span class="pre">0.7,</span> <span class="pre">1.],</span> <span class="pre">faceColors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">addEdges</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">solids</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">deflection</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">angle</span> <span class="pre">=</span> <span class="pre">0.15)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the arguments of mbs.CreateRigidBody for a rigid body of this geometry with a constant density: the body frame at the center of mass, parallel to the frame of the geometry, placed where the geometry is</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">density</span></code>: the density in kg/m^3</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: of the graphics, see GraphicsData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">faceColors</span></code>: of the graphics, see GraphicsData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addEdges</span></code>: of the graphics, see GraphicsData</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">solids</span></code>: a Selection of solids: a body of these only (the parts of an assembly that move together); default all</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deflection</span></code>: of the tessellation, see Tessellate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: of the tessellation, see Tessellate</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: dict with ‘referencePosition’ (the center of mass), ‘inertia’ (a RigidBodyInertia about the center of mass) and ‘graphicsDataList’ (the surface in the body frame), to be given as mbs.CreateRigidBody(**d, …) together with the other arguments</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">body</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateRigidBody</span><span class="p">(</span><span class="o">**</span><span class="n">geo</span><span class="o">.</span><span class="nf">RigidBodyParameters</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">),</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-geometry-shapes">
+<span id="class-function-shapes"></span><h3>Class function: Shapes<a class="headerlink" href="#sec-geometry-geometry-shapes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1320"><code class="docutils literal notranslate"><span class="pre">Shapes(self,</span> <span class="pre">kind,</span> <span class="pre">ids)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the backend shapes of the entities of the kind (‘solid’, ‘face’, ‘edge’) with the ids</p></li>
+</ul>
+</section>
+<section id="sec-geometry-geometry-edgefaces">
+<span id="id8"></span><span id="class-function-edgefaces-1"></span><h3>Class function: EdgeFaces<a class="headerlink" href="#sec-geometry-geometry-edgefaces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1324"><code class="docutils literal notranslate"><span class="pre">EdgeFaces(self,</span> <span class="pre">edgeId)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the ids of the faces that contain the edge</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py"><code class="docutils literal notranslate"><span class="pre">geometryTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+<section id="sec-module-geometry-class-selection">
+<span id="class-selection-in-module-geometry"></span><h2>CLASS Selection (in module geometry)<a class="headerlink" href="#sec-module-geometry-class-selection" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a list of entities of one kind (solids, faces or edges) of a Geometry, the result of a query; it names and colors them, checks their count and gives their axes, centers and sizes; set operations | &amp; - combine selections of the same geometry and kind</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry</span></code>: the Geometry of the entities</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kind</span></code>: ‘solid’, ‘face’ or ‘edge’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ids</span></code>: the ids of the entities</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">bores</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.006</span><span class="p">)</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+  <span class="n">bores</span><span class="o">.</span><span class="nf">Sorted</span><span class="p">(</span><span class="s1">'x'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'boreLeft'</span><span class="p">)</span>
+  <span class="n">point</span><span class="p">,</span> <span class="n">direction</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'boreLeft'</span><span class="p">)</span><span class="o">.</span><span class="nf">Axis</span><span class="p">()</span>
+</pre></div>
+</div>
+<section id="sec-geometry-selection-ids">
+<span id="class-function-ids"></span><h3>Class function: Ids<a class="headerlink" href="#sec-geometry-selection-ids" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1593"><code class="docutils literal notranslate"><span class="pre">Ids(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the ids of the entities, in the order of the selection</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-describe">
+<span id="id9"></span><span id="class-function-describe-1"></span><h3>Class function: Describe<a class="headerlink" href="#sec-geometry-selection-describe" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1630"><code class="docutils literal notranslate"><span class="pre">Describe(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a text with one line per entity: id, name and the text of its type, parameters and size</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-query">
+<span id="class-function-query"></span><h3>Class function: Query<a class="headerlink" href="#sec-geometry-selection-query" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1637"><code class="docutils literal notranslate"><span class="pre">Query(self,</span> <span class="pre">variable</span> <span class="pre">=</span> <span class="pre">'geo')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the expression of a script that selects exactly these entities again, with Expect: by the name of an entity that no other entity has, otherwise by its type, normal or radius and the point near its center; for the lines that the GeometryViewer prints and for scripts written by AI tools</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">variable</span></code>: the name of the Geometry in the script</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a text like “geo.Faces(surfaceType=’cylinder’, radius=0.006, near=[0.02, 0.02, 0.005]).Expect(1)”; for several entities the queries of the single ones joined by |; with ofSolids where two faces of the same type have the same center, by the id (“geo.Faces()[12]”) where nothing else separates them</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-queryargs">
+<span id="class-function-queryargs"></span><h3>Class function: QueryArgs<a class="headerlink" href="#sec-geometry-selection-queryargs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1654"><code class="docutils literal notranslate"><span class="pre">QueryArgs(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the query of one entity as data, which Geometry.Select runs again: a dict with ‘kind’ (‘solid’, ‘face’, ‘edge’) and the arguments of Solids, Faces or Edges (‘ofSolids’ as such a dict), or with ‘id’ where nothing else separates the entity; the form of the queries in a JSON file, as a text needs eval</p></li>
+<li><p><strong>output</strong>: e.g. {‘kind’: ‘face’, ‘surfaceType’: ‘cylinder’, ‘radius’: 0.006, ‘near’: [0.02, 0.02, 0.005]}</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-faces">
+<span id="id10"></span><span id="class-function-faces-1"></span><h3>Class function: Faces<a class="headerlink" href="#sec-geometry-selection-faces" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1694"><code class="docutils literal notranslate"><span class="pre">Faces(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the faces of the solids of this selection, as a Selection (a selection of faces gives itself)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-solids">
+<span id="id11"></span><span id="class-function-solids-1"></span><h3>Class function: Solids<a class="headerlink" href="#sec-geometry-selection-solids" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1704"><code class="docutils literal notranslate"><span class="pre">Solids(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the solids that contain the faces (or edges) of this selection, as a Selection (a selection of solids gives itself)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-expect">
+<span id="class-function-expect"></span><h3>Class function: Expect<a class="headerlink" href="#sec-geometry-selection-expect" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1718"><code class="docutils literal notranslate"><span class="pre">Expect(self,</span> <span class="pre">count)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the selection itself if it has count entities, otherwise a ValueError that lists the entities found; use it after every query in a script, so that a changed geometry stops the script at the query</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">count</span></code>: the expected number, or a range [min, max]</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the selection</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-sorted">
+<span id="class-function-sorted"></span><h3>Class function: Sorted<a class="headerlink" href="#sec-geometry-selection-sorted" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1736"><code class="docutils literal notranslate"><span class="pre">Sorted(self,</span> <span class="pre">key</span> <span class="pre">=</span> <span class="pre">'x')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the selection sorted by ‘x’, ‘y’, ‘z’ of the centers, ‘size’ or ‘name’; ‘-x’ etc. for descending</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-name">
+<span id="class-function-name"></span><h3>Class function: Name<a class="headerlink" href="#sec-geometry-selection-name" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1752"><code class="docutils literal notranslate"><span class="pre">Name(self,</span> <span class="pre">name)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: give all entities of the selection the name (the same name for all, like a boundary name); it is kept by SaveSTEP and becomes the name of a node and a surface set of a mesh; returns the selection</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-color">
+<span id="class-function-color"></span><h3>Class function: Color<a class="headerlink" href="#sec-geometry-selection-color" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1760"><code class="docutils literal notranslate"><span class="pre">Color(self,</span> <span class="pre">color)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: give all entities of the selection a color [r, g, b] or [r, g, b, a] (0..1); returns the selection</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-meshsize">
+<span id="class-function-meshsize"></span><h3>Class function: MeshSize<a class="headerlink" href="#sec-geometry-selection-meshsize" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1768"><code class="docutils literal notranslate"><span class="pre">MeshSize(self,</span> <span class="pre">maxMeshSize)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the largest size of the mesh elements on the entities (for the mesh generator); returns the selection</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-names">
+<span id="class-function-names"></span><h3>Class function: Names<a class="headerlink" href="#sec-geometry-selection-names" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1784"><code class="docutils literal notranslate"><span class="pre">Names(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the names of the entities (None for unnamed ones)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-types">
+<span id="class-function-types"></span><h3>Class function: Types<a class="headerlink" href="#sec-geometry-selection-types" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1788"><code class="docutils literal notranslate"><span class="pre">Types(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the surface or curve types of the entities</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-sizes">
+<span id="class-function-sizes"></span><h3>Class function: Sizes<a class="headerlink" href="#sec-geometry-selection-sizes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1792"><code class="docutils literal notranslate"><span class="pre">Sizes(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the volumes, areas or lengths of the entities, as a numpy array</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-size">
+<span id="class-function-size"></span><h3>Class function: Size<a class="headerlink" href="#sec-geometry-selection-size" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1796"><code class="docutils literal notranslate"><span class="pre">Size(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the total volume, area or length of the entities</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-center">
+<span id="class-function-center"></span><h3>Class function: Center<a class="headerlink" href="#sec-geometry-selection-center" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1800"><code class="docutils literal notranslate"><span class="pre">Center(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the center of the entities, their centers weighted by their sizes (for one face: its area center)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-normal">
+<span id="class-function-normal"></span><h3>Class function: Normal<a class="headerlink" href="#sec-geometry-selection-normal" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1821"><code class="docutils literal notranslate"><span class="pre">Normal(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the outward normal of the planar faces; all faces of the selection must be planes with the same normal</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-radius">
+<span id="class-function-radius"></span><h3>Class function: Radius<a class="headerlink" href="#sec-geometry-selection-radius" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1828"><code class="docutils literal notranslate"><span class="pre">Radius(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the radius of the cylinders, spheres, circles (the reference radius of cones); all equal</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-axis">
+<span id="class-function-axis"></span><h3>Class function: Axis<a class="headerlink" href="#sec-geometry-selection-axis" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1835"><code class="docutils literal notranslate"><span class="pre">Axis(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: (point, direction) of the common axis of the cylinders, cones, spheres, tori or circles of the selection, or the direction of lines; the point is the one on the axis closest to the center of the selection</p></li>
+<li><p><strong>output</strong>: (point, direction) as numpy arrays; direction normalized</p></li>
+</ul>
+</section>
+<section id="sec-geometry-selection-shapes">
+<span id="id12"></span><span id="class-function-shapes-1"></span><h3>Class function: Shapes<a class="headerlink" href="#sec-geometry-selection-shapes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1855"><code class="docutils literal notranslate"><span class="pre">Shapes(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the backend shapes of the entities (netgen.occ faces, …), for functions of the backend</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.nonlinear.html" class="btn btn-neutral float-left" title="Module: FEM.nonlinear" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="geometry.modelDescription.html" class="btn btn-neutral float-right" title="Module: geometry.modelDescription" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

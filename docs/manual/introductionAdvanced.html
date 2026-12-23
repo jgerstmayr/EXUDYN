@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Advanced topics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Advanced topics &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="The command line: python -m exudyn" href="commandLine.html" />
-    <link rel="prev" title="Performance, errors and solver failures" href="performanceErrors.html" /> 
+    <link rel="prev" title="Performance report: Apple M5 Ultra, macOS" href="performanceReports/Apple-M5-Ultra_macOS.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -92,10 +92,12 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -131,7 +133,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -306,7 +308,7 @@ for a roughness up to about 0.02, or together with <code class="docutils literal
 <section id="sec-raytracer-materials">
 <span id="materials"></span><h3>Materials<a class="headerlink" href="#sec-raytracer-materials" title="Link to this heading"></a></h3>
 <p>A <strong>material</strong> decides how a face reflects light: its colors, the highlights, reflection, transparency with
-refraction and emission. OpenGL does not use materials.</p>
+refraction and emission. The raytracer and the modern renderer use materials, the OpenGL 1.x renderer does not.</p>
 <p><strong>Selecting a material.</strong> A face selects a material by the fourth value of its RGBA color: <span class="math notranslate nohighlight">\(1000+i\)</span> selects material
 <span class="math notranslate nohighlight">\(i\)</span>, and the value of a usual alpha (<span class="math notranslate nohighlight">\(\le 1\)</span>) selects material 0. A red value of <span class="math notranslate nohighlight">\(-1\)</span> takes the color of the face
 from the material’s <code class="docutils literal notranslate"><span class="pre">baseColor</span></code>. <code class="docutils literal notranslate"><span class="pre">graphics.material</span></code> gives both: the index, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.indexSteel</span></code>
@@ -314,7 +316,7 @@ from the material’s <code class="docutils literal notranslate"><span class="pr
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">color=[1,0,0,graphics.material.indexSteel]</span></code>: red, with the reflection and highlights of steel;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">color=graphics.material.steel</span></code>: steel in its own <code class="docutils literal notranslate"><span class="pre">baseColor</span></code>, which changes all such faces at once;</p></li>
-<li><p>OpenGL draws an alpha &gt; 1 as 1 and a red value of <span class="math notranslate nohighlight">\(-1\)</span> as black.</p></li>
+<li><p>the OpenGL 1.x renderer draws an alpha &gt; 1 as 1 and a red value of <span class="math notranslate nohighlight">\(-1\)</span> as black.</p></li>
 </ul>
 <p>Materials act on faces (triangles, as in all <code class="docutils literal notranslate"><span class="pre">graphics</span></code> functions that create bodies); lines and text have none.</p>
 <p><strong>The properties</strong> of a material are those of <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsmaterial"><span class="std std-ref">VSettingsMaterial</span></a>, where their defaults are listed:</p>
@@ -354,6 +356,10 @@ from the material’s <code class="docutils literal notranslate"><span class="pr
 </tr>
 </tbody>
 </table>
+<p><strong>In the modern renderer</strong> a face with a material has the base color, the alpha, the highlights and the emission
+of the material; its reflectivity mixes in <code class="docutils literal notranslate"><span class="pre">raytracer.advanced.backgroundColorReflections</span></code> only - the scene is not
+mirrored - and <code class="docutils literal notranslate"><span class="pre">roughness</span></code> and <code class="docutils literal notranslate"><span class="pre">ior</span></code> have no effect (no blur, no refraction). Faces without a material keep the
+lighting of <code class="docutils literal notranslate"><span class="pre">openGL.materialSpecular</span></code> and <code class="docutils literal notranslate"><span class="pre">openGL.materialShininess</span></code>.</p>
 <p><strong>The ten predefined materials</strong> are <code class="docutils literal notranslate"><span class="pre">raytracer.material0</span></code> to <code class="docutils literal notranslate"><span class="pre">raytracer.material9</span></code>; their values are listed in
 <a class="reference internal" href="../generated/structures/VisualizationSettings.html#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>:</p>
 <table class="docutils align-default">
@@ -799,8 +805,7 @@ with reflections; the OpenGL renderer draws it in its color:</p>
 </section>
 <section id="sec-overview-advanced-contact">
 <span id="contact-problems"></span><h2>Contact problems<a class="headerlink" href="#sec-overview-advanced-contact" title="Link to this heading"></a></h2>
-<p>Since Q4 2021 a contact module is available in Exudyn.
-This separate module <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> [<strong>still under development, consider with care!</strong>] is highly optimized and implemented with parallelization (multi-threaded) for certain types of contact elements.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is the contact module of Exudyn for many contacts: it finds the contacts by a search tree and is implemented with parallelization (multi-threaded) for certain types of contact elements.</p>
 <figure class="align-default" id="id3">
 <span id="fig-contactexamples"></span><a class="reference internal image-reference" href="../../_images/contactTests.png"><img alt="../../_images/contactTests.png" src="../../_images/contactTests.png" width="450" />
 </a>
@@ -814,16 +819,19 @@ This separate module <code class="docutils literal notranslate"><span class="pre
 </figure>
 <p><strong>Note</strong>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is (in most cases) restricted to dynamic simulation (explicit or implicit [<strong>still under development, consider with care!</strong>] ) if friction is used; without friction, it also works in the static case</p></li>
+<li><p>with friction, <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is for dynamic simulation, with explicit or implicit solvers; without friction, it also works in the static case</p></li>
+<li><p>the implicit solvers end a contact where its force stops pressing, the explicit solvers where the penetration ends, so that the damping pulls at the end of a contact; <code class="docutils literal notranslate"><span class="pre">keepContactWhilePenetrating</span></code> makes the contacts of the implicit solvers act as the explicit ones</p></li>
+<li><p>the Jacobian of the contact forces of the implicit solvers contains their main terms; with a small <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> the Newton method needs several times the iterations of a numerical Jacobian</p></li>
 <li><p>in addition to <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> there are special objects, in particular for rolling and simple 1D contacts, that are available as single objects, cf. <code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is recommended to be used for large numbers of contacts, while the single objects are integrated more directly into mbs.</p></li>
 </ul>
 <p>Currently, <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> includes:</p>
 <ul class="simple">
 <li><p>Sphere-Sphere contact (attached to any marker); may represent circle-circle contact in 2D</p></li>
-<li><p>Triangles mounted on rigid bodies, in contact with Spheres [only explicit]</p></li>
-<li><p>ANCFCable2D contacting with spheres (which then represent circles in 2D) [partially implicit, needs revision]</p></li>
+<li><p>Triangles mounted on rigid bodies, in contact with spheres</p></li>
+<li><p>ANCFCable2D contacting with spheres (which then represent circles in 2D)</p></li>
 </ul>
+<p>All three are tested with friction, implicit against explicit, in <a class="reference download internal" download="" href="../../_downloads/40fed5d30974f233dfab26caa98f80ea/generalContactImplicitFrictionTest.py"><span class="xref download myst">generalContactImplicitFrictionTest.py</span></a>.</p>
 <p>For details on the contact formulations, see <a class="reference internal" href="theoryContact.html#seccontacttheory"><span class="std std-ref">Modeling of contact in Exudyn</span></a>.</p>
 </section>
 <section id="sec-overview-advanced-julia">
@@ -1000,7 +1008,7 @@ from a second process, and the settings that persist between runs.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="performanceErrors.html" class="btn btn-neutral float-left" title="Performance, errors and solver failures" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="performanceReports/Apple-M5-Ultra_macOS.html" class="btn btn-neutral float-left" title="Performance report: Apple M5 Ultra, macOS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="commandLine.html" class="btn btn-neutral float-right" title="The command line: python -m exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

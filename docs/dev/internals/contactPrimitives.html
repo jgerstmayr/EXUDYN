@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The primitive contacts inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The primitive contacts inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -409,7 +419,13 @@ point of a side line from the axis is largest at its ends. Up to 6 points; the d
 <li><p><strong>Two polytopes</strong> (<code class="docutils literal notranslate"><span class="pre">ContactConvex::ComputePoints</span></code>, #3331): the face of shape 1 whose outward normal is <span class="math notranslate nohighlight">\(-n\)</span> within
 1e-6 (the triangles with that normal) and the points of shape 0 over it, projected into one of its triangles; the
 face of shape 0 with the normal <span class="math notranslate nohighlight">\(n\)</span> and the points of shape 1 over it; points of both shapes within 1e-10 of the size
-of each other count once. Of more than 8, the 8 deepest. They are given to the data blocks deepest first, equal gaps
+of each other count once. With a face, also the crossings (<code class="docutils literal notranslate"><span class="pre">AddEdgeCrossings</span></code>, #3839): the edges of the other shape
+whose both ends lie within <span class="math notranslate nohighlight">\(10^{-2}\)</span> of the size above its lowest point along the normal of the face - the boundary
+and the diagonals of its face, or the edge it touches with - against the boundary edges of the face (the edges of its
+triangles that no other of them has), seen along the normal; their ids follow those of the corners. Without them a
+box that overhung the edge of a plate rested on its two back corners only, and tipping about the edge it had the
+single closest point of an edge on a face, which jumped along the edge: 134000 steps for 2 s, now 2400. Of more
+than 8, the 8 deepest. They are given to the data blocks deepest first, equal gaps
 by their index (#3349): an icosahedron resting flat has 12 points over the face, 3 per layer of equal height, and an
 order by index alone moved the points in contact to other blocks from one Newton iteration to the next, so the solver
 stopped in the first step. Without a face, the closest point.</p></li>
@@ -431,7 +447,8 @@ its negative on marker 1 (<code class="docutils literal notranslate"><span class
 point.</p></li>
 <li><p><strong>The law</strong> (<code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code>): <span class="math notranslate nohighlight">\(k_c \delta^{n_\mathrm{exp}}\)</span> and the damping, with the term of
 <code class="docutils literal notranslate"><span class="pre">ContactImpactModel</span></code> HuntCrossley or GonthierCarvalhoMartins (#3327); regularized Coulomb friction, proportional below
-<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, its regime from the data block during Newton. With <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code> <span class="math notranslate nohighlight">\(\lambda_P &gt;
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, its regime from the data block during Newton; in the slip regime an iterate below
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> gets the proportional force, not the full force along a vanishing velocity (#3841). With <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code> <span class="math notranslate nohighlight">\(\lambda_P &gt;
 0\)</span> and the linear impact model, the adhesive elasto-plastic model of ObjectContactSphereSphere: loading with <span class="math notranslate nohighlight">\(k_c\)</span>,
 unloading and reloading with <span class="math notranslate nohighlight">\(K_2 = k_c/(1 - \lambda_P)\)</span> from the plastic overlap, adhesion and a constant pull-off
 force (#3336). Common contact codes keep no plastic state per contact (Bullet stores per point the witness points,
@@ -459,22 +476,107 @@ data coordinates, marker 0 rigid only with friction, the torque output <span cla
 <span id="6-the-journal-bearing"></span><h2>6. The journal bearing<a class="headerlink" href="#the-journal-bearing" title="Link to this heading"></a></h2>
 <p>ObjectJournalBearing (#3335) is a separate item, not an option of the hollow contact: its force depends on the film, not
 on contact points, and it has no data node. Its kinematics are the eccentricity of the journal center normal to the axis
-(the local z axis of marker 1), its rate with the bearing turning with its marker, and the sum of the angular velocities
-about the axis; tilt is not considered.</p>
+(the local z axis of marker 1), its rate with the bearing turning with its marker, and the angular velocity of the
+journal relative to the bearing about the axis; tilt is not considered.</p>
 <ul class="simple">
-<li><p>The film force in the frame of the eccentricity after Flores, Ambrosio, Claro, Lankarani and Koshy (2009), the
-infinitely short bearing of Ocvirk and the infinitely long bearing of Sommerfeld (<code class="docutils literal notranslate"><span class="pre">JournalBearingModel</span></code> Short, Long),
-with their squeeze terms; <span class="math notranslate nohighlight">\(\varepsilon\)</span> limited by <code class="docutils literal notranslate"><span class="pre">maximumEccentricityRatio</span></code> (below 1, where the forces are
-singular). Beyond the clearance a linear penalty contact <span class="math notranslate nohighlight">\(k_c (e - c) + d_c \dot e\)</span> is added. The force acts on the
-line through the journal center; there is no friction torque of the film.</p></li>
-<li><p>The formulas assume the film converging in the direction of rotation, <span class="math notranslate nohighlight">\(w = \omega - 2\dot\gamma &gt; 0\)</span>. The wedge term of
-<span class="math notranslate nohighlight">\(F_r\)</span> takes <span class="math notranslate nohighlight">\(|w|\)</span>, <span class="math notranslate nohighlight">\(F_t\)</span> is unchanged and changes its sign with <span class="math notranslate nohighlight">\(w\)</span> (#3345): the steady equilibrium is the exact mirror
-for the other direction, and <span class="math notranslate nohighlight">\(F_r\)</span> stays continuous. The exact mirror of the whole force made the squeeze term of
-<span class="math notranslate nohighlight">\(F_t\)</span> jump where <span class="math notranslate nohighlight">\(w\)</span> changes its sign, which it does at the start from the center, and Newton failed.</p></li>
-<li><p>Finite bearings are not built in: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">eccentricity,</span> <span class="pre">eccentricity_t,</span> <span class="pre">angularVelocity,</span> <span class="pre">axis)</span></code> replaces model and contact.</p></li>
+<li><p>The film force in the frame of the eccentricity, the infinitely short bearing of Ocvirk and the infinitely long
+bearing of Sommerfeld (<code class="docutils literal notranslate"><span class="pre">JournalBearingModel</span></code> Short, Long), with their squeeze terms; <span class="math notranslate nohighlight">\(\varepsilon\)</span> limited by
+<code class="docutils literal notranslate"><span class="pre">maximumEccentricityRatio</span></code> (below 1, where the forces are singular). The force acts on the line through the journal
+center. The film in
+src/Utilities/JournalBearingFilm.h (<code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::FilmForce</span></code>).</p></li>
+<li><p>The pressure in the midplane, with <span class="math notranslate nohighlight">\(h = c(1 + \varepsilon\cos\theta)\)</span>, <span class="math notranslate nohighlight">\(\theta\)</span> from the largest gap and the wedge
+velocity <span class="math notranslate nohighlight">\(\varpi = \omega - 2\dot\gamma\)</span> (seen from the bearing; <span class="math notranslate nohighlight">\(\omega_J + \omega_B - 2\dot\gamma_0\)</span> with the
+attitude rate <span class="math notranslate nohighlight">\(\dot\gamma_0\)</span> in a fixed frame): the short bearing, parabolic over the length,
+<span class="math notranslate nohighlight">\(p = \frac{3\mu L^2}{4c^2}\,\frac{\varpi\varepsilon\sin\theta - 2\dot\varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^3}\)</span>,
+and the long bearing (Sommerfeld; Alshaer and Lankarani 2023, eq. 12, in the angle and sign convention of the item)
+<span class="math notranslate nohighlight">\(p = \frac{6\mu R^2}{c^2}\left(\frac{\varpi\varepsilon}{2+\varepsilon^2}\sin\theta - \dot\varepsilon\cos\theta\right)
+\frac{2 + \varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^2}\)</span>; each a sum of a squeeze and a wedge part. Their only
+factor that changes its sign is <span class="math notranslate nohighlight">\(a\sin\theta - b\cos\theta\)</span>: short <span class="math notranslate nohighlight">\(a = \varpi\varepsilon\)</span>, <span class="math notranslate nohighlight">\(b = 2\dot\varepsilon\)</span>;
+long <span class="math notranslate nohighlight">\(a = \varpi\varepsilon/(2+\varepsilon^2)\)</span>, <span class="math notranslate nohighlight">\(b = \dot\varepsilon\)</span>. The formulas of the paper have misprints
+(<span class="math notranslate nohighlight">\(\varpi = \omega - -2\,d\gamma/dt\)</span>, <span class="math notranslate nohighlight">\(\xi\)</span> for <span class="math notranslate nohighlight">\(\varepsilon\)</span>), so the integrals are re-derived, not copied.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">filmBoundary</span></code> (#4114): <code class="docutils literal notranslate"><span class="pre">ZeroPressure</span></code> integrates the positive pressure over <span class="math notranslate nohighlight">\([\theta_1, \theta_1 + \pi]\)</span>,
+<span class="math notranslate nohighlight">\(\theta_1 = \mathrm{atan2}(b, a)\)</span> - the half-Sommerfeld condition with a moving boundary, which contains the steady
+state (<span class="math notranslate nohighlight">\(\dot\varepsilon = 0\)</span>: <span class="math notranslate nohighlight">\([0, \pi]\)</span>) and the pure squeeze (<span class="math notranslate nohighlight">\(\varpi = 0\)</span>: the region symmetric about the line of
+centers) - in closed form by Sommerfeld’s substitution
+<span class="math notranslate nohighlight">\(\tan(\delta/2) = \sqrt{(1-\varepsilon)/(1+\varepsilon)}\tan(\theta/2)\)</span>, written continuous in <span class="math notranslate nohighlight">\(\theta\)</span>. The
+antiderivatives of the long bearing in <span class="math notranslate nohighlight">\(\cos^2\)</span> and <span class="math notranslate nohighlight">\(\sin^2\)</span> carry <span class="math notranslate nohighlight">\(1/\varepsilon^2\)</span> that cancels; below
+<span class="math notranslate nohighlight">\(\varepsilon = 0.15\)</span> a Gauss rule of 16 points integrates the smooth integrand instead (both about 1e-14 against
+mpmath). The force is continuous in the state: the integrals are periodic in <span class="math notranslate nohighlight">\(\theta_1\)</span>, and they vanish with
+<span class="math notranslate nohighlight">\((a, b)\)</span>. The Jacobian stays numerical; <span class="math notranslate nohighlight">\(p = 0\)</span> at the moving boundaries, so they add nothing to it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FixedPiFilm</span></code> keeps the formulas of Flores, Ambrosio, Claro, Lankarani and Koshy (2009), the film over <span class="math notranslate nohighlight">\([0, \pi]\)</span>,
+converging in the direction of rotation, <span class="math notranslate nohighlight">\(w = \omega - 2\dot\gamma &gt; 0\)</span>. The wedge term of <span class="math notranslate nohighlight">\(F_r\)</span> takes <span class="math notranslate nohighlight">\(|w|\)</span>, <span class="math notranslate nohighlight">\(F_t\)</span>
+is unchanged and changes its sign with <span class="math notranslate nohighlight">\(w\)</span> (#3345): the steady equilibrium is the exact mirror for the other
+direction, and <span class="math notranslate nohighlight">\(F_r\)</span> stays continuous. The exact mirror of the whole force made the squeeze term of <span class="math notranslate nohighlight">\(F_t\)</span> jump where
+<span class="math notranslate nohighlight">\(w\)</span> changes its sign, which it does at the start from the center, and Newton failed. The fixed half is right in
+the steady state and wrong where the squeeze dominates (the start from the center, a load step, an impact): it gives
+a tangential force from pure squeeze, the term <span class="math notranslate nohighlight">\(4\varepsilon\dot\varepsilon/(1-\varepsilon^2)^2\)</span> of <span class="math notranslate nohighlight">\(F_t\)</span> of the short
+bearing, and half the squeeze force; Alshaer and Lankarani find the same for the long bearing (equal steady states,
+less damping in the transient).</p></li>
+<li><p>The friction torque (#4115) on the journal, <code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::FilmTorque</span></code>:
+<span class="math notranslate nohighlight">\(M_J = -\frac{\mu\omega R^3 L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right) -
+\frac{e}{2}F_t\)</span>, with <span class="math notranslate nohighlight">\(I_f = \int R/h\,d\theta\)</span> over the film <span class="math notranslate nohighlight">\([\theta_1, \theta_1 + \pi]\)</span> by the same
+substitution, <span class="math notranslate nohighlight">\(\kappa\)</span> = <code class="docutils literal notranslate"><span class="pre">cavitatedShear</span></code>, <span class="math notranslate nohighlight">\(\omega\)</span> the angular velocity relative to the bearing and <span class="math notranslate nohighlight">\(F_t\)</span> the
+tangential film force; the bearing gets <span class="math notranslate nohighlight">\(-M_J\)</span> about the axis with the moment of the offset, so the angular momentum is
+conserved. <code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::MidplanePressure</span></code> is the pressure the force integrates; <code class="docutils literal notranslate"><span class="pre">MaximumPressure</span></code> samples the
+film and refines by golden section; <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.JournalBearingPressure</span></code> calls the first.</p></li>
+<li><p>The asperity contact of the mixed friction (#4116): where <span class="math notranslate nohighlight">\(h_0 = c - e\)</span> is below <code class="docutils literal notranslate"><span class="pre">transitionGap</span></code> (0: beyond the
+clearance), <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code> of ContactPrimitiveForce.h - the law of the contact primitives - with the gap
+<span class="math notranslate nohighlight">\(h_0 - h_{tr}\)</span>, the normal along the eccentricity and the velocity of the bearing relative to the journal at the
+contact point, through a parameter struct of the item’s values with <code class="docutils literal notranslate"><span class="pre">ContactImpactModel::Linear</span></code> (no data node,
+no impact model); the friction at the sliding velocity <span class="math notranslate nohighlight">\(v_s = R\omega + \dot{\mathbf e}\cdot\mathbf u_t\)</span> seen from
+the bearing, its force in the force on the journal, its moment <span class="math notranslate nohighlight">\(R F_f\)</span> in the torque, so the connector interface
+gives the bearing the negative force and torque with the moment of the offset. <code class="docutils literal notranslate"><span class="pre">ComputeBearingForce</span></code> fills an
+<code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::Contact</span></code> (normal force, sliding velocity, friction force, power loss) for Info.</p></li>
+<li><p>The temperature (#4118): <code class="docutils literal notranslate"><span class="pre">GetTemperature(configuration)</span></code> is the coordinate of <code class="docutils literal notranslate"><span class="pre">temperatureNode</span></code> (a
+<code class="docutils literal notranslate"><span class="pre">NodeGenericODE1</span></code>) in the configuration of the marker data, else the parameter <code class="docutils literal notranslate"><span class="pre">temperature</span></code>; <code class="docutils literal notranslate"><span class="pre">GetViscosity</span></code> is
+Vogel’s <code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::VogelViscosity</span></code> when <code class="docutils literal notranslate"><span class="pre">viscosityTemperature</span></code> has A != 0, and <code class="docutils literal notranslate"><span class="pre">GetFilm</span></code> takes it.
+<code class="docutils literal notranslate"><span class="pre">ComputeODE1RHS</span></code> is the lumped heat balance with the power of film and asperities and the side flow
+<code class="docutils literal notranslate"><span class="pre">ExuJournalBearing::SideFlow</span></code> of the short bearing (0 for the long one); the ODE1 Jacobians are numerical
+(<code class="docutils literal notranslate"><span class="pre">GetAvailableJacobians</span></code>). The power of the film is <span class="math notranslate nohighlight">\(-M_J\omega - \mathbf F\cdot\dot{\mathbf e}\)</span> (the film stores
+no energy; <span class="math notranslate nohighlight">\(-M_J\omega\)</span> alone goes negative in a squeeze transient). The side flow, the axial flow
+<span class="math notranslate nohighlight">\(h^3/(12\mu)\,|\partial p/\partial z|\)</span> at both ends integrated over the film, is
+<span class="math notranslate nohighlight">\(Q_s = R c L\sqrt{(\varpi\varepsilon)^2 + (2\dot\varepsilon)^2}\)</span> with <code class="docutils literal notranslate"><span class="pre">ZeroPressure</span></code> and <span class="math notranslate nohighlight">\(R c L|\varpi|\varepsilon\)</span>
+with <code class="docutils literal notranslate"><span class="pre">FixedPiFilm</span></code> - in the steady state the mass balance of the Couette flow and the limit <span class="math notranslate nohighlight">\(B/D \to 0\)</span> of the side
+flow of DIN 31652 (not checked against the standard). A temperature not above the Vogel constant <span class="math notranslate nohighlight">\(C\)</span> is refused, at
+Assemble for the parameter, at the evaluation for the node: it is a wrong unit rather than a state of an oil.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">OutputVariableType.Info</span></code> (#4115) holds the values special to an item; the names of its components are given in the
+definition (<code class="docutils literal notranslate"><span class="pre">ItemOutputVariable(...,</span> <span class="pre">components=[(name,</span> <span class="pre">description)])</span></code>), from which the generator writes
+<code class="docutils literal notranslate"><span class="pre">GetOutputVariableComponentNames</span></code> of the C object and <code class="docutils literal notranslate"><span class="pre">outputVariableComponentNames</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.types</span></code>; a scope takes
+them by <code class="docutils literal notranslate"><span class="pre">CSensor::ComponentNamesOrDefault</span></code>, PlotSensor from <code class="docutils literal notranslate"><span class="pre">exudyn.types</span></code>, when the sensor has no <code class="docutils literal notranslate"><span class="pre">componentNames</span></code>.
+<code class="docutils literal notranslate"><span class="pre">exudyn.machines.JournalBearingState</span></code> takes the order of the values from <code class="docutils literal notranslate"><span class="pre">exudyn.types</span></code> as well.</p></li>
+<li><p>The drawing (#4117), <code class="docutils literal notranslate"><span class="pre">VisualizationObjectJournalBearing::UpdateGraphics</span></code> with <code class="docutils literal notranslate"><span class="pre">connectors.journalBearings</span></code>: the force
+and the film from the visualization state (<code class="docutils literal notranslate"><span class="pre">VisualizationMarkerData</span></code>, the viscosity of its temperature), the region of
+the film from <code class="docutils literal notranslate"><span class="pre">FilmStart</span></code>, the pressure at the samples from <code class="docutils literal notranslate"><span class="pre">MidplanePressure</span></code> - the functions of the force; colors by
+<code class="docutils literal notranslate"><span class="pre">EncodeContourColor</span></code> in the range of the bearing, whose color bar <code class="docutils literal notranslate"><span class="pre">GraphicsData::SetItemColorBar</span></code> joins over the
+bearings (a string literal as the key, read by the render thread without a lock). <code class="docutils literal notranslate"><span class="pre">HasFilmModel()</span></code> - active and
+without <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> - decides for Info, the side flow and the drawing whether there is a pressure.</p></li>
+<li><p>Finite bearings are not built in: <code class="docutils literal notranslate"><span class="pre">forceUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">relativePosition,</span> <span class="pre">relativeVelocity,</span> <span class="pre">angularVelocityJournal,</span> <span class="pre">angularVelocityBearing,</span> <span class="pre">axisBearing,</span> <span class="pre">axisJournal)</span></code> replaces model and contact and returns the
+force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.</p></li>
 <li><p>Measured: the film force at the closed-form equilibrium of the short bearing is <span class="math notranslate nohighlight">\(m g\)</span> to 1e-12; a rigid rotor whirls
 at eccentricity ratios below about 0.8 (oil whip), so the tests run at 0.86 (short) and 0.93 (long).</p></li>
 </ul>
+<p><strong>Possible, not planned: an advanced bearing.</strong> <code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code> stays closed-form and fast; as for the hydraulic
+actuator, a second item (working name <code class="docutils literal notranslate"><span class="pre">ObjectJournalBearingReynolds</span></code>) could solve the Reynolds equation of a finite
+length on a grid (e.g. 36 x 8 cells, warm started per evaluation, the Jacobian numerical; some 10-100 µs per
+evaluation, to be measured), with</p>
+<ul class="simple">
+<li><p>the film thickness with misalignment, <span class="math notranslate nohighlight">\(h(\theta, z) = c + \mathbf e(z)\cdot\mathbf u_r(\theta)\)</span>, so that the film
+gives a moment, and the relative motion of 4 (or 5) degrees of freedom;</p></li>
+<li><p>cavitation by the Swift-Stieber (Reynolds) conditions, a projected Gauss-Seidel or an LCP of the grid (Giacopini et
+al. 2010) without extra states first, the mass-conserving JFO model (Elrod-Adams, an ODE1 state per cell) if needed;</p></li>
+<li><p>the oil supply by a groove or a hole of a supply pressure, which also gives the side flow of any length (the long
+bearing has none now);</p></li>
+<li><p>mixed lubrication by Greenwood-Tripp asperity contact and the flow factors of Patir and Cheng;</p></li>
+<li><p>the effective temperature as now, later a temperature field (THD) and the thermal expansion of journal and shell.</p></li>
+</ul>
+<p>A prototype goes first in Python through <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>, which gets the full relative motion and the axes and
+returns the moment of a misalignment. Cheaper finite-length closed forms for the simple bearing exist (the combination
+of short and long bearing of Reason and Narang 1982; Vignolo, Barilá and Quinzani 2011), but are not taken before the
+grid solution gives the reference. Further: the 8 rotordynamic stiffness and damping coefficients of the film at an
+operating point by the linearization of the force, for Campbell diagrams and the stability of rotors on journal
+bearings (a Python function); a convenience of Vogel’s constants from the ISO VG class and the viscosity index (needs
+the tables of ASTM D2270); the steady locus of the short bearing, <span class="math notranslate nohighlight">\(\tan\beta = \pi\sqrt{1-\varepsilon^2}/(4\varepsilon)\)</span>,
+on the item page.</p>
 </section>
 <section id="checks-create-functions-drawing">
 <span id="7-checks-create-functions-drawing"></span><h2>7. Checks, Create functions, drawing<a class="headerlink" href="#checks-create-functions-drawing" title="Link to this heading"></a></h2>
@@ -493,7 +595,7 @@ node of the size the item needs, apart at the start, and the item; the shared he
 <code class="docutils literal notranslate"><span class="pre">AddPrimitiveContact</span></code>.</p></li>
 <li><p><strong>Drawing</strong>: the shapes of an item with <code class="docutils literal notranslate"><span class="pre">show=True</span></code> by the switches of <code class="docutils literal notranslate"><span class="pre">contact.show</span></code> in the colors of
 <code class="docutils literal notranslate"><span class="pre">contact.color</span></code> (#3340), whose default alpha 0.8 keeps the force arrows inside the shapes visible (#3376); with
-<code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code> two arrows per point meeting at the contact point, from the visualization state with the
+<code class="docutils literal notranslate"><span class="pre">contact.show.forces</span></code> two arrows per point meeting at the contact point, from the visualization state with the
 contact state from the gaps (<code class="docutils literal notranslate"><span class="pre">ContactPoints::DrawForces</span></code>, #3339). An item with a force user function draws no forces:
 the render thread cannot call a Python function. Cylinders and cones by <code class="docutils literal notranslate"><span class="pre">EXUvis::DrawCylinder</span></code> with <code class="docutils literal notranslate"><span class="pre">radiusEnd</span></code>
 (#3330), a hollow shape as a tube 0.2 of its radii thick; <code class="docutils literal notranslate"><span class="pre">graphics.Capsule</span></code> is one <code class="docutils literal notranslate"><span class="pre">SolidOfRevolution</span></code> (#3366).</p></li>
@@ -554,9 +656,24 @@ mesh by a bounding volume hierarchy.</p></li>
 <td><p>Python and symbolic user functions against the law</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingTest.py</span></code></p></td>
-<td><p>the closed-form equilibrium of the short bearing, floating journals in both directions, the user function, the dry contact</p></td>
+<td><p>the closed-form equilibrium of the short bearing, floating journals in both directions, a turning bearing, the user function, the dry contact</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">createPrimitiveContactsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactPrimitivesTableTest.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingFilmTest.py</span></code></p></td>
+<td><p>the closed forms of <code class="docutils literal notranslate"><span class="pre">ZeroPressure</span></code> against a quadrature of the positive pressure; the steady state of <code class="docutils literal notranslate"><span class="pre">FixedPiFilm</span></code>; a journal dropped onto the film</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingTorqueTest.py</span></code></p></td>
+<td><p>the friction torque against Petroff and a quadrature, Info against the steady closed forms and <code class="docutils literal notranslate"><span class="pre">JournalBearingState</span></code>, the default names of Info in the legends, the angular momentum of free bodies</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingMixedFrictionTest.py</span></code></p></td>
+<td><p>the asperity contact against its law, the momenta of free bodies, the Stribeck curve of a run-up</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingTemperatureTest.py</span></code></p></td>
+<td><p>Vogel fitted to an oil, the side flow against its quadrature, the thermal ODE against its solution, a heated bearing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearingDrawingTest.py</span></code></p></td>
+<td><p>the graphics data of the defaults unchanged, the triangles of the film and the pressure hill, raytraced images of the magnified gap and the hill</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">createPrimitiveContactsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactPrimitivesTableTest.py</span></code></p></td>
 <td><p>the Create functions; all primitive contacts on a shaken table</p></td>
 </tr>
 </tbody>

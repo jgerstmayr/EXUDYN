@@ -1,0 +1,346 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item indices and handles &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Exudyn module functions" href="Exudyn.html" />
+    <link rel="prev" title="General information" href="GeneralInformation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html">General information</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Item indices and handles</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-itemindex">Item index</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-itemhandles">Item handles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-materialhandles">Material handles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-createinfo">What a Create function added: createInfo</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cFEM.html">exudyn.cFEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SystemData.html">SystemData</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Symbolic.html">Symbolic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GeneralContact.html">GeneralContact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="DataStructures.html">Data structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="TypeDefinitions.html">Type definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="cInterfaceIndex.html">Python-C++ interface</a></li>
+      <li class="breadcrumb-item active">Item indices and handles</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/cInterface/ItemIndices.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/pybindEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="item-indices-and-handles">
+<h1>Item indices and handles<a class="headerlink" href="#item-indices-and-handles" title="Link to this heading"></a></h1>
+<section id="sec-itemindex">
+<span id="item-index"></span><h2>Item index<a class="headerlink" href="#sec-itemindex" title="Link to this heading"></a></h2>
+<p>Every item of a system has a number, counted from 0 for each kind: nodes, objects, markers, loads, sensors and
+materials. The number is a typed index - <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">LoadIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">SensorIndex</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MaterialIndex</span></code> - so that an object number cannot be given where a node number is expected. The index that a system
+returns is in addition a <strong>handle</strong> of its item: it knows its system and gives access to the parameters of the item as
+attributes, <code class="docutils literal notranslate"><span class="pre">oMass.mass</span> <span class="pre">=</span> <span class="pre">2</span></code>.</p>
+<p><strong>The index as a number.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.AddNode(...)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(...)</span></code> an <code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>, and so on; a function that expects an
+object number takes this index or a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>: <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(MassPoint(nodeNumber=13,</span> <span class="pre">...))</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">int(oi)</span></code> or <code class="docutils literal notranslate"><span class="pre">oi.GetIndex()</span></code> gives the number, <code class="docutils literal notranslate"><span class="pre">oi.GetTypeString()</span></code> the type of the index, <code class="docutils literal notranslate"><span class="pre">print(oi)</span></code> the number.</p></li>
+<li><p>An index works in arithmetic, <code class="docutils literal notranslate"><span class="pre">2*ObjectIndex(42)+1</span></code>, with addition, subtraction and multiplication; the result is an
+<code class="docutils literal notranslate"><span class="pre">int</span></code>. It is a list index, and <code class="docutils literal notranslate"><span class="pre">np.array([o0,</span> <span class="pre">o1])</span></code> holds the numbers.</p></li>
+<li><p>An index made by the user, <code class="docutils literal notranslate"><span class="pre">ObjectIndex(42)</span></code>, is a number only: it has no system, and its attributes raise an
+<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">==</span></code> of two indices of the same kind is true if their numbers and their systems agree: <code class="docutils literal notranslate"><span class="pre">oMass</span> <span class="pre">==</span> <span class="pre">mbs.GetObjectNumber('mass')</span></code>, but not the indices of the same number in two systems; two indices made by the user
+compare by their numbers. An index equals an <code class="docutils literal notranslate"><span class="pre">int</span></code> with its number, <code class="docutils literal notranslate"><span class="pre">oMass</span> <span class="pre">==</span> <span class="pre">3</span></code>, and <code class="docutils literal notranslate"><span class="pre">oMass</span> <span class="pre">==</span> <span class="pre">None</span></code> is false.
+Every other comparison raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>: indices of different kinds, <code class="docutils literal notranslate"><span class="pre">ObjectIndex(3)</span> <span class="pre">==</span> <span class="pre">NodeIndex(3)</span></code>, a handle
+and an index made by the user, a float, a string - compare <code class="docutils literal notranslate"><span class="pre">int(a)</span> <span class="pre">==</span> <span class="pre">int(b)</span></code> there. The hash of an index is that of
+its number, so an index is found in a <code class="docutils literal notranslate"><span class="pre">set</span></code> or as the key of a <code class="docutils literal notranslate"><span class="pre">dict</span></code> by its number.</p></li>
+<li><p>An index is pickled as its number.</p></li>
+</ul>
+</section>
+<section id="sec-itemhandles">
+<span id="item-handles"></span><h2>Item handles<a class="headerlink" href="#sec-itemhandles" title="Link to this heading"></a></h2>
+<p>Every index that the system returns is a handle: from <code class="docutils literal notranslate"><span class="pre">mbs.Add...</span></code>, the <code class="docutils literal notranslate"><span class="pre">mbs.Create...</span></code> functions,
+<code class="docutils literal notranslate"><span class="pre">mbs.Get...Number(name)</span></code> and the parameters that hold indices (<code class="docutils literal notranslate"><span class="pre">oSpring.markerNumbers</span></code>, <code class="docutils literal notranslate"><span class="pre">marker.bodyNumber</span></code>,
+<code class="docutils literal notranslate"><span class="pre">oBody.nodeNumber</span></code>). The parameters of the item are the attributes of its handle, the visualization parameters those of
+<code class="docutils literal notranslate"><span class="pre">.visualization</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">oMass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateMassPoint</span><span class="p">(</span><span class="n">referencePosition</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">oSpring</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateSpringDamper</span><span class="p">(</span><span class="n">itemNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">oGround</span><span class="p">,</span> <span class="n">oMass</span><span class="p">],</span> <span class="n">stiffness</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+<span class="n">oMass</span><span class="o">.</span><span class="n">mass</span> <span class="o">=</span> <span class="mi">2</span>                     <span class="c1">#the same as mbs.SetObjectParameter(oMass, 'mass', 2)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">oSpring</span><span class="o">.</span><span class="n">stiffness</span><span class="p">)</span>           <span class="c1">#mbs.GetObjectParameter(oSpring, 'stiffness')</span>
+<span class="n">m1</span> <span class="o">=</span> <span class="n">oSpring</span><span class="o">.</span><span class="n">markerNumbers</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>      <span class="c1">#the indices in a parameter are handles as well</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">m1</span><span class="o">.</span><span class="n">typeName</span><span class="p">,</span> <span class="n">m1</span><span class="o">.</span><span class="n">bodyNumber</span><span class="p">)</span>  <span class="c1">#'MarkerBodyPosition' 1</span>
+<span class="n">oSpring</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">show</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1">#the parameter 'Vshow' of mbs.SetObjectParameter</span>
+<span class="n">oMass</span><span class="o">.</span><span class="n">GetItemDict</span><span class="p">()</span>                <span class="c1">#mbs.GetObject(oMass)</span>
+<span class="nb">dict</span><span class="p">(</span><span class="n">oMass</span><span class="p">)</span>                        <span class="c1">#the attributes of the handle, with typeName, visualization and createInfo</span>
+<span class="n">oMass</span><span class="o">.</span><span class="n">createInfo</span><span class="o">.</span><span class="n">loadNumber</span>        <span class="c1">#the load of gravity, which CreateMassPoint added</span>
+<span class="c1">#don't: mbs.AddObject(oMass) or mbs.AddObject(dict(oMass)) - the item is in the system already; a change goes through</span>
+<span class="c1">#       the attributes or mbs.ModifyObject, a second item is added from its class in exudyn.itemInterface</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>attribute or function</p></th>
+<th class="head"><p>gives</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>a parameter, <code class="docutils literal notranslate"><span class="pre">oMass.mass</span></code></p></td>
+<td><p>the parameter, read and written as <code class="docutils literal notranslate"><span class="pre">mbs.Get/SetObjectParameter</span></code>; an unknown name raises an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> that lists the parameters of the item</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.visualization.show</span></code></p></td>
+<td><p>a visualization parameter, without its prefix <code class="docutils literal notranslate"><span class="pre">V</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">typeName</span></code></p></td>
+<td><p>the class name in <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>, <code class="docutils literal notranslate"><span class="pre">'ObjectMassPoint'</span></code>, the name of its reference page</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mainSystem</span></code></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> of the item</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">createInfo</span></code></p></td>
+<td><p>the items that a Create function added besides this item, see <a class="reference internal" href="#sec-createinfo"><span class="std std-ref">What a Create function added: createInfo</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetItemDict()</span></code></p></td>
+<td><p>the dict of the item, as <code class="docutils literal notranslate"><span class="pre">mbs.GetObject(o)</span></code>, <code class="docutils literal notranslate"><span class="pre">mbs.GetNode(n)</span></code>, …; for an object <code class="docutils literal notranslate"><span class="pre">GetItemDict(addGraphicsData=True)</span></code> adds the graphics data</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dict(o)</span></code></p></td>
+<td><p>the attributes of the handle: <code class="docutils literal notranslate"><span class="pre">typeName</span></code>, the parameters, <code class="docutils literal notranslate"><span class="pre">visualization</span></code> as a dict of the visualization parameters without <code class="docutils literal notranslate"><span class="pre">V</span></code>, and <code class="docutils literal notranslate"><span class="pre">createInfo</span></code>; <code class="docutils literal notranslate"><span class="pre">dict(o.visualization)</span></code> the visualization parameters alone</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetOutput(variableType)</span></code>, <code class="docutils literal notranslate"><span class="pre">GetOutputBody(variableType,</span> <span class="pre">localPosition)</span></code></p></td>
+<td><p>the output of a node, an object or a marker; <code class="docutils literal notranslate"><span class="pre">GetOutputBody</span></code> for a body</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetValues()</span></code>, <code class="docutils literal notranslate"><span class="pre">GetStoredData()</span></code>, <code class="docutils literal notranslate"><span class="pre">SetStoredData(index,</span> <span class="pre">row)</span></code></p></td>
+<td><p>the values of a sensor or a load; the data a sensor stored with <code class="docutils literal notranslate"><span class="pre">storeInternal=True</span></code>, and a row of it set, as <code class="docutils literal notranslate"><span class="pre">mbs.SetSensorStoredData</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Inspect(what)</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeItem(what)</span></code></p></td>
+<td><p>as <code class="docutils literal notranslate"><span class="pre">mbs.Inspect(o,</span> <span class="pre">what)</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.ComputeItem(o,</span> <span class="pre">what)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>A handle is iterable over its attributes, which <code class="docutils literal notranslate"><span class="pre">dict(o)</span></code> uses; so <code class="docutils literal notranslate"><span class="pre">hasattr(o,</span> <span class="pre">'__iter__')</span></code> is true for an index,
+and a test of a single index against a list of indices is written <code class="docutils literal notranslate"><span class="pre">isinstance(x,</span> <span class="pre">list)</span></code>. After <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code>, or when
+the system is deleted, its handles raise an <code class="docutils literal notranslate"><span class="pre">ExudynValueError</span></code>. After <code class="docutils literal notranslate"><span class="pre">mbs.DeleteObject(...)</span></code>, a handle is the item
+that has its number now, as the numbers of the items behind the deleted one move; the indices of the user hold the
+numbers in the same way.</p>
+<p><strong>Parameter IDs.</strong> A parameter is also given by its ID, an integer of the class in <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>:
+<code class="docutils literal notranslate"><span class="pre">mbs.GetObjectParameter(oMass,</span> <span class="pre">ObjectMassPoint.parameterIDs.mass)</span></code> is the same as <code class="docutils literal notranslate"><span class="pre">'mass'</span></code>; an IDE completes the names
+of <code class="docutils literal notranslate"><span class="pre">parameterIDs</span></code>, and an ID of another item type raises an <code class="docutils literal notranslate"><span class="pre">ExudynValueError</span></code>.</p>
+</section>
+<section id="sec-materialhandles">
+<span id="material-handles"></span><h2>Material handles<a class="headerlink" href="#sec-materialhandles" title="Link to this heading"></a></h2>
+<p>The index that <code class="docutils literal notranslate"><span class="pre">mbs.AddMaterial</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.GetMaterialNumber</span></code> return, and the <code class="docutils literal notranslate"><span class="pre">materialNumber</span></code> of a solid, is a
+handle of the material. Its parameters are attributes, and each group (<code class="docutils literal notranslate"><span class="pre">damping</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">plasticity</span></code>,
+<code class="docutils literal notranslate"><span class="pre">viscoelasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalConduction</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code>) is an attribute object with the parameters of its law. Reading and writing go through
+<code class="docutils literal notranslate"><span class="pre">mbs.GetMaterialParameter</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.SetMaterialParameter</span></code>, so a change acts in the next evaluation, also during a
+simulation. A group is not assigned as a whole: set its parameters, or give its dict to
+<code class="docutils literal notranslate"><span class="pre">mbs.SetMaterialParameter(m,</span> <span class="pre">'damping',</span> <span class="pre">{...})</span></code> or <code class="docutils literal notranslate"><span class="pre">mbs.ModifyMaterial</span></code>. A group object, <code class="docutils literal notranslate"><span class="pre">mSteel.damping</span></code>, reaches
+the system through its material handle, so that one kept over <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code> raises as the handle does. <code class="docutils literal notranslate"><span class="pre">dict(mSteel)</span></code> and <code class="docutils literal notranslate"><span class="pre">dict(mSteel.damping)</span></code> give
+the attributes with <code class="docutils literal notranslate"><span class="pre">typeName</span></code>; <code class="docutils literal notranslate"><span class="pre">mSteel.GetItemDict()</span></code> gives the dict of <code class="docutils literal notranslate"><span class="pre">mbs.GetMaterial</span></code>. The parameter IDs have a
+nested class per group, and <code class="docutils literal notranslate"><span class="pre">group</span></code> is the ID of the whole group.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mSteel</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'steel'</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span>
+                                            <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="n">LawDampingRayleigh</span><span class="p">(</span><span class="n">beta</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)))</span>
+<span class="n">mSteel</span><span class="o">.</span><span class="n">youngsModulus</span> <span class="o">=</span> <span class="mf">2e11</span>          <span class="c1">#mbs.SetMaterialParameter(mSteel, 'youngsModulus', 2e11)</span>
+<span class="n">mSteel</span><span class="o">.</span><span class="n">damping</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="mf">2e-4</span>           <span class="c1">#the path 'damping.beta'</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mSteel</span><span class="o">.</span><span class="n">typeName</span><span class="p">,</span> <span class="n">mSteel</span><span class="o">.</span><span class="n">damping</span><span class="o">.</span><span class="n">typeName</span><span class="p">)</span>  <span class="c1">#MaterialSolidBasic LawDampingRayleigh</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">mSteel</span><span class="o">.</span><span class="n">damping</span><span class="p">))</span>          <span class="c1">#{'typeName': 'LawDampingRayleigh', 'alpha': 0.0, 'beta': 0.0002}</span>
+<span class="n">pBeta</span> <span class="o">=</span> <span class="n">MaterialSolidBasic</span><span class="o">.</span><span class="n">parameterIDs</span><span class="o">.</span><span class="n">damping</span><span class="o">.</span><span class="n">beta</span>
+<span class="n">beta</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetMaterialParameter</span><span class="p">(</span><span class="n">mSteel</span><span class="p">,</span> <span class="n">pBeta</span><span class="p">)</span>   <span class="c1">#the same as 'damping.beta'</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-createinfo">
+<span id="what-a-create-function-added-createinfo"></span><h2>What a Create function added: createInfo<a class="headerlink" href="#sec-createinfo" title="Link to this heading"></a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">mbs.Create...</span></code> function adds a main item, which it returns, and the items that the main item needs: the
+node of a body, the markers of a joint, the data node of a contact. <code class="docutils literal notranslate"><span class="pre">createInfo</span></code> of the returned handle is a dict of
+the items that the function added besides the main item, as handles, also given as attributes:
+<code class="docutils literal notranslate"><span class="pre">oBody.createInfo.loadNumber</span></code> is <code class="docutils literal notranslate"><span class="pre">oBody.createInfo['loadNumber']</span></code>. A key is there only if the function added the item:
+a marker given in <code class="docutils literal notranslate"><span class="pre">itemNumbers</span></code> is not in it, the load of gravity only with gravity; <code class="docutils literal notranslate"><span class="pre">'loadNumber'</span> <span class="pre">in</span> <span class="pre">oBody.createInfo</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hasattr(oBody.createInfo,</span> <span class="pre">'loadNumber')</span></code> and <code class="docutils literal notranslate"><span class="pre">oBody.createInfo.get('loadNumber')</span></code> check it, and an attribute that is
+not there raises an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> with the keys that are. <code class="docutils literal notranslate"><span class="pre">createInfo</span></code> is empty for an item that no Create function
+made, after <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code> and after a deletion of an item of the system, which moves the numbers.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>keys of <code class="docutils literal notranslate"><span class="pre">createInfo</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CreateMassPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateRigidBody</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code>; with gravity <code class="docutils literal notranslate"><span class="pre">markerBodyMass</span></code>, <code class="docutils literal notranslate"><span class="pre">loadNumber</span></code>; none with <code class="docutils literal notranslate"><span class="pre">returnDict=True</span></code>, whose dict holds them with <code class="docutils literal notranslate"><span class="pre">bodyNumber</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CreateSpringDamper</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateCartesianSpringDamper</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateRigidBodySpringDamper</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateLinearSpringDamper</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateHelicalJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphericalJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateDistanceConstraint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateRollingDisc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">markerNumber1</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CreateTorsionalSpringDamper</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">markerNumber1</span></code>; <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code> with <code class="docutils literal notranslate"><span class="pre">unlimitedRotations</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CreateRevoluteJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrismaticJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateGenericJoint</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">markerNumber1</span></code>; with <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> the items of the axis: <code class="docutils literal notranslate"><span class="pre">axisMarkerNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisNodeNumber</span></code> (a rotation), <code class="docutils literal notranslate"><span class="pre">axisConnectorNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisConnectorNodeNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisServoNumber</span></code>, for the generic joint followed by the index of the axis, <code class="docutils literal notranslate"><span class="pre">axisConnectorNumber5</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CreateCoordinateConstraint</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">markerNumber1</span></code>; <code class="docutils literal notranslate"><span class="pre">groundNodeNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">groundNodeNumber1</span></code> for a side on ground</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CreateRollingDiscPenalty</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphereSphereContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphereTriangleContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSphereCylinderContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateCylinderCylinderContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateCylinderTriangleContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateConeConeContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateConeTriangleContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateConvexConvexContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrimitiveConvexContact</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber0</span></code>, <code class="docutils literal notranslate"><span class="pre">markerNumber1</span></code>, <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code> (the data node)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CreateKinematicTree</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code>; <code class="docutils literal notranslate"><span class="pre">groundNumber</span></code> with base graphics</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CreateForce</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateTorque</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">markerNumber</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CreateDistanceSensor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">groundNumber</span></code> with <code class="docutils literal notranslate"><span class="pre">addGraphicsObject</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">CreateGround</span></code> adds only its main item. <code class="docutils literal notranslate"><span class="pre">CreateSphereQuadContact</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject</span></code> and
+<code class="docutils literal notranslate"><span class="pre">CreateDistanceSensorGeometry</span></code> return a dict or a number, as do the functions of the libraries that build an assembly
+(robots, machines, FEM meshes, beams); they have no <code class="docutils literal notranslate"><span class="pre">createInfo</span></code>. The contacts and joints are named by <code class="docutils literal notranslate"><span class="pre">name</span></code>, their
+markers <code class="docutils literal notranslate"><span class="pre">Marker0:&lt;name&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">Marker1:&lt;name&gt;</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="GeneralInformation.html" class="btn btn-neutral float-left" title="General information" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="Exudyn.html" class="btn btn-neutral float-right" title="Exudyn module functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

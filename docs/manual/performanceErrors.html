@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Performance, errors and solver failures &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Performance, errors and solver failures &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Advanced topics" href="introductionAdvanced.html" />
+    <link rel="next" title="Performance report: AMD Ryzen 9 9950X, WSL" href="performanceReports/AMD-Ryzen-9-9950X_WSL_fast.html" />
     <link rel="prev" title="Renderer, graphics and visualization" href="GUI.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -64,12 +64,16 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-errors-solver">Catching a solver failure</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#an-error-inside-your-own-user-function">An error inside your own user function</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-errors-where">Where the message is written</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-errors-renderer">The render window after an error</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-errors-deprecation">Deprecation warnings</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#behaviour-that-is-not-in-your-script">Behaviour that is not in your script</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-errors-switches">Switches</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-convergenceproblems">Removing convergence problems and solver failures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-convergenceproblems">Removing convergence problems and solver failures</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-performanceerrors-massless">Bodies without mass</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#sec-overview-basics-speedup">Performance and ways to speed up computations</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-performancepaper">Multithreading: the performance tests of the Exudyn paper</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-basics-performancereleases">Performance of the releases</a></li>
@@ -79,10 +83,12 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -118,7 +124,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -240,6 +246,22 @@ file</strong>, whatever raised it.</p>
 </ul>
 <p>On a long unattended run those files are the only record that anything happened.</p>
 </section>
+<section id="sec-overview-basics-errors-renderer">
+<span id="the-render-window-after-an-error"></span><h3>The render window after an error<a class="headerlink" href="#sec-overview-basics-errors-renderer" title="Link to this heading"></a></h3>
+<p>An Exudyn error that <strong>ends the script</strong> closes the render window, also in Spyder or Jupyter, where the interpreter
+and with it the window stay; the view is kept in <code class="docutils literal notranslate"><span class="pre">exu.sys['renderState']</span></code>, as by <code class="docutils literal notranslate"><span class="pre">SC.renderer.Stop()</span></code>, and the
+traceback is shown as usual. An error that ends a simulation – an exception of the solver, an error in a user
+function – closes it as well. An error that the script <strong>catches</strong> leaves the window open, and so does an uncaught
+error that is not an Exudyn error. For this, <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn</span></code> chains a hook into <code class="docutils literal notranslate"><span class="pre">sys.excepthook</span></code> and, in an IPython
+shell (Spyder, Jupyter), into its <code class="docutils literal notranslate"><span class="pre">showtraceback</span></code>; the hook that was there before is called after it.
+<code class="docutils literal notranslate"><span class="pre">exu.special.exceptions.stopRendererFlag</span></code> tells whether an error closed the window. A script run by <code class="docutils literal notranslate"><span class="pre">python</span></code> ends
+with the exit code of Python also with the window open: 0 at its end, 1 for an uncaught error.</p>
+<p>An error in the <strong>drawing</strong> of an item that calls a user function for it – a load drawn with its user function, a
+user body, a <code class="docutils literal notranslate"><span class="pre">NodeUser</span></code> – leaves this item out of the drawing and is shown once as the warning
+<code class="docutils literal notranslate"><span class="pre">renderer.drawingError</span></code>, not in every frame. Where the graphics are built without a window –
+<code class="docutils literal notranslate"><span class="pre">SC.renderer.RedrawAndGetImage(useRaytracer=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetGraphicsData()</span></code> – the error is raised, unless it
+is an <code class="docutils literal notranslate"><span class="pre">exudyn.InternalError</span></code> of the drawing itself, which is shown once there as well.</p>
+</section>
 <section id="sec-overview-basics-errors-deprecation">
 <span id="deprecation-warnings"></span><h3>Deprecation warnings<a class="headerlink" href="#sec-overview-basics-errors-deprecation" title="Link to this heading"></a></h3>
 <p>A name that is on its way out raises a real Python <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> – once per place
@@ -249,6 +271,10 @@ your script with</p>
 </pre></div>
 </div>
 <p>which turns each of them into an error at the line that caused it.</p>
+<p>A setting name that a settings structure does not have raises an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> that names the setting meant: a
+former name under the group it moved to - <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.writeSolutionToFile</span></code> - gives its current name,
+<code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.write</span></code>; a name of another group gives that group; a misspelled one the closest names
+of the structure.</p>
 </section>
 <section id="behaviour-that-is-not-in-your-script">
 <h3>Behaviour that is not in your script<a class="headerlink" href="#behaviour-that-is-not-in-your-script" title="Link to this heading"></a></h3>
@@ -323,8 +349,29 @@ In general, the Newton solver tries to reduce the error by the factor given in</
 <li><p>however, check your results as they may be erroneous, because the solver tries to find an optimal solution / compromise which may not be what you intend to get!</p></li>
 </ul>
 </li>
+<li><p><strong>bodies without mass</strong>: see <a class="reference internal" href="#sec-performanceerrors-massless"><span class="std std-ref">Bodies without mass</span></a>.</p></li>
 <li><p>if you see further problems, please post them (including relevant example) at the Exudyn github page!</p></li>
 </ul>
+<section id="sec-performanceerrors-massless">
+<span id="bodies-without-mass"></span><h3>Bodies without mass<a class="headerlink" href="#sec-performanceerrors-massless" title="Link to this heading"></a></h3>
+<p>The mass and the inertia of a mass point or a rigid body may be 0, the default of <code class="docutils literal notranslate"><span class="pre">ObjectMassPoint</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code>; a beam with <code class="docutils literal notranslate"><span class="pre">crossSectionInertia</span> <span class="pre">=</span> <span class="pre">0</span></code> has rotations without mass. Whether a model with such
+coordinates runs depends on the solver:</p>
+<ul class="simple">
+<li><p><strong>implicit and static solvers</strong> need every coordinate without mass to be fixed by constraints, as a massless link
+between two joints, or held by a stiffness: then the system matrix is regular, and the link moves with the bodies
+it connects. A massless point between two springs runs as well; its initial accelerations cannot be computed, which
+the warning <code class="docutils literal notranslate"><span class="pre">solver.singularInitialJacobian</span></code> names with the coordinate and its node, and they are set to zero. A
+coordinate with neither mass nor constraint nor stiffness, e.g. a free rotation of a massless body, makes the
+Jacobian singular, and the solver stops with the item;</p></li>
+<li><p><strong>explicit solvers</strong> invert the mass matrix: they stop with an error that names the coordinate and its node, and
+with <code class="docutils literal notranslate"><span class="pre">timeIntegration.explicit.computeMassMatrixInversePerBody</span> <span class="pre">=</span> <span class="pre">True</span></code> with the error of the body (“mass may not
+be 0”); constraints are no remedy, as the explicit solvers do not solve constraints;</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues</span></code></strong> needs a positive definite mass matrix and names the coordinates without mass.</p></li>
+</ul>
+<p>A massless frame on a body, e.g. for a joint or a sensor, needs no body: a <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> with <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> and
+<code class="docutils literal notranslate"><span class="pre">localHT</span></code> on the parent body, or the local positions and rotations of the joint.</p>
+</section>
 </section>
 <section id="sec-overview-basics-speedup">
 <span id="performance-and-ways-to-speed-up-computations"></span><h2>Performance and ways to speed up computations<a class="headerlink" href="#sec-overview-basics-speedup" title="Link to this heading"></a></h2>
@@ -339,16 +386,18 @@ In addition to Exudyn’s internal time measurements, in Spyder (or IPython) you
   <span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
 </pre></div>
 </div>
-<p>The fast module <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> is built with AVX2 for Windows and Linux on x86-64: in the release versions for every Python version, in the <code class="docutils literal notranslate"><span class="pre">.dev1</span></code> development versions for Python 3.13 only; there is none on macOS and on Linux ARM. Without the module, or on a CPU without AVX2, Exudyn loads the regular module <code class="docutils literal notranslate"><span class="pre">exudynCPP</span></code>; <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.exudynCPPfast</span></code> tells whether it is installed.</p>
+<p>The fast module <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> is built with AVX2 for Windows and Linux on x86-64: in the release versions for every Python version, in the <code class="docutils literal notranslate"><span class="pre">.dev1</span></code> development versions for Python 3.13 only; there is none on Linux ARM. On macOS it is not in the wheels, but it is built from the sources with <code class="docutils literal notranslate"><span class="pre">EXUDYN_COMPILE_EXUDYN_FAST=1</span></code> for <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span></code> (or <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">setup.py</span> <span class="pre">bdist_wheel</span> <span class="pre">--fast</span></code>); there it has no vector extensions and only drops the range checks, about 1.25 times faster with the same results. Without the module, or on a CPU without AVX2, Exudyn loads the regular module <code class="docutils literal notranslate"><span class="pre">exudynCPP</span></code>; <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.exudynCPPfast</span></code> tells whether it is installed.</p>
+<p>A third module, <code class="docutils literal notranslate"><span class="pre">exudynCPPfastmath</span></code>, is not in the wheels: it is built on request from the sources, with <code class="docutils literal notranslate"><span class="pre">EXUDYN_COMPILE_EXUDYN_FASTMATH=1</span></code> for <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span></code> (or <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">setup.py</span> <span class="pre">bdist_wheel</span> <span class="pre">--fastmath</span></code>), for any Python version and platform. It is the fast module plus fast floating point: the compiler may reorder sums, replace a division by a multiplication with the reciprocal and fuse <code class="docutils literal notranslate"><span class="pre">a*b+c</span></code> into one instruction (<code class="docutils literal notranslate"><span class="pre">/fp:fast</span></code> with MSVC; <code class="docutils literal notranslate"><span class="pre">-fno-math-errno</span> <span class="pre">-fno-trapping-math</span> <span class="pre">-fno-signed-zeros</span> <span class="pre">-fassociative-math</span> <span class="pre">-freciprocal-math</span> <span class="pre">-ffp-contract=fast</span></code> with gcc and clang; AVX2 on x86-64), and <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">cos</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, … are those of the C++ library of the platform instead of the portable functions which give the same bits on every platform. It is loaded with the environment variable <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODULE=fastmath</span></code> set before importing Exudyn; <code class="docutils literal notranslate"><span class="pre">exu.config.Version(True)</span></code> then reports <code class="docutils literal notranslate"><span class="pre">FASTMATH</span></code>. <strong>Its results differ from those of the other modules</strong>, in the last digits for a smooth problem and up to a different trajectory for contact, friction and other sensitive problems, and they may differ between platforms and compilers: compare them with the regular module on your model before relying on them. With gcc and clang the compiler is not allowed to assume finite numbers. With MSVC (Windows), <code class="docutils literal notranslate"><span class="pre">/fp:fast</span></code> does not keep the comparisons with NaN; the solvers test for NaN and infinity by the bits of the numbers instead, so that they stop at NaN as in the other modules, but a comparison inside an item, such as a contact switching on its gap, may take a NaN for a number.</p>
 <p>However, there are many <strong>ways to speed up Exudyn in general</strong>:</p>
 <ul class="simple">
 <li><p>for models with more than 50 coordinates, switching to sparse solvers might greatly improve speed: <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.solverType</span> <span class="pre">=</span> <span class="pre">exu.LinearSolverType.EigenSparse</span></code></p></li>
 <li><p>when preferring dense direct solvers, switching to Eigen’s PartialPivLU solver might greatly improve speed: <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.solverType</span> <span class="pre">=</span> <span class="pre">exu.LinearSolverType.EigenDense</span></code>; however, the flag <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.ignoreSingularJacobian=True</span></code> will switch to the much slower (but more robust) Eigen’s FullPivLU</p></li>
 <li><p>for large systems with many factorizations (full Newton, contact) and with MKL installed (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mkl</span></code> or <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">mkl</span></code>, x86-64 only), <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.solverType</span> <span class="pre">=</span> <span class="pre">exu.LinearSolverType.PardisoMKL</span></code> factorizes in parallel with Intel MKL PARDISO; it is experimental, faster only for some models and slower in the back-substitution, so compare it with <code class="docutils literal notranslate"><span class="pre">EigenSparse</span></code> on your model; <code class="docutils literal notranslate"><span class="pre">exu.special.solver.PardisoInfo()</span></code> tells whether MKL is found; its settings are in <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver</span></code> and <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.pardiso</span></code></p></li>
+<li><p>for the modes of large finite element meshes, <code class="docutils literal notranslate"><span class="pre">backend='pardiso'</span></code> of <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeEigenmodes</span></code> and <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeHurtyCraigBamptonModes</span></code> factorizes with Intel MKL PARDISO (MKL installed), ordered by METIS and in parallel, many times faster than scipy; <code class="docutils literal notranslate"><span class="pre">exudyn.solver.SparseFactorization</span></code> gives this factorization for any sparse matrix and many right-hand sides</p></li>
 <li><p>with <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span> <span class="pre">&gt;</span> <span class="pre">1</span></code> and a sparse solver, <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.suspendWorkersDuringFactorization</span> <span class="pre">=</span> <span class="pre">True</span></code> lets the worker threads sleep while a factorization runs instead of spinning; this frees the cores and reduces the CPU time; it speeds up full Newton with many factorizations, and it is off by default because waking the threads costs a little in every following parallel task</p></li>
 <li><p>for many runs of small or short simulations with <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">exu.special.solver.multithreading.StartPersistentThreads(n)</span></code> starts <code class="docutils literal notranslate"><span class="pre">n</span></code> threads once; they sleep between the runs, and every solver with <code class="docutils literal notranslate"><span class="pre">parallel.numberOfThreads</span> <span class="pre">=</span> <span class="pre">n</span></code> uses them instead of starting and stopping threads of its own, which saves 0.2-0.8 ms per run; a solver with another <code class="docutils literal notranslate"><span class="pre">parallel.numberOfThreads</span></code> uses its own number for that run and warns</p></li>
 <li><p>with <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.numberOfThreads</span> <span class="pre">&gt;</span> <span class="pre">1</span></code>, the main thread and the worker threads run each on a physical core of their own while the solver computes, the cores sharing the L3 cache of the main thread first (<code class="docutils literal notranslate"><span class="pre">exu.special.solver.multithreading.pinThreadsToCores</span></code>, True by default, Windows and Linux); a worker on the second logical processor of the main thread’s core would slow the main thread by up to 50 %; a worker without a task for <code class="docutils literal notranslate"><span class="pre">exu.special.solver.multithreading.workersIdleSpinTime</span></code> (1 ms by default) sleeps until the next task, so that waiting threads do not slow the serial parts; if several processes compute with threads at the same time, set <code class="docutils literal notranslate"><span class="pre">pinThreadsToCores</span> <span class="pre">=</span> <span class="pre">False</span></code>, as their threads would be placed on the same cores</p></li>
-<li><p>with modified Newton, few factorizations and many solves of a large sparse system, <code class="docutils literal notranslate"><span class="pre">exu.special.solver.eigenSparse.parallelSubstitution</span> <span class="pre">=</span> <span class="pre">True</span></code> (experimental) factorizes with a nested-dissection ordering and solves forward and backward by its subtrees on the threads; the solves are 2-4 times faster than with <code class="docutils literal notranslate"><span class="pre">EigenSparse</span></code>, the factorization is slower on several threads, and the whole simulation was 9-13 % faster for chains of 1000 and more bodies and slower for small systems and full Newton, so measure it on your model</p></li>
+<li><p>with modified Newton, few factorizations and many solves of a large sparse system, <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.eigenSparse.parallelSubstitution</span> <span class="pre">=</span> <span class="pre">True</span></code> (experimental) factorizes with a nested-dissection ordering and solves forward and backward by its subtrees on the threads; the solves are 2-4 times faster than with <code class="docutils literal notranslate"><span class="pre">EigenSparse</span></code>, the factorization is slower on several threads, and the whole simulation was 9-13 % faster for chains of 1000 and more bodies and slower for small systems and full Newton, so measure it on your model</p></li>
 <li><p>try to avoid Python functions or try to speed up Python functions; if this is not possible, see solutions below</p></li>
 <li><p>instead of user functions in objects or loads (computed in every iteration), some problems would also work if these parameters are only updated in <code class="docutils literal notranslate"><span class="pre">mbs.SetPreStepUserFunction(...)</span></code></p></li>
 <li><p>Python user functions can be sped up by converting conventional Python functions into Exudyn (internal) symbolic user functions, which have similar performance as C++ functions with the ability to parallelize; see <a class="reference internal" href="../generated/cInterface/Symbolic.html#sec-cinterface-symbolic"><span class="std std-ref">Symbolic</span></a></p></li>
@@ -381,93 +430,84 @@ In addition to Exudyn’s internal time measurements, in Spyder (or IPython) you
 <section id="sec-overview-basics-performancepaper">
 <span id="multithreading-the-performance-tests-of-the-exudyn-paper"></span><h3>Multithreading: the performance tests of the Exudyn paper<a class="headerlink" href="#sec-overview-basics-performancepaper" title="Link to this heading"></a></h3>
 <p>The performance section of the Exudyn paper (J. Gerstmayr, Multibody System Dynamics 60, 533-561, 2024,
-<a class="reference external" href="https://doi.org/10.1007/s11044-023-09937-1">https://doi.org/10.1007/s11044-023-09937-1</a>) was run again with Exudyn 1.13.</p>
+<a class="reference external" href="https://doi.org/10.1007/s11044-023-09937-1">https://doi.org/10.1007/s11044-023-09937-1</a>) was run again with Exudyn 1.15.</p>
 <ul class="simple">
 <li><p><strong>The paper</strong>: Exudyn 1.6.0, Windows 10, an Intel i9-7940X (14 cores, one ring), and for the particles a LEO5
 node (2 x Xeon 8358).</p></li>
-<li><p><strong>Now</strong>: Exudyn 1.13, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
+<li><p><strong>Now</strong>: Exudyn 1.15, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
 processors).</p></li>
-<li><p><strong>The scripts and the measured times</strong> are in <code class="docutils literal notranslate"><span class="pre">python/Examples/publications/MSD2024Gerstmayr</span></code>. <code class="docutils literal notranslate"><span class="pre">runAll.py</span></code> runs
-the series (about an hour), and <code class="docutils literal notranslate"><span class="pre">plotPerformance.py</span></code> draws the figures below from <code class="docutils literal notranslate"><span class="pre">measuredResults.json</span></code> or from a
-new run.</p></li>
 <li><p><strong>The times</strong> are the solver’s <code class="docutils literal notranslate"><span class="pre">timer.total</span></code>, the minimum of 2-3 runs.</p></li>
-<li><p><strong>The modules</strong> are as in the paper: the fast module (<code class="docutils literal notranslate"><span class="pre">sys.exudynFast</span> <span class="pre">=</span> <span class="pre">True</span></code>, no range checks, AVX2) for the
-mass-spring-dampers and the robots, the regular module for the others. Unlike the regular module of 1.6.0, the
-regular module of 1.13 is built without AVX2.</p></li>
+<li><p><strong>The module</strong> is the fast module (<code class="docutils literal notranslate"><span class="pre">sys.exudynFast</span> <span class="pre">=</span> <span class="pre">True</span></code>, no range checks, AVX2) for every model; the paper used
+it for the mass-spring-dampers and the robots, and the regular module for the others.</p></li>
 </ul>
+<p>The full tables of this run, and those of other processors and platforms, are in the reports of
+<a class="reference internal" href="#sec-overview-basics-performancereports"><span class="std std-ref">Running the tests: a report per processor and platform</span></a>.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>model</p></th>
 <th class="head"><p>1 thread, paper (s)</p></th>
-<th class="head"><p>1 thread, 1.13 (s)</p></th>
+<th class="head"><p>1 thread, 1.15 (s)</p></th>
 <th class="head"><p>faster by</p></th>
 <th class="head"><p>best speedup, paper</p></th>
-<th class="head"><p>best speedup, 1.13</p></th>
+<th class="head"><p>best speedup, 1.15</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>2000 mass-spring-dampers, 100000 steps</p></td>
 <td><p>68.1</p></td>
-<td><p>23.8</p></td>
-<td><p>2.9</p></td>
+<td><p>27.0</p></td>
+<td><p>2.5</p></td>
 <td><p>4.19 (12 threads)</p></td>
-<td><p>3.53 (8)</p></td>
+<td><p>2.86 (8)</p></td>
 </tr>
 <tr class="row-odd"><td><p>10000 mass-spring-dampers, 10000 steps</p></td>
 <td><p>34.4</p></td>
-<td><p>12.4</p></td>
-<td><p>2.8</p></td>
+<td><p>14.0</p></td>
+<td><p>2.5</p></td>
 <td><p>4.67 (12)</p></td>
-<td><p>3.98 (16)</p></td>
+<td><p>3.16 (16)</p></td>
 </tr>
 <tr class="row-even"><td><p>500 Puma560 robots, redundant coordinates</p></td>
 <td><p>121.2</p></td>
-<td><p>27.4</p></td>
-<td><p>4.4</p></td>
+<td><p>29.6</p></td>
+<td><p>4.1</p></td>
 <td><p>2.58 (12)</p></td>
-<td><p>3.13 (16)</p></td>
+<td><p>2.83 (16)</p></td>
 </tr>
 <tr class="row-odd"><td><p>500 Puma560 robots, ObjectKinematicTree</p></td>
 <td><p>13.3</p></td>
-<td><p>2.72</p></td>
-<td><p>4.9</p></td>
+<td><p>2.63</p></td>
+<td><p>5.1</p></td>
 <td><p>6.28 (12)</p></td>
-<td><p>5.27 (16)</p></td>
+<td><p>5.09 (16)</p></td>
 </tr>
 <tr class="row-even"><td><p>PARTS, 576 bodies</p></td>
 <td><p>8.19</p></td>
-<td><p>3.61</p></td>
-<td><p>2.3</p></td>
+<td><p>3.39</p></td>
+<td><p>2.4</p></td>
 <td><p>3.87 (12)</p></td>
-<td><p>5.48 (16)</p></td>
+<td><p>4.30 (16)</p></td>
 </tr>
 <tr class="row-odd"><td><p>belt drive, 480 ANCF cable elements with contact</p></td>
 <td><p>97.8</p></td>
-<td><p>34.9</p></td>
-<td><p>2.8</p></td>
+<td><p>31.6</p></td>
+<td><p>3.1</p></td>
 <td><p>3.03 (12)</p></td>
-<td><p>2.90 (12)</p></td>
+<td><p>2.66 (16)</p></td>
 </tr>
 <tr class="row-even"><td><p>18-piston engine, 37 ObjectFFRFreducedOrder</p></td>
 <td><p>76.7</p></td>
-<td><p>3.64</p></td>
-<td><p>21</p></td>
+<td><p>3.17</p></td>
+<td><p>24</p></td>
 <td><p>4.30 (12)</p></td>
-<td><p>2.79 (16)</p></td>
+<td><p>2.68 (16)</p></td>
 </tr>
-<tr class="row-odd"><td><p>the same, <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span> <span class="pre">=</span> <span class="pre">False</span></code></p></td>
-<td><p>76.7</p></td>
-<td><p>24.6</p></td>
-<td><p>3.1</p></td>
-<td><p>4.30 (12)</p></td>
-<td><p>4.81 (16)</p></td>
-</tr>
-<tr class="row-even"><td><p>100000 particles, GeneralContact, 1000 steps</p></td>
+<tr class="row-odd"><td><p>100000 particles, GeneralContact, 1000 steps</p></td>
 <td><p>194.7 (LEO5)</p></td>
-<td><p>149.7</p></td>
-<td><p>1.3</p></td>
+<td><p>144</p></td>
+<td><p>1.4</p></td>
 <td><p>8.59 (32)</p></td>
-<td><p>8.45 (32)</p></td>
+<td><p>8.21 (32)</p></td>
 </tr>
 </tbody>
 </table>
@@ -475,34 +515,27 @@ regular module of 1.13 is built without AVX2.</p></li>
 <a class="reference internal image-reference" href="../../_images/performancePaperSpeedups.png"><img alt="../../_images/performancePaperSpeedups.png" src="../../_images/performancePaperSpeedups.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Speedup over the number of threads: Exudyn 1.13 on the Ryzen 9 9950X against the paper.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Speedup over the number of threads: Exudyn 1.15 on the Ryzen 9 9950X against the paper.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p><strong>What changed since the paper:</strong></p>
 <ul class="simple">
-<li><p><strong>On one thread</strong>, every model runs 2.3 to 4.9 times faster.</p>
-<ul>
-<li><p>The newer processor gives part of this; the code gives the rest.</p></li>
-<li><p>The robots in redundant coordinates and the kinematic tree gained the most.</p></li>
-<li><p>The particles gain only 1.3, against the LEO5 server processor.</p></li>
-</ul>
-</li>
-<li><p><strong>The engine is 21 times faster.</strong></p>
-<ul>
-<li><p>ObjectFFRFreducedOrder precomputes the modes of its superelement markers (<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code>, default
-True). The engine’s joints sit on markers with large interfaces, which are not summed node by node in every
-evaluation.</p></li>
-<li><p>Without this, the engine is 3.1 times faster than in the paper, with the same Newton iterations.</p></li>
-</ul>
-</li>
-<li><p><strong>The cost of the threads fell</strong>: 4 threads add 0.8 µs per step to a serial step of 0.36 µs (one mass), against
-about 3.5 µs in the paper. Because the serial step became faster by about as much, 4 threads still pay off from
-20 to 50 masses, as in the paper.</p></li>
-<li><p><strong>Higher speedups</strong> where the parallel part dominates: redundant robots, PARTS, the particles.</p></li>
-<li><p><strong>Lower speedups</strong> where the serial work fell more than the parallel work: the mass-spring-dampers, the kinematic
-tree, the engine. What stays serial (the linear solver, the synchronisation) now weighs more.</p></li>
-<li><p><strong>The fast module</strong> is 1.1 to 2.4 times faster than the regular module on these models: 1.2-2.4 for the
-mass-spring-dampers, 1.6 for the kinematic tree, 1.1-1.2 for PARTS and the belt drive.</p></li>
+<li><p><strong>On one thread</strong>, every model runs 2.4 to 5.1 times faster - the newer processor and the code. The particles
+gain only 1.4, against the LEO5 server processor.</p></li>
+<li><p><strong>The engine is 24 times faster</strong>: ObjectFFRFreducedOrder precomputes the modes of its superelement markers
+(<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code>, default True), on which the engine’s joints sit with large interfaces. Without this, the
+engine was 3.1 times faster than in the paper (measured with Exudyn 1.13), with the same Newton iterations.</p></li>
+<li><p><strong>The cost of the threads fell</strong>: 4 threads add 1.0 µs per step to a serial step of 0.46 µs (one mass), against
+about 3.5 µs in the paper. Because the serial step became faster as well, 4 threads pay off from 50 masses.</p></li>
+<li><p><strong>Higher speedups</strong> where the parallel part dominates (redundant robots, PARTS), <strong>lower ones</strong> where the serial
+work fell more than the parallel work (the mass-spring-dampers, the kinematic tree, the belt drive, the engine):
+what stays serial (the linear solver, the synchronisation) now weighs more.</p></li>
+<li><p><strong>Against Exudyn 1.13</strong>, the implicit models with modified Newton are slower, most of all on several threads: the
+2000 mass-spring-dampers take 9.4 s on 8 threads against 6.8 s. The modified Newton in the local frame
+(<code class="docutils literal notranslate"><span class="pre">newton.modifiedNewtonInLocalFrame</span></code>, default True) sets up its frames in every step, also for models without
+rotations; to make this cheap where it changes nothing is open (#4354).</p></li>
+<li><p><strong>The fast module</strong> was 1.1 to 2.4 times faster than the regular module on these models (measured with Exudyn
+1.13).</p></li>
 </ul>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../_images/performancePaperMassSpringDampers.png"><img alt="../../_images/performancePaperMassSpringDampers.png" src="../../_images/performancePaperMassSpringDampers.png" style="width: 75%;" />
@@ -513,22 +546,81 @@ mass-spring-dampers, 1.6 for the kinematic tree, 1.1-1.2 for PARTS and the belt 
 </figure>
 <p><strong>How many threads</strong>, as these measurements show:</p>
 <ul class="simple">
-<li><p><strong>Up to about 10000 unknowns: about 8 threads.</strong></p>
-<ul>
-<li><p>This covers the mass-spring-damper chains up to 2000 masses, up to 50 redundant robots and up to 200 robots as
-kinematic tree.</p></li>
-<li><p>12 threads are often slower than 8 (2000 masses: 6.7 s on 8 threads, 7.2 s on 12). The Ryzen 9 9950X
+<li><p><strong>Up to about 10000 unknowns: about 8 threads</strong> - the mass-spring-damper chains up to 2000 masses, up to 50
+redundant robots and up to 200 robots as kinematic tree. 12 threads are often slower than 8: the Ryzen 9 9950X
 splits its 16 cores into two groups of 8, and threads in both groups wait for each other longer than they
-compute.</p></li>
-<li><p>Set <code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code> to at most the number of cores of one group (one die), as recommended above.</p></li>
-</ul>
-</li>
-<li><p><strong>Only the large models gain up to 16 threads</strong>: 10000 masses, 500 robots, PARTS, the particles.</p></li>
-<li><p><strong>24 and 32 threads</strong>, two on each core, give nothing or less, as in the paper. The particles stay level.</p></li>
-<li><p><strong>Small models</strong> (below about 20 masses) run fastest on one thread.</p></li>
+compute. Set <code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code> to at most the number of cores of one group (one die), as recommended above.</p></li>
+<li><p><strong>Only the large models gain up to 16 threads</strong>: 10000 masses, from 100 redundant robots on, 500 robots as
+kinematic tree, PARTS, the belt drive and the engine (little from 8 to 16), the particles.</p></li>
+<li><p><strong>24 and 32 threads</strong>, two on each core, give nothing or less, as in the paper.</p></li>
+<li><p><strong>Small models</strong> (below about 50 masses) run fastest on one thread.</p></li>
 <li><p><strong>Load balancing</strong> (<code class="docutils literal notranslate"><span class="pre">parallel.useLoadBalancing</span> <span class="pre">=</span> <span class="pre">False</span></code>): the mass-spring-dampers ran 6-10 % faster on 8
-threads without it; from 100 robots on, the two settings differ by less than 3 %.</p></li>
+threads without it; from 100 robots on, the two settings differed by less than 3 % (measured with Exudyn 1.13).</p></li>
 </ul>
+<section id="sec-overview-basics-performancereports">
+<span id="running-the-tests-a-report-per-processor-and-platform"></span><h4>Running the tests: a report per processor and platform<a class="headerlink" href="#sec-overview-basics-performancereports" title="Link to this heading"></a></h4>
+<p>The scripts are in <code class="docutils literal notranslate"><span class="pre">python/Examples/publications/MSD2024Gerstmayr</span></code> of the repository (they are not part of the pip
+package), one per model: <code class="docutils literal notranslate"><span class="pre">paperMassSpringDampers.py</span></code>, <code class="docutils literal notranslate"><span class="pre">paperRobots.py</span></code> (<code class="docutils literal notranslate"><span class="pre">--kinematicTree</span></code> for the robots as
+KinematicTree), <code class="docutils literal notranslate"><span class="pre">paperPARTS.py</span></code>, <code class="docutils literal notranslate"><span class="pre">paperBeltDrive.py</span></code>, <code class="docutils literal notranslate"><span class="pre">paperPistonEngine.py</span></code> and <code class="docutils literal notranslate"><span class="pre">paperParticlesSilo.py</span></code>; the engine
+needs <code class="docutils literal notranslate"><span class="pre">ngsolve</span></code> for its mesh. Run them on a quiet machine - no other programs running, a notebook on mains power -
+from that folder:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">runAll</span><span class="o">.</span><span class="n">py</span> <span class="o">--</span><span class="n">dryRun</span>              <span class="c1"># the commands and the estimated time</span>
+<span class="n">python</span> <span class="n">runAll</span><span class="o">.</span><span class="n">py</span>                       <span class="c1"># the primary series: about 45 minutes on 16 cores</span>
+<span class="n">python</span> <span class="n">runAll</span><span class="o">.</span><span class="n">py</span> <span class="o">--</span><span class="n">series</span> <span class="n">secondary</span>    <span class="c1"># optional: the other module, no load balancing; about 25 minutes</span>
+<span class="n">python</span> <span class="n">runAll</span><span class="o">.</span><span class="n">py</span> <span class="o">--</span><span class="n">quick</span>               <span class="c1"># a smoke run of every model on 1 thread, under a minute</span>
+</pre></div>
+</div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">--module</span> <span class="pre">fast</span></code> (or <code class="docutils literal notranslate"><span class="pre">regular</span></code>) runs every model with that C++ module instead of the paper’s choice; <code class="docutils literal notranslate"><span class="pre">--threads</span></code>
+sets the numbers of threads (default 1,2,4,8,12,16,24,32). With <code class="docutils literal notranslate"><span class="pre">psutil</span></code> installed, <code class="docutils literal notranslate"><span class="pre">runAll.py</span></code> warns when the
+machine is busy before a job.</p></li>
+<li><p>At its end <code class="docutils literal notranslate"><span class="pre">runAll.py</span></code> prints the command that writes the report of the run:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">paperReport</span><span class="o">.</span><span class="n">py</span> <span class="n">solution</span><span class="o">/</span><span class="n">paperPerformance</span><span class="o">/</span><span class="n">results</span><span class="o">/</span><span class="n">allResults_</span><span class="o">&lt;</span><span class="n">label</span><span class="o">&gt;.</span><span class="n">json</span> <span class="p">[</span><span class="n">allResults_</span><span class="o">&lt;</span><span class="n">label2</span><span class="o">&gt;.</span><span class="n">json</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Several results files (the primary and the secondary series) give one report. The report is a brief page with
+the machine (processor, cores, platform, Python, Exudyn version, the module of each model), the models (steps, end
+time, bodies, ODE2 and AE coordinates, solver), per model the time on 1 thread, the best time, its number of threads and the speedup, the speedup on every number of threads and by
+the size of the model, and the paper’s numbers beside them.</p>
+</li>
+<li><p>The report goes to <code class="docutils literal notranslate"><span class="pre">docs/manual/performanceReports/&lt;processor&gt;_&lt;platform&gt;.md</span></code> (<code class="docutils literal notranslate"><span class="pre">AMD-Ryzen-9-9950X_Windows_fast.md</span></code>;
+the platform is <code class="docutils literal notranslate"><span class="pre">Windows</span></code>, <code class="docutils literal notranslate"><span class="pre">Linux</span></code>, <code class="docutils literal notranslate"><span class="pre">WSL</span></code> or <code class="docutils literal notranslate"><span class="pre">macOS</span></code>), with <code class="docutils literal notranslate"><span class="pre">_fast</span></code> or <code class="docutils literal notranslate"><span class="pre">_regular</span></code> added if every model used the
+same module; <code class="docutils literal notranslate"><span class="pre">--out</span></code> writes it elsewhere. A smoke run is reported into <code class="docutils literal notranslate"><span class="pre">solution/paperPerformance/reports</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plotPerformance.py</span></code> draws the two figures above from <code class="docutils literal notranslate"><span class="pre">measuredResults.json</span></code>, the summary of the 1.15 run, or
+from the results files of a new run.</p></li>
+<li><p><strong>A report of another machine</strong> is welcome: add the file to <code class="docutils literal notranslate"><span class="pre">docs/manual/performanceReports</span></code> in a pull request,
+it appears below without further changes.</p></li>
+</ul>
+<p><strong>WSL and Windows</strong> on the same Ryzen 9 9950X with Exudyn 1.15 and the fast module for every model, the reports
+<code class="docutils literal notranslate"><span class="pre">AMD-Ryzen-9-9950X_WSL_fast</span></code> and <code class="docutils literal notranslate"><span class="pre">AMD-Ryzen-9-9950X_Windows_fast</span></code>:</p>
+<ul class="simple">
+<li><p>On 1 thread the Linux module in WSL needs up to 47 % less time than the Windows module (the particles; the
+mass-spring-dampers 33-37 %, PARTS, the belt drive and the engine 20-23 %, the robots 0-4 %).</p></li>
+<li><p>The best times differ less, WSL needs 1-12 % less time, as the speedups in WSL are lower.</p></li>
+<li><p>The best number of threads is 8-12 in WSL (16 for the kinematic tree and the particles, 4 for the engine), against
+16 on Windows (8 for 2000 masses, 32 for the particles).</p></li>
+<li><p>24 and 32 threads are slower in WSL: on 32 threads the speedup of 2000 mass-spring-dampers is 1.37 against 2.25
+on Windows, that of the belt drive 1.72 against 2.32.</p></li>
+</ul>
+<p><strong>macOS on an Apple M5 Ultra</strong> (30 cores, Exudyn 1.15 before the release), the report <code class="docutils literal notranslate"><span class="pre">Apple-M5-Ultra_macOS</span></code>, each
+model with the module of the paper, against the Windows report <code class="docutils literal notranslate"><span class="pre">AMD-Ryzen-9-9950X_Windows_fast</span></code> of the Ryzen 9 9950X:</p>
+<ul class="simple">
+<li><p>On 1 thread the M5 Ultra is 1.2-1.9 times as fast, for the particles 2.1 times, although five of its models ran
+with the regular module.</p></li>
+<li><p>The speedups are lower, 1.5-2.9 against 2.7-5.1 on Windows, so that the best times are about equal: from 23 %
+faster (the robots with redundant coordinates) to 22 % slower (the engine); the 2000 mass-spring-dampers are best
+on 4 threads.</p></li>
+<li><p>The particles scale on the M5 Ultra better than on Windows (9.5 against 8.2 on 32 threads) and take 7.4 s against
+17.5 s.</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="performanceReports/AMD-Ryzen-9-9950X_WSL_fast.html">Performance report: AMD Ryzen 9 9950X, WSL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceReports/AMD-Ryzen-9-9950X_Windows_fast.html">Performance report: AMD Ryzen 9 9950X, Windows</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceReports/Apple-M5-Ultra_macOS.html">Performance report: Apple M5 Ultra, macOS</a></li>
+</ul>
+</div>
+</section>
 </section>
 <section id="sec-overview-basics-performancereleases">
 <span id="performance-of-the-releases"></span><h3>Performance of the releases<a class="headerlink" href="#sec-overview-basics-performancereleases" title="Link to this heading"></a></h3>
@@ -547,7 +639,8 @@ comparable across that change; the last row sums only the models that have a tim
 <th class="head text-right"><p>1.10.0</p></th>
 <th class="head text-right"><p>1.11.0</p></th>
 <th class="head text-right"><p>1.13.6</p></th>
-<th class="head text-right"><p>1.14* (1.13.936)</p></th>
+<th class="head text-right"><p>1.14.6</p></th>
+<th class="head text-right"><p>1.15* (1.14.83)</p></th>
 </tr>
 </thead>
 <tbody>
@@ -556,11 +649,13 @@ comparable across that change; the last row sums only the models that have a tim
 <td class="text-right"><p></p></td>
 <td class="text-right"><p>9.58</p></td>
 <td class="text-right"><p>8.89</p></td>
-<td class="text-right"><p>8.92</p></td>
+<td class="text-right"><p>8.61</p></td>
+<td class="text-right"><p>8.80</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generalContactSpheresTest.py</span></code></p></td>
 <td class="text-right"><p>3.48</p></td>
 <td class="text-right"><p>3.50</p></td>
+<td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
@@ -570,13 +665,15 @@ comparable across that change; the last row sums only the models that have a tim
 <td class="text-right"><p>5.42</p></td>
 <td class="text-right"><p>4.67</p></td>
 <td class="text-right"><p>3.65</p></td>
-<td class="text-right"><p>1.01</p></td>
+<td class="text-right"><p>1.02</p></td>
+<td class="text-right"><p>1.04</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfAccessFunctionsAD.py</span></code></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p>1.42</p></td>
+<td class="text-right"><p>0.89</p></td>
 <td class="text-right"><p>0.91</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfConnectorInterface.py</span></code></p></td>
@@ -584,63 +681,80 @@ comparable across that change; the last row sums only the models that have a tim
 <td class="text-right"><p></p></td>
 <td class="text-right"><p>2.63</p></td>
 <td class="text-right"><p>1.28</p></td>
-<td class="text-right"><p>1.01</p></td>
+<td class="text-right"><p>0.96</p></td>
+<td class="text-right"><p>1.06</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfLargeMassSpringChain.py</span></code></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p>10.50</p></td>
 <td class="text-right"><p>12.29</p></td>
-<td class="text-right"><p>9.15</p></td>
+<td class="text-right"><p>9.53</p></td>
+<td class="text-right"><p>9.74</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfObjectFFRFreducedOrder.py</span></code></p></td>
 <td class="text-right"><p>3.78</p></td>
 <td class="text-right"><p>3.67</p></td>
 <td class="text-right"><p>3.75</p></td>
 <td class="text-right"><p>3.82</p></td>
-<td class="text-right"><p>1.11</p></td>
+<td class="text-right"><p>1.13</p></td>
+<td class="text-right"><p>1.19</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfRigidPendulum.py</span></code></p></td>
 <td class="text-right"><p>4.99</p></td>
 <td class="text-right"><p>5.10</p></td>
 <td class="text-right"><p>5.07</p></td>
 <td class="text-right"><p>4.60</p></td>
-<td class="text-right"><p>4.67</p></td>
+<td class="text-right"><p>4.36</p></td>
+<td class="text-right"><p>4.80</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfSolidFEM.py</span></code></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
-<td class="text-right"><p>3.17</p></td>
+<td class="text-right"><p>0.93</p></td>
+<td class="text-right"><p>1.04</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperExplicit.py</span></code></p></td>
 <td class="text-right"><p>3.37</p></td>
 <td class="text-right"><p>3.38</p></td>
 <td class="text-right"><p>4.45</p></td>
 <td class="text-right"><p>4.37</p></td>
-<td class="text-right"><p>5.38</p></td>
+<td class="text-right"><p>5.43</p></td>
+<td class="text-right"><p>5.92</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperUserFunction.py</span></code></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p>3.00</p></td>
 <td class="text-right"><p>3.02</p></td>
 <td class="text-right"><p>2.40</p></td>
-<td class="text-right"><p>2.04</p></td>
+<td class="text-right"><p>2.45</p></td>
+<td class="text-right"><p>2.18</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfUserFunctions.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfSymbolicSparseMatrix.py</span></code></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
 <td class="text-right"><p></p></td>
-<td class="text-right"><p>5.02</p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p>2.31</p></td>
 </tr>
-<tr class="row-even"><td><p>sum of the 4 models present in every column</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfUserFunctions.py</span></code></p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p>4.99</p></td>
+<td class="text-right"><p>5.44</p></td>
+</tr>
+<tr class="row-odd"><td><p>sum of the 4 models present in every column</p></td>
 <td class="text-right"><p>17.66</p></td>
 <td class="text-right"><p>17.57</p></td>
 <td class="text-right"><p>17.94</p></td>
 <td class="text-right"><p>16.44</p></td>
-<td class="text-right"><p>12.18</p></td>
+<td class="text-right"><p>11.94</p></td>
+<td class="text-right"><p>12.94</p></td>
 </tr>
 </tbody>
 </table>
@@ -649,21 +763,21 @@ comparable across that change; the last row sums only the models that have a tim
 <thead>
 <tr class="row-odd"><th class="head"><p>model, time [s]</p></th>
 <th class="head text-right"><p>1.13.6</p></th>
-<th class="head text-right"><p>1.14* (1.13.635)</p></th>
+<th class="head text-right"><p>1.14.6</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generalContactSpheresPerf.py</span></code></p></td>
 <td class="text-right"><p>8.48</p></td>
-<td class="text-right"><p>7.97</p></td>
+<td class="text-right"><p>7.92</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perf3DRigidBodies.py</span></code></p></td>
 <td class="text-right"><p>3.44</p></td>
-<td class="text-right"><p>0.94</p></td>
+<td class="text-right"><p>0.92</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfAccessFunctionsAD.py</span></code></p></td>
 <td class="text-right"><p>1.31</p></td>
-<td class="text-right"><p>0.85</p></td>
+<td class="text-right"><p>0.84</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfConnectorInterface.py</span></code></p></td>
 <td class="text-right"><p>1.09</p></td>
@@ -671,31 +785,35 @@ comparable across that change; the last row sums only the models that have a tim
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfLargeMassSpringChain.py</span></code></p></td>
 <td class="text-right"><p>10.18</p></td>
-<td class="text-right"><p>8.63</p></td>
+<td class="text-right"><p>8.95</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfObjectFFRFreducedOrder.py</span></code></p></td>
 <td class="text-right"><p>2.70</p></td>
-<td class="text-right"><p>0.97</p></td>
+<td class="text-right"><p>1.01</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfRigidPendulum.py</span></code></p></td>
 <td class="text-right"><p>2.38</p></td>
-<td class="text-right"><p>2.74</p></td>
+<td class="text-right"><p>2.59</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperExplicit.py</span></code></p></td>
-<td class="text-right"><p>2.33</p></td>
-<td class="text-right"><p>3.24</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperUserFunction.py</span></code></p></td>
-<td class="text-right"><p>2.00</p></td>
-<td class="text-right"><p>1.62</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfUserFunctions.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfSolidFEM.py</span></code></p></td>
 <td class="text-right"><p></p></td>
-<td class="text-right"><p>4.08</p></td>
+<td class="text-right"><p>0.88</p></td>
 </tr>
-<tr class="row-even"><td><p>sum of the 9 models present in every column</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperExplicit.py</span></code></p></td>
+<td class="text-right"><p>2.33</p></td>
+<td class="text-right"><p>3.42</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perfSpringDamperUserFunction.py</span></code></p></td>
+<td class="text-right"><p>2.00</p></td>
+<td class="text-right"><p>2.03</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">perfUserFunctions.py</span></code></p></td>
+<td class="text-right"><p></p></td>
+<td class="text-right"><p>4.11</p></td>
+</tr>
+<tr class="row-odd"><td><p>sum of the 9 models present in every column</p></td>
 <td class="text-right"><p>33.91</p></td>
-<td class="text-right"><p>27.88</p></td>
+<td class="text-right"><p>28.57</p></td>
 </tr>
 </tbody>
 </table>
@@ -710,7 +828,7 @@ comparable across that change; the last row sums only the models that have a tim
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="GUI.html" class="btn btn-neutral float-left" title="Renderer, graphics and visualization" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="introductionAdvanced.html" class="btn btn-neutral float-right" title="Advanced topics" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="performanceReports/AMD-Ryzen-9-9950X_WSL_fast.html" class="btn btn-neutral float-right" title="Performance report: AMD Ryzen 9 9950X, WSL" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

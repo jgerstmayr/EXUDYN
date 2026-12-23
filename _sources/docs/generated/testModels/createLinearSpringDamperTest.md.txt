@@ -2,7 +2,7 @@
 (testmodels-createlinearspringdampertest)=
 # createLinearSpringDamperTest.py
 
-You can view and download this file on Github: [createLinearSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createLinearSpringDamperTest.py)
+You can view and download this file on Github: [createLinearSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/createLinearSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [createLinearSpringDamperTest.py]
 #           checks the damping: the oscillation decays towards the static deflection. Run directly, the
 #           SolutionViewer shows the dynamic run.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -52,8 +53,8 @@ def Model(variant, dynamic=False):
         mbs.CreateLinearSpringDamper(itemNumbers=[oBase, oBody], position=rotation0.T @ np.array([1,1,0]),
                                      axis=rotation0.T @ axis, useGlobalFrame=False, stiffness=stiffness, damping=20)
     elif variant == 'markers':
-        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBase, localPosition=rotation0.T @ np.array([1,1,0])))
-        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody, localPosition=[0,0,0]))
+        m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBase, localHT=exu.HT(translation=rotation0.T @ np.array([1,1,0]))))
+        m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody))
         mbs.CreateLinearSpringDamper(itemNumbers=[m0, m1], position=[], axis=axis, stiffness=stiffness, damping=20)
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()

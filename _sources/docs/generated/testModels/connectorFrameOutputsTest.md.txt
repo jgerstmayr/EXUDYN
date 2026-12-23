@@ -2,7 +2,7 @@
 (testmodels-connectorframeoutputstest)=
 # connectorFrameOutputsTest.py
 
-You can view and download this file on Github: [connectorFrameOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorFrameOutputsTest.py)
+You can view and download this file on Github: [connectorFrameOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorFrameOutputsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [connectorFrameOutputsTest.py](ht
 #           JointRevolute2D (Position, Force), a body on JointPrismatic2D (ForceLocal, DisplacementLocal against
 #           Distance), and a body on a cable with JointSliding2D (DisplacementLocal, its drift; SlidingCoordinate, #2872).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -120,7 +121,7 @@ jRevolute2D = mbs2.AddObject(ObjectJointRevolute2D(markerNumbers=[mbs2.AddMarker
 nSlider = mbs2.AddNode(NodeRigidBody2D(referenceCoordinates=[3,0,0], initialVelocities=[1,0,0]))
 oSlider = mbs2.AddObject(ObjectRigidBody2D(nodeNumber=nSlider, mass=mass, inertia=0.1))
 mbs2.AddLoad(LoadMassProportional(markerNumber=mbs2.AddMarker(MarkerBodyMass(bodyNumber=oSlider)), loadVector=[0,-g,0]))
-mGroundSlider = mbs2.AddMarker(MarkerBodyRigid(bodyNumber=oGround2, localPosition=[2,0,0]))
+mGroundSlider = mbs2.AddMarker(MarkerBodyRigid(bodyNumber=oGround2, localHT=exu.HT(translation=[2,0,0])))
 jPrismatic2D = mbs2.AddObject(ObjectJointPrismatic2D(markerNumbers=[mGroundSlider, mbs2.AddMarker(MarkerBodyRigid(bodyNumber=oSlider))],
                                                      axisMarker0=[2,0,0], normalMarker1=[0,1,0]))
 mbs2.Assemble()

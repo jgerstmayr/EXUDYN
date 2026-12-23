@@ -2,7 +2,7 @@
 (testmodels-createspheretrianglecontact)=
 # createSphereTriangleContact.py
 
-You can view and download this file on Github: [createSphereTriangleContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createSphereTriangleContact.py)
+You can view and download this file on Github: [createSphereTriangleContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createSphereTriangleContact.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [createSphereTriangleContact.py](
 #
 # Details:  Test for SphereQuadContact, combining sphere-sphere and sphere-triangle contact
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-06-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -120,7 +121,7 @@ for methodNum, method in enumerate(methodList):
                                                                        alternatingColor=graphics.color.lightgrey2[0:3]+[graphics.material.indexChrome],
                                                                        ), ])
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
     
     listMasses=[]
     sPosList=[]

@@ -26,16 +26,17 @@ three from any platform.
 | `exudev scripts <folder> [...] [--check] [--fix] [--run [--timeout 120]]` | `tools/checkUserScripts.py`: every `.py` under the folders that imports exudyn, checked for what changed in Exudyn - names a star import no longer provides, removed and deprecated names, settings and arguments, submodules used without their import, files written beside the script - with the line to write instead. It parses; with `--run` it also runs each script in a copy of its folder, without windows, with a timeout and a solver timeout of 2 s, and reports what failed, timed out or needs a package - a script that names a path outside its folder (`C:/...`, `../data`) is not run (#2713); `--fix` rewrites the scripts in place where it can - renamed settings and arguments, the imports a star import no longer provides, removed vector helpers and GraphicsData aliases, deprecated module functions and `SystemContainer` methods, the old default solution file - and deletes what has no effect any more (dummy settings, removed arguments); it rewrites `graphics.BrickXYZ` to `graphics.Brick`, keeps the original as `<script>.py.bak` and reports what is left (#2938, #2939); `--check` fails if anything was found or failed |
 | `exudev notebooks [names] [--check]` | `tools/runNotebooks.py`: runs the notebooks of `python/Notebooks/` without a window and stores their outputs in them, which the documentation shows; the environment needs what the notebooks import (`--env venvP313`: networkx, ngsolve). `--check` runs nothing and lists the notebooks whose code changed after their outputs were stored; `exudev release` refuses them |
 | `exudev figures [--all]` | `tools/buildFigures.py`: the TikZ flow charts of `docs/figures/tikz/` that changed, compiled into `docs/figures/<name>.pdf` (the PDF documentation) and `.svg` (html); needs pdflatex and pdftocairo. `exudev generate --all-checks` fails for a chart changed and not compiled |
-| `exudev build [--py P313] [--fast] [--complete]` | `pip wheel . -w dist --no-deps`, then installs exactly that wheel. **No clean, no regeneration, no docs, no tests** unless `--complete` |
+| `exudev build [--py P313] [--fast] [--fastmath] [--complete]` | `pip wheel . -w dist --no-deps`, then installs exactly that wheel. **No clean, no regeneration, no docs, no tests** unless `--complete` |
+| `exudev minimal [--env]` | the link check of the minimal build: the wheel of the `minimal` list of `sources.json` (`setup.py --minimal`) built in a copy of the sources in `tmp/minimalBuild`, nothing installed, `build/` and `dist/` untouched; about 90 s, run by `exudev release` (#4140) |
 | `exudev test [--py] [--fast] [--parallel [N]]` | `runTestSuite.py`, always with `--exit-code` |
 | `exudev examples [--py] [--timeout S]` | `runTestExamples.py` (slow; default `venvP312`) |
 | `exudev perf [--py] [--fast]` | `runPerformanceTests.py` |
 | `exudev perf --history-add LOG ...`, `exudev perf --history-report` | `performanceHistory.py`: adds performance logs to `python/logs/performance/performanceHistory.json` and writes `performanceHistory.md` with its plots (#3079) |
 | `exudev perf --mini [--full] [--processes N] [--only A,B] [--compare LOG1 LOG2]` | `runMiniExamplePerformance.py`: every MiniExample solved once more with a small step, the solver timers recorded; the regular module only |
-| `exudev pytest [--graphics] [--gate] [--record] [-k EXPR] [--processes N]` | pytest over `python/testing/` in `venvExuP313` (the environment with pytest), 8 processes; `--graphics` the graphics tests only, `--gate` the commit-gate subset, `--record` writes the graphics references anew and lists what changed |
+| `exudev pytest [--graphics] [--gate] [--record] [--models] [-k EXPR] [--processes N]` | pytest over `python/testing/` in `venvExuP313` (the environment with pytest), 8 processes, without `test_testModels.py` (the models of `exudev test`) unless `--models` or `-k`; `--graphics` the graphics tests only, `--gate` the commit-gate subset, `--record` writes the graphics references anew and lists what changed |
 | `exudev docs [--keep-cache] [--open] [--pdf]` | `sphinx-build -b html . _build -E`; `--pdf` adds the printable documentation in `dist/` (LaTeX needed, release only) |
-| `exudev linux [--manylinux \| --wsl-conda]` | the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS |
-| `exudev release [--dev] [--no-linux]` | `build --complete` over every version, with the guards a release needs |
+| `exudev linux [--py] [--manylinux \| --wsl-conda]` | the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS; `--py` builds and tests only these versions (default all) |
+| `exudev release [--dev] [--no-linux]` | `build --complete` over every version, with the guards a release needs and `exudev minimal` |
 | `exudev clean [--dist] [--linux] [--vs] [--all]` | the build directories and eggs, the caches of pytest, ruff and mypy, pytest's `build/pytestOutput`, `_buildpdf`, a `solution/` in the root; `--vs` also `bin/` and `msvc/x64/`; never `_build`, `build/` itself or `tmp/` (#3122) |
 | `exudev env [--py]` | python, exudyn, numpy, scipy and matplotlib per environment |
 | `exudev issue <verb>` | the issue tracker: `raise` (the proposed issues first), `propose`, `propose-resolution`, `add-proposed` and `apply-proposed` (issues and resolutions of contributors, applied by the maintainer, #3083), `extend`, `remark`, `defer` (an open issue that waits on purpose until a date, #3024), `resolve`, `close`, `show`, `list`, `modify`, `triage`, `plot`, `html`, `serve`, `mode`. Runs in the current interpreter, without conda; `resolve` and `abandon` rewrite the version files |
@@ -53,7 +54,8 @@ the printed line and the executed line are built by the same code.
 `compileExudynFast = true`, so a plain `pip wheel .` builds `exudynCPPfast` as well; `exudev build`
 sets `EXUDYN_COMPILE_EXUDYN_FAST=0` unless you ask for `--fast`. Two silent gates remain, and the
 driver warns about both: on a `.dev` version `setup.py` builds the fast module for **Python 3.13
-only**, and on macOS not at all.
+only**, and on macOS only when asked for by name - `--fast` does, so the CI wheels have none. `--fastmath` adds `exudynCPPfastmath` for any Python version and
+platform: the fast module with fast floating point, whose results differ (`EXUDYN_MODULE=fastmath`).
 
 **`exudev env` is the first thing to run when a test fails "only here".** A stale exudyn install or
 a different numpy changes results — the two failing models of issues #2501 and #2502 differ between
@@ -66,14 +68,15 @@ the incomplete SDK in the Visual Studio Installer makes the default work again.
 
 ## How the environment is chosen
 
-`--py 313` / `P313` / `3.13` / `all` / `310,313` selects the `venvP3xx` environments;
-`--env NAME` names one directly (not for `build`, which needs to know which `cp3xx` wheel belongs
-to it). Generation and documentation default to `venvExuP313`.
+`--py 313` / `P313` / `3.13` / `all` / `311,313` selects the `venvP3xx` environments;
+`--env NAME` names one directly (`build` asks its interpreter which `cp3xx` wheel belongs to it). Generation and documentation default to `venvExuP313`; `generate`, `docs`, `scripts`, `notebooks` and
+`figures` run one tool in one environment and take `--env` only - a `--py` there is an error.
 
 Dispatch is `conda run -n <env> --no-capture-output …` — one process, the exit code propagated, no
 activate/deactivate dance and no way to leave the shell in the wrong environment. The conda base is
-found through `EXUDYN_CONDA_ROOT`, then `CONDA_EXE`, then `PATH`; `--no-conda` runs everything in the
-current environment instead, which is what you want inside WSL.
+found through `EXUDYN_CONDA_ROOT`, then `CONDA_EXE`, then `PATH`; `--no-conda` runs everything with the
+interpreter running the driver instead, which is what you want inside WSL: the commands then work on its Python
+version and environment (`build` labels, builds and installs for it), and a `--py` of another version is an error.
 
 ## Passing something through
 

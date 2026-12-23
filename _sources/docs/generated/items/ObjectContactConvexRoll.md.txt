@@ -6,7 +6,7 @@
 (sec-item-objectcontactconvexroll)=
 # ObjectContactConvexRoll
 
-A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. The formulation is still under development and needs further testing. Note that the rolling body must have the reference point at the center of the disc.
+A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping, of the pressing normal force only. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.
 
 Author: Manzl Peter
 
@@ -99,12 +99,12 @@ At the contact point a normal force $\fv_{\mathrm{N}} = [ 0 \; 0 \; \mathrm{f}_{
 
 $$
 \mathrm{f}_{\mathrm{N}} = \begin{cases}
-- (k_c \, z_{\mathrm{pen}} + d_c \,  \dot{z}_{\mathrm{pen}})  &\text{$z_{\mathrm{pen}}>0$} \\
+- (k_c \, z_{\mathrm{C}} + d_c \,  \dot{z}_{\mathrm{m1}})  &\text{in contact} \\
 0 &\text{else}
 \end{cases}
 $$ (eq-fpencontact)
 
-acts against the penetration of the ground. The penetration depth $z_{\mathrm{pen}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$.
+acts against the penetration of the ground. $z_{\mathrm{C}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$, negative when the roll penetrates the ground, and $\dot{z}_{\mathrm{m1}}$ the z-component of the velocity of marker `m1`; the damping part may make $\mathrm{f}_{\mathrm{N}}$ negative.
 
 (fig-objectcontactconvexroll-sketch)=
 ```{figure} /docs/figures/ConvexRolling.*
@@ -140,10 +140,10 @@ $$
 The slip force is then calculated
 
 $$
-^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \mathrm{f}_{\mathrm{N}} \, {^0\rv_\mathrm{s}}
+^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \max(\mathrm{f}_{\mathrm{N}}, 0) \, {^0\rv_\mathrm{s}}
 $$
 
-and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics).
+from the pressing part of the normal force only, and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics).
 The torque
 
 $$
@@ -153,4 +153,4 @@ $$
 acts onto the body, resulting from the slip force acting not in the bodies center.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ConvexContactTest.py) (TM), [`explicitSolversPostNewton2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewton2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ConvexContactTest.py) (TM), [`explicitSolversPostNewton2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitSolversPostNewton2Test.py) (TM), [`rollingContactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingContactComparisonTest.py) (TM)

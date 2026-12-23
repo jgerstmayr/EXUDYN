@@ -12,18 +12,19 @@ the Newton loop that calls the solver [solvers.md](solvers.md).
 |---|---|
 | `src/Linalg/LinearSolver.h/.cpp` | `GeneralMatrixEigenSparse`: triplets, `setFromTriplets`, `FactorizeNew`, `Solve`; the choice between the solvers below, the PARDISO check and fallback |
 | `src/Linalg/ParallelSubstitution.h/.cpp` | `SparseLURows<Ordering>` (SparseLU with its factors copied into rows), `NestedDissection`, `NestedDissectionOrdering`, `SparseLUParallel` |
-| `src/Linalg/PardisoMKL.h/.cpp` | `PardisoLibrary` (loading `mkl_rt`, the MKL thread), `PardisoSolver` (one PARDISO handle) |
+| `src/Linalg/PardisoMKL.h/.cpp` | `PardisoLibrary` (loading `mkl_rt`, the MKL thread), `PardisoSolver` (one PARDISO handle; the matrix types 11, 2, -2) |
+| `src/Pymodules/PyPardisoFactorization.h`, `python/exudyn/solver.py` | `exudyn.solver.SparseFactorization` on the private `_PardisoFactorization`: one matrix factorized by PARDISO for Python, used by `exudyn.FEM` (`backend='pardiso'`, `FEM/linearAlgebra.py`) |
 | `src/Solver/CSolver.cpp` | `SolverLocalData::SetLinearSolverType`: `UsePardiso` for the Jacobian, the mass matrix and the AE Jacobian |
 | `src/Solver/CSolverBase.cpp` | the structural groups for the parallel substitution, `AcquireWorkers` / `ReleaseWorkers` |
 | `src/Utilities/Threading.h/.cpp` | `TaskManager::SuspendWorkers`, `ResumeWorkers`, the persistent workers |
-| `src/Main/Experimental.h` | the settings of `exudyn.special.solver` (`multithreading`, `eigenSparse`) |
-| `definitions/structureDefsSimulationSettings.py` | `linearSolver`, `linearSolver.pardiso`, `parallel`; the sparse matrices read them through `SetSparseSolverSettings` at each factorization and solve, so a change during a simulation acts |
+| `src/Main/Experimental.h` | the settings of `exudyn.special.solver.multithreading` |
+| `definitions/structureDefsSimulationSettings.py` | `linearSolver`, `linearSolver.eigenSparse`, `linearSolver.pardiso`, `parallel`; the sparse matrices read them through `SetSparseSolverSettings` at each factorization and solve, so a change during a simulation acts |
 
 `FactorizeNew` of `GeneralMatrixEigenSparse` takes the first that applies:
 
 ```
 PardisoActive() (PardisoMKL, not fallen back, not symmetric)  ->  PardisoSolver::Factorize; failed: fallback, SparseLU
-special.solver.eigenSparse.parallelSubstitution, not symm.    ->  SparseLUParallel; failed: SparseLU
+linearSolver.eigenSparse.parallelSubstitution, not symm.      ->  SparseLUParallel; failed: SparseLU
 not symmetric                                                 ->  SparseLURows<COLAMDOrdering>, ExtractRows if solveByRows
 symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 ```
@@ -31,11 +32,11 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | setting | default | what |
 |---|---|---|
 | `linearSolver.solverType` | `EXUdense` | `EigenSparse`, `PardisoMKL` (experimental), `EigenSparseSymmetric`; `PardisoMKL` assembles as `EigenSparse` |
-| `linearSolver.reuseAnalyzedPattern` | False | SparseLU keeps its analysis while the number of nonzeros is the same |
+| `linearSolver.reuseAnalyzedPattern` | True | SparseLU keeps its analysis (COLAMD ordering, elimination tree) while the index arrays of the matrix are the same; the factors are those of a new analysis |
 | `linearSolver.dropThreshold` | 0 | entries left out relative to the largest of their row and column (#3448) |
-| `special.solver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
-| `special.solver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
-| `special.solver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-3 | diagonal pivot threshold of that factorization |
+| `linearSolver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
+| `linearSolver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
+| `linearSolver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-6 | diagonal pivot threshold of that factorization |
 | `linearSolver.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
 | `linearSolver.residualCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
 | `linearSolver.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |
@@ -106,10 +107,20 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   simulation stays with SparseLU until the solver is initialized again.
 - **Perturbed pivots** (#3538): the Newton Jacobians of a TET10 mesh with time steps where mass and stiffness are of
   similar size (solidFEMCantilever.py, 61347 coordinates, $h$ = 2 ms) get 1-2 perturbed pivots and a residual of 7e-5,
-  the matrices with smaller or larger steps none. MKL refines twice by default and stays at 7e-5; one step of the
+  the matrices with smaller or larger steps none. Two steps of MKL's refinement leave it at 7e-5; one step of the
   refinement above gives a factor of about 50 (1.4e-6, 2.7e-8, 5.3e-10), a matrix with 2 perturbed pivots stays at
   2.5e-5 and falls back. `iparm[7] = 10` refines every solve and reaches 1e-11 on the first, but not the second. The
   hand-over as compressed rows gives the same residuals (as below).
+- **The refinement of PARDISO, `iparm[7]`** (#4003): 2 after a factorization with perturbed pivots (`iparm[13] > 0`),
+  0 otherwise, set after each factorization unless `pardiso.parameters` gives it. `pardisoinit` sets 2, with which MKL
+  refines every solve twice, perturbed pivots or not; with 0, MKL 2025.1 refines no solve, also not after perturbed
+  pivots (`iparm[6]` = 0), against its documentation. Two steps cost two solves and a product with the matrix: a
+  solve took 2-4 times as long (8 threads; per solve 147 / 73 us on a revolute chain of 100 bodies, 1.4 / 0.57 ms on
+  one of 1000 bodies, 21 / 7.9 ms on the static Tet10 cantilever of 19,926 coordinates, 97-130 / 40-53 ms on the
+  dynamic one of 61,854, 130-145 / 32-36 ms with $h$ = 0.5 ms); the results changed by round-off (1e-13), the
+  Newton iterations not at all, as no Jacobian of these models had perturbed pivots. Where they appear - the revolute
+  chain without the scaling and matching, `iparm[10] = iparm[12] = 0`, 30 perturbed pivots - the two steps keep the
+  residual of the checks at 2e-5; without them it is 8e-3, and modified Newton needs a few more iterations.
 - **The defaults `iparm[1] = 0` (minimum degree) and `iparm[23] = 0` (one-level factorization)**, from a study of 18
   exported Jacobians (ODE models, index-3 and index-2 chains of 10-1000 bodies, pendulums, four-bar loops), each solved
   in its own process, tolerance 1e-8 (#3430):
@@ -125,6 +136,28 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
 
   METIS with the two-level factorization would be another 3-5 times faster where it works; `pardiso.parameters` keeps
   it reachable, guarded by the check. Hence the default tolerance 1e-6: the wrong solves had 1e-2 and more.
+- **`exudyn.solver.SparseFactorization`** (#3998) factorizes one matrix for Python, for the static modes and the
+  shift-invert eigensolves of `exudyn.FEM` - symmetric matrices of meshes, not Jacobians: type 2 (Cholesky) for
+  `Kii`, $K + U U^T$ of the saddle-point solve and $K - \sigma M$ with $\sigma < 0$, the shift of the free mesh;
+  type -2 (Bunch-Kaufman) for a shift between eigenvalues, which gives the inertia in `iparm[21]`, `iparm[22]`;
+  type 11 for unsymmetric matrices. On top of the defaults above, which include the refinement only after perturbed
+  pivots (0.015 instead of 0.045 s per solve at 53k coordinates; residual 1e-12 instead of 3e-13): the ordering of
+  METIS (`iparm[1] = 2`). `Solve` takes many right-hand sides in one call of phase 33. Python
+  passes the lower triangle in compressed columns, which are the rows of the upper triangle that PARDISO takes, so
+  `iparm[11]` is 0 for the symmetric types; no residual check, as these matrices are factorized without perturbed
+  pivots. The solvers of Exudyn keep type 11 and minimum degree. Tet10 block 2 x 1 x 1 clamped at one end
+  (`tools/benchmarks/femFactorizationTiming.py`, the machine of FEMredesign.md L8, 16 cores), seconds for 52,920 /
+  209,088 / 465,948 free coordinates:
+
+  | solver | factorization | 12 solves | eigensolve (20 modes, 100 solves) | peak memory |
+  |---|---|---|---|---|
+  | SuperLU, minimum degree of $A^T + A$ (`backend='native'`) | 21.7 / 360 / - | 1.5 / 7.5 / - | 37.5 / 410 / - | 1.6 / 10.4 GB / - |
+  | PARDISO, `SparseFactorization`, type 2, METIS (`'pardiso'`) | 0.67 / 6.4 / 28.4 | 0.035 / 0.36 / 1.8 | 2.6 / 18.1 / 61.2 | 1.4 / 5.3 / 11.1 GB |
+
+  The SuperLU case of 209k ran beside a build of Exudyn. With the free mesh of 53k, `ComputeEigenmodes` (10 modes) takes
+  22.8 / 2.5 s with scipy / PARDISO, `ComputeHurtyCraigBamptonModes` with two RBE2 interfaces 16.2 / 2.0 s, with two
+  RBE3 interfaces 50.8 / 3.2 s; with PARDISO at 212k 19.9, 15.9 and 21.2 s. The eigensolve is then the larger part:
+  100 single solves, which ARPACK asks one after the other.
 - **What it gains** (Exudyn 1.13.563, 100 steps, wall time, CPU time on 8 threads in brackets):
 
 | model | Newton | EigenSparse 1 thread | EigenSparse 8 | PardisoMKL 1 thread | PardisoMKL 8 |
@@ -164,7 +197,11 @@ chains from 1000-4500 to 40-100 at about twice the fill, a speedup bound of 18-6
 - **Row pivoting couples subtrees**: unknowns with a zero diagonal (the multipliers, the first Euler parameters at the
   reference rotation) are **lifted into the highest tree node of their neighbours with a nonzero diagonal** and ordered
   last in it - only the nodes of the dissection decide, lifting along lifted neighbours carried a whole chain into the
-  root -, and the pivot threshold is lowered to `parallelSubstitutionPivotThreshold`.
+  root -, and the pivot threshold is lowered to `parallelSubstitutionPivotThreshold` (1e-6). The threshold compares
+  unscaled entries: with 1e-3 the slopes of an ANCF cable of 1500 elements, whose diagonal is about the element length
+  times the entries of the positions, pivoted off the diagonal in 455 of 464 factorizations, each then solved serially
+  and ordered anew (4.3 instead of 1.4 s); a symmetric scaling $S A S$, $S = \mathrm{diag}(1/\sqrt{|a_{ii}|})$, removed
+  that, but made the factors of chains of rigid bodies with Euler parameters 20 % slower.
 - **The pattern changes** (section 2): an ordering of the pattern seen was crossed by new entries in 77 of 80
   factorizations. The solver passes the coordinates of each object (`GeneralMatrix::SetStructuralGroups`, from the
   local-to-global indices of ODE2, ODE1 and AE), and the ordering works on the union pattern joined with their cliques;
@@ -210,8 +247,10 @@ solver whose `parallel.numberOfThreads` is `n` and otherwise starts a task manag
 | every MKL call on its own thread | MKL 2025.0 corrupted the caller's registers on Windows (section 3) |
 | PARDISO on the union pattern | exact zeros come and go; a new analysis per pattern costs more than the zeros |
 | minimum degree, one-level factorization | the only setting reliable on all 18 Jacobians (#3430) |
+| METIS and the symmetric types in `SparseFactorization` | the matrices of meshes are symmetric and positive definite or shifted; METIS factorized the Tet10 meshes 2-4 times faster than minimum degree, the symmetric type 2 another 4 times (#3998) |
+| PARDISO's refinement (`iparm[7]`) only after perturbed pivots | two steps in every solve made a solve 2-4 times slower and changed the results by round-off only (#3998, #4003) |
 | residual check with a fallback to SparseLU | a wrong solve must not reach Newton unnoticed |
 | `PardisoMKL` and `parallelSubstitution` experimental | they pay only for some models (sections 3, 4.2) |
 | substitution by rows on by default | faster for every model measured (#3441) |
-| `reuseAnalyzedPattern` off by default | the performance models gain nothing, the sparse test models 1.6 % (at most 13 %) (#3434) |
+| `reuseAnalyzedPattern` on by default, kept while the pattern is identical | the analysis depends on the pattern only, so the results are the same to the bit; the factorization timer of the sparse test models 16 % shorter, the total 2 % (at most 13 %); a changed pattern costs one compare of the index arrays (#3855) |
 | no factorization of independent subsystems in the linear solver | realistic models are coupled; independent systems are systems of one SystemContainer, solved in parallel (#3433) |

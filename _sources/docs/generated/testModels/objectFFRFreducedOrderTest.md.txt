@@ -2,7 +2,7 @@
 (testmodels-objectffrfreducedordertest)=
 # objectFFRFreducedOrderTest.py
 
-You can view and download this file on Github: [objectFFRFreducedOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFreducedOrderTest.py)
+You can view and download this file on Github: [objectFFRFreducedOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [objectFFRFreducedOrderTest.py](h
 #
 # Details:  Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -34,9 +35,9 @@ import numpy as np
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 #if not testIsActive:
 #    inputFileName = 'testData/rotorDiscTest'        #if executed in current directory
 
@@ -134,7 +135,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = True

@@ -1,0 +1,507 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: geometry.modelDescription &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: geometry.geometryViewer" href="geometry.geometryViewer.html" />
+    <link rel="prev" title="Module: geometry" href="geometry.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: geometry.modelDescription</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-colorname">Function: ColorName</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-geometry-colorvalue">Function: ColorValue</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-geometry-class-modeldescription">CLASS ModelDescription (in module geometry.modelDescription)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: geometry.modelDescription</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/geometry.modelDescription.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-geometry-modeldescription">
+<span id="module-geometry-modeldescription"></span><span id="module-geometrymodeldescription"></span><h1>Module: geometry.modelDescription<a class="headerlink" href="#sec-module-geometry-modeldescription" title="Link to this heading"></a></h1>
+<p>The model description of an assembly: its materials, its parts with body type, material, color and
+visibility, the named faces with their roles, and the couplings of the contact pairs by part pair; a dict that is printed, saved
+as a JSON file beside the script and read again, with queries instead of ids, so that it stays valid for
+a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyModel.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-21</p></li>
+</ul>
+<section id="sec-geometry-colorname">
+<span id="function-colorname"></span><h2>Function: ColorName<a class="headerlink" href="#sec-geometry-colorname" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L54"><code class="docutils literal notranslate"><span class="pre">ColorName(color)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the name of a color [r, g, b(, a)] if it is one of namedColors, otherwise the list [r, g, b]</p></li>
+</ul>
+</section>
+<section id="sec-geometry-colorvalue">
+<span id="function-colorvalue"></span><h2>Function: ColorValue<a class="headerlink" href="#sec-geometry-colorvalue" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L63"><code class="docutils literal notranslate"><span class="pre">ColorValue(color)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: [r, g, b] of a color name or a list</p></li>
+</ul>
+</section>
+<section id="sec-module-geometry-class-modeldescription">
+<span id="class-modeldescription-in-module-geometry-modeldescription"></span><span id="class-modeldescription-in-module-geometrymodeldescription"></span><h2>CLASS ModelDescription (in module geometry.modelDescription)<a class="headerlink" href="#sec-module-geometry-class-modeldescription" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the description of the multibody model of an assembly: per part (a part of the STEP structure, or a solid) its body type (‘rigid’, ‘ground’, ‘ffrf’, ‘fem’), material, color, transparency and visibility; the named faces with their FEM roles; the materials by name, the standard materials of exudyn.materials (‘Steel’, ‘Aluminium’, ‘ABS’, …) and those added (AddMaterial); the couplings of the contact pairs, set per pair of parts or per pair of faces; the options of the view; it is edited in the GeometryViewer or in a script, printed, saved as JSON beside the script and read again (the parts and faces are stored as queries, the pairs by the couplings that differ from the suggestion), and CreateMultibodyModel builds the model from it</p>
+<ul class="simple">
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry</span></code>: the Geometry of the assembly</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parts</span></code>: ‘parts’ (a part per part of the STEP structure, the solids outside of parts each as a part) or ‘solids’ (a part per solid)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairs</span></code>: the contact pairs of geometry.ContactPairs; default: computed with pairOptions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairOptions</span></code>: the arguments of ContactPairs (tolerance, clearance, couplings), stored so that a description read again finds the same pairs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the name of the material of the parts, a standard material or one of materials; the density of a rigid part and density, Young’s modulus and Poisson’s ratio of a flexible part come from its material</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">materials</span></code>: a dict {name: material} of further materials, each a MaterialSolidBasic item or a dict with density, youngsModulus and poissonsRatio (see AddMaterial)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">variable</span></code>: the name of the geometry in the script lines</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'engine.step'</span><span class="p">)</span>
+  <span class="n">desc</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nc">ModelDescription</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">pairOptions</span><span class="o">=</span><span class="p">{</span><span class="s1">'clearance'</span><span class="p">:</span> <span class="mf">0.0002</span><span class="p">,</span> <span class="s1">'couplings'</span><span class="p">:</span> <span class="s1">'machine'</span><span class="p">})</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'Block*'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'ground'</span><span class="p">)</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="s1">'elastomer'</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">1200.</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">5e7</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'coupling'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'fem'</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="s1">'elastomer'</span><span class="p">)</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'cover'</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="s1">'Aluminium'</span><span class="p">)</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">Save</span><span class="p">(</span><span class="s1">'engine.json'</span><span class="p">)</span>
+  <span class="n">model</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">CreateMultibodyModel</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">desc</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">])</span>
+</pre></div>
+</div>
+<section id="sec-geometry-modeldescription-addmaterial">
+<span id="class-function-addmaterial"></span><h3>Class function: AddMaterial<a class="headerlink" href="#sec-geometry-modeldescription-addmaterial" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L192"><code class="docutils literal notranslate"><span class="pre">AddMaterial(self,</span> <span class="pre">name,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">density</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">youngsModulus</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">poissonsRatio</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: add a material, or replace an added one of the same name; the names of the standard materials are taken</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name by which the parts refer to it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: a MaterialSolidBasic item or a dict with density, youngsModulus and poissonsRatio; or None and the values given as arguments</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">density</span></code>: in kg/m^3</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code>: in Pa</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">poissonsRatio</span></code>: 0 &lt;= poissonsRatio &lt; 0.5</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">desc</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="s1">'elastomer'</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">1200.</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">5e7</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
+  <span class="n">desc</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="s1">'housing'</span><span class="p">,</span> <span class="n">exudyn</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="nf">StandardMaterial</span><span class="p">(</span><span class="s1">'Aluminium'</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-geometry-modeldescription-materials">
+<span id="class-function-materials"></span><h3>Class function: Materials<a class="headerlink" href="#sec-geometry-modeldescription-materials" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L227"><code class="docutils literal notranslate"><span class="pre">Materials(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the available materials: a dict {name: {‘density’, ‘youngsModulus’, ‘poissonsRatio’}}, the standard materials of exudyn.materials followed by the added ones</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-materialvalues">
+<span id="class-function-materialvalues"></span><h3>Class function: MaterialValues<a class="headerlink" href="#sec-geometry-modeldescription-materialvalues" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L235"><code class="docutils literal notranslate"><span class="pre">MaterialValues(self,</span> <span class="pre">name)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the dict with density, youngsModulus and poissonsRatio of a material by its name</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-materialitem">
+<span id="class-function-materialitem"></span><h3>Class function: MaterialItem<a class="headerlink" href="#sec-geometry-modeldescription-materialitem" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L245"><code class="docutils literal notranslate"><span class="pre">MaterialItem(self,</span> <span class="pre">name)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the MaterialSolidBasic of a material by its name, as used for the flexible parts</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partdensity">
+<span id="class-function-partdensity"></span><h3>Class function: PartDensity<a class="headerlink" href="#sec-geometry-modeldescription-partdensity" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L250"><code class="docutils literal notranslate"><span class="pre">PartDensity(self,</span> <span class="pre">part)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the density in kg/m^3 of a part (an index or a name): that of its material</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partindex">
+<span id="class-function-partindex"></span><h3>Class function: PartIndex<a class="headerlink" href="#sec-geometry-modeldescription-partindex" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L256"><code class="docutils literal notranslate"><span class="pre">PartIndex(self,</span> <span class="pre">part)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the index of a part given by its index or its name</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partsof">
+<span id="class-function-partsof"></span><h3>Class function: PartsOf<a class="headerlink" href="#sec-geometry-modeldescription-partsof" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L267"><code class="docutils literal notranslate"><span class="pre">PartsOf(self,</span> <span class="pre">pattern)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the indices of the parts whose names match the pattern (wildcards * and ?)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partofsolid">
+<span id="class-function-partofsolid"></span><h3>Class function: PartOfSolid<a class="headerlink" href="#sec-geometry-modeldescription-partofsolid" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L272"><code class="docutils literal notranslate"><span class="pre">PartOfSolid(self,</span> <span class="pre">solid)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the index of the part of a solid id</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partofface">
+<span id="class-function-partofface"></span><h3>Class function: PartOfFace<a class="headerlink" href="#sec-geometry-modeldescription-partofface" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L276"><code class="docutils literal notranslate"><span class="pre">PartOfFace(self,</span> <span class="pre">face)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the index of the part of a face id (of its first solid)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-setpart">
+<span id="class-function-setpart"></span><h3>Class function: SetPart<a class="headerlink" href="#sec-geometry-modeldescription-setpart" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L281"><code class="docutils literal notranslate"><span class="pre">SetPart(self,</span> <span class="pre">part,</span> <span class="pre">bodyType</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">transparent</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">show</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">options</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set the values of the parts given by an index, a name or a name pattern (wildcards); None keeps a value</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">part</span></code>: an index, a name or a pattern of names</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bodyType</span></code>: ‘rigid’, ‘ground’, ‘ffrf’ (a reduced flexible body) or ‘fem’ (nonlinear finite elements)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the name of a material (Materials): a standard material such as ‘Steel’, ‘Aluminium’, ‘ABS’, or one added by AddMaterial</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: a name of namedColors or [r, g, b]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transparent</span></code>: True (the default) draws the part transparent in the viewer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">show</span></code>: False hides it in the viewer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">options</span></code>: a dict of the options of the flexible body types, read by CreateMultibodyModel: for ‘ffrf’ nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the mesh size in meters, default a tenth of the diagonal of the part) and order (1: Tet4, 2: Tet10, the default); for ‘fem’ the same, nModes ignored, so that the options stay when the body type is switched</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-setface">
+<span id="class-function-setface"></span><h3>Class function: SetFace<a class="headerlink" href="#sec-geometry-modeldescription-setface" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L324"><code class="docutils literal notranslate"><span class="pre">SetFace(self,</span> <span class="pre">face,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">role</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">transparent</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">show</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: name a face, give it a role or set how it is drawn; None keeps a value</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">face</span></code>: a face id or a Selection of one face</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the face in the script and in the FEM model (node and surface sets)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">role</span></code>: ‘’ (none), ‘RBE2’, ‘RBE3’, ‘FlexibleIE’ (an interface of a reduced body), ‘fixed’ or ‘load’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: a name of namedColors or [r, g, b]; ‘’ removes it (the color of the part)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transparent</span></code>: of the face, over that of its part; ‘’ removes it</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">show</span></code>: of the face, over that of its part; ‘’ removes it</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-facename">
+<span id="class-function-facename"></span><h3>Class function: FaceName<a class="headerlink" href="#sec-geometry-modeldescription-facename" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L359"><code class="docutils literal notranslate"><span class="pre">FaceName(self,</span> <span class="pre">face)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the name of a face: the one set, the one from CAD, or the name of its solid with the id</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-partpairs">
+<span id="class-function-partpairs"></span><h3>Class function: PartPairs<a class="headerlink" href="#sec-geometry-modeldescription-partpairs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L372"><code class="docutils literal notranslate"><span class="pre">PartPairs(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the contact pairs grouped by the two parts: a dict (part index a, part index b), a &lt; b, -&gt; list of pair indices; pairs within one part are under (a, a)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-setcoupling">
+<span id="class-function-setcoupling"></span><h3>Class function: SetCoupling<a class="headerlink" href="#sec-geometry-modeldescription-setcoupling" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L381"><code class="docutils literal notranslate"><span class="pre">SetCoupling(self,</span> <span class="pre">coupling,</span> <span class="pre">pair</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">parts</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set the coupling of one contact pair (its index) or of all pairs between two parts (names or indices)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">coupling</span></code>: ‘tie’, ‘revolute’, ‘cylindrical’, ‘spherical’, ‘planar’, ‘contact’ (not modeled), ‘interface’, ‘shared’, ‘none’ (the parts are not connected at the pair), or None for the suggestion of ContactPairs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pair</span></code>: the index of a pair in pairs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parts</span></code>: [part1, part2] by name or index</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-pairof">
+<span id="class-function-pairof"></span><h3>Class function: PairOf<a class="headerlink" href="#sec-geometry-modeldescription-pairof" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L404"><code class="docutils literal notranslate"><span class="pre">PairOf(self,</span> <span class="pre">face1,</span> <span class="pre">face2)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the index of the contact pair of two faces (ids or Selections of one face)</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-pairs">
+<span id="class-function-pairs"></span><h3>Class function: Pairs<a class="headerlink" href="#sec-geometry-modeldescription-pairs" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L412"><code class="docutils literal notranslate"><span class="pre">Pairs(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the contact pairs with the couplings as set, for CreateMultibodyModel</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-bodygroups">
+<span id="class-function-bodygroups"></span><h3>Class function: BodyGroups<a class="headerlink" href="#sec-geometry-modeldescription-bodygroups" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L421"><code class="docutils literal notranslate"><span class="pre">BodyGroups(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the bodies the model would have, without building it: (list of lists of part indices of the moving bodies, list of part indices fixed to the ground); parts tied by a coupling ‘tie’ or ‘shared’ form one body, a part tied to a ground part is fixed; a flexible part (ffrf, fem) is a body of its own, its ties are fixed joints</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-bodiestext">
+<span id="class-function-bodiestext"></span><h3>Class function: BodiesText<a class="headerlink" href="#sec-geometry-modeldescription-bodiestext" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L449"><code class="docutils literal notranslate"><span class="pre">BodiesText(self,</span> <span class="pre">maxLines</span> <span class="pre">=</span> <span class="pre">30)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a short text of the bodies and joints the model would have</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-todict">
+<span id="class-function-todict"></span><h3>Class function: ToDict<a class="headerlink" href="#sec-geometry-modeldescription-todict" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L481"><code class="docutils literal notranslate"><span class="pre">ToDict(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the description as a dict of plain types, as written to JSON: the default material and the added materials, the parts with their queries (the material of a part only if it is not the default), the named faces with theirs, the couplings that differ from the suggestion (by part pair where all pairs of two parts have it, else by face pair), the options of ContactPairs and of the view</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-save">
+<span id="class-function-save"></span><h3>Class function: Save<a class="headerlink" href="#sec-geometry-modeldescription-save" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L522"><code class="docutils literal notranslate"><span class="pre">Save(self,</span> <span class="pre">fileName)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: write the description to a JSON file; the source of the geometry (the file it was read from) is stored relative to the folder of the JSON file, so that the two files can be moved together</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-load">
+<span id="class-function-load"></span><h3>Class function: Load<a class="headerlink" href="#sec-geometry-modeldescription-load" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L531"><code class="docutils literal notranslate"><span class="pre">Load(fileName,</span> <span class="pre">geometry</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">pairs</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: read a description from a JSON file for the geometry (see FromDict)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the JSON file written by Save</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry</span></code>: the Geometry of the description; None reads it from the source stored in the file, a STEP or IGES file, relative to the folder of the JSON file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairs</span></code>: the contact pairs; default: computed with the stored pairOptions</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ModelDescription; its geometry is desc.geometry</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-fromdict">
+<span id="class-function-fromdict"></span><h3>Class function: FromDict<a class="headerlink" href="#sec-geometry-modeldescription-fromdict" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L550"><code class="docutils literal notranslate"><span class="pre">FromDict(d,</span> <span class="pre">geometry,</span> <span class="pre">pairs</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a description from its dict (ToDict) for the geometry: the queries of the parts and faces are run on the geometry and raise an error if a part or face is not found again; the pairs are computed with the stored pairOptions unless given; parts of the geometry that the dict does not name get the defaults</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">d</span></code>: the dict of ToDict</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometry</span></code>: the Geometry the description is for</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairs</span></code>: the contact pairs of geometry.ContactPairs; None: computed with the stored pairOptions</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ModelDescription</p></li>
+</ul>
+</section>
+<section id="sec-geometry-modeldescription-script">
+<span id="class-function-script"></span><h3>Class function: Script<a class="headerlink" href="#sec-geometry-modeldescription-script" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L604"><code class="docutils literal notranslate"><span class="pre">Script(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the lines of a script that make the same description, for the user who prefers the script</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/driveTrainFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/excavatorFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/gearboxFlexibleFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/gearboxFlexibleFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">geometryFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py"><code class="docutils literal notranslate"><span class="pre">geometryModelDescriptionTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="geometry.html" class="btn btn-neutral float-left" title="Module: geometry" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="geometry.geometryViewer.html" class="btn btn-neutral float-right" title="Module: geometry.geometryViewer" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

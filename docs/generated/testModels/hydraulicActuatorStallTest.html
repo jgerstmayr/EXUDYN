@@ -1,0 +1,240 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hydraulicActuatorStallTest.py &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">hydraulicActuatorStallTest.py</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/testModels/hydraulicActuatorStallTest.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="testmodels-hydraulicactuatorstalltest">
+<span id="hydraulicactuatorstalltest-py"></span><span id="hydraulicactuatorstalltestpy"></span><h1>hydraulicActuatorStallTest.py<a class="headerlink" href="#testmodels-hydraulicactuatorstalltest" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/hydraulicActuatorStallTest.py">hydraulicActuatorStallTest.py</a></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 2</span><span class="c1"># This is an EXUDYN example</span>
+<span class="linenos"> 3</span><span class="c1">#</span>
+<span class="linenos"> 4</span><span class="c1"># Details:  A hydraulic cylinder (ObjectConnectorHydraulicActuatorSimple) stalls against a stiff stop with its valves</span>
+<span class="linenos"> 5</span><span class="c1">#           open: the head side is connected to the pump, the rod side to the tank. The cylinder extends until the</span>
+<span class="linenos"> 6</span><span class="c1">#           stop holds it; then the head side reaches the system pressure and the rod side the tank pressure, with the</span>
+<span class="linenos"> 7</span><span class="c1">#           flow through the valves going to zero. Below the pressure difference transitionPressureDifference the flow</span>
+<span class="linenos"> 8</span><span class="c1">#           characteristic of the valve is a cubic polynomial instead of the square root, so that its derivative</span>
+<span class="linenos"> 9</span><span class="c1">#           stays finite and Newton's method converges at the stall. The end position is the static equilibrium of</span>
+<span class="linenos">10</span><span class="c1">#           the stop with the force of the two pressures.</span>
+<span class="linenos">11</span><span class="c1">#</span>
+<span class="linenos">12</span><span class="c1"># Author:   Johannes Gerstmayr (Maintainer / Prompting)</span>
+<span class="linenos">13</span><span class="c1"># AI-use:   Implemented by Anthropic Claude Code</span>
+<span class="linenos">14</span><span class="c1"># Date:     2026-12-21</span>
+<span class="linenos">15</span><span class="c1">#</span>
+<span class="linenos">16</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos">17</span><span class="c1">#</span>
+<span class="linenos">18</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="linenos">21</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span> <span class="c1">#includes itemInterface and rigidBodyUtilities</span>
+<span class="linenos">22</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.graphics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">graphics</span>
+<span class="linenos">23</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="linenos">24</span>
+<span class="linenos">25</span><span class="n">testIsActive</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'testIsActive'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="linenos">26</span>
+<span class="linenos">27</span><span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="linenos">28</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="linenos">29</span>
+<span class="linenos">30</span><span class="p">(</span><span class="n">pSystem</span><span class="p">,</span> <span class="n">pTank</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mf">200e5</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">)</span>        <span class="c1">#system and tank pressure</span>
+<span class="linenos">31</span><span class="p">(</span><span class="n">A0</span><span class="p">,</span> <span class="n">A1</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">)</span>               <span class="c1">#cross sections of the head and the rod side</span>
+<span class="linenos">32</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">stopStiffness</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1e7</span><span class="p">)</span>       <span class="c1">#the position of the stop, where its spring is relaxed, and its stiffness</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span><span class="n">oGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateGround</span><span class="p">(</span><span class="n">graphicsDataList</span><span class="o">=</span><span class="p">[</span><span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">(</span><span class="n">centerPoint</span><span class="o">=</span><span class="p">[</span><span class="n">x0</span> <span class="o">+</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span>
+<span class="linenos">35</span>                                                            <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">grey</span><span class="p">)])</span>
+<span class="linenos">36</span><span class="n">mass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateMassPoint</span><span class="p">(</span><span class="n">referencePosition</span><span class="o">=</span><span class="p">[</span><span class="n">x0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">mass</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">drawSize</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="linenos">37</span><span class="n">nMass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObject</span><span class="p">(</span><span class="n">mass</span><span class="p">)[</span><span class="s1">'nodeNumber'</span><span class="p">]</span>
+<span class="linenos">38</span>
+<span class="linenos">39</span><span class="c1">#the stop: a stiff spring on the coordinate of the mass, relaxed at x0</span>
+<span class="linenos">40</span><span class="n">mCoordinate</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodeCoordinate</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">nMass</span><span class="p">,</span> <span class="n">coordinate</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="linenos">41</span><span class="n">mGroundCoordinate</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodeCoordinate</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePointGround</span><span class="p">()),</span> <span class="n">coordinate</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="linenos">42</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">CoordinateSpringDamper</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mGroundCoordinate</span><span class="p">,</span> <span class="n">mCoordinate</span><span class="p">],</span> <span class="n">stiffness</span><span class="o">=</span><span class="n">stopStiffness</span><span class="p">,</span>
+<span class="linenos">43</span>                                     <span class="n">damping</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span> <span class="n">visualization</span><span class="o">=</span><span class="nc">VCoordinateSpringDamper</span><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
+<span class="linenos">44</span>
+<span class="linenos">45</span><span class="c1">#the cylinder between the ground and the mass, both valves fully open: the head side to the pump, the rod side to the tank</span>
+<span class="linenos">46</span><span class="n">nPressures</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE1</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="n">pTank</span><span class="p">,</span> <span class="n">pTank</span><span class="p">],</span>
+<span class="linenos">47</span>                                         <span class="n">numberOfODE1Coordinates</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="linenos">48</span><span class="n">oCylinder</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectConnectorHydraulicActuatorSimple</span><span class="p">(</span>
+<span class="linenos">49</span>    <span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">)),</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">nMass</span><span class="p">))],</span>
+<span class="linenos">50</span>    <span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">nPressures</span><span class="p">],</span> <span class="n">offsetLength</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">strokeLength</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">chamberCrossSection0</span><span class="o">=</span><span class="n">A0</span><span class="p">,</span> <span class="n">chamberCrossSection1</span><span class="o">=</span><span class="n">A1</span><span class="p">,</span>
+<span class="linenos">51</span>    <span class="n">hoseVolume0</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">hoseVolume1</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">valveOpening0</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">valveOpening1</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">oilBulkModulus</span><span class="o">=</span><span class="mf">1.5e9</span><span class="p">,</span> <span class="n">actuatorDamping</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span>
+<span class="linenos">52</span>    <span class="n">nominalFlow</span><span class="o">=</span><span class="mf">2.5e-7</span><span class="p">,</span> <span class="n">systemPressure</span><span class="o">=</span><span class="n">pSystem</span><span class="p">,</span> <span class="n">tankPressure</span><span class="o">=</span><span class="n">pTank</span><span class="p">,</span> <span class="n">useChamberVolumeChange</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">53</span>    <span class="n">transitionPressureDifference</span><span class="o">=</span><span class="mf">1e4</span><span class="p">,</span> <span class="c1">#the default: 0.1 bar</span>
+<span class="linenos">54</span>    <span class="n">visualization</span><span class="o">=</span><span class="nc">VObjectConnectorHydraulicActuatorSimple</span><span class="p">(</span><span class="n">cylinderRadius</span><span class="o">=</span><span class="mf">0.06</span><span class="p">,</span> <span class="n">rodRadius</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">pistonRadius</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+<span class="linenos">55</span>                                                          <span class="n">pistonLength</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">baseMountRadius</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">rodMountRadius</span><span class="o">=</span><span class="mf">0.03</span><span class="p">)))</span>
+<span class="linenos">56</span><span class="n">sPressures</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorNode</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">nPressures</span><span class="p">,</span> <span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="linenos">57</span>                                      <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">))</span>
+<span class="linenos">58</span><span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="linenos">59</span>
+<span class="linenos">60</span><span class="n">simulationSettings</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SimulationSettings</span><span class="p">()</span>
+<span class="linenos">61</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">numberOfSteps</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="linenos">62</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">endTime</span> <span class="o">=</span> <span class="mi">1</span>   <span class="c1">#the cylinder stalls at about 0.45 s</span>
+<span class="linenos">63</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">verboseMode</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos">64</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">newton</span><span class="o">.</span><span class="n">useModifiedNewton</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">65</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">generalizedAlpha</span><span class="o">.</span><span class="n">spectralRadius</span> <span class="o">=</span> <span class="mf">0.7</span>
+<span class="linenos">66</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">write</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">67</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">storeInternal</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">testIsActive</span> <span class="c1">#for the SolutionViewer</span>
+<span class="linenos">68</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">sensors</span><span class="o">.</span><span class="n">writePeriod</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="linenos">69</span>
+<span class="linenos">70</span><span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="linenos">71</span>
+<span class="linenos">72</span><span class="k">if</span> <span class="ow">not</span> <span class="n">testIsActive</span><span class="p">:</span>
+<span class="linenos">73</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">SolutionViewer</span><span class="p">()</span>
+<span class="linenos">74</span>    <span class="n">mbs</span><span class="o">.</span><span class="nf">PlotSensor</span><span class="p">(</span><span class="n">sPressures</span><span class="p">,</span> <span class="n">components</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'head side'</span><span class="p">,</span> <span class="s1">'rod side'</span><span class="p">],</span> <span class="n">yLabel</span><span class="o">=</span><span class="s1">'pressure (Pa)'</span><span class="p">)</span>
+<span class="linenos">75</span>
+<span class="linenos">76</span><span class="c1">#the stall: the pressures of pump and tank, and the stop compressed by the force of the cylinder</span>
+<span class="linenos">77</span><span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">)</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sPressures</span><span class="p">)</span>
+<span class="linenos">78</span><span class="n">x</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos">79</span><span class="n">xStatic</span> <span class="o">=</span> <span class="n">x0</span> <span class="o">+</span> <span class="p">(</span><span class="n">pSystem</span><span class="o">*</span><span class="n">A0</span> <span class="o">-</span> <span class="n">pTank</span><span class="o">*</span><span class="n">A1</span><span class="p">)</span><span class="o">/</span><span class="n">stopStiffness</span>
+<span class="linenos">80</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'pressures - pSystem, pTank:'</span><span class="p">,</span> <span class="n">p0</span> <span class="o">-</span> <span class="n">pSystem</span><span class="p">,</span> <span class="n">p1</span> <span class="o">-</span> <span class="n">pTank</span><span class="p">,</span> <span class="s1">', position'</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="s1">', static'</span><span class="p">,</span> <span class="n">xStatic</span><span class="p">)</span>
+<span class="linenos">81</span>
+<span class="linenos">82</span><span class="n">u</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="n">p0</span> <span class="o">+</span> <span class="n">p1</span><span class="p">)</span><span class="o">*</span><span class="mf">1e-8</span><span class="p">)</span>
+<span class="linenos">83</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'solution of hydraulicActuatorStallTest='</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="linenos">84</span><span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">u</span>
+</pre></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

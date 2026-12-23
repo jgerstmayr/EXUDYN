@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemvariablestest)=
 # symbolicSystemVariablesTest.py
 
-You can view and download this file on Github: [symbolicSystemVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemVariablesTest.py)
+You can view and download this file on Github: [symbolicSystemVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemVariablesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [symbolicSystemVariablesTest.py](
 #           an expression of the markers of the spring-damper is its length; Equations() in these variables equals
 #           Equations() of the system.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

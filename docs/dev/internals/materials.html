@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Materials and sections inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Materials and sections inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="The package exudyn.FEM inside" href="femPackage.html" />
+    <link rel="next" title="exudyn.analysis inside" href="analysisPackage.html" />
     <link rel="prev" title="The interface elements inside" href="interfaceElements.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -175,7 +185,7 @@
 C++ classes, the dictionary interface, the generated Python classes and pages, the activation rule, the change
 counter; and the beam and plate sections with the helpers of <code class="docutils literal notranslate"><span class="pre">exudyn.materials</span></code> that compute them from a material. For
 whoever adds a law, a material type or a section; what the solid elements do with a material is
-<a class="reference internal" href="solidTetrahedra.html"><span class="std std-doc">solidTetrahedra.md</span></a> section 3, the parameters are on the item pages of the materials.</p>
+<a class="reference internal" href="solidElements.html"><span class="std std-doc">solidElements.md</span></a> section 3, the parameters are on the item pages of the materials.</p>
 <section id="files">
 <span id="1-files"></span><h2>1. Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
@@ -186,7 +196,7 @@ whoever adds a law, a material type or a section; what the solid elements do wit
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterial.h</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>: the density and, per group, the law (an enum) and its parameters; the enums <code class="docutils literal notranslate"><span class="pre">MaterialSolidLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialDampingLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialThermalExpansionLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialPlasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialViscoelasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialGroup</span></code>; <code class="docutils literal notranslate"><span class="pre">MaterialIsGroupActive</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialNumberOfHistoryVariables</span></code> and the history sizes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>: the density and, per group, the law (an enum) and its parameters; the enums <code class="docutils literal notranslate"><span class="pre">MaterialSolidLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialDampingLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialThermalExpansionLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialThermalConductionLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialThermalCapacityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialPlasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialViscoelasticityLaw</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialGroup</span></code>; <code class="docutils literal notranslate"><span class="pre">MaterialIsGroupActive</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialNumberOfHistoryVariables</span></code> and the history sizes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterialSolid.h</span></code></p></td>
 <td><p>namespace <code class="docutils literal notranslate"><span class="pre">MaterialSolid</span></code>: the solid laws as free functions on <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> - <code class="docutils literal notranslate"><span class="pre">LameConstants</span></code>, <code class="docutils literal notranslate"><span class="pre">LinearElasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">Stress</span></code> (<span class="math notranslate nohighlight">\(\Sm\)</span> and <span class="math notranslate nohighlight">\(\mathbb{D}\)</span>), <code class="docutils literal notranslate"><span class="pre">StrainEnergyDensity</span></code>, the invariant laws - and the declarations of the user law (<code class="docutils literal notranslate"><span class="pre">UserStress</span></code>, <code class="docutils literal notranslate"><span class="pre">UserPostNewton</span></code>, in <code class="docutils literal notranslate"><span class="pre">evaluateUserFunctions.cpp</span></code>)</p></td>
@@ -195,7 +205,13 @@ whoever adds a law, a material type or a section; what the solid elements do wit
 <td><p><code class="docutils literal notranslate"><span class="pre">MaterialUserLaw</span></code>: the <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> of <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, apart because they need pybind11</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/MainMaterial.h</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">MainMaterial</span></code>: name, material type, the conversion from and to the dictionary, by hand</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MainMaterial</span></code>: name, material type, the parameters by their numbers (the switch) and the conversion from and to the dictionary through them, by hand</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Autogenerated/MaterialParameterIDs.h</span></code></p></td>
+<td><p>generated: the table of the parameter IDs of each material type, the paths sorted with their numbers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/ItemHandles.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/materialHandles.py</span></code></p></td>
+<td><p>the material handles: the parameters as attributes (C++), the groups as <code class="docutils literal notranslate"><span class="pre">MaterialGroup</span></code>, <code class="docutils literal notranslate"><span class="pre">GetItemDict</span></code>, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> (Python)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/CSystemData.h</span></code>, <code class="docutils literal notranslate"><span class="pre">MainSystemData.h</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cMaterials</span></code>, <code class="docutils literal notranslate"><span class="pre">mainMaterials</span></code>: the containers, owned by the system</p></td>
@@ -218,6 +234,7 @@ whoever adds a law, a material type or a section; what the solid elements do wit
 </tbody>
 </table>
 <p>Tests: <code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code> (the Python classes against the C++ defaults and parameters, the refusals),
+<code class="docutils literal notranslate"><span class="pre">materialHandlesTest.py</span></code> (the handles), <code class="docutils literal notranslate"><span class="pre">test_materialParameterIDs.py</span></code> (the switch against the table of the IDs),
 <code class="docutils literal notranslate"><span class="pre">standardMaterialsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">materialSolidUser*Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">beamSection*Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">FEMmaterialArgumentsTest.py</span></code>.</p>
 </section>
 <section id="material-types-and-laws">
@@ -226,8 +243,9 @@ whoever adds a law, a material type or a section; what the solid elements do wit
 Hooke’s law in a linear one), <code class="docutils literal notranslate"><span class="pre">MaterialSolidNeoHooke</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialSolidMooneyRivlin</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code> - and has the
 name, the density, the parameters of its solid law flat (<code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code>, <code class="docutils literal notranslate"><span class="pre">poissonsRatio</span></code>; <code class="docutils literal notranslate"><span class="pre">c10</span></code>, <code class="docutils literal notranslate"><span class="pre">c01</span></code>,
 <code class="docutils literal notranslate"><span class="pre">bulkModulus</span></code>; the user functions), and the <strong>groups by physics as structure parameters</strong>: <code class="docutils literal notranslate"><span class="pre">damping</span></code>,
-<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">plasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">viscoelasticity</span></code>. Each group holds one <strong>law</strong>, a small class with its type and
-parameters (<code class="docutils literal notranslate"><span class="pre">LawDampingRayleigh</span></code>, <code class="docutils literal notranslate"><span class="pre">LawThermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>, <code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>); a law is not a
+<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">plasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">viscoelasticity</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalConduction</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code>. Each group holds one
+<strong>law</strong>, a small class with its type and parameters (<code class="docutils literal notranslate"><span class="pre">LawDampingRayleigh</span></code>, <code class="docutils literal notranslate"><span class="pre">LawThermalExpansion</span></code>, <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>, <code class="docutils literal notranslate"><span class="pre">LawThermalConduction</span></code>, <code class="docutils literal notranslate"><span class="pre">LawThermalCapacity</span></code>); a law is not a
 material and <code class="docutils literal notranslate"><span class="pre">AddMaterial</span></code> refuses it (it has no <code class="docutils literal notranslate"><span class="pre">materialType</span></code>).</p>
 <ul class="simple">
 <li><p><strong>Every group exists</strong>, with a default law whose parameters are zero; a group not given keeps it. So a material type
@@ -254,7 +272,13 @@ unknown key, an unknown law or an invalid value (a negative modulus, a Poisson�
 with the material and the key named; increments the change counter.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GetDictionary()</span></code>: the dict of the type - the dict <code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> returns, a copy, and the dict the Python class
 converts to (<code class="docutils literal notranslate"><span class="pre">dict(MaterialSolidBasic(...))</span></code>), <code class="docutils literal notranslate"><span class="pre">{'materialType':</span> <span class="pre">'SolidBasic',</span> <span class="pre">'name':</span> <span class="pre">...,</span> <span class="pre">'density':</span> <span class="pre">...,</span> <span class="pre">'youngsModulus':</span> <span class="pre">...,</span> <span class="pre">'poissonsRatio':</span> <span class="pre">...,</span> <span class="pre">'damping':</span> <span class="pre">{'lawType':</span> <span class="pre">'DampingRayleigh',</span> <span class="pre">'alpha':</span> <span class="pre">...,</span> <span class="pre">'beta':</span> <span class="pre">...},</span> <span class="pre">...}</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">GetParameter</span></code>/<code class="docutils literal notranslate"><span class="pre">SetParameter</span></code> by a path, <code class="docutils literal notranslate"><span class="pre">'youngsModulus'</span></code> or <code class="docutils literal notranslate"><span class="pre">'damping.beta'</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GetParameterByNumber</span></code>/<code class="docutils literal notranslate"><span class="pre">SetParameterByNumber</span></code>: a parameter by its number, the switch on the number written by
+hand; the generated table of the type (<code class="docutils literal notranslate"><span class="pre">MaterialParameterIDs.h</span></code>) numbers the paths - the name, the density, the
+parameters of the solid law, then each group followed by the parameters of its law (<code class="docutils literal notranslate"><span class="pre">'damping'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'damping.alpha'</span></code>, <code class="docutils literal notranslate"><span class="pre">'damping.beta'</span></code>) - and converts a path to its number. <code class="docutils literal notranslate"><span class="pre">GetDictionary</span></code>, <code class="docutils literal notranslate"><span class="pre">SetWithDictionary</span></code> and
+the dict of a group are built on the numbers, so that the switch is the one place that names the members of
+<code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>. <code class="docutils literal notranslate"><span class="pre">Get/SetMaterialParameter</span></code> take the path or the ID (<code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic.parameterIDs.damping.beta</span></code>,
+as the items take their parameter IDs); a group is read as its dict and set from a dict.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">mbs.AddMaterial</span></code> takes the class or the dict; an empty name gives <code class="docutils literal notranslate"><span class="pre">material&lt;n&gt;</span></code>, a name must be unique;
 <code class="docutils literal notranslate"><span class="pre">DeleteMaterial</span></code> removes it and renumbers the default names as the other items do - an object that still names a
@@ -265,7 +289,7 @@ derivatives of <span class="math notranslate nohighlight">\(\psi(I_1, I_2, I_3)\
 history per integration point: 7 for J2 (the plastic strain in Voigt form and the equivalent plastic strain), 6 per
 Maxwell branch (at most 8), <code class="docutils literal notranslate"><span class="pre">numberOfHistoryVariables</span></code> of the user law; the elements bound their buffers by
 <code class="docutils literal notranslate"><span class="pre">materialMaxHistory</span></code>. The return mapping and the Maxwell update are in the element kernel
-(<code class="docutils literal notranslate"><span class="pre">SolidTetrahedronKernel.h</span></code>), which calls the solid law.</p>
+(<code class="docutils literal notranslate"><span class="pre">src/Solids/SolidKernel.h</span></code>), which calls the solid law.</p>
 </section>
 <section id="active-groups-and-the-change-counter">
 <span id="4-active-groups-and-the-change-counter"></span><h2>4. Active groups and the change counter<a class="headerlink" href="#active-groups-and-the-change-counter" title="Link to this heading"></a></h2>
@@ -273,7 +297,8 @@ Maxwell branch (at most 8), <code class="docutils literal notranslate"><span cla
 its defining parameters, any or all of them non-zero: the solid law of <code class="docutils literal notranslate"><span class="pre">SolidBasic</span></code> and <code class="docutils literal notranslate"><span class="pre">SolidNeoHooke</span></code> if
 <code class="docutils literal notranslate"><span class="pre">youngsModulus</span></code> is non-zero (a Poisson’s ratio of 0 is valid), <code class="docutils literal notranslate"><span class="pre">SolidMooneyRivlin</span></code> if <code class="docutils literal notranslate"><span class="pre">c10</span></code> or <code class="docutils literal notranslate"><span class="pre">c01</span></code> is, <code class="docutils literal notranslate"><span class="pre">SolidUser</span></code> if
 it has a <code class="docutils literal notranslate"><span class="pre">stressUserFunction</span></code>; Rayleigh damping if <code class="docutils literal notranslate"><span class="pre">alpha</span></code> or <code class="docutils literal notranslate"><span class="pre">beta</span></code> is; thermal expansion if its <code class="docutils literal notranslate"><span class="pre">coefficient</span></code> is; J2
-if <code class="docutils literal notranslate"><span class="pre">yieldStress</span></code> is; Maxwell if a branch has a shear modulus. The rule is applied by the one C++ function
+if <code class="docutils literal notranslate"><span class="pre">yieldStress</span></code> is; Maxwell if a branch has a shear modulus; thermal conduction if <code class="docutils literal notranslate"><span class="pre">conductivity</span></code> is, thermal capacity
+if <code class="docutils literal notranslate"><span class="pre">specificHeat</span></code> is. The rule is applied by the one C++ function
 <code class="docutils literal notranslate"><span class="pre">MaterialIsGroupActive(material,</span> <span class="pre">group)</span></code>, which the objects call; it is not part of the Python interface, and the
 generated page and the docstring of each type and law state its rule (<code class="docutils literal notranslate"><span class="pre">materialEmitter.ActiveText</span></code>). An object checks at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> that the
 groups it needs are active and refuses with the object, the material and the group named.</p>
@@ -292,7 +317,9 @@ name without <code class="docutils literal notranslate"><span class="pre">Materi
 default law; one with <code class="docutils literal notranslate"><span class="pre">userFunction</span></code> is a user function with its own type <code class="docutils literal notranslate"><span class="pre">PyFunction&lt;Class&gt;&lt;Parameter&gt;</span></code>, as for the
 items.</p>
 <p><code class="docutils literal notranslate"><span class="pre">materialEmitter.py</span></code> writes, for <code class="docutils literal notranslate"><span class="pre">exudyn.itemInterface</span></code>, one class per type and law (the laws first, as the types
-create them as defaults) with the defaults, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> giving the dict and <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>; the pages of the reference
+create them as defaults) with the defaults, <code class="docutils literal notranslate"><span class="pre">__iter__</span></code> giving the dict and <code class="docutils literal notranslate"><span class="pre">__repr__</span></code>, and in a material type the
+class <code class="docutils literal notranslate"><span class="pre">parameterIDs</span></code> (a nested class per group); the table of the IDs, <code class="docutils literal notranslate"><span class="pre">MaterialParameterIDs.h</span></code>, through
+<code class="docutils literal notranslate"><span class="pre">itemHeaderEmitter.py</span></code> (<code class="docutils literal notranslate"><span class="pre">itemModel.MaterialParameterIDNames</span></code> numbers the paths); the pages of the reference
 manual under the kind <em>Materials</em> (<code class="docutils literal notranslate"><span class="pre">itemKindDefinitions.py</span></code>), one per type and law, with the activation rule; and the
 symbolic user functions of <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, which <code class="docutils literal notranslate"><span class="pre">itemHeaderEmitter.py</span></code> and <code class="docutils literal notranslate"><span class="pre">itemInterfaceEmitter.py</span></code> record with
 those of the items. The descriptions follow <code class="docutils literal notranslate"><span class="pre">definitions/README.md</span></code>, <em>Writing a description</em>.</p>
@@ -386,10 +413,11 @@ Rayleigh <span class="math notranslate nohighlight">\(\alpha\)</span>, <span cla
 <section id="standard-materials-and-the-fem-interface">
 <span id="7-standard-materials-and-the-fem-interface"></span><h2>7. Standard materials and the FEM interface<a class="headerlink" href="#standard-materials-and-the-fem-interface" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">StandardMaterial(materialName,</span> <span class="pre">groups=None,</span> <span class="pre">name=None)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code> from <code class="docutils literal notranslate"><span class="pre">standardMaterialData</span></code>,
-one dict per material with a set of values per group (today <code class="docutils literal notranslate"><span class="pre">solid</span></code>: density, Young’s modulus, Poisson’s ratio,
+one dict per material with a set of values per group (<code class="docutils literal notranslate"><span class="pre">solid</span></code>: density, Young’s modulus, Poisson’s ratio;
+<code class="docutils literal notranslate"><span class="pre">thermalExpansion</span></code>: the coefficient at the reference temperature 293.15 K; <code class="docutils literal notranslate"><span class="pre">thermalConduction</span></code>, <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code>;
 nominal values at room temperature): the density always, the groups selected by <code class="docutils literal notranslate"><span class="pre">groups</span></code> - a physics (<code class="docutils literal notranslate"><span class="pre">'mechanical'</span></code>,
 <code class="docutils literal notranslate"><span class="pre">'thermal'</span></code>) or a group (<code class="docutils literal notranslate"><span class="pre">'solid'</span></code>, <code class="docutils literal notranslate"><span class="pre">'thermalExpansion'</span></code>), None for all the database has; a selected group without data
-raises. A further group is a column set of the dict and an entry of <code class="docutils literal notranslate"><span class="pre">_groupsOfPhysics</span></code>.</p>
+raises. The thermal expansion of a standard material acts only on an object with temperatures. A further group is a column set of the dict and an entry of <code class="docutils literal notranslate"><span class="pre">_groupsOfPhysics</span></code>.</p>
 <p>The functions of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> that need a material take a material item, its dict, <code class="docutils literal notranslate"><span class="pre">{elementSet:</span> <span class="pre">material}</span></code> for
 several regions, and a material number where they know the <code class="docutils literal notranslate"><span class="pre">mbs</span></code> (M11) - <a class="reference internal" href="femPackage.html"><span class="std std-doc">femPackage.md</span></a> section 4.</p>
 </section>
@@ -418,7 +446,7 @@ several regions, and a material number where they know the <code class="docutils
 <td><p>The dict is the interface of the material, as for all items; <code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> returns a copy.</p></td>
 </tr>
 <tr class="row-odd"><td><p>M11</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> takes a material number only where it knows the <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, a material or its dict everywhere.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> takes a material number only where it knows the <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, a material or its dict everywhere.</p></td>
 </tr>
 <tr class="row-even"><td><p>M12</p></td>
 <td><p>The Python classes are the interface and may change; inside, one C++ class <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code> with a law and parameters per group, not bound to Python.</p></td>
@@ -440,6 +468,54 @@ several regions, and a material number where they know the <code class="docutils
 <p>The numbers are those the code and the issues cite; groups independent of each other, as the materials of Abaqus,
 CalculiX and Code_Aster have them, because a card per combination of laws (LS-DYNA) combines badly.</p>
 </section>
+<section id="possible-not-planned">
+<span id="9-possible-not-planned"></span><h2>9. Possible, not planned<a class="headerlink" href="#possible-not-planned" title="Link to this heading"></a></h2>
+<p>Further groups and types that fit the structure of sections 2-4; none is planned.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>group or type</p></th>
+<th class="head"><p>content</p></th>
+<th class="head"><p>user</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MaterialSolidOrthotropic</span></code></p></td>
+<td><p>9 constants and the axes</p></td>
+<td><p>solid elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">damage</span></code></p></td>
+<td><p>a scalar isotropic damage law</p></td>
+<td><p>solid elements</p></td>
+</tr>
+<tr class="row-even"><td><p>damping of beams and plates by the material</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LawDampingRayleigh</span></code> beyond the section helpers</p></td>
+<td><p>beams, plates</p></td>
+</tr>
+<tr class="row-odd"><td><p>electrical</p></td>
+<td><p>piezoelectric (the coupling matrix e, 3 x 6, the permittivity at constant strain), electrical conductivity</p></td>
+<td><p>a piezoelectric solid (<a class="reference internal" href="solidElements.html"><span class="std std-doc">solidElements.md</span></a> section 9)</p></td>
+</tr>
+<tr class="row-even"><td><p>magnetic</p></td>
+<td><p>permeability, remanence</p></td>
+<td><p>a field formulation (not a solid)</p></td>
+</tr>
+<tr class="row-odd"><td><p>fluid</p></td>
+<td><p>viscosity, bulk modulus, density; a material type without a solid law</p></td>
+<td><p>hydraulics, a fluid formulation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetMaterial</span></code> giving the C++ structure (M9)</p></td>
+<td><p>instead of the copy; needs setters that increment the change counter</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p>contact pairings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">frictionPairings</span></code> of GeneralContact defined by two materials</p></td>
+<td><p>GeneralContact</p></td>
+</tr>
+</tbody>
+</table>
+<p>Not materials: the data of the hydraulic actuator (<code class="docutils literal notranslate"><span class="pre">oilBulkModulus</span></code> and the others are too special) and the inertia of
+a rigid body (the inertia helpers may take a material for the density).</p>
+</section>
 </section>
 
 
@@ -447,7 +523,7 @@ CalculiX and Code_Aster have them, because a card per combination of laws (LS-DY
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="interfaceElements.html" class="btn btn-neutral float-left" title="The interface elements inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="femPackage.html" class="btn btn-neutral float-right" title="The package exudyn.FEM inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="analysisPackage.html" class="btn btn-neutral float-right" title="exudyn.analysis inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

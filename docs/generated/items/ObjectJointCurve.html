@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectJointCurve &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectJointCurve &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="ObjectJointCurve2D" href="ObjectJointCurve2D.html" />
-    <link rel="prev" title="ObjectJointSliding" href="ObjectJointSliding.html" /> 
+    <link rel="prev" title="ObjectJointALEMoving2D" href="ObjectJointALEMoving2D.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -80,20 +82,19 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectJointGeneral.html">General info for all joints</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding.html">ObjectJointSliding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectJointCurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve2D.html">ObjectJointCurve2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
@@ -134,7 +135,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -404,7 +405,8 @@ repeats the step with the new segment when the error is larger than <code class=
 the joint then takes the coordinates of the new segment. The curve
 parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
 the same <span class="math notranslate nohighlight">\(s\)</span>.</p>
-<p>The joint is an algebraic constraint and needs an implicit solver or the static solver.</p>
+<p>The joint is an algebraic constraint and needs an implicit solver or the static solver; it has no equations at velocity
+level (index 2), so a solver with <code class="docutils literal notranslate"><span class="pre">useIndex2Constraints</span> <span class="pre">=</span> <span class="pre">True</span></code> or TrapezoidalIndex2 stops with an error.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">curveCoordinateUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber)</span></code>
 A user function, which prescribes the curve parameter <span class="math notranslate nohighlight">\(s\)</span> as a function of time: the joint keeps the point of
 marker m0 at the point <span class="math notranslate nohighlight">\(s\)</span> of the curve with its 3 position equations, and the part of its force along the tangent
@@ -475,7 +477,7 @@ of marker m0 must agree with its time derivative.</p>
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutput</span><span class="p">(</span><span class="n">joint</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">SlidingCoordinate</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoaster.py"><code class="docutils literal notranslate"><span class="pre">rollerCoaster.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurveTracksTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTracksTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveBeamsTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeamsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveElementShapeTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerSuperElementCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerSuperElementCurveTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRFSlidingJoint.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/curveMarkersDemo.py"><code class="docutils literal notranslate"><span class="pre">demos/curveMarkersDemo.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">demos/flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/rollerCoaster.py"><code class="docutils literal notranslate"><span class="pre">demos/rollerCoaster.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/rollerCoasterFlexible.py"><code class="docutils literal notranslate"><span class="pre">demos/rollerCoasterFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointCurveTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointCurveTracksTest.py"><code class="docutils literal notranslate"><span class="pre">jointCurveTracksTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/markerBeamCurveBeamsTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveBeamsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/markerBeamCurveElementShapeTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveElementShapeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/markerBeamCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerBeamCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/markerSuperElementCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerSuperElementCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/slidingJointReactionTest.py"><code class="docutils literal notranslate"><span class="pre">slidingJointReactionTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -483,7 +485,7 @@ of marker m0 must agree with its time derivative.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectJointSliding.html" class="btn btn-neutral float-left" title="ObjectJointSliding" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectJointALEMoving2D.html" class="btn btn-neutral float-left" title="ObjectJointALEMoving2D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ObjectJointCurve2D.html" class="btn btn-neutral float-right" title="ObjectJointCurve2D" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

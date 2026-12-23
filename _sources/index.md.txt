@@ -10,7 +10,7 @@ issue in the [changelog](CHANGELOG.md), and the issues themselves in the
 {ref}`issue tracker <sec-issuetracker>`.
 
 Searching on Read the Docs: add `*` or `~1` / `~2` to a term to search more generally, for example
-`FEMinter*` for `FEMinterface`, or `objectffrf~3` to find `ObjectFFRF`. The search preview finds
+`FEMmod*` for `FEMmodel`, or `objectffrf~3` to find `ObjectFFRF`. The search preview finds
 fewer results than the search itself.
 
 <!-- pdfIndex.md is the table of contents of the PDF and lists the same pages in the same order,
@@ -29,6 +29,8 @@ docs/manual/GUI
 docs/manual/performanceErrors
 docs/manual/introductionAdvanced
 docs/manual/robotics
+docs/manual/FEM
+docs/manual/geometry
 docs/manual/symbolic
 docs/manual/notation
 docs/manual/theory

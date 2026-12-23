@@ -92,7 +92,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 
 The following output variables are available with `SensorKinematicTree` for a specific link.
 Within the link $n_i$, a local position $\LU{n_i}{\pv_{n_i}}$ is required. All output variables are available for different
-configurations. Furthermore, $\LU{0,n_i}{\Tm}$ is the homogeneous transformation from link $n_i$ coordinates to global coordinates.
+configurations, the forces for the current configuration only. Furthermore, $\LU{0,n_i}{\Tm}$ is the homogeneous transformation from link $n_i$ coordinates to global coordinates.
 
 | Kinematic tree output variables | symbol | description |
 |---|---|---|
@@ -109,6 +109,10 @@ configurations. Furthermore, $\LU{0,n_i}{\Tm}$ is the homogeneous transformation
 | AngularVelocityLocal | $\LU{n_i}{\tomega_{n_i}}$ | local angular velocity of local position at link $n_i$ |
 | AngularAcceleration | $\LU{0}{\talpha_{n_i}}$ | global angular acceleration of local position at link $n_i$ |
 | AngularAccelerationLocal | $\LU{n_i}{\talpha_{n_i}}$ | local angular acceleration of local position at link $n_i$ |
+| Force | $\LU{0}{\fv_{n_i}}$ | global force on link $n_i$: through its joint (`jointReaction=True`) or the external force (`jointReaction=False`) |
+| ForceLocal | $\LU{n_i}{\fv_{n_i}}$ | the force on link $n_i$ in its frame |
+| Torque | $\LU{0}{\tau_{n_i}}$ | global torque on link $n_i$ about the local position, of the same force |
+| TorqueLocal | $\LU{n_i}{\tau_{n_i}}$ | the torque on link $n_i$ about the local position, in its frame |
 
 ### General notes
 
@@ -306,7 +310,7 @@ its Euler parameters, see [](#sec-explicitsolver-eulerparameters), and on NodeRi
 integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
 node, and not with NodeRigidBodyEP.
 Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
-the derivatives of their Jacobians by the coordinates of the base (#1549).
+the derivatives of their Jacobians by the coordinates of the base.
 
 ### Marker interfaces
 
@@ -372,4 +376,4 @@ exu.sys['testResult'] = q0 #-3.134018551808591; RigidBody2D with 2e6 time steps 
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`stiffFlyballGovernorKT.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py) (Ex), [`robotics/reinforcementLearningRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py) (Ex), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), [`explicitEulerParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitEulerParametersTest.py) (TM), [`kinematicTreeFloatingBaseTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeFloatingBaseTest.py) (TM), [`kinematicTreeMarkerCacheTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeMarkerCacheTest.py) (TM), [`kinematicTreePrismaticJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreePrismaticJacobianTest.py) (TM), [`kinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeTest.py) (TM), [`kinematicTreeUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeUserFunctionTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py) (TM), [`preStageUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/preStageUserFunctionTest.py) (TM), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`kinematicTreeLinkForcesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeLinkForcesTest.py) (TM), [`modelLibrary.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`stiffFlyballGovernorKT.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py) (Ex), [`robotics/reinforcementLearningRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py) (Ex), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/energiesFlexibleBodiesTest.py) (TM), [`explicitEulerParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitEulerParametersTest.py) (TM), [`itemDictionaryRoundTripTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/itemDictionaryRoundTripTest.py) (TM), [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py) (TM), [`kinematicTreeFloatingBaseTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeFloatingBaseTest.py) (TM), [`kinematicTreeMarkerCacheTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeMarkerCacheTest.py) (TM), [`kinematicTreePrismaticJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreePrismaticJacobianTest.py) (TM), [`kinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeTest.py) (TM), [`kinematicTreeUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeUserFunctionTest.py) (TM), [`markerRigidCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/markerRigidCurveTest.py) (TM), [`preStageUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/preStageUserFunctionTest.py) (TM), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/createKinematicTreeTest.py) (TM), ...

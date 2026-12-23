@@ -2,7 +2,7 @@
 (testmodels-objectffrftest)=
 # objectFFRFTest.py
 
-You can view and download this file on Github: [objectFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFTest.py)
+You can view and download this file on Github: [objectFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFTest.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [objectFFRFTest.py](https://githu
 # Details:  Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion
 # NOTE: this is a development file, with lots of unstructured code; just kept for consistency!
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -33,7 +34,7 @@ mbs = SC.AddSystem()
 
 import numpy as np
 
-#==> DO NOT USE THE APPROACH of this test, but use the FEMinterface; also use the more efficient ObjectFFRFreducedOrder !!!!
+#==> DO NOT USE THE APPROACH of this test, but use the FEMmodel; also use the more efficient ObjectFFRFreducedOrder !!!!
 
 nodeDrawSize = 0.0025
 
@@ -41,9 +42,9 @@ testMode = 1 #0=MarkerGeneric, 1=MarkerSuperElement
 modeNames = ['FFRF_MG','FFRF']
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 elements = np.array(fem.elements[0]['Hex8'])
@@ -251,7 +252,7 @@ if useFFRF:
 rect = [-0.3,-0.1,0.3,0.1] #xmin,ymin,xmax,ymax
 background = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[rect[0],rect[1],0, rect[2],rect[1],0, rect[2],rect[3],0, rect[0],rect[3],0, rect[0],rect[1],0]} #background
 oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p0))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p0)))
 #exu.Print("goundMarker=", mGround)
 
 nodeList = []
@@ -524,7 +525,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = True

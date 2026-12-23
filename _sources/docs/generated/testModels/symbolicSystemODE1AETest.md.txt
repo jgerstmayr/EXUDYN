@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemode1aetest)=
 # symbolicSystemODE1AETest.py
 
-You can view and download this file on Github: [symbolicSystemODE1AETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemODE1AETest.py)
+You can view and download this file on Github: [symbolicSystemODE1AETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemODE1AETest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [symbolicSystemODE1AETest.py](htt
 #           accelerations), SolveExplicit RK44 and explicit Euler against SolveDynamic without the constraint; the
 #           explicit solver refuses the constraint.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

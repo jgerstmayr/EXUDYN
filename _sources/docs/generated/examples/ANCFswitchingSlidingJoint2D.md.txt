@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFswitchingSlidingJoint2D.py](
 #
 # Details:  ANCF Cable2D element with SlidingJoint2D; after the object reaches a certain position, it is reset to the origin
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -182,8 +183,10 @@ SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.nodes.defaultSize = 0.002
 SC.visualizationSettings.markers.defaultSize = 0.002
 SC.visualizationSettings.connectors.defaultSize = 0.01
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.005
-SC.visualizationSettings.connectors.showContact = 1
+SC.visualizationSettings.contact.pointsSize = 0.005
+SC.visualizationSettings.contact.show.curves = 1
+SC.visualizationSettings.contact.show.circles = 1
+SC.visualizationSettings.contact.show.points = 1
 
 #SC.visualizationSettings.general.minSceneSize = 4
 SC.visualizationSettings.openGL.advanced.initialCenterPoint = [0.5*L,-0.25*L,0]

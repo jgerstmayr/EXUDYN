@@ -15,7 +15,8 @@ You can view and download this file on Github: [tippeTop.py](https://github.com/
 #           this computational model may not fully capture effects of the real contact, which
 #           would require further adjustment of parameters and comparison with experimental results!
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -99,9 +100,9 @@ for i in range(n):
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
     #if useNodeMarker:
     #    markerList += [mNode]
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=pS0))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=pS0)))
     gContact.AddSphereWithMarker(mBody, radius=r, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localPosition=pS1))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oMass, localHT=exu.HT(translation=pS1)))
     gContact.AddSphereWithMarker(mBody, radius=r2, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
 
     #mbs.AddLoad(Force(markerNumber=mNode, loadVector= [0,forceY,0]))
@@ -165,9 +166,9 @@ SC.visualizationSettings.view0.window.renderWindowSize=[1200,800]
 SC.visualizationSettings.openGL.multiSampling = 4
 
 showContact = False
-SC.visualizationSettings.contact.showSearchTreeCells = showContact
-SC.visualizationSettings.contact.showSearchTree = showContact
-SC.visualizationSettings.contact.showBoundingBoxes = showContact
+SC.visualizationSettings.contact.show.searchTreeCells = showContact
+SC.visualizationSettings.contact.show.searchTree = showContact
+SC.visualizationSettings.contact.show.boundingBoxes = showContact
 
 simulate=True
 if simulate:

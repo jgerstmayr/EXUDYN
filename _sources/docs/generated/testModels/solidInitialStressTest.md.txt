@@ -2,7 +2,7 @@
 (testmodels-solidinitialstresstest)=
 # solidInitialStressTest.py
 
-You can view and download this file on Github: [solidInitialStressTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidInitialStressTest.py)
+You can view and download this file on Github: [solidInitialStressTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidInitialStressTest.py)
 
 ```{code-block} python
 :linenos:
@@ -14,15 +14,19 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 #           (Voigt) per integration point, added to the stress of the law. (1) A free cube of TET10 with a constant
 #           initial stress relaxes in a static solve to the strain -D0^-1 S0 and zero stress, linear and nonlinear, its
 #           strain energy is -1/2 S0 D0^-1 S0 V; the points of mbs.GetObjectOutputIntegrationPoints and a single element
-#           of CreateSolidTetrahedraFromFEM give the same stress. (2) A bar clamped at both ends with an axial initial
+#           of CreateSolidElementsFromFEM give the same stress. (2) A bar clamped at both ends with an axial initial
 #           stress: the square of its first bending frequency rises by the stress stiffening as the Rayleigh quotient of
-#           the clamped beam predicts, with the analytic and the numerical Jacobian alike. (3) An open ring with a hoop
+#           the clamped beam predicts (10 elements of TET10 along the bar), and the analytic and the numerical Jacobian
+#           give the same frequency on a bar of 4 elements. (3) An open ring with a hoop
 #           stress from InitialStressFromFunction becomes stress-free: the hoop strain is -sigma/E, the radial strain
 #           nu sigma/E, so that its radius grows by nu sigma/E and its gap opens. (4) LawPlasticityJ2 with a residual stress in a
-#           cube pulled along it yields earlier, at (yieldStress - S0)/E. (5) An initialStress of the wrong size is
+#           cube pulled along it yields earlier, at (yieldStress - S0)/E; the residual stress from InitialStressFromFunction
+#           on the mesh and on a single element with their data nodes, the stress S0 at the points of the reference
+#           configuration, which has zero history also with nonzero initial values of the data nodes. (5) An initialStress of the wrong size is
 #           refused. The result is the number of failed checks plus the ratio of the frequencies of (2).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -32,8 +36,8 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM, InitialStressFromFunction
+from exudyn.FEM import FEMmodel
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM, InitialStressFromFunction
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the ring
@@ -60,8 +64,8 @@ def StaticSettings():
     return settings
 
 def Mesh(mbs, size, divisions, material, **parameters):
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2, position=[0, 0, 0])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=size, divisions=divisions, elementType='Tet10')
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, **parameters)
     return fem, oMesh, nodes
 
@@ -79,7 +83,7 @@ for linear in [True, False]:
     fem, oCube, nodes = Mesh(mbs, [1, 1, 1], [2, 2, 2], material, linearKinematics=linear)
     nPoints = 4*len(fem.GetSolidElements())
     mbs.SetObjectParameter(oCube, 'initialStress', np.tile(S0, (nPoints, 1)))
-    [[oView], _] = CreateSolidTetrahedraFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False)
+    [[oView], _] = CreateSolidElementsFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     X = fem.nodes['Position']
     corner = lambda p: int(np.argmin(np.sqrt(np.sum((X - np.array(p))**2, axis=1))))
@@ -108,11 +112,11 @@ for linear in [True, False]:
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) the first bending frequency of a clamped-clamped bar with an axial initial stress sigma
 (L, h) = (1., 0.05)
-def Omega2(sigma, numericalJacobian=False):
+def Omega2(sigma, numericalJacobian=False, divisions=10):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
-    fem, oBar, nodes = Mesh(mbs, [L, h, h], [20, 1, 1], material, numericalJacobian=numericalJacobian)
+    fem, oBar, nodes = Mesh(mbs, [L, h, h], [divisions, 1, 1], material, numericalJacobian=numericalJacobian)
     mbs.SetObjectParameter(oBar, 'initialStress', np.tile([sigma, 0, 0, 0, 0, 0], (4*len(fem.GetSolidElements()), 1)))
     mbs.Assemble()
     clamped = [mbs.GetNodeODE2Index(nodes[i]) + k for x in [0, L] for i in fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]) for k in range(3)]
@@ -127,12 +131,14 @@ phi = cMath.cosh(beta*x) - cMath.cos(beta*x) - k*(cMath.sinh(beta*x) - cMath.sin
 dphi = np.gradient(phi, x)
 c = L**2*np.trapezoid(dphi**2, x)/np.trapezoid(phi**2, x)
 sigma = 2.
-omega2 = [Omega2(0.), Omega2(sigma), Omega2(sigma, numericalJacobian=True)]
+omega2 = [Omega2(0.), Omega2(sigma)]
+#the numerical Jacobian gives a non-symmetric stiffness and a dense eigenvalue solver, so it is compared on a coarser mesh
+omega2Jacobian = [Omega2(sigma, divisions=4), Omega2(sigma, numericalJacobian=True, divisions=4)]
 rise = omega2[1] - omega2[0]
 riseExpected = sigma*c/(density*L**2)
-exu.Print('clamped bar: omega^2', omega2, ', rise', rise, ', Rayleigh', riseExpected)
+exu.Print('clamped bar: omega^2', omega2, ', rise', rise, ', Rayleigh', riseExpected, ', analytic and numerical Jacobian', omega2Jacobian)
 Check(abs(rise/riseExpected - 1) < 0.03 and rise > 0.1*omega2[0], 'the stress stiffening of the clamped bar: ' + str([rise, riseExpected]))
-Check(abs(omega2[2]/omega2[1] - 1) < 1e-4, 'the analytic and the numerical Jacobian of the initial stress: ' + str(omega2[1:]))
+Check(abs(omega2Jacobian[1]/omega2Jacobian[0] - 1) < 1e-4, 'the analytic and the numerical Jacobian of the initial stress: ' + str(omega2Jacobian))
 frequencyRatio = np.sqrt(omega2[1]/omega2[0])
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -142,8 +148,8 @@ arcAngle = 5/3*np.pi
 SCring = exu.SystemContainer()
 mbsRing = SCring.AddSystem()
 material = mbsRing.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
-fem = FEMinterface()
-fem.CreateTetrahedralBlockMesh(size=[arcAngle, width, thickness], divisions=[40, 1, 1], meshOrder=2, position=[0, 0, -0.5*thickness])
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[arcAngle, width, thickness], divisions=[40, 1, 1], elementType='Tet10', transformation=exu.HT(translation=[0, 0, -0.5*thickness]))
 block = fem.nodes['Position'].copy()
 fem.nodes['Position'] = np.column_stack([(radius + block[:, 2])*cMath.cos(block[:, 0]), (radius + block[:, 2])*cMath.sin(block[:, 0]), block[:, 1]])
 [oRing, nodesRing] = CreateSolidFEM(mbsRing, fem, material)
@@ -205,7 +211,34 @@ mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                               plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
 fem, oCube, nodes = Mesh(mbs, [1, 1, 1], [2, 2, 2], material, linearKinematics=True)
-mbs.SetObjectParameter(oCube, 'initialStress', np.tile([S0x, 0, 0, 0, 0, 0], (4*len(fem.GetSolidElements()), 1)))
+mbs.Assemble() #the points of InitialStressFromFunction, in the reference configuration, the undeformed state with zero history
+residualStress = lambda p, point: [S0x, 0, 0, 0, 0, 0]
+mbs.SetObjectParameter(oCube, 'initialStress', InitialStressFromFunction(mbs, oCube, residualStress))
+[[oView], _] = CreateSolidElementsFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False) #a TET10 of J2 with its own data node
+mbs.Assemble()
+viewStress = np.array(InitialStressFromFunction(mbs, oView, residualStress)).reshape(-1, 6)
+stressReference = [mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StressLocal, exu.ConfigurationType.Reference) for o in [oCube, oView]]
+exu.Print('residual stress of the J2 mesh: initialStress', np.abs(mbs.GetObject(oCube)['initialStress'] - [S0x, 0, 0, 0, 0, 0]).max(),
+          ', of the single element', np.abs(viewStress - [S0x, 0, 0, 0, 0, 0]).max(), ', the stress at the points of the reference configuration',
+          [np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference])
+Check(np.array(mbs.GetObject(oCube)['initialStress']).shape == (4*len(fem.GetSolidElements()), 6) and np.abs(mbs.GetObject(oCube)['initialStress'] - [S0x, 0, 0, 0, 0, 0]).max() == 0
+      and viewStress.shape == (4, 6) and np.abs(viewStress - [S0x, 0, 0, 0, 0, 0]).max() == 0, 'InitialStressFromFunction on the J2 mesh and its single element')
+Check(max(np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference) < 1e-12, 'the stress S0 at the points of the reference configuration of J2')
+#with a nonzero initial history the reference configuration stays the undeformed state with zero history, the initial
+#configuration has the initial values of the data nodes
+dataNodes = list(mbs.GetObject(oCube)['dataNodeNumbers']) + [mbs.GetObject(oView)['dataNodeNumber']]
+for n in dataNodes:
+    mbs.SetNodeParameter(n, 'initialCoordinates', [1e-3]*len(mbs.GetNode(n)['initialCoordinates']))
+mbs.Assemble()
+plastic = {c: [np.array(mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StrainPlasticLocal, c)) for o in [oCube, oView]]
+           for c in [exu.ConfigurationType.Reference, exu.ConfigurationType.Initial]}
+stressReference = [mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StressLocal, exu.ConfigurationType.Reference) for o in [oCube, oView]]
+exu.Print('nonzero initial history: plastic strain of the reference configuration', [np.abs(p).max() for p in plastic[exu.ConfigurationType.Reference]],
+          ', of the initial configuration', [np.abs(p).max() for p in plastic[exu.ConfigurationType.Initial]])
+Check(all(np.abs(p).max() == 0 for p in plastic[exu.ConfigurationType.Reference]) and all(np.abs(p).max() > 0 for p in plastic[exu.ConfigurationType.Initial])
+      and max(np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference) < 1e-12, 'the zero history of the reference configuration')
+for n in dataNodes:
+    mbs.SetNodeParameter(n, 'initialCoordinates', [0.]*len(mbs.GetNode(n)['initialCoordinates']))
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for k in range(3): #symmetry conditions on x = 0, y = 0, z = 0; the face x = 1 pulled
     for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):

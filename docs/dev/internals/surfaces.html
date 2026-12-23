@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The surface markers inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The surface markers inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -172,10 +182,11 @@
   <section class="tex2jax_ignore mathjax_ignore" id="the-surface-markers-inside">
 <h1>The surface markers inside<a class="headerlink" href="#the-surface-markers-inside" title="Link to this heading"></a></h1>
 <p>How a surface is held in C++ (<code class="docutils literal notranslate"><span class="pre">EGeometry::Surface</span></code>), how the three surface markers put it on rigid and deformable
-bodies, and how <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> finds its closest point and switches its patch after a step. What a user
+bodies, how <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> finds its closest point, continued across the edges of the patches, how the
+line and the area contacts repeat it per point, and how a pressure acts on the faces of a surface marker. What a user
 does is in the manual, <a class="reference internal" href="../../manual/theorySurfaces.html"><span class="std std-doc">Surfaces in space</span></a>. The surface markers follow the pattern of
-the curve markers (<a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a>): a marker without a state that gives the geometry with its Jacobians, the
-patch a state of its user, switched only after a converged step.</p>
+the curve markers (<a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a>): a marker without a state that gives the geometry with its Jacobians and
+the neighbours of its patches, the patch a state of its user, from which the closest point starts.</p>
 <section id="the-files">
 <span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
@@ -186,28 +197,43 @@ patch a state of its user, switched only after a converged step.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/GeometrySurface.h</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">EGeometry::Surface</span></code>: the patches, their evaluation, the boxes, <code class="docutils literal notranslate"><span class="pre">ClosestPointOnPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">FindClosestPoint</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EGeometry::Surface</span></code>: the patches, their evaluation, the boxes, the neighbours, <code class="docutils literal notranslate"><span class="pre">ClosestPointOnPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">FindClosestPoint</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PySurface.h</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities.Surface</span></code>, bound in <code class="docutils literal notranslate"><span class="pre">definitions/pybindCUtilities.py</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/surfaces.py</span></code></p></td>
-<td><p>the patch matrix: <code class="docutils literal notranslate"><span class="pre">PlanePatch</span></code>, <code class="docutils literal notranslate"><span class="pre">CylinderPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">EllipsoidPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">SpherePatch</span></code>, <code class="docutils literal notranslate"><span class="pre">BezierPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfaceMatrix</span></code></p></td>
+<td><p>the patch matrix: <code class="docutils literal notranslate"><span class="pre">PlanePatch</span></code>, <code class="docutils literal notranslate"><span class="pre">CylinderPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">EllipsoidPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">SpherePatch</span></code>, <code class="docutils literal notranslate"><span class="pre">BezierPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">GregoryTrianglePatch</span></code>, <code class="docutils literal notranslate"><span class="pre">SmoothTriangleMesh</span></code>, <code class="docutils literal notranslate"><span class="pre">TriangleMeshNormals</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfaceMatrix</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/MarkerData.h</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SurfaceMarkerData</span></code>, what a surface marker returns</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMarker.h</span></code></p></td>
-<td><p>the surface functions of a marker of type <code class="docutils literal notranslate"><span class="pre">Marker::Surface</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code>, <code class="docutils literal notranslate"><span class="pre">ClosestSurfacePoint</span></code>, <code class="docutils literal notranslate"><span class="pre">NumberOfSurfacePatches</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSurfaceODE2Coordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfaceCoordinatesDependOnPatch</span></code></p></td>
+<td><p>the surface functions of a marker of type <code class="docutils literal notranslate"><span class="pre">Marker::Surface</span></code>: <code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code>, <code class="docutils literal notranslate"><span class="pre">ClosestSurfacePoint</span></code>, <code class="docutils literal notranslate"><span class="pre">NumberOfSurfacePatches</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSurfaceODE2Coordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfaceCoordinatesDependOnPatch</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfacePatchNeighbours</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/DeformableSurface.h</span></code></p></td>
-<td><p>the surface data of a deformable patch from its natural coordinates, the closest point over the patches</p></td>
+<td><p>the surface data of a deformable patch from its natural coordinates, the closest point over the patches, the neighbours from shared nodes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerRigidSurface.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerPlateSurface.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerSuperElementSurface.cpp</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerRigidSurface.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerShellSurface.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerSuperElementSurface.cpp</span></code></p></td>
 <td><p>the three markers</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactSphereSurface.cpp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerNodesSurface.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MarkerNodesSurface</span></code>, the faces of point nodes, for a pressure only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CLoad.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code>: the pressure or its user function, the checks at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>, the drawing</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/SurfaceContact.h</span></code></p></td>
+<td><p>what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the generalized force of a point, the Gauss points of a curve, the state of a contact point after a step, the Jacobian of a contact point</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactSphereSurface.cpp</span></code></p></td>
 <td><p>the sphere against a surface marker</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/SurfacePointsContact.h</span></code></p></td>
+<td><p>the loops over the contact points of <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveSurface</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectContactSurfaceSurface</span></code>: the forces, the Jacobian, the state after a step, the output and the drawing of the forces</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectContactCurveSurface.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectContactSurfaceSurface.cpp</span></code></p></td>
+<td><p>the Gauss points of a curve or of the patches of a surface against a surface marker: the source of the points</p></td>
 </tr>
 </tbody>
 </table>
@@ -245,23 +271,55 @@ patch a state of its user, switched only after a converged step.</p>
 <td><p>the degrees, the control points in the order <span class="math notranslate nohighlight">\(i(q+1) + j\)</span></p></td>
 <td><p>as the plane</p></td>
 </tr>
+<tr class="row-even"><td><p>5 Gregory triangle</p></td>
+<td><p><span class="math notranslate nohighlight">\(\sum_k W_k(\xi, \eta)\,\mathbf{C}_k\)</span>, 18 control points, <span class="math notranslate nohighlight">\(\xi = u(1 - v)\)</span>, <span class="math notranslate nohighlight">\(\eta = v\)</span></p></td>
+<td><p>the corners <span class="math notranslate nohighlight">\(\mathbf{p}_0, \mathbf{p}_1, \mathbf{p}_2\)</span> and the unit normals there</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{r}_{,\xi} \times \mathbf{r}_{,\eta}\)</span> normalized, also at the corner <span class="math notranslate nohighlight">\(v = 1\)</span></p></td>
+</tr>
 </tbody>
 </table>
+<p><strong>The Gregory triangle</strong> (<code class="docutils literal notranslate"><span class="pre">GregoryTriangle::ControlPoints</span></code>, <code class="docutils literal notranslate"><span class="pre">Weights</span></code>): the quartic triangle in the volume coordinates
+<span class="math notranslate nohighlight">\(L = (1 - \xi - \eta, \xi, \eta)\)</span>. The edge <span class="math notranslate nohighlight">\(a\)</span>-<span class="math notranslate nohighlight">\(b\)</span> is the cubic <span class="math notranslate nohighlight">\(\mathbf{c}_1 = \mathbf{p}_a + \frac{1}{3}(\mathbf{d} -
+(\mathbf{d}\cdot\mathbf{n}_a)\mathbf{n}_a)\)</span>, <span class="math notranslate nohighlight">\(\mathbf{d} = \mathbf{p}_b - \mathbf{p}_a\)</span>, in the tangent plane of <span class="math notranslate nohighlight">\(a\)</span>, elevated to
+degree 4. The derivative into the triangle along the edge, <span class="math notranslate nohighlight">\(\mathbf{D}(t) = 4\sum_j \mathbf{d}_j B_j^3(t)\)</span> with <span class="math notranslate nohighlight">\(\mathbf{d}_j =
+\mathbf{f}_j - \frac{1}{2}(\mathbf{e}_j + \mathbf{e}_{j+1})\)</span> for the boundary <span class="math notranslate nohighlight">\(\mathbf{e}\)</span> and the next row <span class="math notranslate nohighlight">\(\mathbf{f}\)</span>, is set to
+<span class="math notranslate nohighlight">\(k(t)\,\mathbf{b}(t) + h(t)\,\mathbf{c}'(t)\)</span>: <span class="math notranslate nohighlight">\(\mathbf{b}\)</span> linear between the unit vectors <span class="math notranslate nohighlight">\(\mathbf{n}_a \times \mathbf{c}'(0)\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{n}_b \times \mathbf{c}'(1)\)</span>, <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(h\)</span> linear, from <span class="math notranslate nohighlight">\(\mathbf{d}_0\)</span> and <span class="math notranslate nohighlight">\(\mathbf{d}_3\)</span>, which the neighbouring edges fix and
+which lie in the tangent planes of the corners. The middle <span class="math notranslate nohighlight">\(\mathbf{d}_1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{d}_2\)</span> give the two inner points of the row.
+As <span class="math notranslate nohighlight">\(\mathbf{b}(t)\)</span> and <span class="math notranslate nohighlight">\(\mathbf{c}(t)\)</span> depend only on the corners and normals of the edge, the two triangles at an edge have
+both derivatives in the plane of <span class="math notranslate nohighlight">\(\mathbf{b}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{c}'\)</span>: G1, for any sign of <span class="math notranslate nohighlight">\(\mathbf{b}\)</span>. Each of the three interior
+points <span class="math notranslate nohighlight">\((2,1,1)\)</span>, <span class="math notranslate nohighlight">\((1,2,1)\)</span>, <span class="math notranslate nohighlight">\((1,1,2)\)</span> is in the rows of two edges and has a value from each, blended by
+<span class="math notranslate nohighlight">\(L_Y/(L_X + L_Y)\)</span> and <span class="math notranslate nohighlight">\(L_X/(L_X + L_Y)\)</span>, <span class="math notranslate nohighlight">\(L_X\)</span> zero on the edge of the first: on an edge the Bernstein polynomial of the
+point vanishes with its derivative along the edge, and only the value of that edge enters the derivative across it.
+The weights <span class="math notranslate nohighlight">\(W_k\)</span> and their first and second derivatives come from <code class="docutils literal notranslate"><span class="pre">Jet2</span></code>, a value with its derivatives by two
+variables; the patch is linear in its control points.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Evaluate(patch,</span> <span class="pre">u,</span> <span class="pre">v,</span> <span class="pre">SurfacePoint&amp;)</span></code> gives the position, <span class="math notranslate nohighlight">\(\mathbf{r}_{,u}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{r}_{,v}\)</span>, the three second
 derivatives, the unit normal and its derivatives by <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>, at any <span class="math notranslate nohighlight">\((u, v)\)</span>, also outside <span class="math notranslate nohighlight">\([0, 1]^2\)</span>; false where
 <span class="math notranslate nohighlight">\(\mathbf{r}_{,u} \times \mathbf{r}_{,v} = \mathbf{0}\)</span> on a plane or Bezier patch. The analytic patches are exact: a ball in a bore
 sees a circle.</p>
-<p><strong>Boxes</strong> (<code class="docutils literal notranslate"><span class="pre">BoundingBox</span></code>): the corners of a plane, the control points of a Bezier patch (their convex hull contains
-it), the eight corners of the local box of a cylinder or ellipsoid patch from its angular ranges (<code class="docutils literal notranslate"><span class="pre">CosineRange</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ProductRange</span></code>), turned by <span class="math notranslate nohighlight">\(\mathbf{R}_0\)</span>.</p>
+<p><strong>Boxes</strong> (<code class="docutils literal notranslate"><span class="pre">BoundingBox</span></code>): the corners of a plane, the control points of a Bezier patch or a Gregory triangle (their
+convex hull contains it, the weights are positive and sum to 1 on the triangle), the eight corners of the local box of a cylinder or ellipsoid patch from its angular ranges (<code class="docutils literal notranslate"><span class="pre">CosineRange</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ProductRange</span></code>), turned by <span class="math notranslate nohighlight">\(\mathbf{R}_0\)</span>; kept per patch from <code class="docutils literal notranslate"><span class="pre">Initialize</span></code>.</p>
+<p><strong>The neighbours</strong> (<code class="docutils literal notranslate"><span class="pre">BuildNeighbours</span></code>, at <code class="docutils literal notranslate"><span class="pre">Initialize</span></code>): per patch the patch across each edge <span class="math notranslate nohighlight">\(u = 0\)</span>, <span class="math notranslate nohighlight">\(u = 1\)</span>, <span class="math notranslate nohighlight">\(v = 0\)</span>,
+<span class="math notranslate nohighlight">\(v = 1\)</span> (-1: none). Two edges are shared where their end points and middle points agree, in either direction, within
+<span class="math notranslate nohighlight">\(10^{-8}\)</span> of the size of the surface (the edges sorted by the <span class="math notranslate nohighlight">\(x\)</span> of the middle point); an edge that is a point (the
+collapsed edge of a triangle, the pole of an ellipsoid) and an edge of a T-junction have none, the seam of a full
+cylinder is its own neighbour. A <code class="docutils literal notranslate"><span class="pre">SmoothTriangleMesh</span></code> thus has the neighbours of its triangles, a box of plane patches
+those of its faces.</p>
 <p><strong>The closest point on a patch</strong> (<code class="docutils literal notranslate"><span class="pre">ClosestPointOnPatch</span></code>, a template on the evaluation, shared with the deformable
 surfaces): Newton on <span class="math notranslate nohighlight">\((\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,u} = 0\)</span>, <span class="math notranslate nohighlight">\((\mathbf{r} - \mathbf{x})\cdot\mathbf{r}_{,v} = 0\)</span> from
 the last <span class="math notranslate nohighlight">\((u, v)\)</span>, bounded to <span class="math notranslate nohighlight">\([0, 1]^2\)</span> - a parameter at a bound whose gradient points outward is kept there, so the
 closest point of a point beyond an edge is on the edge -, the step limited to a quarter of the patch; a parameter on
-which <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept; where the Hessian
-is not positive or there is no convergence, a restart from the closest of <span class="math notranslate nohighlight">\(9 \times 9\)</span> points. <strong>Over the surface</strong>
-(<code class="docutils literal notranslate"><span class="pre">FindClosestPoint(x,</span> <span class="pre">searchDistance)</span></code>): the closest point of each patch whose box is closer than <code class="docutils literal notranslate"><span class="pre">searchDistance</span></code>,
-started in its middle.</p>
+which <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> does not depend (the pole of an ellipsoid, the collapsed edge of a triangle) is kept, except that at
+the first such point <span class="math notranslate nohighlight">\(u\)</span> is taken from the closest of 17 points next to it, as else a start on the far side stays at
+the pole (#3840); where the Hessian
+is not positive, far from the point, the Gauss-Newton matrix of the tangents <span class="math notranslate nohighlight">\([\mathbf{r}_{,u}, \mathbf{r}_{,v}]^{\mathrm{T}}
+[\mathbf{r}_{,u}, \mathbf{r}_{,v}]\)</span> replaces it (from the middle of a Gregory triangle the Newton step for a far point is
+often not positive, and the restart cost most of the search over the patches); where both are not positive or there
+is no convergence, a restart from the closest of <span class="math notranslate nohighlight">\(9 \times 9\)</span> points. <strong>Over the surface</strong>
+(<code class="docutils literal notranslate"><span class="pre">FindClosestPoint(x,</span> <span class="pre">searchDistance)</span></code>, by <code class="docutils literal notranslate"><span class="pre">ClosestPointOverPatches</span></code>, a template shared with the deformable surfaces):
+the closest point of each patch whose box is closer than <code class="docutils literal notranslate"><span class="pre">searchDistance</span></code>, started in its middle, the nearest box
+first, until a box is farther than the best point; the convergence is that of the iteration of the best point.</p>
 </section>
 <section id="the-marker-interface">
 <span id="3-the-marker-interface"></span><h2>3. The marker interface<a class="headerlink" href="#the-marker-interface" title="Link to this heading"></a></h2>
@@ -270,10 +328,11 @@ zero columns for the others). <code class="docutils literal notranslate"><span c
 gives, all global: the position, its first and second derivatives, the normal and its derivatives, <code class="docutils literal notranslate"><span class="pre">normalValid</span></code>, the
 velocity and the angular velocity at fixed <span class="math notranslate nohighlight">\((u, v)\)</span>, and in the current configuration only <code class="docutils literal notranslate"><span class="pre">positionJacobian</span></code> and
 <code class="docutils literal notranslate"><span class="pre">rotationJacobian</span></code>. <code class="docutils literal notranslate"><span class="pre">ClosestSurfacePoint(x,</span> <span class="pre">patch,</span> <span class="pre">u,</span> <span class="pre">v,</span> <span class="pre">allPatches,</span> <span class="pre">searchDistance,</span> <span class="pre">configuration)</span></code> is the closest
-point on <code class="docutils literal notranslate"><span class="pre">patch</span></code>, or with <code class="docutils literal notranslate"><span class="pre">allPatches</span></code> over the patches in reach. <code class="docutils literal notranslate"><span class="pre">GetSurfaceODE2Coordinates(patch,</span> <span class="pre">ltg)</span></code> gives the
-coordinates of a patch (-1: of the surface); <code class="docutils literal notranslate"><span class="pre">CObjectConnector::GetSurfacePatch(localMarker)</span></code> makes the LTG lists of a
-user those of its active patch where <code class="docutils literal notranslate"><span class="pre">SurfaceCoordinatesDependOnPatch()</span></code>. <code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerSurfaceOutput</span></code> returns
-<code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code> as a dict.</p>
+point on <code class="docutils literal notranslate"><span class="pre">patch</span></code>, or with <code class="docutils literal notranslate"><span class="pre">allPatches</span></code> over the patches in reach. <code class="docutils literal notranslate"><span class="pre">SurfacePatchNeighbours(patch,</span> <span class="pre">neighbours[4])</span></code>
+gives the patches across the four edges. <code class="docutils literal notranslate"><span class="pre">GetSurfaceODE2Coordinates(patch,</span> <span class="pre">ltg)</span></code> gives the coordinates of a patch (-1:
+of the surface); a user takes those of its patches and of their neighbours with
+<code class="docutils literal notranslate"><span class="pre">CObjectConnector::GetMarkerODE2Coordinates</span></code> where <code class="docutils literal notranslate"><span class="pre">SurfaceCoordinatesDependOnPatch()</span></code>. <code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerSurfaceOutput</span></code>
+returns <code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code> and the neighbours as a dict.</p>
 </section>
 <section id="the-three-markers">
 <span id="4-the-three-markers"></span><h2>4. The three markers<a class="headerlink" href="#the-three-markers" title="Link to this heading"></a></h2>
@@ -291,20 +350,23 @@ user those of its active patch where <code class="docutils literal notranslate">
 <td><p>those of the carrier marker</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerPlateSurface</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code></p></td>
 <td><p>the elements <code class="docutils literal notranslate"><span class="pre">bodyNumbers</span></code> of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>, <span class="math notranslate nohighlight">\(\xi = 2u - 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 2v - 1\)</span>; the midsurface or the surface at <code class="docutils literal notranslate"><span class="pre">offset</span></code> along the normal</p></td>
 <td><p>the four nodes of the element</p></td>
 <td><p>yes</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code></p></td>
-<td><p>the triangles <code class="docutils literal notranslate"><span class="pre">faces</span></code> of 3 (flat) or 6 (curved) mesh nodes of a superelement - <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code></p></td>
-<td><p>the frame and the mesh nodes of the triangle where the mesh nodes are nodes, else all coordinates of the body</p></td>
+<td><p>the triangles <code class="docutils literal notranslate"><span class="pre">faces</span></code> of 3 (flat) or 6 (curved) mesh nodes of a superelement - <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>; with <code class="docutils literal notranslate"><span class="pre">patchType</span></code> 1 the Gregory triangles of their corners</p></td>
+<td><p>the frame and the mesh nodes of the triangle (of its 1-ring for <code class="docutils literal notranslate"><span class="pre">patchType</span></code> 1) where the mesh nodes are nodes, else all coordinates of the body</p></td>
 <td><p>where the mesh nodes are nodes</p></td>
 </tr>
 </tbody>
 </table>
 <p><strong><code class="docutils literal notranslate"><span class="pre">MarkerRigidSurface</span></code></strong> evaluates the patch in the frame of the carrier and moves it, as <code class="docutils literal notranslate"><span class="pre">MarkerRigidCurve</span></code>; the
-closest point is computed in that frame, the point transformed into it first.</p>
+closest point is computed in that frame, the point transformed into it first; the neighbours are those of the surface.
+The deformable markers find their neighbours from the nodes at the ends of the edges (<code class="docutils literal notranslate"><span class="pre">NeighboursOfSharedEdges</span></code>, in
+<code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code>): two patches that share both, and no third one, are neighbours across that edge - the elements of
+a plate across the edges between their nodes 0-3, 1-2, 0-1, 2-3, the faces of a mesh across their edges 0-2, 1-2, 0-1.</p>
 <p><strong>The deformable patches</strong> (<code class="docutils literal notranslate"><span class="pre">DeformableSurface.h</span></code>): the marker gives the natural point - the position <span class="math notranslate nohighlight">\(\mathbf{r}(\xi,
 \eta)\)</span>, its first and second derivatives, the velocity and its first derivatives, and the Jacobians <span class="math notranslate nohighlight">\(\mathbf{J}\)</span>,
 <span class="math notranslate nohighlight">\(\mathbf{J}_{,\xi}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{J}_{,\eta}\)</span> - and a map of <span class="math notranslate nohighlight">\((u, v)\)</span> to <span class="math notranslate nohighlight">\((\xi, \eta)\)</span>: the plate <span class="math notranslate nohighlight">\(\xi = 2u - 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 2v - 1\)</span>,
@@ -316,40 +378,184 @@ velocity <span class="math notranslate nohighlight">\(\mathbf{n} \times \dot{\ma
 rotation Jacobian <span class="math notranslate nohighlight">\(\tilde{\mathbf{n}}\mathbf{J}_n\)</span>, so that a force at <span class="math notranslate nohighlight">\(\mathbf{r} + \delta\,\mathbf{n}\)</span> acts by <span class="math notranslate nohighlight">\(\mathbf{J}_{pos} +
 \delta\,\mathbf{J}_n\)</span>, as on a rigid surface with its rotation Jacobian.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">MarkerPlateSurface</span></code>: the shape functions of the element of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>; the box of a patch from <span class="math notranslate nohighlight">\(4 \times 4\)</span>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code>: the shape functions of the element of <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>; the box of a patch from <span class="math notranslate nohighlight">\(4 \times 4\)</span>
 points of it, enlarged by a tenth of its diagonal plus the offset.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code>: the linear or quadratic shape functions of the triangle (the mid nodes on the edges 0-1,
 1-2, 2-0) on the mesh node positions and velocities of the superelement; the Jacobian of a mesh node is that of
 <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> on it, through a <code class="docutils literal notranslate"><span class="pre">SuperElementMarkerInterface</span></code> per mesh node made in <code class="docutils literal notranslate"><span class="pre">PostAssemble</span></code>
 (<a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a>, section 4); the box of a triangle from its mesh nodes, a curved one enlarged by
-a tenth of its diagonal.</p></li>
+a tenth of its diagonal. With <code class="docutils literal notranslate"><span class="pre">patchType</span></code> 1 (smooth): <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code> gives each face its 1-ring, <code class="docutils literal notranslate"><span class="pre">faceRing</span></code>
+(its corners first, then the other mesh nodes of the faces at its corners), and <code class="docutils literal notranslate"><span class="pre">faceRingTriangles</span></code> (per face at a
+corner the corner and the three corners of that face in <code class="docutils literal notranslate"><span class="pre">faceRing</span></code>); <code class="docutils literal notranslate"><span class="pre">SmoothControlPoints</span></code> takes the normal at a
+corner as the mean of the unit normals of the faces at it weighted by their angles there (Thuermer, Wuethrich 1998),
+which does not depend on how a planar polygon of the mesh is split into triangles, as area weights do, then the
+control points of the Gregory triangle (section 2). The velocity of the patch is the change of the control points with the
+velocities of the 1-ring, and the Jacobians <span class="math notranslate nohighlight">\(\sum_n (\partial\mathbf{r}/\partial\mathbf{p}_n)\,\mathbf{J}_n\)</span> over its nodes,
+both by central differences of the control points with the step <span class="math notranslate nohighlight">\(10^{-6}\)</span> of the size of the face; the box from the
+control points.</p></li>
 </ul>
 </section>
 <section id="objectcontactspheresurface">
 <span id="5-objectcontactspheresurface"></span><h2>5. ObjectContactSphereSurface<a class="headerlink" href="#objectcontactspheresurface" title="Link to this heading"></a></h2>
 <p>The data node: <code class="docutils literal notranslate"><span class="pre">[patch,</span> <span class="pre">u,</span> <span class="pre">v,</span> <span class="pre">gap,</span> <span class="pre">v_t,</span> <span class="pre">v_imp]</span></code>. The active patch is the member <code class="docutils literal notranslate"><span class="pre">activePatch</span></code> (-1 at the start: found
-over all patches with the reference positions, <code class="docutils literal notranslate"><span class="pre">PatchOfCoordinates</span></code>, which also gives the coordinates of the item through
-<code class="docutils literal notranslate"><span class="pre">GetSurfacePatch</span></code>).</p>
+over all patches with the reference positions in <code class="docutils literal notranslate"><span class="pre">GetMarkerODE2Coordinates</span></code>, which gives the coordinates of the active
+patch and of its neighbours, as in section 6).</p>
 <ul class="simple">
-<li><p><strong>The geometry.</strong> The closest point on the active patch from <span class="math notranslate nohighlight">\((u, v)\)</span> of the data node. Inside the patch the distance
-vector is along the normal, and the side of the normal decides: <span class="math notranslate nohighlight">\(g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R\)</span>, so a
+<li><p><strong>The walk</strong> (<code class="docutils literal notranslate"><span class="pre">SurfaceClosestPoint</span></code>). The closest point on the active patch from <span class="math notranslate nohighlight">\((u, v)\)</span> of the data node; where it
+stops at an edge with the distance decreasing outward - the tangential component of the distance vector above
+<span class="math notranslate nohighlight">\(10^{-10}\)</span> of the distance (<code class="docutils literal notranslate"><span class="pre">SurfaceEdgesOfPoint</span></code>; at a vanishing tangent, the corner of a triangle, also on the edges
+of the other parameter) -, the iteration continues on the neighbour across that edge, from its point closest to the
+edge point (started on its edge to the patch at the parameter of the edge point along the edge, or its reverse,
+whichever is closer - from the middle of the edge it may pass the pole of a sphere and end on the other copy of the
+seam, #3889), and takes it if its closest point is closer, at most
+three times per evaluation (<code class="docutils literal notranslate"><span class="pre">surfaceWalkSteps</span></code>); on a deformable surface only into the patches whose coordinates the
+item has. The force during the Newton iteration is that of the true closest point, continuous on a G1 surface.</p></li>
+<li><p><strong>The geometry.</strong> Inside the patch - the closest point inside <span class="math notranslate nohighlight">\((0, 1)^2\)</span>, or the distance vector along the normal -
+the side of the normal decides: <span class="math notranslate nohighlight">\(g = (\mathbf{x} - \mathbf{r})\cdot\mathbf{n} - R\)</span>, so a
 center that has passed the surface is pushed back to the side of the normal; at an edge or a corner <span class="math notranslate nohighlight">\(g = |\mathbf{x} -
-\mathbf{r}| - R\)</span>, a rounded edge. The contact point is in the middle of the gap, the surface velocity there with the
-angular velocity of the surface.</p></li>
+\mathbf{r}| - R\)</span>, a rounded edge. A two-sided surface (<code class="docutils literal notranslate"><span class="pre">SurfaceMarkerData::twoSided</span></code>, <code class="docutils literal notranslate"><span class="pre">halfThickness</span></code> <span class="math notranslate nohighlight">\(h\)</span>, set by the
+marker in <code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code>) takes the side of the point, <span class="math notranslate nohighlight">\(g = |(\mathbf{x} - \mathbf{r})\cdot\mathbf{n}| - h - R\)</span>,
+at an edge <span class="math notranslate nohighlight">\(|\mathbf{x} - \mathbf{r}| - h - R\)</span> (<code class="docutils literal notranslate"><span class="pre">SurfaceGap</span></code>); in the surface-surface contact a point of a two-sided
+surface 0 is a sphere of radius <span class="math notranslate nohighlight">\(h_0\)</span> and always faces surface 1. The contact point is in the middle of the gap, the
+surface velocity there with the angular velocity of the surface. Inside by the parameters of the point, not only by
+the direction of the distance vector, as the distance vector of a point that has passed the surface by <span class="math notranslate nohighlight">\(10^{-6}\)</span> m
+has a tangential part of the round-off of the closest point, <span class="math notranslate nohighlight">\(10^{-10}\)</span> m, above the <span class="math notranslate nohighlight">\(10^{-8}\)</span> of the distance, which
+would count as an edge and give the gap the wrong sign (#3841).</p></li>
 <li><p><strong>The force</strong>: the law of the primitive contacts (<code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code>, <a class="reference internal" href="contactPrimitives.html"><span class="std std-doc">contactPrimitives.md</span></a>)
 with friction and the impact models, or the contact force user function; on the surface through the position Jacobian
 and the rotation Jacobian with the lever from the surface point to the contact point, which carries the friction and
-an edge contact. The Jacobian is numerical.</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code></strong>: the closest point on the active patch, then over the patches whose boxes are closer than it;
-a patch with a closer point (by more than <span class="math notranslate nohighlight">\(10^{-12}\)</span> of the size) becomes the active one, with the error of the
-distance times the stiffness in contact, and <code class="docutils literal notranslate"><span class="pre">UpdateLTGLists</span></code> where the coordinates depend on the patch (the lists of
-the numerical differentiation are rebuilt with them, #3757); then the contact state, the friction regime and the
-impact velocity as the tube contacts (<a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a>, section 7).</p></li>
+an edge contact. The Jacobian by the shared Jacobian of a contact point (<code class="docutils literal notranslate"><span class="pre">ContactForceDerivatives</span></code>,
+<code class="docutils literal notranslate"><span class="pre">AddContactPointJacobian</span></code>): side 0 the sphere marker with the lever from the center to the contact point where
+there is friction, side 1 the surface at the closest point; numerical with the contact force user function.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code></strong>: the closest point of the forces, by the walk from the active patch; then over the patches
+whose boxes are closer than it and than twice the radius (<code class="docutils literal notranslate"><span class="pre">SwitchSurfacePatch</span></code>: a part farther away does not touch
+within a step, and the search for the far points of a rope cost most of its time); a patch with a closer point (by
+more than <span class="math notranslate nohighlight">\(10^{-12}\)</span> of the size) - another part of the surface, or a patch beyond the reach of the walk - becomes
+the active one, with the error of the distance times the stiffness in contact. The patch of the walk becomes the
+active one without an error; <code class="docutils literal notranslate"><span class="pre">UpdateLTGLists</span></code> where the coordinates depend on the patch (the lists of the numerical
+differentiation are rebuilt with them, #3757); then the contact state, the friction regime and the impact velocity
+by <code class="docutils literal notranslate"><span class="pre">UpdateContactPointState</span></code>, as the tube contacts (<a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a>, section 7), and the step size to the
+switch of the contact.</p></li>
 </ul>
 <p>A failure of the closest point is recorded as <code class="docutils literal notranslate"><span class="pre">closestPoint</span></code> in <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.localIterations</span></code>.</p>
+<p><strong>The limit of one point</strong> (#3841). A soft solid dents under the force of the one point, deepest at the point; where
+the dent is sharper than the sphere, the loaded point is no longer the closest one. A ball of 4 kg at rest on a
+Neo-Hooke mat of <span class="math notranslate nohighlight">\(E = 0.2\)</span> MPa of 20 x 6 x 2 blocks of Tet10 loads one of the two triangles of a valley under it, and the
+other one comes closer by <span class="math notranslate nohighlight">\(2 \cdot 10^{-6}\)</span> to <span class="math notranslate nohighlight">\(3 \cdot 10^{-5}\)</span> m, as much as the penetration <span class="math notranslate nohighlight">\(m g/k_c = 2 \cdot
+10^{-5}\)</span> m: the post Newton step switches the patch, and back in the next iteration, until the step is reduced. Inside
+a patch the same happens during the Newton iteration: near a dent of the curvature of the sphere the closest point
+depends on the coordinates by <span class="math notranslate nohighlight">\(1/(1 - \kappa r_S)\)</span>, it moved by 0.17 of the patch in one iteration, and Newton
+diverged; <code class="docutils literal notranslate"><span class="pre">patchType</span></code> 1 behaves the same at a deeper dent. A surface point kept fixed during the Newton iteration (the
+gap to its tangent plane, the change of the gap as the error) and a point kept from returning to the patch of the
+start of the step do not converge either: the gaps of the two triangles differ by more than the penetration, so
+there is no state of one point to converge to. The rule of thumb: the nodes of the faces at least <span class="math notranslate nohighlight">\((f_N r_S/E)^{1/3}\)</span>
+apart (2.1 cm for the ball and the mat; 10 x 3 x 2 blocks run at 2 Newton iterations per step, 20 x 6 x 2 fail, 1 MPa
+on 20 x 6 x 2 runs at 7). A softer or finer surface needs the contact distributed over its area:
+<code class="docutils literal notranslate"><span class="pre">ObjectContactSurfaceSurface</span></code> with the Gauss points on the soft surface against the sphere as a <code class="docutils literal notranslate"><span class="pre">MarkerRigidSurface</span></code>
+of a <code class="docutils literal notranslate"><span class="pre">SpherePatch</span></code> (<code class="docutils literal notranslate"><span class="pre">contactSoftSolidSphereTest.py</span></code>).</p>
+</section>
+<section id="objectcontactcurvesurface-and-objectcontactsurfacesurface">
+<span id="6-objectcontactcurvesurface-and-objectcontactsurfacesurface"></span><h2>6. ObjectContactCurveSurface and ObjectContactSurfaceSurface<a class="headerlink" href="#objectcontactcurvesurface-and-objectcontactsurfacesurface" title="Link to this heading"></a></h2>
+<p>Each Gauss point is the sphere of section 5 (of the tube radius, or 0 for the points of a surface) with the functions of
+<code class="docutils literal notranslate"><span class="pre">SurfaceContact.h</span></code>: <code class="docutils literal notranslate"><span class="pre">SurfaceClosestPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">SurfaceGap</span></code>, <code class="docutils literal notranslate"><span class="pre">SwitchSurfacePatch</span></code> after the step and
+<code class="docutils literal notranslate"><span class="pre">UpdateContactPointState</span></code> for the gap, the friction regime and the impact velocity of the point (shared with
+<code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSurface</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveTriangle</span></code>). Both items run the same loops over their points,
+<code class="docutils literal notranslate"><span class="pre">SurfacePointsContact</span></code> (<code class="docutils literal notranslate"><span class="pre">SurfacePointsContact.h</span></code>); the item gives only its points by <code class="docutils literal notranslate"><span class="pre">Point0</span></code>: the position, the
+velocity, the angular velocity, the weight, the radius of the sphere, the normal of a one-sided first surface (a point
+that does not face the second surface has no contact), the size of the contact and the Jacobians with the columns of
+their coordinates. A closest point that does not converge is counted in <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.localIterations</span></code> when the
+forces are computed. The data node has 6 values per point, as that of the sphere; the active patches are the
+member <code class="docutils literal notranslate"><span class="pre">activePatches</span></code>, taken from the initial values of the data node in <code class="docutils literal notranslate"><span class="pre">CheckPreAssembleConsistency</span></code> and, where they
+are -1, found over all patches with the reference configuration when the lists of the coordinates are built.</p>
+<ul class="simple">
+<li><p><strong>The coordinates.</strong> <code class="docutils literal notranslate"><span class="pre">CObjectConnector::GetMarkerODE2Coordinates(localMarker,</span> <span class="pre">ltg)</span></code> lets a connector give the
+coordinates of a marker itself; the system takes them before those of <code class="docutils literal notranslate"><span class="pre">GetCurveSegment</span></code> and <code class="docutils literal notranslate"><span class="pre">GetSurfacePatch</span></code>.
+<code class="docutils literal notranslate"><span class="pre">BuildSurfaceColumns</span></code> makes the union of the coordinates of the active patches and of their neighbours (on a surface
+whose coordinates do not depend on the patch all of them) and per patch the columns among them, so that the walk
+needs no new lists during the Newton iteration; the curve has all its coordinates (<code class="docutils literal notranslate"><span class="pre">BuildCurveColumns</span></code>), the first
+surface of <code class="docutils literal notranslate"><span class="pre">ObjectContactSurfaceSurface</span></code> those of its patches with points. A new active patch of a deformable surface
+gives <code class="docutils literal notranslate"><span class="pre">UpdateLTGLists</span></code>, and the union is built again.</p></li>
+<li><p><strong>The forces</strong>: per point in contact (gap of the data node &lt; 0), the force per length or per area times the weight,
+by the Jacobians of the curve or of the first surface at the point and of the second surface at the closest point
+of the walk, each into the columns of its patch or segment. The search after the step reaches twice the tube radius
+(at least twice the weight of the point) or twice the square root of the area weight.</p></li>
+<li><p><strong>The Jacobian</strong> (<code class="docutils literal notranslate"><span class="pre">ComputeLocalJacobianODE2</span></code>): <span class="math notranslate nohighlight">\(\mathbf{K}_x\)</span>, <span class="math notranslate nohighlight">\(\mathbf{K}_v\)</span>, the derivatives of the force of a point by
+its position and velocity, by central differences with the closest point found again (<code class="docutils literal notranslate"><span class="pre">ContactForceDerivatives</span></code>);
+<code class="docutils literal notranslate"><span class="pre">AddContactPointJacobian</span></code> adds <span class="math notranslate nohighlight">\(-s_a \mathbf{V}_a^{\mathrm{T}} \sum_b s_b (\mathbf{K}_x \mathbf{P}_b + \mathbf{K}_v
+\mathbf{V}_b)\)</span> over the two sides <span class="math notranslate nohighlight">\(a, b\)</span> with the signs <span class="math notranslate nohighlight">\(s = \pm 1\)</span>, <span class="math notranslate nohighlight">\(\mathbf{P}\)</span> the position Jacobian of the point
+of a side and <span class="math notranslate nohighlight">\(\mathbf{V}\)</span> that of the velocity of the contact point with the lever of the rotation; without the
+change of the Jacobians and of the closest point with the coordinates. <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveTriangle</span></code> uses it with one
+side.</p></li>
+</ul>
+</section>
+<section id="the-pressure-on-a-surface">
+<span id="7-the-pressure-on-a-surface"></span><h2>7. The pressure on a surface<a class="headerlink" href="#the-pressure-on-a-surface" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> puts a pressure on the faces of a surface marker. The parameters, the three modes, the forces
+and their Jacobian are on its item page and in the manual section <a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids-pressure"><span class="std std-ref">Surface pressure</span></a>; the faces and
+their integration in <a class="reference internal" href="solidElements.html"><span class="std std-doc">solidElements.md</span></a> section 5.</p>
+<ul class="simple">
+<li><p><strong>The marker computes, the load selects.</strong> <code class="docutils literal notranslate"><span class="pre">CMarker::GivesSurfacePressure(mode,</span> <span class="pre">errorString)</span></code> tells whether a marker
+gives the forces of a pressure in a mode, <code class="docutils literal notranslate"><span class="pre">ComputeSurfacePressure</span></code> gives them on the coordinates of
+<code class="docutils literal notranslate"><span class="pre">GetSurfaceODE2Coordinates(-1)</span></code> and, with a triplet vector, their derivatives by these coordinates. The defaults
+refuse, so <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> on <code class="docutils literal notranslate"><span class="pre">MarkerRigidSurface</span></code> or <code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code> is refused at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>
+(<code class="docutils literal notranslate"><span class="pre">MainLoadSurfacePressure::CheckPreAssembleConsistency</span></code>, with the mode and the reason of the marker), until they
+implement it. The two markers that give it call <code class="docutils literal notranslate"><span class="pre">Solids::FacePressureForces</span></code> per face, so that the shape functions and
+the follower stiffness of a face are in one place.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code></strong> on the mesh nodes of a superelement: the nodal forces of a face act through the
+Jacobians of its mesh nodes, <span class="math notranslate nohighlight">\(\mathbf{Q} = \sum_i \mathbf{J}_i^{\mathrm{T}} \mathbf{f}_i\)</span>, from
+<code class="docutils literal notranslate"><span class="pre">GetAccessFunctionSuperElement</span></code> per mesh node, as the contacts take them; on <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>
+(the mesh nodes are nodes) a selection, on <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> the forces and torques on the
+frame and the modal forces.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MarkerNodesSurface</span></code></strong> on point nodes - the nodes of <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>, or any mesh
+of <code class="docutils literal notranslate"><span class="pre">NodePoint</span></code> - has the coordinates of its nodes, 3 per node in the order of <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code>, so the Jacobian of a face
+is a selection. Its <code class="docutils literal notranslate"><span class="pre">faces</span></code> index into <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code> rather than naming nodes, so that the rows of
+<code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSolidElementFaceNodes</span></code> go in unchanged with <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code> the nodes in the order of the mesh nodes, as
+<code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> returns them. It gives no surface for a contact: <code class="docutils literal notranslate"><span class="pre">ComputeSurfaceData</span></code> and <code class="docutils literal notranslate"><span class="pre">ClosestSurfacePoint</span></code>
+throw.</p></li>
+<li><p><strong>The modes per body.</strong> <code class="docutils literal notranslate"><span class="pre">Reference</span></code> and <code class="docutils literal notranslate"><span class="pre">Follower</span></code> on the bodies without a floating frame (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, the nodes of <code class="docutils literal notranslate"><span class="pre">MarkerNodesSurface</span></code>), <code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code> only on <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>: they are bodies of small deformation, so the change of the faces by the deformation is of
+the order of the neglected terms, and a pressure that does not turn with the body is not what they are for.
+<code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code> takes the reference faces in the frame, <span class="math notranslate nohighlight">\(\mathbf{x}_i = \mathbf{p}_\mathrm{f} +
+\mathbf{A}_\mathrm{f}\,\mathbf{x}_{i,0}\)</span> with the position and rotation of the frame and the reference positions
+<span class="math notranslate nohighlight">\(\mathbf{x}_{i,0}\)</span> of the mesh nodes in it. On a body without a floating frame it is refused rather than taken as
+<code class="docutils literal notranslate"><span class="pre">Reference</span></code>, which it would equal there: a silent equality hides a wrong model.</p></li>
+<li><p><strong>The system.</strong> <code class="docutils literal notranslate"><span class="pre">CSystem::ComputeODE2SingleLoad</span></code> has a branch for <code class="docutils literal notranslate"><span class="pre">LoadType::SurfacePressure</span></code>, beside the one of
+<code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code>: the pressure of the load or its user function, <code class="docutils literal notranslate"><span class="pre">ComputeSurfacePressure</span></code> on all coordinates of the
+marker, times the load factor of the static solver unless a user function gives the pressure. A load is one item of
+the loop of the loads; its faces are not split over tasks. <code class="docutils literal notranslate"><span class="pre">CSystem::JacobianODE2Loads</span></code> skips <code class="docutils literal notranslate"><span class="pre">Reference</span></code> (constant
+forces), appends the follower stiffness of <code class="docutils literal notranslate"><span class="pre">Follower</span></code> as triplets of the marker, <span class="math notranslate nohighlight">\(\mathbf{J}_i^{\mathrm{T}}
+\mathbf{K}_{ij} \mathbf{J}_j\)</span>, times <code class="docutils literal notranslate"><span class="pre">factorODE2</span></code> and the load factor, instead of differentiating the load by all
+coordinates of its marker, and leaves <code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code> to the numerical derivative of the load, which holds the change of
+the frame and of the <span class="math notranslate nohighlight">\(\mathbf{J}_i\)</span> with the coordinates of the body.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>a pressure is a load on a surface marker, not a parameter of the solid objects</p></td>
+<td><p>one load for the meshes, the single elements, the reduced and the floating frame bodies and <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, with the user function, the load factor and the sensors of the loads</p></td>
+</tr>
+<tr class="row-odd"><td><p>one pressure per load; a pressure that differs over the surface is several markers and loads; no parameter <code class="docutils literal notranslate"><span class="pre">patches</span></code></p></td>
+<td><p>the simple case stays simple; a pressure as a function of the position (hydrostatic) would be a user function at the points of the face rule, not built</p></td>
+</tr>
+<tr class="row-even"><td><p>one face size per marker: <code class="docutils literal notranslate"><span class="pre">faces</span></code> a rectangular <code class="docutils literal notranslate"><span class="pre">MatrixI</span></code> of 3, 4, 6 or 8 columns; a surface of triangles and quadrilaterals is two markers, each with its load</p></td>
+<td><p>every user of <code class="docutils literal notranslate"><span class="pre">faces</span></code> (the drawing, the patches of the contacts, the Jacobians) takes the size from the columns; padding with -1 would have needed the size per row, for a rare case</p></td>
+</tr>
+<tr class="row-odd"><td><p>quadrilaterals on <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code> for the pressure only: the contact functions refuse them, <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> refuses them with <code class="docutils literal notranslate"><span class="pre">patchType</span> <span class="pre">=</span> <span class="pre">1</span></code></p></td>
+<td><p>a quadrilateral patch of the contacts is a separate development; <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSurfaceTriangles()</span></code> splits the quadrilaterals into triangles for the drawing and the contacts</p></td>
+</tr>
+</tbody>
+</table>
+<p>Plates and beams carry a surface or line load as follower forces at their integration points
+(<code class="docutils literal notranslate"><span class="pre">LoadForceVector(bodyFixed=True)</span></code> on <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>), checked against constant forces in the final directions to
+1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.</p>
 </section>
 <section id="decisions">
-<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<span id="8-decisions"></span><h2>8. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>decision</p></th>
@@ -369,19 +575,67 @@ impact velocity as the tube contacts (<a class="reference internal" href="curves
 <tr class="row-odd"><td><p>the deformable patches are the shapes of the elements</p></td>
 <td><p>compatible with the elements; the smooth patches over mesh nodes are a further type</p></td>
 </tr>
-<tr class="row-even"><td><p>the names: Marker + carrier + what it provides (<code class="docutils literal notranslate"><span class="pre">MarkerRigidSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerPlateSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code>)</p></td>
+<tr class="row-even"><td><p>the smooth mesh surface: Gregory triangles with the normals at the mesh nodes weighted by the angles, not Nagata patches, PN triangles or a Loop subdivision surface</p></td>
+<td><p>G1 also at irregular vertices, which the surface meshes of <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> have in many places; Nagata and PN keep a kink at the edges, Loop needs the eigen decomposition at irregular vertices</p></td>
+</tr>
+<tr class="row-odd"><td><p>the names: Marker + carrier + what it provides (<code class="docutils literal notranslate"><span class="pre">MarkerRigidSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerShellSurface</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code>)</p></td>
 <td><p>as the curve markers</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="tests">
-<span id="7-tests"></span><h2>7. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<span id="9-tests"></span><h2>9. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code> (the patches, their derivatives and normals, boxes, the closest point), <code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code>
 (a ball on a plane, on an incline of three patches, in a bore, on a sphere, hitting a free plate),
 <code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code> (a ball on a plate and on a solid block against the same bodies under a point
 load, sliding across the elements of a plate and the triangles of a block, hitting a free reduced body; a softer plate
-and a heavier ball across a patch switch, #3757).</p>
+and a heavier ball across a patch switch, #3757), <code class="docutils literal notranslate"><span class="pre">smoothTriangleMeshTest.py</span></code> (the Gregory triangles of a sphere G1 across
+all edges, a ball in a bore of triangles against the exact bore and the flat triangles), <code class="docutils literal notranslate"><span class="pre">smoothMeshSurfaceTest.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">patchType</span></code> 1 on a bent block of Tet4: G1 across the edges also deformed, the Jacobians against central differences in
+the coordinates, a ball in the bore against the exact bore and the faces), <code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code> (a beam on a
+plane patch as on the quad of <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveTriangle</span></code>, a rope over a drum on a revolute joint and over the drum as
+a smooth triangle mesh), <code class="docutils literal notranslate"><span class="pre">contactSurfaceSurfaceTest.py</span></code> (a cube at rest on a plane, sliding on a plane and on the faces
+of a linear solid block, switching their patches and the coordinates), <code class="docutils literal notranslate"><span class="pre">surfaceNeighboursTest.py</span></code> (the neighbours of a
+cube of six plane patches, of a <code class="docutils literal notranslate"><span class="pre">SmoothTriangleMesh</span></code>, of the faces of a Tet4 block and of the elements of a plate),
+<code class="docutils literal notranslate"><span class="pre">contactSoftSolidSphereTest.py</span></code> (the gap of a point inside a sphere at 90 positions; a steel ball rolling with friction
+over a soft mat of Tet10, the contact distributed over the points of the mat against a <code class="docutils literal notranslate"><span class="pre">SpherePatch</span></code>, #3841),
+<code class="docutils literal notranslate"><span class="pre">contactDrawingSettingsTest.py</span></code> (the surfaces and their normals drawn by the contact items, the marker drawing its
+point only). The examples <code class="docutils literal notranslate"><span class="pre">contactFlexiblePlate.py</span></code> (a ball and a rope on a two-sided plate) and
+<code class="docutils literal notranslate"><span class="pre">contactFlexibleHalfPipe.py</span></code> (a ball and a sliding cube on the smooth inner face of a solid half-pipe) run them on
+deformable surfaces.</p>
+<p>The pressure (section 7): <code class="docutils literal notranslate"><span class="pre">solidPressureTest.py</span></code> and <code class="docutils literal notranslate"><span class="pre">solidFEMPressureTest.py</span></code> (uniaxial stress, the two modes, the
+Jacobian against the system, the load factor and the user function, a closed surface in equilibrium, a thick-walled
+cylinder against Lamé, on <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> the refusals), <code class="docutils literal notranslate"><span class="pre">solidQuadPressureTest.py</span></code>
+(the quadrilaterals of the hexahedra, wedges and pyramids on both markers, closed surfaces of distorted and curved
+elements, the follower stiffness), <code class="docutils literal notranslate"><span class="pre">loadSurfacePressureFFRFTest.py</span></code> (<code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code> on a spinning block of <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> against <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">Follower</span></code>), <code class="docutils literal notranslate"><span class="pre">femSurfaceLoadTest.py</span></code> (the consistent nodal loads
+of <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSurfaceLoadVector</span></code> against the load).</p>
+</section>
+<section id="options-not-planned">
+<span id="10-options-not-planned"></span><h2>10. Options, not planned<a class="headerlink" href="#options-not-planned" title="Link to this heading"></a></h2>
+<p>What the surface markers could carry further; none is a step of the plan, each waits for a model that needs it.</p>
+<ul class="simple">
+<li><p><strong>A point sliding on a surface</strong>, <code class="docutils literal notranslate"><span class="pre">ObjectJointSurface</span></code>: a position marker on a surface marker,
+<span class="math notranslate nohighlight">\(\mathbf{p} - \mathbf{r}(u, v) = \mathbf{0}\)</span> with <span class="math notranslate nohighlight">\((u, v)\)</span> as algebraic coordinates and their tangential balance,
+as <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code> with <span class="math notranslate nohighlight">\(s\)</span> (<a class="reference internal" href="curves.html"><span class="std std-doc">curves.md</span></a> section 5); the patch a state switched after the step. A
+ball joint on a cam, a pin in a slotted surface.</p></li>
+<li><p><strong>Friction and a gap that opens in <code class="docutils literal notranslate"><span class="pre">ObjectConnectorInterfaceSpringDamper</span></code></strong>: the traction user function covers a
+smooth nonlinear law; a stick-slip law and a gap that opens and closes need a state per integration point - a
+<code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> with 3 data coordinates per point (the contact state, the last tangential slip in <span class="math notranslate nohighlight">\(u\)</span> and <span class="math notranslate nohighlight">\(v\)</span>),
+the law of the primitive contacts per point, the switching in <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> as the surface contacts do
+(<code class="docutils literal notranslate"><span class="pre">UpdateContactPointState</span></code>). The interface then is a bolted joint or a press fit whose contact can slip and open;
+the regularized friction of the user function covers the first uses.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> on <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code></strong>, refused at Assemble: its mesh nodes are local coordinates in the
+frame, so the Jacobian needs <span class="math notranslate nohighlight">\(w_i \boldsymbol{\Phi}^{(i)\mathrm{T}} \mathbf{R}^{\mathrm{T}} \mathbf{A}\)</span> in the
+columns of the local node coordinates, with the frame rotation <span class="math notranslate nohighlight">\(\mathbf{A}\)</span>, and nothing in those of the frame;
+this case in <code class="docutils literal notranslate"><span class="pre">ComputeMarkerData</span></code> and a test as for <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>. <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> is the full, slow formulation
+of which <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> is the reduced one, and its users take the reduced body.</p></li>
+<li><p><strong>Many pairs</strong>: the surface contacts are single items that follow their closest points locally. Many patches
+against many bodies - the broad phase over the boxes of the patches, the parallel loop over the pairs, the mortar
+contact of two surfaces - belong to the contact module (<code class="docutils literal notranslate"><span class="pre">docs/dev/design/multiContact.md</span></code>); the markers give
+it the boxes of the patches and the coordinates of each patch without a second representation.</p></li>
+</ul>
 </section>
 </section>
 

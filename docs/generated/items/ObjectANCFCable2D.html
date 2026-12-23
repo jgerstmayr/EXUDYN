@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectANCFCable2D &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectANCFCable2D &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectALEANCFCable2D" href="ObjectALEANCFCable2D.html" />
+    <link rel="next" title="ObjectANCFThinPlate" href="ObjectANCFThinPlate.html" />
     <link rel="prev" title="ObjectANCFCable" href="ObjectANCFCable.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -77,13 +79,14 @@
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectFiniteElementGeneral.html">General info for all finite elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectALEANCFCable2D.html">ObjectALEANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFBeam.html">ObjectANCFBeam</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidElement.html">ObjectSolidElement</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectSolidTetrahedron.html">ObjectSolidTetrahedron</a></li>
 </ul>
 </li>
@@ -128,7 +131,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -273,7 +276,17 @@
 </tr>
 </tbody>
 </table>
-<p>Renamed parameters, still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>: <code class="docutils literal notranslate"><span class="pre">physicsLength</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">length</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsMassPerLength</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsBendingStiffness</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">bendingStiffness</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsAxialStiffness</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">axialStiffness</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsBendingDamping</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">bendingDamping</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsAxialDamping</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">axialDamping</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsReferenceAxialStrain</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">referenceAxialStrain</span></code>; <code class="docutils literal notranslate"><span class="pre">physicsReferenceCurvature</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">referenceCurvature</span></code>.</p>
+<p><strong>Deprecated parameters</strong>, each still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> - a renamed one when it is given, one of the table above when it is set other than its default:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsLength</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">length</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsMassPerLength</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">massPerLength</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsBendingStiffness</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">bendingStiffness</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsAxialStiffness</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">axialStiffness</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsBendingDamping</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">bendingDamping</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsAxialDamping</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">axialDamping</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsReferenceAxialStrain</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">referenceAxialStrain</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">physicsReferenceCurvature</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">referenceCurvature</span></code></p></li>
+</ul>
 </section>
 <section id="visualization-parameters">
 <h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
@@ -500,7 +513,7 @@ The analytical form of the mass matrix reads</p>
 <p>with integration weights <span class="math notranslate nohighlight">\(w(x_{ip})\)</span>, <span class="math notranslate nohighlight">\(\sum w(x_{ip})=2\)</span>, and integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span>, given as,</p>
 <div class="math notranslate nohighlight" id="equation-eq-ancfcable-iptransform">
 <span class="eqno">(71)<a class="headerlink" href="#equation-eq-ancfcable-iptransform" title="Link to this equation"></a></span>\[x_{ip} = \frac{L}{2}\xi_{ip} + \frac{L}{2} \, .\]</div>
-<p>Here, we use the Gauss integration rule with order 7, having <span class="math notranslate nohighlight">\(n_{ip}=4\)</span> Gauss points, see <a class="reference internal" href="../../manual/theoryFEM.html#sec-integrationpoints"><span class="std std-ref">Integration points</span></a>.
+<p>Here, we use the Gauss integration rule with order 7, having <span class="math notranslate nohighlight">\(n_{ip}=4\)</span> Gauss points, see <a class="reference internal" href="../../manual/FEMsolids.html#sec-integrationpoints"><span class="std std-ref">Gauss and Lobatto rules on a line</span></a>.
 Due to the third order polynomials, the integration is exact up to round-off errors.</p>
 </section>
 <section id="elastic-forces">
@@ -579,7 +592,7 @@ The second term contains a load per length <span class="math notranslate nohighl
 <div class="math notranslate nohighlight">
 \[\Qm_e \approx  \sum_{ip = 0}^{n_{ip}^\varepsilon-1}  \left(\frac{L}{2}  \bullet(x_{ip}) \frac{\partial \delta \varepsilon}{\partial \delta \qv} \right)
 + \sum_{ip = 0}^{n_{ip}^K-1} \left( \frac{L}{2}\bullet(x_{ip}) \frac{\partial \delta K}{\partial \delta \qv} \right) \,dx\]</div>
-<p>with the integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span> as defined in <a class="reference internal" href="#equation-eq-ancfcable-iptransform">(71)</a> and integration rules from <a class="reference internal" href="../../manual/theoryFEM.html#sec-integrationpoints"><span class="std std-ref">Integration points</span></a>.
+<p>with the integration points <span class="math notranslate nohighlight">\(x_{ip}\)</span> as defined in <a class="reference internal" href="#equation-eq-ancfcable-iptransform">(71)</a> and integration rules from <a class="reference internal" href="../../manual/FEMsolids.html#sec-integrationpoints"><span class="std std-ref">Gauss and Lobatto rules on a line</span></a>.
 There are 3 different options for integration rules depending on the flag <code class="docutils literal notranslate"><span class="pre">useReducedOrderIntegration</span></code>:</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">useReducedOrderIntegration</span></code> = 0: <span class="math notranslate nohighlight">\(n_{ip}^\varepsilon = 5\)</span> (Gauss order 9), <span class="math notranslate nohighlight">\(n_{ip}^K = 3\)</span> (Gauss order 5) – this is considered as full integration, leading to very small approximations; certainly, due to the high nonlinearity of expressions, this is only an approximation.</p></li>
@@ -807,7 +820,7 @@ Note that itemNumber represents the index of the object in mbs, which can be use
 <span class="c1">#ux=-0.5013058140308901</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py"><code class="docutils literal notranslate"><span class="pre">ALEANCFpipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTestDyn.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTestDyn.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFmovingRigidbody.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidbody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFrotatingCable2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2Drigid.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2Drigid.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFswitchingSlidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtestHalfcircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFtestHalfcircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtests2.py"><code class="docutils literal notranslate"><span class="pre">ANCFtests2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">beamDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createItemNumbersTest.py"><code class="docutils literal notranslate"><span class="pre">createItemNumbersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ALEANCFpipe.py"><code class="docutils literal notranslate"><span class="pre">ALEANCFpipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTestDyn.py"><code class="docutils literal notranslate"><span class="pre">ANCFcantileverTestDyn.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactCircle2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFmovingRigidbody.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidbody.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFrotatingCable2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2Drigid.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingJoint2Drigid.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py"><code class="docutils literal notranslate"><span class="pre">ANCFswitchingSlidingJoint2D.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtestHalfcircle.py"><code class="docutils literal notranslate"><span class="pre">ANCFtestHalfcircle.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFtests2.py"><code class="docutils literal notranslate"><span class="pre">ANCFtests2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">beamDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurvePlanarBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurvePlanarBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/createItemNumbersTest.py"><code class="docutils literal notranslate"><span class="pre">createItemNumbersTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 
@@ -816,7 +829,7 @@ Note that itemNumber represents the index of the object in mbs, which can be use
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectANCFCable.html" class="btn btn-neutral float-left" title="ObjectANCFCable" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectALEANCFCable2D.html" class="btn btn-neutral float-right" title="ObjectALEANCFCable2D" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectANCFThinPlate.html" class="btn btn-neutral float-right" title="ObjectANCFThinPlate" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

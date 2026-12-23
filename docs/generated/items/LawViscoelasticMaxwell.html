@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LawViscoelasticMaxwell &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>LawViscoelasticMaxwell &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Exudyn Python Modules" href="../pythonUtilities/utilitiesIndex.html" />
-    <link rel="prev" title="LawPlasticityJ2" href="LawPlasticityJ2.html" /> 
+    <link rel="prev" title="LawThermalExpansion" href="LawThermalExpansion.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -86,12 +88,14 @@
 <li class="toctree-l2 current"><a class="reference internal" href="materialIndex.html">Materials</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="materialGeneral.html">General info for all materials</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MaterialSolidBasic.html">MaterialSolidBasic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MaterialSolidNeoHooke.html">MaterialSolidNeoHooke</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MaterialSolidMooneyRivlin.html">MaterialSolidMooneyRivlin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MaterialSolidNeoHooke.html">MaterialSolidNeoHooke</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MaterialSolidUser.html">MaterialSolidUser</a></li>
 <li class="toctree-l3"><a class="reference internal" href="LawDampingRayleigh.html">LawDampingRayleigh</a></li>
-<li class="toctree-l3"><a class="reference internal" href="LawThermalExpansion.html">LawThermalExpansion</a></li>
 <li class="toctree-l3"><a class="reference internal" href="LawPlasticityJ2.html">LawPlasticityJ2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LawThermalCapacity.html">LawThermalCapacity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LawThermalConduction.html">LawThermalConduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LawThermalExpansion.html">LawThermalExpansion</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">LawViscoelasticMaxwell</a></li>
 </ul>
 </li>
@@ -128,7 +132,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -192,7 +196,7 @@ branch, its stress and the evolution of the viscous strain are</p>
 material responds with its solid law plus all <span class="math notranslate nohighlight">\(G_i\)</span>; held at that strain, the stress of branch <span class="math notranslate nohighlight">\(i\)</span> relaxes with
 <span class="math notranslate nohighlight">\(e^{-t/\tau_i}\)</span> to that of the solid law alone. The solid elements integrate the viscous strains by the backward
 Euler method with the consistent tangent and keep them as the history of their integration points:
-<a class="reference internal" href="../../manual/theorySolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>. The law works with every solid law but <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, not together with
+<a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>. The law works with every solid law but <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, not together with
 <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>, the temperature of the nodes or <code class="docutils literal notranslate"><span class="pre">meanDilatation</span></code>.</p>
 </section>
 </section>
@@ -201,7 +205,7 @@ Euler method with the consistent tangent and keep them as the history of their i
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="LawPlasticityJ2.html" class="btn btn-neutral float-left" title="LawPlasticityJ2" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="LawThermalExpansion.html" class="btn btn-neutral float-left" title="LawThermalExpansion" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../pythonUtilities/utilitiesIndex.html" class="btn btn-neutral float-right" title="Exudyn Python Modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

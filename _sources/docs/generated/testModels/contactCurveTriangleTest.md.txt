@@ -2,7 +2,7 @@
 (testmodels-contactcurvetriangletest)=
 # contactCurveTriangleTest.py
 
-You can view and download this file on Github: [contactCurveTriangleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveTriangleTest.py)
+You can view and download this file on Github: [contactCurveTriangleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveTriangleTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [contactCurveTriangleTest.py](htt
 #           a MarkerBeamCurve dropped onto the quad, at rest at the radius minus rho A g/k; (4) the data node of the
 #           wrong size is refused. The result is the number of failed checks plus the rest height of the beam.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -147,8 +148,8 @@ except Exception as e:
     Check('48' in str(e), 'the error names the size: ' + str(e)[:300])
 
 if not testIsActive: #the beam dropped onto the floor
-    SCview.visualizationSettings.contact.showContactForces = True
-    SCview.visualizationSettings.contact.contactForcesFactor = 0.05
+    SCview.visualizationSettings.contact.show.forces = True
+    SCview.visualizationSettings.contact.forcesFactor = 0.05
     mbsView.SolutionViewer()
 
 exu.Print('contactCurveTriangleTest: failed checks:', failed)

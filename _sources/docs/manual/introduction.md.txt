@@ -39,6 +39,7 @@ Python parts, see {numref}`fig-exudyn-candpython`.
   - `SimulationSettings`: contains the systems (most important), solvers (static, dynamics, ...), visualization settings
 
 - **Python parts** (this list is continuously extended, see {ref}`sec-pythonutilityfunctions`):
+  - `exudyn.analysis`: the analysis methods of a model; `exudyn.analysis.nonlinear` the analysis of nonlinear dynamics - bifurcation diagrams over a parameter by simulation, the largest Lyapunov exponent, the continuation of static equilibria with their limit, branch and Hopf points, periodic solutions by shooting and by harmonic balance with their Floquet multipliers and their continuation; `exudyn.analysis.linear` the state space, frequency response and random response, `exudyn.analysis.modal` the modal tools, `exudyn.analysis.rotordynamics` Campbell diagrams, critical speeds, stability thresholds and unbalance responses, `exudyn.analysis.comfort` the ride comfort by ISO 2631-1, see {ref}`sec-solver-analysis`
   - `exudyn.artificialIntelligence`: interface to stablebaselines, interface to pytorch training (coming soon)
   - `exudyn.basicUtilities`: contains basic helper classes, without importing numpy
   - `exudyn.beams`: helper functions for creation of beams along straight lines and curves, sliding joints, etc.
@@ -53,7 +54,7 @@ Python parts, see {numref}`fig-exudyn-candpython`.
   - `exudyn.processing`: methods for optimization, parameter variation, sensitivity analysis, etc.
   - `exudyn.rigidBodyUtilities`: contains important helper classes for creation of rigid body inertia, rigid bodies, and rigid body joints; includes helper functions for rotation parameterization, rotation matrices, homogeneous transformations, etc.
   - `exudyn.robotics`: submodule containing several helper modules related to manipulators (`robotics`, `robotics.models`), mobile robots (`robotics.mobile`), trajectory generation (`robotics.motion`), etc.
-  - `exudyn.signalProcessing`: filters, FFT, etc.; interfaces to scipy and numpy methods
+  - `exudyn.signalProcessing`: filters, FFT, the 0-1 test for chaos, etc.; interfaces to scipy and numpy methods
   - `exudyn.solver`: functions imported when loading `exudyn`, containing main solvers
   - `exudyn.symbolics.kinematics`: rotation matrices, G matrices and their conversions for symbolic user functions, the same functions as `exudyn.cUtilities` with an argument `functions` (`exudyn.symbolic`, `numpy`, `math` or `exudyn.cMath`)
   - `exudyn.utilities`: constains helper classes in Python and includes Exudyn main modules `basicUtilities`, `rigidBodyUtilities`, `graphics`, and `itemInterface`, which is recommended to be loaded at beginning of your model file in order to have most necessary functionality at hand
@@ -160,6 +161,49 @@ Loads are used to apply forces and torques to the system. The load values are st
 
 Sensors are only used to measure output variables (values) in order to simpler generate the requested output quantities.
 They have a very weak influence on the system, because they are only evaluated after certain solver steps as requested by the user.
+
+(sec-overview-sensors-forces)=
+#### The forces on a body
+
+The force that acts on a body is measured, computed from the current state when the sensor is evaluated:
+
+| sensor | body | output variables | what is measured |
+|---|---|---|---|
+| `SensorBody` | `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D` | `Force` | the sum of the forces on the body |
+| `SensorBody` | `ObjectRigidBody`, `ObjectRigidBody2D` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal` | the sum of the forces and their moment about the reference point of the body, global or in the body frame |
+| `SensorBody` | `ObjectFFRF`, `ObjectFFRFreducedOrder` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal`, `ForceCoordinates` | the same for the reference frame; the generalized forces on all coordinates |
+| `SensorBody` | superelements, as `ObjectGenericODE2` | `ForceCoordinates` | the generalized forces on all coordinates |
+| `SensorKinematicTree` | a link of `ObjectKinematicTree` | `Force`, `Torque`, `ForceLocal`, `TorqueLocal` | with `jointReaction=True` the force and the torque in the joint of the link, as a force sensor in the joint measures them; with `False` the external force on the link |
+
+The forces are those of the connectors, the constraints (with their current Lagrange multipliers), the loads and the
+contacts of a `GeneralContact` (except for a kinematic tree) on the coordinates of the body; `forceSources` of `SensorBody` selects them. The inertia
+forces, and the elastic forces of a flexible body, are not part of them. The joint force of a kinematic tree has the
+drive torque or force as its component along the joint axis and the bearing loads as the others; the example
+`serialRobotJointForces.py` of `Examples/robotics` plots both for a serial robot. The item pages of the sensors give
+the reference points, the frames and the cases that are refused.
+
+(sec-overview-items-handles)=
+### Item numbers and handles
+
+Every item has a number, counted from 0 for each kind. `mbs.AddObject(...)` returns it as an `ObjectIndex`
+(`NodeIndex`, `MarkerIndex`, `LoadIndex`, `SensorIndex`, `MaterialIndex` for the other kinds), and a function that
+expects an object number takes this index or a plain `int`. The index that the system returns - from `mbs.Add...`,
+the `mbs.Create...` functions, `mbs.Get...Number` and the parameters that hold indices - is in addition a **handle**:
+it knows its system and gives access to the item:
+
+```python
+oMass = mbs.CreateMassPoint(referencePosition=[1,0,0], mass=1, gravity=[0,-9.81,0])
+oSpring = mbs.CreateSpringDamper(itemNumbers=[oGround, oMass], stiffness=400)
+oMass.mass = 2                     #the same as mbs.SetObjectParameter(oMass, 'mass', 2)
+print(oSpring.stiffness)           #mbs.GetObjectParameter(oSpring, 'stiffness')
+m1 = oSpring.markerNumbers[1]      #the indices in a parameter are handles as well
+oSpring.visualization.show = False #the visualization parameters, 'Vshow' of mbs.SetObjectParameter
+print(dict(oMass))                 #the attributes of the handle; oMass.GetItemDict() is mbs.GetObject(oMass)
+print(oMass.createInfo)            #what CreateMassPoint added besides the body: node, marker and load of gravity
+```
+
+The functions of the handle, the parameter IDs (`ObjectMassPoint.parameterIDs.mass`), `createInfo` of each Create
+function, and what happens to a handle after `mbs.Reset()` or a deletion: {ref}`sec-itemindex`.
 
 (sec-overview-items-coordinates)=
 ### Reference coordinates and displacements

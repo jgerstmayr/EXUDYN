@@ -2,7 +2,7 @@
 (testmodels-contactdistanceoutputtest)=
 # contactDistanceOutputTest.py
 
-You can view and download this file on Github: [contactDistanceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactDistanceOutputTest.py)
+You can view and download this file on Github: [contactDistanceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactDistanceOutputTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [contactDistanceOutputTest.py](ht
 #           negative at rest, as DisplacementLocal. The result is the sum of the distances at the end. Run directly,
 #           the SolutionViewer shows the fall with the shapes of the contacts.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -46,7 +47,7 @@ mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
 def DataNode():
     return mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
 def GroundMarker(position):
-    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=position))
+    return mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=position)))
 
 #inactive: a sphere of radius 0.5 beside the path, a triangle in the plane x = 0.3, a torus about an axis parallel to z, 0.1 beside the path
 #(the torus contact is for a sphere inside its tube, so its distance is negative here)

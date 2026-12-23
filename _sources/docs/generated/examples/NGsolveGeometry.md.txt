@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveGeometry.py](https://gith
 #
 # Details:  Example to show how to create CSG-geometry in Netgen and import as STL into exudyn
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -115,7 +116,7 @@ if showCase == 'revolute':
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #import body with fem (this could be simplified in future ...)
     #body0
-    fem0 = FEMinterface()
+    fem0 = FEMmodel()
     fem0.ImportMeshFromNGsolve(mesh0, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics0 = graphics.FromPointsAndTrigs(fem0.GetNodePositionsAsArray(), fem0.GetSurfaceTriangles(), 
                                                color=graphics.color.dodgerblue, )
@@ -129,7 +130,7 @@ if showCase == 'revolute':
     
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #body1
-    fem1 = FEMinterface()
+    fem1 = FEMmodel()
     fem1.ImportMeshFromNGsolve(mesh1, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics1 = graphics.FromPointsAndTrigs(fem1.GetNodePositionsAsArray(), fem1.GetSurfaceTriangles(), 
                                                color=graphics.color.lightred)
@@ -173,7 +174,7 @@ if showCase == 'spheric':
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #import body with fem (this could be simplified in future ...)
     #body0
-    fem0 = FEMinterface()
+    fem0 = FEMmodel()
     fem0.ImportMeshFromNGsolve(mesh0, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics0 = graphics.FromPointsAndTrigs(fem0.GetNodePositionsAsArray(), fem0.GetSurfaceTriangles(), 
                                                color=graphics.color.dodgerblue, )
@@ -187,7 +188,7 @@ if showCase == 'spheric':
     
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #body1
-    fem1 = FEMinterface()
+    fem1 = FEMmodel()
     fem1.ImportMeshFromNGsolve(mesh1, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics1 = graphics.FromPointsAndTrigs(fem1.GetNodePositionsAsArray(), fem1.GetSurfaceTriangles(), 
                                                color=graphics.color.lightred)

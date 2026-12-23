@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectConnectorCoordinate &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectConnectorCoordinate &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="ObjectConnectorCoordinateVector" href="ObjectConnectorCoordinateVector.html" />
-    <link rel="prev" title="ObjectConnectorDistance" href="ObjectConnectorDistance.html" /> 
+    <link rel="prev" title="General info for all constraints" href="objectConstraintGeneral.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -79,10 +81,10 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectConstraintGeneral.html">General info for all constraints</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointInterface.html">ObjectJointInterface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectConnectorCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateVector.html">ObjectConnectorCoordinateVector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointInterface.html">ObjectJointInterface</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
@@ -124,7 +126,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -153,7 +155,7 @@
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Python names: <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinate</span></code> or <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code>, and <code class="docutils literal notranslate"><span class="pre">VCoordinateConstraint</span></code> for its visualization</p></li>
-<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Coordinate</span></code>: <a class="reference internal" href="MarkerNodeCoordinate.html#sec-item-markernodecoordinate"><span class="std std-ref">MarkerNodeCoordinate</span></a>, <a class="reference internal" href="MarkerNodeODE1Coordinate.html#sec-item-markernodeode1coordinate"><span class="std std-ref">MarkerNodeODE1Coordinate</span></a>, <a class="reference internal" href="MarkerNodeRotationCoordinate.html#sec-item-markernoderotationcoordinate"><span class="std std-ref">MarkerNodeRotationCoordinate</span></a>, <a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html#sec-item-markerbodiesrelativetranslationcoordinate"><span class="std std-ref">MarkerBodiesRelativeTranslationCoordinate</span></a>, <a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html#sec-item-markerbodiesrelativerotationcoordinate"><span class="std std-ref">MarkerBodiesRelativeRotationCoordinate</span></a>, <a class="reference internal" href="MarkerBodyCable2DShape.html#sec-item-markerbodycable2dshape"><span class="std std-ref">MarkerBodyCable2DShape</span></a>, <a class="reference internal" href="MarkerBodyCable2DCoordinates.html#sec-item-markerbodycable2dcoordinates"><span class="std std-ref">MarkerBodyCable2DCoordinates</span></a>, <a class="reference internal" href="MarkerNodeUser.html#sec-item-markernodeuser"><span class="std std-ref">MarkerNodeUser</span></a></p></li>
+<li><p>Markers it acts on: those providing <code class="docutils literal notranslate"><span class="pre">Coordinate</span></code>: <a class="reference internal" href="MarkerNodeCoordinate.html#sec-item-markernodecoordinate"><span class="std std-ref">MarkerNodeCoordinate</span></a>, <a class="reference internal" href="MarkerNodeODE1Coordinate.html#sec-item-markernodeode1coordinate"><span class="std std-ref">MarkerNodeODE1Coordinate</span></a>, <a class="reference internal" href="MarkerNodeRotationCoordinate.html#sec-item-markernoderotationcoordinate"><span class="std std-ref">MarkerNodeRotationCoordinate</span></a>, <a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html#sec-item-markerbodiesrelativetranslationcoordinate"><span class="std std-ref">MarkerBodiesRelativeTranslationCoordinate</span></a>, <a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html#sec-item-markerbodiesrelativerotationcoordinate"><span class="std std-ref">MarkerBodiesRelativeRotationCoordinate</span></a>, <a class="reference internal" href="MarkerRelativeTranslationCoordinate.html#sec-item-markerrelativetranslationcoordinate"><span class="std std-ref">MarkerRelativeTranslationCoordinate</span></a>, <a class="reference internal" href="MarkerRelativeRotationCoordinate.html#sec-item-markerrelativerotationcoordinate"><span class="std std-ref">MarkerRelativeRotationCoordinate</span></a>, <a class="reference internal" href="MarkerBodyCable2DShape.html#sec-item-markerbodycable2dshape"><span class="std std-ref">MarkerBodyCable2DShape</span></a>, <a class="reference internal" href="MarkerBodyCable2DCoordinates.html#sec-item-markerbodycable2dcoordinates"><span class="std std-ref">MarkerBodyCable2DCoordinates</span></a>, <a class="reference internal" href="MarkerNodeUser.html#sec-item-markernodeuser"><span class="std std-ref">MarkerNodeUser</span></a></p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -225,7 +227,10 @@
 </tr>
 </tbody>
 </table>
-<p>Renamed parameters, still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>: <code class="docutils literal notranslate"><span class="pre">factorValue1</span></code> (deprecated since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">factor1</span></code>.</p>
+<p><strong>Deprecated parameters</strong>, each still taken with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> - a renamed one when it is given, one of the table above when it is set other than its default:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">factorValue1</span></code>: <strong>DEPRECATED</strong> (since 1.12.258, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">factor1</span></code></p></li>
+</ul>
 </section>
 <section id="visualization-parameters">
 <h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
@@ -263,7 +268,7 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectConstraintGeneral.html#sec-drawing-objectsconstraint"><span class="std std-ref">all constraints</span></a>; a circle of diameter <code class="docutils literal notranslate"><span class="pre">drawSize</span></code> at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate.</p>
+<p>Drawn as <a class="reference internal" href="objectConstraintGeneral.html#sec-drawing-objectsconstraint"><span class="std std-ref">all constraints</span></a>; a circle of diameter <code class="docutils literal notranslate"><span class="pre">drawSize</span></code> at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate, and none at a MarkerNodeUser, which has no position.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -351,6 +356,8 @@ If velocity level constraints are active and the velocity level offsetUserFuncti
 \[\dot \cv(\dot q_{m0}, \dot q_{m1}) = k_{m1} \cdot \dot q_{m1} - \dot q_{m0} - \mathrm{UF}_t(mbs, t, i_N, l_\mathrm{off}) = 0\]</div>
 <p>and <code class="docutils literal notranslate"><span class="pre">iN</span></code> represents the itemNumber (=objectNumber).
 Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag parameters.velocityLevel = True (or both).
+If only one of the two user functions is given, a solver that needs the equation of the other level stops with an
+error at its start.
 The initial accelerations of the implicit solvers include the derivatives of the user functions by the time, see the
 section <em>Initial accelerations</em> of the solver page.</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">False</span></code>, the (index 1) algebraic equation reads for ALL cases:</p>
@@ -360,8 +367,12 @@ section <em>Initial accelerations</em> of the solver page.</p>
 A user function, which computes scalar offset for the coordinate constraint, e.g., in order to move a node on a prescribed trajectory.
 It is NECESSARY to use sufficiently smooth functions, having <strong>initial offsets</strong> consistent with <strong>initial configuration</strong> of bodies,
 either zero or compatible initial offset-velocity.
-The <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> is <strong>ONLY used</strong> in case of static computation or index3 (generalizedAlpha) time integration.
-In order to be on the safe side, provide both  <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> and  <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>.</p>
+The <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> gives the offset at position level: for the static solver and index 3 time integration
+(GeneralizedAlpha). With <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code>, for the solvers at velocity level (index 2: <code class="docutils literal notranslate"><span class="pre">useIndex2Constraints</span></code>,
+TrapezoidalIndex2), the implicit Runge-Kutta methods and the explicit solvers with <code class="docutils literal notranslate"><span class="pre">eliminateConstraints</span></code>,
+<code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> is needed in addition; without it these solvers raise an error at their start. The initial
+accelerations, the check of the initial velocities and <code class="docutils literal notranslate"><span class="pre">projectInitialVelocities</span></code> of the implicit solvers take the
+derivative by the time from <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> itself, by differences.</p>
 <p>Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectParameter(itemNumber,</span> <span class="pre">...)</span></code>, see the according description of <code class="docutils literal notranslate"><span class="pre">GetObjectParameter</span></code>.</p>
 <p>The user function gets time and the offset parameter as an input and returns the computed offset:</p>
@@ -399,7 +410,7 @@ In order to be on the safe side, provide both  <code class="docutils literal not
 A user function, which computes scalar offset <strong>velocity</strong> for the coordinate constraint.
 It is NECESSARY to use sufficiently smooth functions, having <strong>initial offset velocities</strong> consistent with <strong>initial velocities</strong> of bodies.
 The <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> is used instead of <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> in case of <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code>,
-or for index2 time integration and needed for computation of initial accelerations in second order implicit time integrators.</p>
+or for index2 time integration. At position level, <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> without <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> is an error.</p>
 <p>Note that itemNumber represents the index of the object in mbs, which can be used to retrieve additional data from the object through
 <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectParameter(itemNumber,</span> <span class="pre">...)</span></code>, see the according description of <code class="docutils literal notranslate"><span class="pre">GetObjectParameter</span></code>.</p>
 <p>The user function gets time and the offset parameter as an input and returns the computed offset velocity:</p>
@@ -480,7 +491,7 @@ or for index2 time integration and needed for computation of initial acceleratio
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span>  <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nMass</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SliderCrank.py"><code class="docutils literal notranslate"><span class="pre">SliderCrank.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py"><code class="docutils literal notranslate"><span class="pre">SpringDamperMassUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py"><code class="docutils literal notranslate"><span class="pre">slidercrankWithMassSpring.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/SwitchingConstraintsTest.py"><code class="docutils literal notranslate"><span class="pre">SwitchingConstraintsTest.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SliderCrank.py"><code class="docutils literal notranslate"><span class="pre">SliderCrank.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py"><code class="docutils literal notranslate"><span class="pre">SpringDamperMassUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py"><code class="docutils literal notranslate"><span class="pre">slidercrankWithMassSpring.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/SwitchingConstraintsTest.py"><code class="docutils literal notranslate"><span class="pre">SwitchingConstraintsTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -488,7 +499,7 @@ or for index2 time integration and needed for computation of initial acceleratio
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectConnectorDistance.html" class="btn btn-neutral float-left" title="ObjectConnectorDistance" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="objectConstraintGeneral.html" class="btn btn-neutral float-left" title="General info for all constraints" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ObjectConnectorCoordinateVector.html" class="btn btn-neutral float-right" title="ObjectConnectorCoordinateVector" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

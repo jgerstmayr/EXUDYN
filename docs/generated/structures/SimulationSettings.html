@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimulationSettings &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>SimulationSettings &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -110,7 +112,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -419,7 +421,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">constraintReactionDerivative</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>True: the derivative of the reaction forces <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp \tlambda\)</span> of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint</p></td>
+<td><p>True: the derivative of the reaction forces <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp \tlambda\)</span> of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint; in the static solver, a load step then starts with the Lagrange multipliers of the previous one, so that a mechanism (e.g. a pendulum) keeps the stiffness of its reaction forces</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">doSystemWideDifferentiation</span></code></p></td>
 <td><p>bool</p></td>
@@ -545,37 +547,42 @@
 <td><p>0.5</p></td>
 <td><p>maximum contractivity (=reduction of error in every Newton iteration) accepted by modified Newton; if contractivity is greater, a Jacobian update is computed</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">modifiedNewtonJacUpdatePerStep</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrame</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: modified Newton in the local frame - where the solver uses modified Newton (useModifiedNewton), the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed, nor the nodes of rolling discs and journal bearings; no effect with full Newton; False: the kept Jacobian stays in the global frame; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, and by the implicit Runge-Kutta solvers, which keep the stage Jacobian over the steps, also when the automatic step size changes the step size</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">modifiedNewtonJacUpdatePerStep</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==&gt; switch to full Newton)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>1e-8</p></td>
 <td><p>relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">residualMode</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">residualMode</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>0 … use residual for computation of error (standard); 1 … use <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> and <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> newton increment for error (set relTol and absTol to same values!) ==&gt; may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">roundOffFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">roundOffFactor</span></code></p></td>
 <td><p>UReal</p></td>
-<td><p>10.</p></td>
-<td><p>a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> and <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver</p></td>
+<td><p>100.</p></td>
+<td><p>a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> and <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; the implicit Runge-Kutta solvers with automaticStepSize accept such an iteration also when the changes of the <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> positions and velocities are below a tenth of the tolerances of the step size control, as the round-off of stiff forces moves coordinates of a small mass by more; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stagnationContraction</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stagnationContraction</span></code></p></td>
 <td><p>PReal</p></td>
 <td><p>0.5</p></td>
-<td><p>the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor</p></td>
+<td><p>the ratio of the residual of a Newton iteration to the smallest residual of the iterations before, at and above which an iteration stagnates, for roundOffFactor</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useModifiedNewton</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useModifiedNewton</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: compute Jacobian only at first call to solver; the Jacobian (and its factorizations) is not computed in each Newton iteration, even not in every (time integration) step; False: Jacobian (and factorization) is computed in every Newton iteration, which may be costly; the default is True for timeIntegration.newton and False for staticSolver.newton</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">weightTolerancePerCoordinate</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">weightTolerancePerCoordinate</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>flag (true/false); false = compute error as L2-Norm of residual; true = compute error as (L2-Norm of residual) / (sqrt(number of coordinates)), which can help to use common tolerance independent of system size</p></td>
@@ -702,7 +709,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">computeMassMatrixInversePerBody</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) (#2400)</p></td>
+<td><p>If true, the solver computes the inverse of the mass matrix of each body independently and adds them, which needs bodies that share no nodes: bodies sharing a node - two MassPoint objects on one node, a beam with a mass point at its node, the single elements of a mesh or several ObjectSolidFEM of one mesh - are refused when the solver starts, unless the shared coordinates are fixed by a CoordinateConstraint to the ground (with eliminateConstraints), while one ObjectSolidFEM with lumpedMass for the whole mesh works; it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eliminateConstraints</span></code></p></td>
 <td><p>bool</p></td>
@@ -746,7 +753,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">factor</span></code></p></td>
 <td><p>PReal</p></td>
 <td><p>1</p></td>
-<td><p>if active=True, this factor is used to make the simulation slower than realtime (factor &lt; 1) or faster than realtime (factor &gt; 1)</p></td>
+<td><p>if active=True, this factor is used to make the simulation slower than realtime (factor &lt; 1) or faster than realtime (factor &gt; 1); a change during the simulation, e.g. by a slider or a user function, acts from then on, the time simulated so far stays</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">waitMicroseconds</span></code></p></td>
 <td><p>PInt</p></td>
@@ -965,7 +972,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">constrainODE1Coordinates</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: ODE1coordinates are constrained to initial values; False: undefined behavior, currently not supported</p></td>
+<td><p>True: the ODE1 coordinates are held at their initial values; False: the ODE1 coordinates are solved for the steady state of their equations, <span class="math notranslate nohighlight">\(\dot \mathbf{y} = \mathbf{0}\)</span>, as the temperatures of the heat equation; this needs ODE1 equations that depend on their coordinates, otherwise the Jacobian is singular</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loadStepDuration</span></code></p></td>
 <td><p>PReal</p></td>
@@ -1052,7 +1059,54 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parameters</span></code></p></td>
 <td><p>IndexMap</p></td>
 <td><p>{}</p></td>
-<td><p>for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost</p></td>
+<td><p>for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied; iparm[7], the steps of iterative refinement in every solve, is 2 after a factorization with perturbed pivots and 0 otherwise, as two steps in every solve made a solve 2-4 times slower); assign a whole dict, as a change of a returned dict is lost</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-eigensparsesettings">
+<span id="eigensparsesettings"></span><h3>EigenSparseSettings<a class="headerlink" href="#sec-eigensparsesettings" title="Link to this heading"></a></h3>
+<p>The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.eigenSparseSettings</span></code>.</p>
+<p>EigenSparseSettings has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">levelSubstitution</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">levelSubstitutionMinimumWork</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>2000</p></td>
+<td><p>the nonzeros of the rows of a level from which levelSubstitution solves it on the threads</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parallelSubstitution</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parallelSubstitutionPivotThreshold</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>1e-6</p></td>
+<td><p>the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parallelSubstitutionTreeDepth</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>0</p></td>
+<td><p>experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solveByRows</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen</p></td>
 </tr>
 </tbody>
 </table>
@@ -1071,50 +1125,60 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pardiso</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">eigenSparse</span></code></p></td>
+<td><p>EigenSparseSettings</p></td>
+<td><p></p></td>
+<td><p>the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pardiso</span></code></p></td>
 <td><p>PardisoSettings</p></td>
 <td><p></p></td>
 <td><p>the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dropThreshold</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dropThreshold</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0</p></td>
 <td><p>[ONLY for the sparse solvers] relative threshold for the entries of the Newton Jacobian: an entry whose magnitude is at most dropThreshold times the smaller of the largest magnitudes in its row and in its column is left out before the factorization; such entries are round-off of rotations and of numerical derivatives and cost fill-in; the solution is not changed, as the residual is computed exactly, only the convergence of the Newton iteration can be; 0: only exact zeros are left out</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ignoreSingularJacobian</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ignoreSingularJacobian</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>[ONLY implemented for dense, Eigen matrix mode] False: standard way, fails if jacobian is singular; True: use Eigen’s FullPivLU (thus only works with LinearSolverType.EigenDense) which handles over- and underdetermined systems; can often resolve redundant constraints, but MAY ALSO LEAD TO ERRONEOUS RESULTS!</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>[ONLY used by PardisoMKL so far] the threads of the factorization and the solves of the linear solver; 0: parallel.numberOfThreads</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pivotThreshold</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pivotThreshold</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>0</p></td>
 <td><p>[ONLY available for EXUdense and EigenDense (FullPivot) solver] threshold for dense linear solver, can be used to detect close to singular solutions, setting this to, e.g., 1e-12; solver then reports on equations that are causing close to singularity</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">refinementSteps</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">refinementSteps</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>3</p></td>
 <td><p>[ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">residualCheckPeriod</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">residualCheckPeriod</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>1</p></td>
 <td><p>[ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">residualTolerance</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">residualTolerance</span></code></p></td>
 <td><p>UReal</p></td>
 <td><p>1e-6</p></td>
 <td><p>[ONLY used by PardisoMKL so far] the relative residual |A x - b| / |b| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reuseAnalyzedPattern</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reuseAnalyzedPattern</span></code></p></td>
 <td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>[ONLY available for sparse matrices] True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; however, if the matrix patterns heavily change between computations, this may even slow down performance; this flag is set for SparseMatrices in InitializeSolverData(…) and should be handled with care!</p></td>
+<td><p>True</p></td>
+<td><p>[ONLY for EigenSparse] True: the analysis of the pattern by SparseLU (the column ordering and the elimination tree, up to a third of the time of a factorization) is kept while the pattern of the Jacobian is the same, and computed again when it changes; as the analysis depends on the pattern only, the factors are the same as with a new analysis; False: every factorization analyzes the pattern</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scaleConstraints</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the implicit solvers (static solver, generalized-alpha, Newmark, trapezoidal rule, implicit Runge-Kutta) scale the algebraic equations and the Lagrange multipliers in the Newton Jacobian by <span class="math notranslate nohighlight">\(s = 2^{\lfloor \log_2 \max_i \vert J_{ii}\vert  \rfloor}\)</span>, the power of 2 of the largest diagonal entry of the ODE2 rows (the stiffness; in the dynamic solvers about <span class="math notranslate nohighlight">\(\mathbf{M} + \beta h^2 \mathbf{K}\)</span>), on top of the scaling by the step size, as constraint rows of order 1 against a stiffness of <span class="math notranslate nohighlight">\(10^{10}\)</span> are otherwise met only to the round-off of the stiffness rows; the residual and the increment are scaled with it in the solve, exactly, as <span class="math notranslate nohighlight">\(s\)</span> is a power of 2, so the Newton iteration solves the same equations; MainSolver.GetSystemJacobian() returns the scaled Jacobian; not applied with a system Jacobian user function; a Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it for the rest of the run, as the unscaled factorization may still pass on round-off; False: the constraints are scaled by the step size only</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showCausingItems</span></code></p></td>
 <td><p>bool</p></td>
@@ -1235,6 +1299,73 @@
 </tbody>
 </table>
 </section>
+<section id="sec-kinematicsolversettings">
+<span id="kinematicsolversettings"></span><h3>KinematicSolverSettings<a class="headerlink" href="#sec-kinematicsolversettings" title="Link to this heading"></a></h3>
+<p>Settings for the kinematic solver (MainSolverKinematic, mbs.SolveKinematic): the motion prescribed by the constraints with time functions at the time points <span class="math notranslate nohighlight">\(t_i = t_\mathrm{start} + i (t_\mathrm{end} - t_\mathrm{start}) / n\)</span>, <span class="math notranslate nohighlight">\(i = 0 \ldots n\)</span> - the positions from the static equilibrium of all forces at rest, the velocities and accelerations as the time derivatives of this equilibrium, and the forces of the constraints with the inertia loads; the kinematic solver reads only these settings, linearSolver, parallel, solution and the general members of the simulation settings.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">simulationSettings.kinematicSolverSettings</span></code>.</p>
+<p>KinematicSolverSettings has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">discontinuous</span></code></p></td>
+<td><p>DiscontinuousSettings</p></td>
+<td><p></p></td>
+<td><p>parameters for the treatment of discontinuities, as in the static solver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">newton</span></code></p></td>
+<td><p>NewtonSettings</p></td>
+<td><p></p></td>
+<td><p>parameters of the Newton method of the positions; the defaults here are residualMode 1, the increment of the coordinates, as the residual of a model without forces is the violation of the constraints alone, and adaptInitialResidual False, so that the increments converge to absoluteTolerance also after a poor prediction, e.g. beyond a dead point; starts from residualMode=1, adaptInitialResidual=False; every other value is the default of the type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">computeAccelerations</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the accelerations, and the Lagrange multipliers with the inertia loads (the inverse dynamics of the drives); False: the velocities only, and the Lagrange multipliers of the static equilibrium</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">differenceTimeStep</span></code></p></td>
+<td><p>PReal</p></td>
+<td><p>0.001</p></td>
+<td><p>the step <span class="math notranslate nohighlight">\(h\)</span> (s) of the differences of the residual in time and along the path, of fourth order; a drive of the angular frequency <span class="math notranslate nohighlight">\(\omega\)</span> gives a relative error of the accelerations of about <span class="math notranslate nohighlight">\((\omega h)^4/90\)</span>, the round-off about <span class="math notranslate nohighlight">\(10^{-16}/h^2\)</span> relative to the forces of the model</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">endTime</span></code></p></td>
+<td><p>PReal</p></td>
+<td><p>1</p></td>
+<td><p>the last time point (s); larger than startTime</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">numberOfSteps</span></code></p></td>
+<td><p>PInt</p></td>
+<td><p>100</p></td>
+<td><p>the number <span class="math notranslate nohighlight">\(n\)</span> of steps between startTime and endTime, on a fixed grid without step reduction: a step that has no solution (a dead point, a coordinate held by no constraint and no stiffness) stops the solver</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>0</p></td>
+<td><p>the first time point (s); the solver solves the state at startTime first, which assembles the initial configuration</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stepInformation</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>67</p></td>
+<td><p>the binary flags of staticSolver.stepInformation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verboseMode</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>1</p></td>
+<td><p>0 … no output, 1 … show errors and steps, 2 … show short Newton step information (error), 3 … show also solution vector, 4 … show also jacobian, 5 … show also Jacobian inverse</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">verboseModeFile</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>0</p></td>
+<td><p>same behaviour as verboseMode, but outputs all solver information to file</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="sec-simulationsettings">
 <span id="id1"></span><span id="simulationsettings-1"></span><h3>SimulationSettings<a class="headerlink" href="#sec-simulationsettings" title="Link to this heading"></a></h3>
 <p>General Settings for simulation; according settings for solution and solvers are given in subitems of this structure.</p>
@@ -1249,45 +1380,55 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kinematicSolver</span></code></p></td>
+<td><p>KinematicSolverSettings</p></td>
+<td><p></p></td>
+<td><p>kinematic solver parameters</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver</span></code></p></td>
 <td><p>LinearSolverSettings</p></td>
 <td><p></p></td>
 <td><p>linear solver parameters (used for dense and sparse solvers)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">parallel</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">parallel</span></code></p></td>
 <td><p>Parallel</p></td>
 <td><p></p></td>
 <td><p>parameters for vectorized and parallelized (multi-threaded) computations</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>ShowSettings</p></td>
 <td><p></p></td>
 <td><p>what the solvers show in the console at the end of solving</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solution</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solution</span></code></p></td>
 <td><p>SolutionSettings</p></td>
 <td><p></p></td>
 <td><p>settings for solution files</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">staticSolver</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">staticSolver</span></code></p></td>
 <td><p>StaticSolverSettings</p></td>
 <td><p></p></td>
 <td><p>static solver parameters</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeIntegration</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timeIntegration</span></code></p></td>
 <td><p>TimeIntegrationSettings</p></td>
 <td><p></p></td>
 <td><p>time integration parameters</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cleanUpMemory</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cleanUpMemory</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: solvers will free memory at exit (recommended for large systems); False: keep allocated memory for repeated computations to increase performance</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">consolePrecision</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">consolePrecision</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>6</p></td>
 <td><p>precision for floating point numbers written to the console, e.g. the values written by the solver; the precision of the solution and sensor files is solution.precision</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">convergenceWarnings</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed or a LoadDistributed with a Centrifugal field while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see <a class="reference internal" href="../../manual/solver.html#sec-solver-convergencewarnings"><span class="std std-ref">Warnings about the convergence</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pauseAfterEachStep</span></code></p></td>
 <td><p>bool</p></td>
@@ -1296,69 +1437,69 @@
 </tr>
 </tbody>
 </table>
-<p>The following parameter changes have been made:</p>
+<p><strong>Deprecated settings</strong>, which are not in the tables above; each still works and gives a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> when it is used:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.appendToFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.append</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.binarySolutionFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.binary</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.coordinatesSolutionFileName</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.name</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportAccelerations</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.accelerations</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportAlgebraicCoordinates</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.algebraicCoordinates</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportDataCoordinates</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.dataCoordinates</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportODE1Velocities</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.ODE1Velocities</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportVelocities</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.velocities</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.flushFilesDOF</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.flushAboveCoordinates</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.flushFilesImmediately</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.flushFilesImmediately</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.outputPrecision</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.precision</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.recordImagesInterval</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.recordImagesInterval</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.restartFileName</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.name</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.restartWritePeriod</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.writePeriod</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsAppendToFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.append</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsStoreAndWriteFiles</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.active</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWriteFileFooter</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writeFooter</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWriteFileHeader</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writeHeader</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWritePeriod</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writePeriod</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solutionInformation</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.information</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solutionWritePeriod</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writePeriod</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solverInformationFileName</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.solverInformationFileName</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeFileFooter</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeFooter</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeFileHeader</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeHeader</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeInitialValues</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeInitialValues</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeRestartFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.write</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeSolutionToFile</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.write</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forAE</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors</span></code> has no effect (deprecated in version 1.13.304, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors</span></code> has no effect (deprecated in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors</span></code> has no effect (deprecated in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.newtonResidualMode</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.residualMode</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.newtonResidualMode</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.residualMode</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.useNewtonSolver</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.active</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.useNewtonSolver</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.active</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.solverType</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.eliminateConstraints</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.useLieGroupIntegration</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtimeFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.factor</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtimeWaitMicroseconds</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.waitMicroseconds</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.simulateInRealtime</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.active</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.constrainODE1coordinates</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.constrainODE1Coordinates</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.ignoreSingularJacobian</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.ignoreSingularJacobian</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.pivotThreshold</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.pivotThreshold</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.reuseAnalyzedPattern</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.reuseAnalyzedPattern</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.showCausingItems</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.showCausingItems</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitJacobians</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitJacobians</span></code> (changed in version 1.12.244, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitLoads</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitLoads</span></code> (changed in version 1.12.244, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitMassMatrices</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitMassMatrices</span></code> (changed in version 1.12.244, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitResiduals</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitResiduals</span></code> (changed in version 1.12.244, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayComputationTime</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.computationTime</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayGlobalTimers</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.globalTimers</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayStatistics</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.statistics</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverType</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.solverType</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.outputPrecision</span></code> → <code class="docutils literal notranslate"><span class="pre">simulationSettings.consolePrecision</span></code> (changed in version 1.12.256, expires: 2031)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.appendToFile</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.append</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.binarySolutionFile</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.binary</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.coordinatesSolutionFileName</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.name</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportAccelerations</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.accelerations</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportAlgebraicCoordinates</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.algebraicCoordinates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportDataCoordinates</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.dataCoordinates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportODE1Velocities</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.ODE1Velocities</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.exportVelocities</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.export.velocities</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.flushFilesDOF</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.flushAboveCoordinates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.flushFilesImmediately</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.flushFilesImmediately</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.outputPrecision</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.precision</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.recordImagesInterval</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.recordImagesInterval</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.restartFileName</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.name</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.restartWritePeriod</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.writePeriod</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsAppendToFile</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.append</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsStoreAndWriteFiles</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.active</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWriteFileFooter</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writeFooter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWriteFileHeader</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writeHeader</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.sensorsWritePeriod</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.sensors.writePeriod</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solutionInformation</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.information</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solutionWritePeriod</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writePeriod</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.solverInformationFileName</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.solverInformationFileName</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeFileFooter</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeFooter</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeFileHeader</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeHeader</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeInitialValues</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.writeInitialValues</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeRestartFile</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.restart.write</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.solutionSettings.writeSolutionToFile</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.solution.file.write</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forAE</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors</span></code>: <strong>DEPRECATED</strong> (since 1.13.304, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.newtonResidualMode</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.residualMode</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.newtonResidualMode</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.residualMode</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.useNewtonSolver</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.newton.active</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.useNewtonSolver</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.newton.active</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.solverType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.eliminateConstraints</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.explicit.useLieGroupIntegration</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtimeFactor</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.factor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtimeWaitMicroseconds</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.waitMicroseconds</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.simulateInRealtime</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.realtime.active</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.constrainODE1coordinates</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.staticSolver.constrainODE1Coordinates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.ignoreSingularJacobian</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.ignoreSingularJacobian</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.pivotThreshold</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.pivotThreshold</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.reuseAnalyzedPattern</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.reuseAnalyzedPattern</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverSettings.showCausingItems</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.showCausingItems</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitJacobians</span></code>: <strong>DEPRECATED</strong> (since 1.12.244, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitJacobians</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitLoads</span></code>: <strong>DEPRECATED</strong> (since 1.12.244, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitLoads</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitMassMatrices</span></code>: <strong>DEPRECATED</strong> (since 1.12.244, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitMassMatrices</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLLimitResiduals</span></code>: <strong>DEPRECATED</strong> (since 1.12.244, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.parallel.multithreadedLowerLimitResiduals</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayComputationTime</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.computationTime</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayGlobalTimers</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.globalTimers</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.displayStatistics</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.show.statistics</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolverType</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.linearSolver.solverType</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.outputPrecision</span></code>: <strong>DEPRECATED</strong> (since 1.12.256, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">simulationSettings.consolePrecision</span></code></p></li>
 </ul>
 </section>
 </section>

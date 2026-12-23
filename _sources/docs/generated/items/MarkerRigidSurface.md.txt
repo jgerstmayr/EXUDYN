@@ -6,7 +6,11 @@
 (sec-item-markerrigidsurface)=
 # MarkerRigidSurface
 
-A surface in 3D on a rigid marker: the surface, of rectangular patches - planes, parts of cylinders, spheres and ellipsoids, Bezier patches - as exudyn.cUtilities.Surface and the functions of exudyn.surfaces give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+A surface in 3D on a rigid marker: the surface, of patches - planes, parts of cylinders, spheres and ellipsoids, Bezier patches, the smooth triangles of a mesh - as exudyn.cUtilities.Surface and the functions of exudyn.surfaces give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+
+## Interface
+
+- Connectors, constraints and loads that can use it: [](#sec-item-loadsurfacepressure)
 
 ## Parameters
 
@@ -17,6 +21,8 @@ The parameters of the item; in a dictionary, its type is 'RigidSurface':
 | **name** | String |  | '' | marker's unique name |
 | **markerNumber** | MarkerIndex |  | invalid (-1) | the rigid marker (position and orientation) whose frame carries the surface |
 | **patches** | NumpyMatrix |  | [] | the patches of the surface in the frame of the marker markerNumber, one row per patch, as exudyn.cUtilities.Surface takes them and the functions of exudyn.surfaces write them |
+| **twoSided** | Bool |  | False | False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet |
+| **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, whose mid-surface the patches are; must be > 0 with twoSided = True [SI:m] |
 | **visualization** | VMarkerRigidSurface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -26,12 +32,13 @@ The parameters of `VMarkerRigidSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **pointsPerPatch** | PInt |  | 12 | the number of quadrilaterals along u and along v of a drawn patch |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the surface; R=-1.f means, that the default color of the markers is used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the drawn point of the marker underneath; R=-1.f means, that the default color of the markers is used |
 
 ## Drawing
 
-Drawn as [all markers](#sec-drawing-markers).
+Drawn as [all markers](#sec-drawing-markers); the point of the marker underneath, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.
+
+Settings beyond those of all markers: [`markers.defaultSize`](#sec-vsettingsmarkers), [`markers.drawSimplified`](#sec-vsettingsmarkers), [`markers.showNumbers`](#sec-vsettingsmarkers).
 (description-markerrigidsurface)=
 ## Detailed description
 
@@ -57,8 +64,7 @@ angular velocity $\LU{0}{\tomega}_m$ and the Jacobians $\LU{0}{\Jm_{pos}}$, $\LU
 The closest point of a global point is found in the marker frame, on the patch of the user started at its last
 $(u, v)$, or over the patches whose boxes are in reach. The marker underneath must provide position and orientation
 and must not be a curve or surface marker; this is checked at Assemble. A connector on the surface marker has the
-coordinates of the marker underneath, and its marker data are those of that marker. The patches are drawn as
-surfaces of pointsPerPatch x pointsPerPatch quadrilaterals.
+coordinates of the marker underneath, and its marker data are those of that marker.
 
 (miniexample-markerrigidsurface)=
 ## Mini example
@@ -79,4 +85,4 @@ exu.sys['testResult'] = surface['position'][2] + surface['normal'][2] #1.5
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSurfaceSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfaceNeighboursTest.py) (TM)

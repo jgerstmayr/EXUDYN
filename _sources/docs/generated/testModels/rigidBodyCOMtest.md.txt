@@ -2,7 +2,7 @@
 (testmodels-rigidbodycomtest)=
 # rigidBodyCOMtest.py
 
-You can view and download this file on Github: [rigidBodyCOMtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodyCOMtest.py)
+You can view and download this file on Github: [rigidBodyCOMtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/rigidBodyCOMtest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [rigidBodyCOMtest.py](https://git
 #
 # Details:  Test rigid body formulation for different center of mass (COM)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-04-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -130,7 +131,7 @@ simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.6 #0.6 wo
 
 simulationSettings.solution.file.information = "rigid body tests"
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 #simulationSettings.show.computationTime = True

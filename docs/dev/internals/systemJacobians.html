@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The system Jacobians inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The system Jacobians inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -229,11 +239,22 @@ marker kinematics (<code class="docutils literal notranslate"><span class="pre">
 the intrinsic RigidBodySpringDamper, whose logarithm of SE(3) has no automatic derivative at zero relative motion.</p></li>
 <li><p>The second term is the Jacobian derivative of the markers, with <code class="docutils literal notranslate"><span class="pre">jacobianConnectorDerivative</span></code> (on by default:
 without it objectFFRFTest needed 69 instead of 54 Newton iterations, objectFFRFreducedOrderTest 840 instead of 799).</p></li>
-<li><p>The third, dv/dq, only where the connector requests it (<code class="docutils literal notranslate"><span class="pre">velocityDerivative=True</span></code>: friction, rolling): its size is
-<span class="math notranslate nohighlight">\(\partial f/\partial v\)</span> times a velocity of the moving frame, which is large for regularized friction. Without it
-rotatingTableTest needed 1083889 instead of 26740 Newton iterations; for the spring-dampers it changed no Newton
-count of the test suite. <code class="docutils literal notranslate"><span class="pre">CMarker::GetVelocity_q</span></code> gives it - zero where the Jacobian is constant, closed forms for
-the rigid nodes (<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code>); a marker returning false leaves the connector to CSystem.</p></li>
+<li><p>The third, dv/dq and domega/dq: its size is <span class="math notranslate nohighlight">\(\partial f/\partial v\)</span> times a velocity of the moving frame - large for
+regularized friction (without it rotatingTableTest needed 1083889 instead of 26740 Newton iterations), and for the
+damping of a stiff spring-damper between rotating bodies (the PD controllers of serialRobotTSD.py: a third of the
+stiffness entries, full Newton diverged without it, #4319). <code class="docutils literal notranslate"><span class="pre">CMarker::GetVelocity_q</span></code> gives it - zero where the
+Jacobian is constant, closed forms for the rigid nodes (<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code>). Every chain of rigid and position
+markers adds it for the markers that give it and where it is not zero (<code class="docutils literal notranslate"><span class="pre">MarkersVelocity_q</span></code>, linear in the
+velocities); the automatic chains with a second pass of the force seeded at the velocities alone, which gives
+<span class="math notranslate nohighlight">\(\partial f/\partial v\)</span> apart from <span class="math notranslate nohighlight">\(\partial f/\partial p\)</span> (the connector’s Jacobian 1.3 to 1.6 times the time, a
+connector without damping included). A connector that requests it (<code class="docutils literal notranslate"><span class="pre">velocityDerivative=True</span></code>: friction, rolling)
+needs it of every marker: a marker returning false leaves such a connector to CSystem; for the others the term is
+left out at that marker.</p></li>
+<li><p><strong>The local angular velocity in the automatic chain of rigid markers</strong> is that of the marker; formed as
+<span class="math notranslate nohighlight">\(A(\delta\theta)\tp(A\,\omega_\mathrm{local} + \delta\omega)\)</span> only for its derivatives, since <span class="math notranslate nohighlight">\(A\tp A \ne I\)</span> for Euler parameters
+off the unit sphere: in the predictor of a step <span class="math notranslate nohighlight">\(|e| - 1\)</span> is about 1e-4, and the forces of the damping then differed
+from those of the derivative along the Euler parameters by <span class="math notranslate nohighlight">\(4\cdot 10^{-4} d\,\omega\)</span>, divided by its step 1e-7
+(#4319).</p></li>
 <li><p><strong>The direction along the Euler parameters.</strong> The rotation matrix of the Euler parameters is not normalized,
 <code class="docutils literal notranslate"><span class="pre">dA/de</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">(A</span> <span class="pre">-</span> <span class="pre">I)</span></code>, while the marker Jacobians have no such direction (<code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">e</span> <span class="pre">=</span> <span class="pre">0</span></code>). The predictor of every time
 step leaves the unit sphere, so the first Newton increment has a part along e: without it rollingCoinPenaltyTest
@@ -257,7 +278,9 @@ universal 1.08 / 1.00 s, JointPrismaticX 0.18 / 0.15 s; with full Newton the fac
 The rest is the kinematics and Jacobians of the markers and their projection.</p></li>
 <li><p>The Lie group node NodeRigidBodyRotVecLG (#3217): its rotation velocity coordinates are the local angular velocity
 omega, and the system differentiates its rotation coordinates by the local composition A Exp(delta). So
-<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code> gives d(A v)/d delta = -A v~ for the angular velocity and the velocity of a point, and
+<code class="docutils literal notranslate"><span class="pre">RigidBodyNodeVelocity_q</span></code> gives d(A v)/d delta = -A v~ for the angular velocity and the velocity of a point,
+the node’s <code class="docutils literal notranslate"><span class="pre">GetGTv_q</span></code> and <code class="docutils literal notranslate"><span class="pre">GetRotationJacobianTTimesVector_q</span></code> d(A^T v)/d delta = (A^T v)~ for the torque on a
+marker - by an additive change of the rotation vector it would differ by the tangent operator (#4332) -, and
 <code class="docutils literal notranslate"><span class="pre">CObjectRigidBody::ComputeJacobianODE2_ODE2LieGroup</span></code> the gyroscopic forces by omega (omega~ J - (J omega)~) and,
 for a center of mass, the force A w by omega and by delta; JacobianODE2Loads differentiates the loads by the
 composition too (<code class="docutils literal notranslate"><span class="pre">SetNumDiffObjectLieGroup</span></code>), as the mass proportional load of a body with a center of mass turns

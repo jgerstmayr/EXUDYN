@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notation &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Notation &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,6 +62,8 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Notation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#sec-typesdescriptions">Common types</a></li>
@@ -73,7 +75,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -109,7 +111,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -149,7 +151,7 @@ and they usually include some range or size check (e.g., <code class="docutils l
 <li><p><code class="docutils literal notranslate"><span class="pre">Int</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a (signed) integer number, which converts to ‘<code class="docutils literal notranslate"><span class="pre">int</span></code>’ in Python, ‘<code class="docutils literal notranslate"><span class="pre">int</span></code>’ in C++</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">UInt</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> an unsigned integer number, which converts to ‘<code class="docutils literal notranslate"><span class="pre">int</span></code>’ in Python</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">PInt</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> an positive integer number (&gt; 0), which converts to ‘<code class="docutils literal notranslate"><span class="pre">int</span></code>’ in Python</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">NodeIndex,</span> <span class="pre">MarkerIndex,</span> <span class="pre">...</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a special (non-negative) integer type to represent indices of nodes, markers, …; specifically, an unintentional conversion from one index type to the other is not possible (e.g., to convert <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code> to <code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>); see <a class="reference internal" href="../generated/cInterface/GeneralInformation.html#sec-itemindex"><span class="std std-ref">Item index</span></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NodeIndex,</span> <span class="pre">MarkerIndex,</span> <span class="pre">...</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a special (non-negative) integer type to represent indices of nodes, markers, …; specifically, an unintentional conversion from one index type to the other is not possible (e.g., to convert <code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code> to <code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>); see <a class="reference internal" href="../generated/cInterface/ItemIndices.html#sec-itemindex"><span class="std std-ref">Item index</span></a></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">String</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a string</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ArrayIndex</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a list of integer numbers (either list or in some cases <code class="docutils literal notranslate"><span class="pre">numpy</span></code> arrays may be allowed)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ArrayNodeIndex</span></code> <span class="math notranslate nohighlight">\(\ldots\)</span> a list of node indices</p></li>
@@ -199,7 +201,7 @@ If the components of <span class="math notranslate nohighlight">\(\av\)</span> a
 <p>The inverse operation is denoted as <span class="math notranslate nohighlight">\(\vec\)</span>, resulting in <span class="math notranslate nohighlight">\(\vec(\tilde \av) = \av\)</span>.</p>
 <p>For the length of a vector we often use the abbreviation</p>
 <div class="math notranslate nohighlight" id="equation-eq-definition-length">
-<span class="eqno">(1)<a class="headerlink" href="#equation-eq-definition-length" title="Link to this equation"></a></span>\[  \Vert \av \Vert = \sqrt{\av^T \av} \, .\]</div>
+<span class="eqno">(11)<a class="headerlink" href="#equation-eq-definition-length" title="Link to this equation"></a></span>\[  \Vert \av \Vert = \sqrt{\av^T \av} \, .\]</div>
 <p>A vector <span class="math notranslate nohighlight">\(\av=[x,\, y,\, z]\tp\)</span> can be transformed into a diagonal matrix, e.g.,</p>
 <div class="math notranslate nohighlight">
 \[  \Am = \diag(\av) = \mr{x}{0}{0} {0}{y}{0} {0}{0}{z}\]</div>

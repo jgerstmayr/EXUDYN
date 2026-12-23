@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SensorMarker &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>SensorMarker &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="SensorLoad" href="SensorLoad.html" />
-    <link rel="prev" title="SensorKinematicTree" href="SensorKinematicTree.html" /> 
+    <link rel="next" title="SensorNode" href="SensorNode.html" />
+    <link rel="prev" title="SensorLoad" href="SensorLoad.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,13 +84,13 @@
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="sensorIndex.html">Sensor</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="sensorGeneral.html">General info for all sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorMarker</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorNode.html">SensorNode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorObject.html">SensorObject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorSuperElement.html">SensorSuperElement</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorMarker</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorUserFunction.html">SensorUserFunction</a></li>
 </ul>
 </li>
@@ -126,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -199,7 +201,13 @@
 <td><p>False</p></td>
 <td><p>true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>visualization</strong></p></td>
+<tr class="row-even"><td><p><strong>componentNames</strong></p></td>
+<td><p>StringList</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>names of the sensor values, one per value, as the legends of the scopes and <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code> show them, e.g. <code class="docutils literal notranslate"><span class="pre">['mu','h0','eps']</span></code>; empty: the names follow from the output variable, as X, Y, Z or [0], [1], …; a number of names different from the number of values is an error at the start of a simulation</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
 <td><p>VSensorMarker</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -251,10 +259,10 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>a position (<code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerNodePosition</span></code>, …)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Displacement</span></code>, <code class="docutils literal notranslate"><span class="pre">Velocity</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Position</span></code>, <code class="docutils literal notranslate"><span class="pre">Displacement</span></code>, <code class="docutils literal notranslate"><span class="pre">Velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">Acceleration</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>an orientation (<code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerNodeRigid</span></code>, …)</p></td>
-<td><p>in addition <code class="docutils literal notranslate"><span class="pre">RotationMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">Rotation</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocityLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code></p></td>
+<td><p>in addition <code class="docutils literal notranslate"><span class="pre">RotationMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">Rotation</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocityLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularAcceleration</span></code>, <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>coordinates (<code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinates</span></code>, …)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Coordinates</span></code>, <code class="docutils literal notranslate"><span class="pre">Coordinates_t</span></code></p></td>
@@ -264,6 +272,9 @@
 </tr>
 </tbody>
 </table>
+<p><code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> and <code class="docutils literal notranslate"><span class="pre">AngularAcceleration</span></code> are those of the body at the local position of the marker or of its node,
+where the body or the node gives them; otherwise, e.g. for <code class="docutils literal notranslate"><span class="pre">MarkerKinematicTreeRigid</span></code>, they are computed from the
+Jacobian of the marker and the derivative of its velocity by the coordinates, in the current configuration.</p>
 <p>Markers have no output variables of their own, which is why this sensor lists them here.</p>
 </section>
 </section>
@@ -274,7 +285,7 @@
 <span class="n">body</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectMassPoint</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">mBody</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">body</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadForceVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mBody</span><span class="p">,</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
-<span class="n">sVelocity</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mBody</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Velocity</span><span class="p">,</span>
+<span class="n">sVelocity</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorMarker</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mBody</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Velocity</span><span class="p">,</span>
                                        <span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">writeToFile</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
 
 <span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
@@ -284,7 +295,7 @@
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sVelocity</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="c1">#1</span>
 </pre></div>
 </div>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/plotSensorTest.py"><code class="docutils literal notranslate"><span class="pre">plotSensorTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pendulumFriction.py"><code class="docutils literal notranslate"><span class="pre">pendulumFriction.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/plotSensorTest.py"><code class="docutils literal notranslate"><span class="pre">plotSensorTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/pendulumFriction.py"><code class="docutils literal notranslate"><span class="pre">pendulumFriction.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -292,8 +303,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="SensorKinematicTree.html" class="btn btn-neutral float-left" title="SensorKinematicTree" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="SensorLoad.html" class="btn btn-neutral float-right" title="SensorLoad" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="SensorLoad.html" class="btn btn-neutral float-left" title="SensorLoad" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SensorNode.html" class="btn btn-neutral float-right" title="SensorNode" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

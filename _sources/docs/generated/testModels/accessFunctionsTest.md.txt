@@ -2,7 +2,7 @@
 (testmodels-accessfunctionstest)=
 # accessFunctionsTest.py
 
-You can view and download this file on Github: [accessFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/accessFunctionsTest.py)
+You can view and download this file on Github: [accessFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/accessFunctionsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [accessFunctionsTest.py](https://
 #           (2) a cantilever ANCF cable under a force at its tip, on the centerline;
 #           (3) what Assemble() refuses: a force off the centerline of the cable.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -41,8 +42,8 @@ def TableModel():
     mbs = SC.AddSystem()
     nTable = mbs.AddNode(Node1D(referenceCoordinates=[0]))
     oTable = mbs.AddObject(ObjectRotationalMass1D(inertia=0.5, nodeNumber=nTable, referencePosition=[0, 0, 0]))
-    mAxis = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localPosition=[0, 0, 0]))
-    mRim = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localPosition=[0.2, 0, 0]))
+    mAxis = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable))
+    mRim = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localHT=exu.HT(translation=[0.2, 0, 0])))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mAxis, loadVector=[0, 0, 1]))
     mbs.AddLoad(LoadForceVector(markerNumber=mRim, loadVector=[0, 1, 0], bodyFixed=True))
     sRim = mbs.AddSensor(SensorMarker(markerNumber=mRim, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))

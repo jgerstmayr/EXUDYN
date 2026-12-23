@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectContactConvexRoll &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectContactConvexRoll &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="ObjectContactCoordinate" href="ObjectContactCoordinate.html" />
-    <link rel="prev" title="ObjectConnectorRollingDiscPenalty" href="ObjectConnectorRollingDiscPenalty.html" /> 
+    <link rel="prev" title="ObjectContactConvexConvex" href="ObjectContactConvexConvex.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,27 +84,29 @@
 <li class="toctree-l2 current"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectContactGeneral.html">General info for all contacts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactConvexRoll</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCable2D.html">ObjectContactCircleCable2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactFrictionCircleCable2D.html">ObjectContactFrictionCircleCable2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactConvexRoll</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCircles.html">ObjectContactCurveCircles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveSurface.html">ObjectContactCurveSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactFrictionCircleCable2D.html">ObjectContactFrictionCircleCable2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSurfaceSurface.html">ObjectContactSurfaceSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
@@ -142,7 +146,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -165,7 +169,7 @@
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectcontactconvexroll">
 <span id="objectcontactconvexroll"></span><h1>ObjectContactConvexRoll<a class="headerlink" href="#sec-item-objectcontactconvexroll" title="Link to this heading"></a></h1>
-<p>A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global <span class="math notranslate nohighlight">\(x\)</span>-<span class="math notranslate nohighlight">\(y\)</span> plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping. The formulation is still under development and needs further testing. Note that the rolling body must have the reference point at the center of the disc.</p>
+<p>A contact connector representing a convex roll (marker 1) on a flat surface (marker 0, ground body, not moving) in global <span class="math notranslate nohighlight">\(x\)</span>-<span class="math notranslate nohighlight">\(y\)</span> plane. The connector is similar to ObjectConnectorRollingDiscPenalty, but includes a (strictly) convex shape of the roll defined by a polynomial. It is based on a penalty formulation and adds friction and slipping, of the pressing normal force only. A roll of spherical profile rolls and slides as a sphere in ObjectContactSphereTriangle on a plane; when it rolls, the stick of the friction needs smaller steps than there, e.g. 1e-4 s instead of 2e-4 s for frictionProportionalZone = 1e-4. Note that the rolling body must have the reference point at the center of the disc.</p>
 <p>Author: Manzl Peter</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
@@ -417,23 +421,23 @@
 </section>
 <section id="geometric-relations">
 <h3>Geometric relations<a class="headerlink" href="#geometric-relations" title="Link to this heading"></a></h3>
-<p>The geometrical setup is shown in <a class="reference internal" href="#fig-objectcontactconvexroll-sketch"><span class="std std-numref">Fig. 59</span></a>. To calculate the contact point of the convex body of revolution the contact (ground) plane is rotated into the local frame of the body. In this local frame in which the generatrix of the body of revolution is described by the polynomial function</p>
+<p>The geometrical setup is shown in <a class="reference internal" href="#fig-objectcontactconvexroll-sketch"><span class="std std-numref">Fig. 60</span></a>. To calculate the contact point of the convex body of revolution the contact (ground) plane is rotated into the local frame of the body. In this local frame in which the generatrix of the body of revolution is described by the polynomial function</p>
 <div class="math notranslate nohighlight" id="equation-eq-connectorconvexrolling-polynomial">
 <span class="eqno">(86)<a class="headerlink" href="#equation-eq-connectorconvexrolling-polynomial" title="Link to this equation"></a></span>\[\mathrm{r}(^bx) = \sum_{i=0}^n k_i \; x^{n-i}\]</div>
 <p>with the coefficients of the hull <span class="math notranslate nohighlight">\(a_i\)</span>. As a pre-Check for the contact two spheres are put into both ends of the object with the maximum radius and only if one of these is in contact. The contact point <span class="math notranslate nohighlight">\(^{\mathrm{b}}\pv_{\mathrm{m1,C}} \)</span> is calculated relative to the bodies marker <code class="docutils literal notranslate"><span class="pre">m1</span></code> in the bodies local frame and transformed accordingly.
-The contact point C can for be calculated convex bodies by matching the derivative of the polynomial <span class="math notranslate nohighlight">\(r(^bx)\)</span> with the gradient of the contact plane, shown in <a class="reference internal" href="#fig-objectcontactconvexroll-sketch"><span class="std std-numref">Fig. 59</span></a>, explained in detail in <a class="reference internal" href="../references.html#ref-manzlgerstmayr2021"><span class="std std-ref">ManzlGerstmayr2021</span></a>.
+The contact point C can for be calculated convex bodies by matching the derivative of the polynomial <span class="math notranslate nohighlight">\(r(^bx)\)</span> with the gradient of the contact plane, shown in <a class="reference internal" href="#fig-objectcontactconvexroll-sketch"><span class="std std-numref">Fig. 60</span></a>, explained in detail in <a class="reference internal" href="../references.html#ref-manzlgerstmayr2021"><span class="std std-ref">ManzlGerstmayr2021</span></a>.
 At the contact point a normal force <span class="math notranslate nohighlight">\(\fv_{\mathrm{N}} = [ 0 \; 0 \; \mathrm{f}_{\mathrm{N}} ]\tp\)</span>  with</p>
 <div class="math notranslate nohighlight" id="equation-eq-fpencontact">
 <span class="eqno">(87)<a class="headerlink" href="#equation-eq-fpencontact" title="Link to this equation"></a></span>\[\begin{split}\mathrm{f}_{\mathrm{N}} = \begin{cases}
-- (k_c \, z_{\mathrm{pen}} + d_c \,  \dot{z}_{\mathrm{pen}})  &amp;\text{$z_{\mathrm{pen}}&gt;0$} \\
+- (k_c \, z_{\mathrm{C}} + d_c \,  \dot{z}_{\mathrm{m1}})  &amp;\text{in contact} \\
 0 &amp;\text{else}
 \end{cases}\end{split}\]</div>
-<p>acts against the penetration of the ground. The penetration depth <span class="math notranslate nohighlight">\(z_{\mathrm{pen}}\)</span> is the z-component of the position vector of the contact point relative to the ground frame <span class="math notranslate nohighlight">\({^0\pv_{\mathrm{C}}}\)</span>.</p>
+<p>acts against the penetration of the ground. <span class="math notranslate nohighlight">\(z_{\mathrm{C}}\)</span> is the z-component of the position vector of the contact point relative to the ground frame <span class="math notranslate nohighlight">\({^0\pv_{\mathrm{C}}}\)</span>, negative when the roll penetrates the ground, and <span class="math notranslate nohighlight">\(\dot{z}_{\mathrm{m1}}\)</span> the z-component of the velocity of marker <code class="docutils literal notranslate"><span class="pre">m1</span></code>; the damping part may make <span class="math notranslate nohighlight">\(\mathrm{f}_{\mathrm{N}}\)</span> negative.</p>
 <figure class="align-default" id="id1">
 <span id="fig-objectcontactconvexroll-sketch"></span><a class="reference internal image-reference" href="../../../_images/ConvexRolling.png"><img alt="../../../_images/ConvexRolling.png" src="../../../_images/ConvexRolling.png" width="600" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 59 </span><span class="caption-text">Sketch of the roller Dimensions. The rollers radius <span class="math notranslate nohighlight">\(r({^bx})\)</span> is described by the polynomial <code class="docutils literal notranslate"><span class="pre">coefficientsHull</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 60 </span><span class="caption-text">Sketch of the roller Dimensions. The rollers radius <span class="math notranslate nohighlight">\(r({^bx})\)</span> is described by the polynomial <code class="docutils literal notranslate"><span class="pre">coefficientsHull</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The revolution results in a velocity of</p>
@@ -450,13 +454,13 @@ At the contact point a normal force <span class="math notranslate nohighlight">\
 \[\LURU{0}{\rv}{s}{} = \frac{1}{\left\lVert \LURU{0}{\vv}{\mathrm{s}}{}\right\rVert} {^0{\vv}_{\mathrm{s}}}.\]</div>
 <p>The slip force is then calculated</p>
 <div class="math notranslate nohighlight">
-\[^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \mathrm{f}_{\mathrm{N}} \, {^0\rv_\mathrm{s}}\]</div>
-<p>and uses for the friction coefficient <span class="math notranslate nohighlight">\(\mu\)</span> the regularized friction approach from the StribeckFunction, see <a class="reference internal" href="../pythonUtilities/physics.html#sec-module-physics"><span class="std std-ref">Module: physics</span></a>.
+\[^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \max(\mathrm{f}_{\mathrm{N}}, 0) \, {^0\rv_\mathrm{s}}\]</div>
+<p>from the pressing part of the normal force only, and uses for the friction coefficient <span class="math notranslate nohighlight">\(\mu\)</span> the regularized friction approach from the StribeckFunction, see <a class="reference internal" href="../pythonUtilities/physics.html#sec-module-physics"><span class="std std-ref">Module: physics</span></a>.
 The torque</p>
 <div class="math notranslate nohighlight">
 \[^0\ttau = {^0\pv_{\mathrm{m1,\,C}}} \times (^0\fv_{\mathrm{N}} + {^0\fv_{\mathrm{s}}})\]</div>
 <p>acts onto the body, resulting from the slip force acting not in the bodies center.</p>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ConvexContactTest.py"><code class="docutils literal notranslate"><span class="pre">ConvexContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewton2Test.py"><code class="docutils literal notranslate"><span class="pre">explicitSolversPostNewton2Test.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ConvexContactTest.py"><code class="docutils literal notranslate"><span class="pre">ConvexContactTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitSolversPostNewton2Test.py"><code class="docutils literal notranslate"><span class="pre">explicitSolversPostNewton2Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingContactComparisonTest.py"><code class="docutils literal notranslate"><span class="pre">rollingContactComparisonTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 </section>
@@ -465,7 +469,7 @@ The torque</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectConnectorRollingDiscPenalty.html" class="btn btn-neutral float-left" title="ObjectConnectorRollingDiscPenalty" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectContactConvexConvex.html" class="btn btn-neutral float-left" title="ObjectContactConvexConvex" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ObjectContactCoordinate.html" class="btn btn-neutral float-right" title="ObjectContactCoordinate" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

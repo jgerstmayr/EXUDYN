@@ -1,0 +1,565 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finite elements &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Modes and model order reduction" href="FEMmodes.html" />
+    <link rel="prev" title="Robotics: path planning and navigation" href="../generated/notebooks/tutorialPathPlanning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Finite elements</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html">Modes and model order reduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html">Solid finite elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-modules">The modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-fem-femmodel">The FEMmodel</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#meshes-from-the-generators">Meshes from the generators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#imported-meshes">Imported meshes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sets-and-materials">Sets and materials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#checking-scaling-merging-and-tying">Checking, scaling, merging and tying</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#surfaces-faces-and-points">Surfaces, faces and points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#export-saving-and-loading">Export, saving and loading</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-fem-matrices">The matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Finite elements</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/FEM.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-fem">
+<span id="finite-elements"></span><h1>Finite elements<a class="headerlink" href="#sec-fem" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> brings finite element meshes into multibody systems. A <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> holds a mesh of solid elements - made
+by the generators of the package or imported from Abaqus, Ansys, gmsh, NGsolve or Matrix Market files -, its named
+sets of nodes, elements and element faces, and its materials. From the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>, Exudyn computes the mass and
+stiffness matrices and the modes of the mesh, and adds the mesh to a system as a body of one of these kinds:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>body</p></th>
+<th class="head"><p>what it is</p></th>
+<th class="head"><p>for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a>, by <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code></p></td>
+<td><p>a floating frame of reference with a few modes of the mesh, linear in the deformation, computed in C++</p></td>
+<td><p>bodies of small deformation in large motion - links, housings, shafts; tens of coordinates instead of those of the mesh</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectSolidFEM.html#sec-item-objectsolidfem"><span class="std std-ref">ObjectSolidFEM</span></a>, by <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code></p></td>
+<td><p>the elements of the mesh, geometrically nonlinear, on material items</p></td>
+<td><p>large deformations, plasticity, viscoelasticity, heat conduction, contact of the mesh</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/items/ObjectGenericODE2.html#sec-item-objectgenericode2"><span class="std std-ref">ObjectGenericODE2</span></a>, by <code class="docutils literal notranslate"><span class="pre">FEMmodel.CreateLinearFEMObjectGenericODE2</span></code></p></td>
+<td><p>the mass and stiffness matrices of the whole mesh</p></td>
+<td><p>a linear model of a body that does not rotate as a whole</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/items/ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, by <code class="docutils literal notranslate"><span class="pre">ObjectFFRFinterface</span></code></p></td>
+<td><p>all coordinates of the mesh in a floating frame</p></td>
+<td><p>a reference solution of the reduced body, for small meshes</p></td>
+</tr>
+</tbody>
+</table>
+<p>The modes and the reduced body, and the solid finite elements, are on pages of their own:</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="FEMmodes.html">Modes and model order reduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#what-a-reduced-body-needs">What a reduced body needs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#eigenmodes">Eigenmodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-hurty-craig-bampton-modes">Hurty-Craig-Bampton modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-referenceconditions">Reference conditions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-reducedbody">The reduced body</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-interfaces">Interfaces and boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-nodeweighting">Node weighting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-interfacerotation">The rotation of an interface in joints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-modaltools">Checking modes and modal damping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMmodes.html#sec-theory-cms-stresses">Computation of stresses and strains for CMS modes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="FEMsolids.html">Solid finite elements</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#the-workflow-a-mesh-and-its-objects">The workflow: a mesh and its objects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#the-element">The element</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#strains">Strains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#the-equations-of-motion">The equations of motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-integration">Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#the-material">The material</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#thermal-expansion">Thermal expansion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-heat">The heat equation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#mean-dilatation">Mean dilatation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-history">The history at the integration points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#initial-stress">Initial stress</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-pressure">Surface pressure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#distributed-loads">Distributed loads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-views">The single element and the mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#sec-theory-solids-mixedmesh">A mesh of several element types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html#accuracy-and-limits">Accuracy and limits</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<section id="the-modules">
+<h2>The modules<a class="headerlink" href="#the-modules" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>module</p></th>
+<th class="head"><p>what it has</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> with its data, its sets and materials, <code class="docutils literal notranslate"><span class="pre">SaveToFile</span></code> and <code class="docutils literal notranslate"><span class="pre">LoadFromFile</span></code>, the access to the matrices, <code class="docutils literal notranslate"><span class="pre">CreateLinearFEMObjectGenericODE2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.meshGenerators</span></code></p></td>
+<td><p>structured meshes without a mesher: blocks, extruded 2D quad meshes of profiles, cylinders, tubes and rotors</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.importAbaqus</span></code>, <code class="docutils literal notranslate"><span class="pre">.importAnsys</span></code>, <code class="docutils literal notranslate"><span class="pre">.importGmsh</span></code>, <code class="docutils literal notranslate"><span class="pre">.importers</span></code></p></td>
+<td><p>meshes, sets, materials and matrices of Abaqus, Ansys, gmsh and Matrix Market files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.meshFromGeometry</span></code></p></td>
+<td><p>the mesh of a CAD geometry of <code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code> with its named faces as sets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.ngsolveInterface</span></code></p></td>
+<td><p>the import of meshes of NETGEN/NGsolve with their matrices, and NGsolve as backend of the modes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.mesh</span></code></p></td>
+<td><p>node selection, node weights, surfaces and patches, faces of the elements, placing, merging and tying meshes, embedded points, <code class="docutils literal notranslate"><span class="pre">CheckMesh</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.meshExport</span></code></p></td>
+<td><p>the export of a mesh with its sets and materials as an Abaqus input file</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.CMS</span></code></p></td>
+<td><p>the matrices, the eigenmodes, the Hurty-Craig-Bampton, inertia-relief and free-interface modes, the stress modes, the modal tools, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.stiffening</span></code></p></td>
+<td><p>the inertia loads of a moving frame and the geometric stiffening matrices of the reduced body</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.reducedNonlinear</span></code></p></td>
+<td><p>the geometrically nonlinear reduced body: the enriched basis (modal derivatives, nonlinear snapshots, <code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code>), the hyper-reduced force (<code class="docutils literal notranslate"><span class="pre">TrainECSW</span></code>) and the reduced SVK tensors</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">InitialStressFromFunction</span></code>, <code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM.FFRF</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFinterface</span></code>, the full floating frame of reference formulation</p></td>
+</tr>
+</tbody>
+</table>
+<p>The functions are listed in the reference manual, <a class="reference internal" href="../generated/pythonUtilities/FEM.html#sec-module-fem"><span class="std std-ref">Module: FEM</span></a> and the pages of its modules;
+<code class="docutils literal notranslate"><span class="pre">exudyn.cFEM</span></code> (<a class="reference internal" href="../generated/cInterface/cFEM.html#sec-exudyn-cfem"><span class="std std-ref">exudyn.cFEM</span></a>) has the shape functions of the elements and the computations on meshes in
+C++ that they use (<code class="docutils literal notranslate"><span class="pre">ShapeFunctions</span></code>, <code class="docutils literal notranslate"><span class="pre">LocalPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MeshJacobians</span></code>, <code class="docutils literal notranslate"><span class="pre">MeshNodalOutputs</span></code>, <code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code>, …).</p>
+</section>
+<section id="sec-fem-femmodel">
+<span id="the-femmodel"></span><h2>The FEMmodel<a class="headerlink" href="#sec-fem-femmodel" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">fem</span> <span class="pre">=</span> <span class="pre">FEMmodel()</span></code> is an empty model. Its data are plain members: <code class="docutils literal notranslate"><span class="pre">nodes['Position']</span></code>, the reference positions of the
+mesh nodes, which have three displacement coordinates each; <code class="docutils literal notranslate"><span class="pre">elements</span></code>, a list of blocks, each with arrays of the
+element types <code class="docutils literal notranslate"><span class="pre">'Tet4'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Tet10'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Hex8'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Hex20'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Wedge6'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Wedge15'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Pyramid5'</span></code> in the node order of
+Abaqus; <code class="docutils literal notranslate"><span class="pre">surface</span></code>, the triangles and quadrilaterals for drawing; <code class="docutils literal notranslate"><span class="pre">massMatrix</span></code> and <code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code> as SciPy sparse
+matrices; the sets, the materials and the units in <code class="docutils literal notranslate"><span class="pre">metaData</span></code>; and the results, <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenValues</span></code>,
+<code class="docutils literal notranslate"><span class="pre">postProcessingModes</span></code> and <code class="docutils literal notranslate"><span class="pre">interfaces</span></code>. The layout is that of the constructor, <a class="reference internal" href="../generated/pythonUtilities/FEM.html#sec-fem-femmodel-init"><span class="std std-ref">Class function: init</span></a>.</p>
+<section id="meshes-from-the-generators">
+<h3>Meshes from the generators<a class="headerlink" href="#meshes-from-the-generators" title="Link to this heading"></a></h3>
+<p>The generators make structured meshes of all seven element types, linear and quadratic, without a mesher; each
+replaces the mesh of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>, adds its surface and named node and surface sets of its faces, and is placed by
+an optional homogeneous transformation:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.meshGenerators.html#sec-fem-femmodel-createblockmesh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">CreateBlockMesh</span></code></span></a>: a block of cells, each a hexahedron or split into
+tetrahedra, wedges or pyramids;</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.meshGenerators.html#sec-fem-femmodel-createextrudedmesh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">CreateExtrudedMesh</span></code></span></a>: a 2D quad mesh extruded in layers, straight or along
+a screw motion (a bent profile, a helix); the quad meshes come from <code class="docutils literal notranslate"><span class="pre">QuadMeshStrip</span></code> (the wall of a profile),
+<code class="docutils literal notranslate"><span class="pre">QuadMeshBetweenLines</span></code> and <code class="docutils literal notranslate"><span class="pre">QuadMeshAxisAlignedPolygon</span></code> (L, T, U or C cross-sections), with the node sets of the
+edges of the quad mesh, <code class="docutils literal notranslate"><span class="pre">'bottom'</span></code> and <code class="docutils literal notranslate"><span class="pre">'top'</span></code>;</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.meshGenerators.html#sec-fem-femmodel-createcylindermesh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">CreateCylinderMesh</span></code></span></a> and <a class="reference internal" href="../generated/pythonUtilities/FEM.meshGenerators.html#sec-fem-femmodel-createrotormesh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">CreateRotorMesh</span></code></span></a>:
+cylinders and tubes, and axisymmetric rotors of shafts, shoulders, disks and hollow shafts from a contour of
+segments, with an element set per segment and the sets of its cylindrical faces, e.g. bearing seats; a full
+section has a square core, so that no element degenerates at the axis.</p></li>
+</ul>
+</section>
+<section id="imported-meshes">
+<h3>Imported meshes<a class="headerlink" href="#imported-meshes" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>source</p></th>
+<th class="head"><p>function</p></th>
+<th class="head"><p>what is imported</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NETGEN/NGsolve</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.ngsolveInterface.html#sec-fem-femmodel-importmeshfromngsolve"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve</span></code></span></a></p></td>
+<td><p>the mesh of Tet4 or Tet10 (<code class="docutils literal notranslate"><span class="pre">meshOrder=2</span></code>), the mass and stiffness matrices computed by NGsolve, the materials of the regions, node sets of the named boundaries</p></td>
+</tr>
+<tr class="row-odd"><td><p>Abaqus</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.importAbaqus.html#sec-fem-femmodel-importfromabaqusinputfile"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ImportFromAbaqusInputFile</span></code></span></a></p></td>
+<td><p>the element blocks of a part, an instance or, with <code class="docutils literal notranslate"><span class="pre">typeName='Assembly'</span></code>, of all instances, placed by their transformations; <code class="docutils literal notranslate"><span class="pre">*Nset</span></code>, <code class="docutils literal notranslate"><span class="pre">*Elset</span></code> and <code class="docutils literal notranslate"><span class="pre">*Surface</span></code> as sets, the isotropic materials of the sections; <code class="docutils literal notranslate"><span class="pre">*Include</span></code> files</p></td>
+</tr>
+<tr class="row-even"><td><p>Abaqus</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ReadMassMatrixFromAbaqus</span></code>, <code class="docutils literal notranslate"><span class="pre">ReadStiffnessMatrixFromAbaqus</span></code></p></td>
+<td><p>the matrices of <code class="docutils literal notranslate"><span class="pre">*MATRIX</span> <span class="pre">OUTPUT</span></code>, mapped to the nodes by their labels</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ansys</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.importAnsys.html#sec-fem-femmodel-importfromansysarchive"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ImportFromAnsysArchive</span></code></span></a></p></td>
+<td><p>an archive file (.cdb): the nodes, the solid elements, the components as sets and the isotropic materials; the text exports by <code class="docutils literal notranslate"><span class="pre">ReadMassMatrixFromAnsys</span></code>, …</p></td>
+</tr>
+<tr class="row-even"><td><p>gmsh</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.importGmsh.html#sec-fem-femmodel-importfromgmsh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ImportFromGmsh</span></code></span></a></p></td>
+<td><p>a .msh file of version 4 ASCII, linear and quadratic elements, the physical groups as element, surface and node sets</p></td>
+</tr>
+<tr class="row-odd"><td><p>CAD geometry</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.meshFromGeometry.html#sec-fem-femmodel-meshfromgeometry"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">MeshFromGeometry</span></code></span></a></p></td>
+<td><p>the tetrahedra of netgen (without NGsolve) of the solids of an <code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code> Geometry, Tet10 with the mid nodes on the exact surface; the named faces as node and surface sets, the solids as element sets, the type, axis and radius of the named faces in <code class="docutils literal notranslate"><span class="pre">metaData['geometry']</span></code> (<a class="reference internal" href="geometry.html#sec-geometry-meshing"><span class="std std-ref">Meshing</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Matrix Market</p></td>
+<td><p><a class="reference internal" href="../generated/pythonUtilities/FEM.importers.html#sec-fem-femmodel-readmassmatrixfrommatrixmarket"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ReadMassMatrixFromMatrixMarket</span></code></span></a>, <code class="docutils literal notranslate"><span class="pre">ReadStiffnessMatrixFromMatrixMarket</span></code></p></td>
+<td><p>the matrices of <code class="docutils literal notranslate"><span class="pre">.mtx</span></code> files, as many FEM programs write them, with an optional mapping of the rows to the node coordinates</p></td>
+</tr>
+</tbody>
+</table>
+<p>An imported mesh keeps the labels of its nodes in <code class="docutils literal notranslate"><span class="pre">metaData['nodeLabels']</span></code>; the nodes of Exudyn are numbered from 0.
+Imported matrices are mapped to the coordinates of the nodes, three per node, by the node labels or by a <code class="docutils literal notranslate"><span class="pre">dofMapping</span></code>;
+without them, Exudyn computes the matrices from the mesh, see <a class="reference internal" href="#sec-fem-matrices"><span class="std std-ref">The matrices</span></a>.</p>
+<p>A mesh of several element types - hexahedra with wedges and pyramids, as an Abaqus part of C3D8, C3D6 and C3D5 or a
+hex-dominant mesh of gmsh - is imported with one entry of <code class="docutils literal notranslate"><span class="pre">elements</span></code> per element block of the file, the element
+numbers counting the blocks in their order; <code class="docutils literal notranslate"><span class="pre">GetSolidElementsByType</span></code> gives the elements of each type,
+<code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices</span></code> and <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> take the mesh as it is. Elements of different types conform
+where they share a face of the same nodes: the quadrilaterals of Hex8, Wedge6 and the base of Pyramid5 are bilinear,
+the triangles of Tet4, Wedge6 and Pyramid5 linear. A block of hexahedra with a slice of wedges and a slice of pyramids
+passes the patch test across the types, and its eigenfrequencies and static deflection converge with the element size
+as those of the same cells of Hex8, with up to about twice their error in the modes that strain the triangles of the
+wedges in their plane (<a class="reference download internal" download="" href="../../_downloads/e6d89e26945e7d8c89a8096bcc6208ed/femMixedMeshImportTest.py"><span class="xref download myst">femMixedMeshImportTest.py</span></a>).</p>
+</section>
+<section id="sets-and-materials">
+<h3>Sets and materials<a class="headerlink" href="#sets-and-materials" title="Link to this heading"></a></h3>
+<p>Node sets, element sets and surface sets - element faces as rows <code class="docutils literal notranslate"><span class="pre">[element,</span> <span class="pre">face]</span></code> - are named
+(<code class="docutils literal notranslate"><span class="pre">AddNodeSet</span></code>, <code class="docutils literal notranslate"><span class="pre">AddElementSet</span></code>, <code class="docutils literal notranslate"><span class="pre">AddSurfaceSet</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodeSet</span></code>, …), combined by <code class="docutils literal notranslate"><span class="pre">CombineSets</span></code> and saved with the
+model. The generators and the imports create them; the geometric queries add more:
+<code class="docutils literal notranslate"><span class="pre">GetNodeAtPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesInPlane</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesInBox</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnLine</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnCylinder</span></code>, <code class="docutils literal notranslate"><span class="pre">GetNodesOnCircle</span></code>
+(<a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-module-fem-mesh"><span class="std std-ref">Module: FEM.mesh</span></a>). A node set with weights, <code class="docutils literal notranslate"><span class="pre">GetNodeWeightsFromSurfaceAreas</span></code>, is the interface of a joint
+or a support of the reduced body, see <a class="reference internal" href="FEMmodes.html#sec-theory-cms-interfaces"><span class="std std-ref">Interfaces and boundaries</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SetMaterial(material,</span> <span class="pre">elementSet)</span></code> stores a material item - usually <a class="reference internal" href="../generated/items/MaterialSolidBasic.html#sec-item-materialsolidbasic"><span class="std std-ref">MaterialSolidBasic</span></a> - for the mesh
+or for an element set; the matrices, the stress modes and <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> take the stored materials when they are
+given none. The imports of Abaqus, Ansys and NGsolve store the materials they read. The bodies of a mesh of several
+materials show each material in a color: <code class="docutils literal notranslate"><span class="pre">SetMaterial(...,</span> <span class="pre">color=[r,</span> <span class="pre">g,</span> <span class="pre">b,</span> <span class="pre">a])</span></code>, or a color of a fixed list by the
+order of the materials; <code class="docutils literal notranslate"><span class="pre">GetSurfaceFaceColors</span></code> gives the color of each face of <code class="docutils literal notranslate"><span class="pre">GetSurfaceFaceNodes</span></code>, the <code class="docutils literal notranslate"><span class="pre">faceColors</span></code>
+of the reduced, the full linear and the FFRF bodies, and <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> gives the object of an element set the color
+of its material. A contour plot replaces the colors.</p>
+</section>
+<section id="checking-scaling-merging-and-tying">
+<h3>Checking, scaling, merging and tying<a class="headerlink" href="#checking-scaling-merging-and-tying" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-checkmesh"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">CheckMesh</span></code></span></a> checks a mesh before its matrices are computed: inverted and degenerate
+elements (by the scaled Jacobian at the corners and the centroid), nodes of no element, coincident nodes that were
+not merged, and the parts of the mesh that are not connected, which would give additional rigid body modes
+(<a class="reference download internal" download="" href="../../_downloads/8f651faee63ceaa51425dd91d3dd8cef/femCheckMeshTest.py"><span class="xref download myst">femCheckMeshTest.py</span></a>).</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-scalegeometry"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ScaleGeometry</span></code></span></a>: a mesh in mm, as of a model in mm-t-s, is scaled to m by
+<code class="docutils literal notranslate"><span class="pre">ScaleGeometry(1e-3)</span></code> before its matrices are computed with a material in SI; matrices imported in mm-t-s are kept
+with <code class="docutils literal notranslate"><span class="pre">keepMatrices=True</span></code> and converted by <code class="docutils literal notranslate"><span class="pre">ScaleMassMatrix(1e3)</span></code> and <code class="docutils literal notranslate"><span class="pre">ScaleStiffnessMatrix(1e3)</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/0a9d6d2c54c6815d1f3a1553da669f15/femScaleGeometryTest.py"><span class="xref download myst">femScaleGeometryTest.py</span></a>). <code class="docutils literal notranslate"><span class="pre">Transform</span></code> moves and rotates a mesh
+with its matrices.</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-converttoquadraticelements"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ConvertToQuadraticElements</span></code></span></a> turns a linear mesh into a quadratic
+one - Tet4 into Tet10, Hex8 into Hex20, Wedge6 into Wedge15 - with one mid node per edge, shared by the elements at
+the edge and by quadratic elements already in the mesh; the mid nodes lie on the straight edges, so a curved
+surface keeps the facets of the linear mesh, while the generators place them on the circles. The element and
+surface sets stay, the node sets get the mid nodes of their edges, and the matrices and modes are deleted
+(<a class="reference download internal" download="" href="../../_downloads/bbd2f55883b33b028408b3120feb575a/femQuadraticElementsTest.py"><span class="xref download myst">femQuadraticElementsTest.py</span></a>).</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-converttotetrahedra"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ConvertToTetrahedra</span></code></span></a> splits the hexahedra, wedges and pyramids of a mesh
+into tetrahedra - Hex8, Wedge6 and Pyramid5 into Tet4, Hex20 and Wedge15 into Tet10 -, for a material with a
+history, which the tetrahedra take; the quadrilaterals are split by their diagonal from the corner of the smallest
+node number, so that neighbours conform. The element, node and surface sets stay
+(<a class="reference download internal" download="" href="../../_downloads/89962f57492766981daaeaa2d2683724/femConvertToTetrahedraTest.py"><span class="xref download myst">femConvertToTetrahedraTest.py</span></a>).</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-merge"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">Merge</span></code></span></a>: parts meshed separately with matching faces become one mesh - the nodes,
+elements, sets and matrices of the other part are added, and <code class="docutils literal notranslate"><span class="pre">MergeCoincidentNodes</span></code> joins the nodes at the same
+position (<a class="reference download internal" download="" href="../../_downloads/dd8f08321bafca81f84576c2dc8f288d/femMergeMeshesTest.py"><span class="xref download myst">femMergeMeshesTest.py</span></a>).</p></li>
+<li><p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-tiesurfaces"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">TieSurfaces</span></code></span></a><code class="docutils literal notranslate"><span class="pre">(slaveSurfaceSet,</span> <span class="pre">masterSurfaceSet,</span> <span class="pre">tolerance)</span></code> ties parts whose
+faces do not match: each node of the slave faces follows the point of the master faces it lies on,
+<span class="math notranslate nohighlight">\(\mathbf{u}_s = \sum_k N_k \mathbf{u}_{m,k}\)</span> with the shape functions of the master face - the triangles and
+quadrilaterals of every element type. A linear field is reproduced; a constant stress across the tie (the patch
+test) only where the slave faces subdivide the master faces, as the tie of the nodes transfers the forces of the
+slave faces approximately otherwise. The tie is a set of constraints <span class="math notranslate nohighlight">\(\mathbf{C}\mathbf{u} = \mathbf{0}\)</span>, which
+<code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeEigenmodesWithBoundaryNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code> and <code class="docutils literal notranslate"><span class="pre">CheckStaticResponse</span></code>
+add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those
+of the separate parts, and a model built from the matrices (<code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>) does not contain
+the tie (<a class="reference download internal" download="" href="../../_downloads/73e3f334e2d122857a6f677b7850a04e/tieSurfacesTest.py"><span class="xref download myst">tieSurfacesTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/fac6650f7dac82823acac6e3a097a118/tieSurfacesQuadTest.py"><span class="xref download myst">tieSurfacesQuadTest.py</span></a>).</p></li>
+</ul>
+</section>
+<section id="surfaces-faces-and-points">
+<h3>Surfaces, faces and points<a class="headerlink" href="#surfaces-faces-and-points" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements</span></code> computes the surface of the solid elements, with the 6-node triangles of a quadratic mesh,
+for the node weights. The bodies of a mesh draw the faces of
+<a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-getsurfacefacenodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">GetSurfaceFaceNodes</span></code></span></a>, the <code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> of the reduced and the full bodies:
+the faces of the elements with their mid nodes, curved for the quadratic types, the quadrilaterals as two triangles
+whose diagonal is not drawn, so that <code class="docutils literal notranslate"><span class="pre">view0.scene.showMeshEdges</span></code> shows the edges of the mesh only
+(<a class="reference download internal" download="" href="../../_downloads/108f325d6a305b49c109e249a6cd5e40/femMeshDrawingTest.py"><span class="xref download myst">femMeshDrawingTest.py</span></a>). <a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-getsolidsurfacefaces"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">GetSolidSurfaceFaces</span></code></span></a> gives the
+faces of the surface as rows <code class="docutils literal notranslate"><span class="pre">[element,</span> <span class="pre">face]</span></code>, and <a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-getsolidsurfacepatches"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">GetSolidSurfacePatches</span></code></span></a>
+its connected patches - faces sharing an edge whose normals differ by no more than a feature angle -, the candidates
+for interfaces and surface sets, e.g. a cylindrical bore
+(<a class="reference download internal" download="" href="../../_downloads/531ec53eb7974b481f41f4975e208665/femSurfacePatchesTest.py"><span class="xref download myst">femSurfacePatchesTest.py</span></a>). <code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces</span></code> and
+<code class="docutils literal notranslate"><span class="pre">GetSolidElementFaceNodes</span></code> give the faces of the elements and their nodes, for the surface markers of a pressure,
+<a class="reference internal" href="FEMsolids.html#sec-theory-solids-pressure"><span class="std std-ref">Surface pressure</span></a>.</p>
+<p><a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-getsurfaceloadvector"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">GetSurfaceLoadVector</span></code></span></a><code class="docutils literal notranslate"><span class="pre">(surfaceSet,</span> <span class="pre">pressure,</span> <span class="pre">traction)</span></code> turns a pressure
+<span class="math notranslate nohighlight">\(p\)</span> (positive into the body) and a traction <span class="math notranslate nohighlight">\(\mathbf{t}\)</span> (a force per area) on the faces of a surface set into the
+consistent nodal loads <span class="math notranslate nohighlight">\(\mathbf{f}_i = \int N_i (-p\,\mathbf{n} + \mathbf{t})\,dA\)</span> of the reference configuration, for
+the faces of every element type with the integration points of <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code>: a 6-node triangle gives its
+load to its mid nodes only, an 8-node quadrilateral <span class="math notranslate nohighlight">\(-1/12\)</span> of it to each corner and <span class="math notranslate nohighlight">\(1/3\)</span> to each mid node. The vector
+of all nodes is the load of a model of the full mesh (<code class="docutils literal notranslate"><span class="pre">forceVector</span></code> of the <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code> of
+<code class="docutils literal notranslate"><span class="pre">CreateLinearFEMObjectGenericODE2</span></code>, or nodal loads on <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>), a load vector of the modes
+(<code class="docutils literal notranslate"><span class="pre">ComputeInertiaReliefModes</span></code>, <code class="docutils literal notranslate"><span class="pre">CheckStaticResponse</span></code>), or, as <span class="math notranslate nohighlight">\(\mathbf{\Phi}^T\mathbf{f}\)</span>, the modal load of the
+reduced body; a pressure that follows the deformation is <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/1ee732474f592d8b059757babd2ecdb8/femSurfaceLoadTest.py"><span class="xref download myst">femSurfaceLoadTest.py</span></a>).</p>
+<p>A point inside the mesh, which moves with the deformed body, is a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> on the nodes of the
+element containing the point, weighted by the values of its shape functions there;
+<a class="reference internal" href="../generated/pythonUtilities/FEM.mesh.html#sec-fem-femmodel-getembeddedpoint"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">GetEmbeddedPoint</span></code></span></a> returns them, for a sensor, a load or a joint inside a body,
+for every element type: the natural coordinates of the point come from the Newton inverse map of the element,
+<code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.LocalPosition</span></code>, the weights from <code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.ShapeFunctions</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/3b13395b0b1a733d55fcc8b3762a9ecc/femEmbeddedPointTest.py"><span class="xref download myst">femEmbeddedPointTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/701b553769e154b9741422f0e5f95991/femEmbeddedPointTypesTest.py"><span class="xref download myst">femEmbeddedPointTypesTest.py</span></a>).</p>
+</section>
+<section id="export-saving-and-loading">
+<h3>Export, saving and loading<a class="headerlink" href="#export-saving-and-loading" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pythonUtilities/FEM.meshExport.html#sec-fem-femmodel-exporttoabaqusinputfile"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ExportToAbaqusInputFile</span></code></span></a> writes the mesh, its sets and its materials as
+an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes the matrices - to compute or
+check a mesh of Exudyn in Abaqus (<a class="reference download internal" download="" href="../../_downloads/190ecdb4c8fc73696f494b1df8e71187/abaqusExportTest.py"><span class="xref download myst">abaqusExportTest.py</span></a>). An import or a
+computation of modes may take long: <code class="docutils literal notranslate"><span class="pre">SaveToFile</span></code> and <code class="docutils literal notranslate"><span class="pre">LoadFromFile</span></code> store and restore all data of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>,
+with the matrices and the modes.</p>
+</section>
+</section>
+<section id="sec-fem-matrices">
+<span id="the-matrices"></span><h2>The matrices<a class="headerlink" href="#sec-fem-matrices" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pythonUtilities/FEM.CMS.html#sec-fem-femmodel-computemassandstiffnessmatrices"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices</span></code></span></a><code class="docutils literal notranslate"><span class="pre">(material)</span></code> computes the mass
+and stiffness matrices of the mesh from the element formulas of one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of the whole mesh, linear, in
+C++ and without NGsolve, for all element types and meshes of several types, with one material or one per element set;
+its options are those of the elements, the number of integration points of the tetrahedra, <code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>
+of the other types and <code class="docutils literal notranslate"><span class="pre">lumpedMass</span></code> (see <a class="reference internal" href="FEMsolids.html#sec-theory-solids-integration"><span class="std std-ref">Integration</span></a>). <code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve</span></code> computes the
+matrices by NGsolve instead, and the imports of Abaqus, Ansys and Matrix Market files read those of the other program.
+With <code class="docutils literal notranslate"><span class="pre">prestressState</span></code>, the displacements of the mesh nodes, e.g. of a static solve of the mesh by <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>,
+the stiffness matrix is the tangent of the nonlinear kinematics at that state (of <code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code> below, elastic
+materials, with <code class="docutils literal notranslate"><span class="pre">meanDilatation</span></code> for Mooney-Rivlin), with the geometric stiffness of its stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
+frequencies of a plate (<a class="reference download internal" download="" href="../../_downloads/9ea7a7b47c253e14525ab9420b3e9f33/femPrestressedStiffnessTest.py"><span class="xref download myst">femPrestressedStiffnessTest.py</span></a>).</p>
+<p>The nonlinear element formulas themselves are available without a system:
+<code class="docutils literal notranslate"><span class="pre">MeshEvaluator(fem,</span> <span class="pre">material)</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code> evaluates the elements of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> of a mesh of any types at the displacements <span class="math notranslate nohighlight">\(\mathbf{u}\)</span> of its nodes, geometrically nonlinear,
+elastic and at rest, in C++ and in parallel, with the integration rules of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>what it gives</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InternalForces(u)</span></code>, <code class="docutils literal notranslate"><span class="pre">StrainEnergy(u)</span></code></p></td>
+<td><p>the internal forces <span class="math notranslate nohighlight">\(\mathbf{f}(\mathbf{u})\)</span> and the strain energy, whose gradient they are</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TangentStiffness(u)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{K}_T(\mathbf{u}) = \partial\mathbf{f}/\partial\mathbf{u}\)</span>, sparse; the linear stiffness matrix at <span class="math notranslate nohighlight">\(\mathbf{u} = \mathbf{0}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TangentDirectionalDerivative(u,</span> <span class="pre">v)</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(\frac{d}{d\varepsilon}\mathbf{K}_T(\mathbf{u} + \varepsilon\mathbf{v})\)</span> at <span class="math notranslate nohighlight">\(\varepsilon = 0\)</span>, by central differences of the element tangents: exact to round-off for St. Venant-Kirchhoff, whose tangent is quadratic in <span class="math notranslate nohighlight">\(\mathbf{u}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IntegrationPointStresses(u)</span></code>, <code class="docutils literal notranslate"><span class="pre">GeometricStiffness(stress)</span></code></p></td>
+<td><p>the second Piola-Kirchhoff stress at the integration points, and the geometric stiffness <span class="math notranslate nohighlight">\(\mathbf{K}_G\)</span> of a given stress per point, the stress part of the tangent</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ProjectedElementForces(Psi,</span> <span class="pre">Q)</span></code></p></td>
+<td><p>per element <span class="math notranslate nohighlight">\(e\)</span> and snapshot <span class="math notranslate nohighlight">\(\mathbf{q}_s\)</span> the projected element forces <span class="math notranslate nohighlight">\(\mathbf{\Psi}_e^T\mathbf{f}_e(\mathbf{\Psi}_e\mathbf{q}_s)\)</span>, the matrix of the training of a hyper-reduction by element weights</p></td>
+</tr>
+</tbody>
+</table>
+<p>These are the ingredients of the nonlinear reduced bodies - the modal derivatives
+<span class="math notranslate nohighlight">\(\mathbf{K}_0\boldsymbol{\theta}_{ij} = -\frac{d}{d\varepsilon}\mathbf{K}_T(\varepsilon\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i\)</span>, the
+hyper-reduction of the forces - and of the stiffening of a prestress, <code class="docutils literal notranslate"><span class="pre">ComputeGeometricStiffeningMatrices</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ComputeParametricStiffeningMatrices</span></code> take their tangents from it; a static solution by Newton on
+<code class="docutils literal notranslate"><span class="pre">InternalForces</span></code> and <code class="docutils literal notranslate"><span class="pre">TangentStiffness</span></code> equals that of the static solver on <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>. The tangent of a mesh
+of 70000 coordinates takes 0.05 to 0.08 s on 32 cores, 15 to 20 times less than through a system of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/ef384f20b3e1c34f100ecbb2fdfc8719/femMeshEvaluatorTest.py"><span class="xref download myst">femMeshEvaluatorTest.py</span></a>).</p>
+<p>The computations on the matrices - the eigenmodes, the Hurty-Craig-Bampton modes and the stress modes - factorize
+large sparse matrices, and choose how:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">backend='native'</span></code> (the default) factorizes with SciPy;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend='pardiso'</span></code> factorizes with Intel MKL PARDISO (<code class="docutils literal notranslate"><span class="pre">exudyn.solver.SparseFactorization</span></code>), ordered by METIS and in parallel, which the user installs
+(<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mkl</span></code>): many times faster than SciPy on large meshes and for meshes of some 100k coordinates, where the
+factorization of SciPy runs out of memory (<a class="reference download internal" download="" href="../../_downloads/ded1abcfa5243177d737b0961c7b247f/sparseFactorizationTest.py"><span class="xref download myst">sparseFactorizationTest.py</span></a>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend='ngsolve'</span></code> uses the sparse Cholesky factorization of NGsolve, in parallel, several times faster than SciPy
+for large meshes, for any mesh; the stress modes then need a mesh of <code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/8aab9c0e23846daf8b764fd0c634d092/NGsolveBackendTest.py"><span class="xref download myst">NGsolveBackendTest.py</span></a>).</p></li>
+</ul>
+<p>The modes are the same, to round-off, for all choices. SciPy is the default because it needs no further package.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>example</p></th>
+<th class="head"><p>what it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CMStutorial.py, NGsolveCMStutorial.py</p></td>
+<td><p>the hinge of <a class="reference internal" href="FEMmodes.html#sec-theory-cms"><span class="std std-ref">Modes and model order reduction</span></a>: eigenmodes, Hurty-Craig-Bampton modes and the reduced body, meshed by <code class="docutils literal notranslate"><span class="pre">CreateExtrudedMesh</span></code> or by NETGEN</p></td>
+</tr>
+<tr class="row-odd"><td><p>CMSexampleCourseNative.py, CMSexampleCourse.py</p></td>
+<td><p>a link with a bolt and a hole as interfaces, hinged and swinging under gravity, without and with NGsolve</p></td>
+</tr>
+<tr class="row-even"><td><p>the notebook <a class="reference internal" href="../generated/notebooks/tutorialFFRF.html"><span class="doc">tutorialFFRF</span></a></p></td>
+<td><p>a flexible body of the floating frame of reference formulation, step by step</p></td>
+</tr>
+<tr class="row-odd"><td><p>NGsolvePostProcessingStresses.py</p></td>
+<td><p>a flexible pendulum of a reduced body with its stress modes</p></td>
+</tr>
+<tr class="row-even"><td><p>NGsolveLinearFEM.py</p></td>
+<td><p>a linear finite element body, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>solidFEMCantilever.py, solidFEMPlasticClip.py</p></td>
+<td><p>nonlinear tetrahedra against a geometrically exact beam; plastic clips bent beyond the yield stress</p></td>
+</tr>
+<tr class="row-even"><td><p>demos/flexibleBoomNGsolve.py, demos/ballOnRubberMat.py</p></td>
+<td><p>a crane boom reduced by Hurty-Craig-Bampton modes; a ball rolling on a mat of Neo-Hooke tetrahedra</p></td>
+</tr>
+</tbody>
+</table>
+<p>The examples are in <code class="docutils literal notranslate"><span class="pre">python/Examples</span></code>. The test models cited on the pages of this chapter, in <code class="docutils literal notranslate"><span class="pre">python/TestModels</span></code>, are
+the shortest models of each function, e.g. femMeshGeneratorsTest.py, femRotorMeshTest.py, gmshImportTest.py,
+ansysArchiveImportTest.py and abaqusSetsImportTest.py for the meshes.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../generated/notebooks/tutorialPathPlanning.html" class="btn btn-neutral float-left" title="Robotics: path planning and navigation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEMmodes.html" class="btn btn-neutral float-right" title="Modes and model order reduction" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

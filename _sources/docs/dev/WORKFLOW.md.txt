@@ -16,7 +16,7 @@ Python is **not** on `PATH` under a plain shell. Use the named conda environment
 packages are the dependency groups in `pyproject.toml` (`pip install --group dev`, pip >= 25.1) plus
 the `[tests]` extra of the locally built wheel; the recipe is in
 [`docs/howTo/condaEnvironments.md`](../howTo/condaEnvironments.md). The
-driver `exudev` selects the environment itself – `--py P310`…`P315`, `--py all`, or
+driver `exudev` selects the environment itself – `--py P311`…`P315`, `--py all`, or
 `--env NAME` – so nothing has to be activated by hand; see
 [`tools/exudev/README.md`](../../tools/exudev/README.md).
 
@@ -160,6 +160,10 @@ date resolved, resolved author, file, line, releaseNotes, workingRemarks, effort
 > worthless once the issue closes, so `ResolveIssue` and `CloseIssue` **clear** it, and
 > `RaiseIssue` refuses a release note: there is nothing to release yet.
 
+> **Issue texts carry the description and the effective decision**, never "maintainer DATE: ..."
+> or a quote - the same holds for the release notes and the commit messages. Who decided what and
+> when goes into the plan and the log.
+
 > **`effort` sorts the backlog**, in human working hours without AI assistance:
 > `LOW` within 2, `MEDIUM` within 16, `HIGH` within 40, `HUGE` above 40. It is a classification
 > and not an estimate anyone is held to; empty means not classified. `priority` is a separate
@@ -245,7 +249,7 @@ Answer in this order:
 1. The open `BUG`s: `exudev issue list --open --type BUG`.
 2. The open issues by priority, `HIGH`, then `NORMAL`, then `LOW`: `exudev issue list --open --priority HIGH`, ...;
    `exudev issue triage` gives the open issues by type and effort.
-3. The *Next steps* of the current revision plan, `docs/revision/exudynRevisionPlan2026c.md`.
+3. The *Next steps* of the current revision plan, `docs/revision/exudynRevisionPlan1.15.md`.
 
 ## 3. Versioning
 
@@ -342,8 +346,8 @@ The gates that require them are §8.
 | run | what | how |
 |---|---|---|
 | commit gate / pull request | test models without the slow ones and without optional packages | `runTestSuite.py --fast` (12 s) or `exudev pytest --gate` |
-| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` and `exudev pytest` |
-| graphics | what the renderer would draw, every item through its MiniExample, small raytraced images | `exudev pytest --graphics` (15 s); `--record` after an intended change, then read the diff of `python/testing/graphicsReferences/` |
+| full local check | all test models and mini examples, and the tests that are not models - graphics, settings, dialogs, tools | `exudev test` (about 100 s serially) and `exudev pytest` (about 30 s) |
+| graphics | what the renderer would draw, every item through its MiniExample, small raytraced images, images of the OpenGL renderer in a hidden window (skipped without an OpenGL context) | `exudev pytest --graphics` (15 s); `--record` after an intended change, then read the diff of `python/testing/graphicsReferences/` |
 | performance of the items | every MiniExample, the solver timers | `exudev perf --mini` (regular), `--full` for a comparison, `--compare LOG1 LOG2` |
 | performance over versions | the performance tests, before and after a change expected to matter, regular and fast module | `exudev perf` and `exudev perf --fast`, then `exudev perf --history-add LOG ...`: the run goes into `python/logs/performance/performanceHistory.json`, and `performanceHistory.md` shows the tables and plots (#3079); an older version, down to 1.11, installed in an environment of its own: `exudev perf --env ENV -- --tolerant` (#3080) |
 | linear algebra | the vector, matrix and transformation operations of the build, in ns per call, over vector sizes across the threading limit, single- and multithreaded; before and after a change of `src/Linalg` | `exudyn.special.RunLinalgBenchmark(minimumTime, numberOfThreads)`, also with `EXUDYN_MODULE=fast` for the fast module (#3410) |
@@ -353,9 +357,12 @@ The gates that require them are §8.
 | C++ unit tests | the `lest` tests in `src/Tests/` | only in a build with the `performUnitTests` switch, or the VS `Debug` configuration; then `runTestSuite.py` runs them |
 
 The two lists behind this live in `runTestSuiteRefSol.py` as data - `SlowTests()` (measured,
-above 0.6 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...) - and are read
+above 1.2 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...) - and are read
 both by `--fast` and by the pytest markers, so the two runners always skip the same models.
-`pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file.
+`pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file. A model that fails because a
+package of the `[tests]` extra (`testRunnerTools.testsExtraPackages`: ngsolve, h5py, scipy, ...) is not installed is
+skipped by both runners and listed with the package, decided by its error through
+`testRunnerTools.MissingTestsExtraPackage()`.
 
 **The models are not the slow part of a nightly run**: the examples and the performance tests take most of its
 time.
@@ -373,6 +380,29 @@ and counted in the result. (Maintainer, 2026-10-01, #2202.)
 the renderer, dialogs and settings, the runners, and comparisons between two code paths of the core
 (such as `test_connectorInterface.py`, the connector interface against its legacy path) - tests that
 need pytest's parametrization, fixtures or `pytest.raises` over internals a user does not touch.
+
+### The folder of a test model
+
+The test models are in the 16 subfolders of `python/TestModels/` by the **feature they test**; the folders and what
+each holds are listed in `testModelFolders` of `tools/generators/examplesDocsEmitter.py`, which writes the index of
+the documentation from them. A new folder is added there, and with the maintainer's approval. A model that tests
+several things goes into the folder of the **first** that applies (maintainer, 2026-12-10, #4019):
+
+1. `symbolic`, `userFunctions` - a model whose subject is the symbolic or the user-function interface;
+2. `solvers`, `analysis` - a solver, a solver setting, an analysis (eigenvalues, linearization, bifurcation, ...);
+3. `contact`;
+4. `robotics`;
+5. `geometry` - exudyn.geometry, the CAD geometry;
+6. the body type: `ancf`, `beams`, `solids`, `fem`, `ffrf`;
+7. `connectors` (with the loads);
+8. `rigidBodies` (with the joints and constraints);
+9. `graphics`, `system`.
+
+The file name is unique over all folders: the reference values in `runTestSuiteRefSol.py`, the logs and the
+pytest markers address a model by its bare name, and `testRunnerTools.ModelPaths` refuses a name that is in two
+folders. A model finds its data from its own file, `os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+'testData', ...)`, so that it runs from any working directory; `testData/` and the library `modelLibrary.py` stay
+in the root of `python/TestModels/`.
 
 ### What a test model looks like
 
@@ -407,6 +437,14 @@ exu.sys['testResult'] = testResult
   drawn already, the contact items draw their shapes with the `contact.show...` settings if their visualization has `show=True`
   (default False, #3326), a sphere with
   `addEdges=True` shows its rotation. A reader sees what the model does and checks the result by eye.
+  A contact test model or example shows a `graphics.CheckerBoard` ground, in the graphics of the existing ground
+  (never a new item), and shadows (`SC.visualizationSettings.openGL.light0.shadow = 0.2` to `0.3`).
+- **An example that computes for more than a few seconds starts the render window before the solver**
+  (`SC.renderer.Start()`, `SC.renderer.DoIdleTasks()`, `mbs.SolveDynamic(...)`, `SC.renderer.DoIdleTasks()`,
+  `SC.renderer.Stop()`), so that the user sees it run instead of a frozen console.
+- **A test model takes less than 0.5 s in the suite** (maintainer, 2026-12-08): with `testIsActive` it runs a
+  short version - fewer points, steps or harmonics, a check at a few points instead of along a branch - and the full
+  run reproduces the analytic values and the figures (`rotorUnbalanceTest.py`: 10 s in full, 0.5 s in the suite).
 - **The result is the model's own number, and the reference lives in
   `python/testing/runTestSuiteRefSol.py`** - not in the model. Print it with a name: that is what
   lets a reference be recomputed without running the suite.
@@ -437,7 +475,8 @@ renames of 1.12.256 does not run them; its runs of 1.11.0 and 1.12.0.dev1 are in
 `python/testing/test_testModels.py`: one test case per test model and per mini example, each in
 its own interpreter, judged against the same reference values, tolerance factors and
 sensitive/unresolved lists as `runTestSuite.py` - those have one definition in
-`runTestSuiteRefSol.py` and `testRunnerTools.BaseTolerance()`.
+`runTestSuiteRefSol.py` and `testRunnerTools.BaseTolerance()`. `exudev pytest` leaves this file out, since
+`exudev test` runs the same models; `exudev pytest --models` or `-k` includes it.
 
 ```
 pytest                       all models and mini examples
@@ -463,9 +502,8 @@ output directory (`exudyn.config.outputDirectory`).
 
 The log reports the models in the order of the reference list, whatever order they finish in, so
 log and exit code do not depend on scheduling. **The gating run stays serial by default**: models
-that use multithreaded solvers or ARPACK can shift in the last digits when the machine is loaded
-(measured: `NGsolveCMStest`, `objectFFRFreducedOrderTest`, `superElementRigidJointTest`, all far
-inside their tolerance). Use `--parallel` while developing, and the serial run for a commit gate.
+whose linear algebra runs with several threads differ in the last digits with one thread per worker; they are listed
+in `SerialTests()` of `runTestSuiteRefSol.py` and run after the others in the interpreter of the suite. Use `--parallel` while developing, and the serial run for a commit gate.
 
 ### Reproducible vs sensitive tests
 
@@ -484,13 +522,23 @@ below. `runPerformanceTests.py` excludes nothing.
 **The diagnostics of a run.** `runTestSuite.py` and `runTestExamples.py` write the counts of `exudyn.diagnostics`
 (manual, *Diagnostics: what happened in a run*) of each model into their logs and the totals at the end, and report
 the events that are new or grew against `python/testing/diagnosticsBaseline.json` - a remark, not a failure.
-`--write-diagnostics-baseline` makes the totals of the run the baseline.
+`--write-diagnostics-baseline` makes the totals of the run the baseline; it is written from a full Windows run in
+venvExuP313, renewed when the remarks list events that a change brought on purpose (a test model that provokes a
+warning, a new deprecation), because a run without ngsolve or Pardiso, as on Linux, has fewer events and no remarks of
+its own.
+
+**The solver statistics of a run.** The overview tables of `runTestSuite.py` show per test model and mini example the
+Newton iterations / Jacobians of `exudyn.diagnostics.solverStatistics` (column `it / jac`) and the reference counts of
+`python/testing/runTestSuiteRefStatistics.py` (column `reference`), with the totals below each table; a change of a
+solver setting or of its default shows there. `--record-statistics` writes the counts of the run as the reference (the
+models that did not run keep theirs), `--statistics-json=FILE` writes all counts per model into a file, and
+`runTestSuite.py --compare-statistics A B [--threshold=0.1]` lists the models whose iterations or Jacobians differ by
+more than the threshold (and at least 5) between two such files, or a file and `runTestSuiteRefStatistics.py`.
 
 Not every test is reproducible across machines:
 
 - **contact and friction models** are chaotic; a different machine gives a materially different
   error, and the size of that error says nothing about correctness
-- **sparse eigenvalue problems** go through ARPACK from a random start vector that cannot be seeded
 
 Those are listed in `SensitiveTests()` in `runTestSuiteRefSol.py`. They still run, and their
 failures are reported prominently — but they **do not set the exit code**, because a scheduled run
@@ -507,7 +555,9 @@ about a third of the suite and would gut the gate.
 `UnresolvedOnLinux()` and `UnresolvedOnMacOS()` hold tests that fail on Linux x86-64, or on macOS and Linux ARM,
 against the Windows reference values for a **reproducible** reason that has not been found yet.
 `UnresolvedOnLinux()` is empty; `UnresolvedOnMacOS()` contains it and the models whose result on arm64 comes from a
-third-party eigenvalue solver. An entry is excluded from the exit code **on its platform only**; on Windows they must
+third-party eigenvalue solver. `UnresolvedOnLinuxFastModule()` holds the models whose result under the fast module
+on Linux differs from the AVX2 reference values of the Windows fast module, and applies under the fast module only.
+An entry is excluded from the exit code **on its platform only**; on Windows they must
 still pass, since that is where the reference values come from. Marked `L` in the overview table,
 against `*` for sensitive.
 
@@ -521,8 +571,8 @@ exemption.
 
 | leg | how it is covered |
 |---|---|
-| **all four platforms**: Windows, Linux x86_64 and ARM, macOS; cp310–315 | GitHub Actions `wheels.yml`, on a push to `master`, a pull request, weekly on `master`, or *Run workflow* - at a release, and in its rehearsal on a `release/*` branch as a release build ([RELEASE.md](RELEASE.md), #2922) |
-| **Linux x86_64, cp310–315** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
+| **all four platforms**: Windows, Linux x86_64 and ARM, macOS; cp311–315 | GitHub Actions `wheels.yml`, on a push to `master`, a pull request, weekly on `master`, or *Run workflow* - at a release, and in its rehearsal on a `release/*` branch as a release build ([RELEASE.md](RELEASE.md), #2922) |
+| **Linux x86_64, cp311–315** | `.gitlab-ci.yml`, on the internal GitLab's shared Docker runners |
 | **Windows x64** | this development machine; `exudev build --complete --fast` weekly - with the fast module, which a development version has for Python 3.13 only - and `exudev release` at a release |
 | **macOS** | GitHub CI; a real Mac for the manual check of the dialogs ([GUI_MANUAL_CHECK.md](GUI_MANUAL_CHECK.md)) |
 | **docs** | GitLab's `docs` job builds sphinx with `-W` and does not deploy; GitHub Pages and Read the Docs build from `master` |
@@ -578,7 +628,7 @@ result.
 |---|---|---|
 | **sync** | `v2-dev` only, knowingly non-working, to move work between machines | none — but the message must be prefixed `WIP:` and say what is broken |
 | **normal** | the default for every real change | all four gates in §8 |
-| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the wheel matrix across P310–P315, and maintainer sign-off |
+| **release** | a minor version advance, i.e. an Exudyn *Release* | §8 plus the full `Examples` run, the suite with `--compile-exports` (the C++ export compiled, #3798), the wheel matrix across P311–P315, and maintainer sign-off |
 
 ## 8. The four gates for a normal commit
 
@@ -683,7 +733,9 @@ It compares the vcxproj, `sources.json` and the files on disk **case-exactly**, 
 `src/tests/X.cpp` and `src/Tests/X.cpp` are the same file on Windows and two different ones on
 Linux. Commit `sources.json` with the change; an sdist without it cannot build. The `minimal`
 list in that file is *not* derived — `--minimal` also defines `EXUDYN_MINIMAL_COMPILATION`, so it
-still has to be kept in sync with the C++ `#ifdef`s by hand.
+still has to be kept in sync with the C++ `#ifdef`s by hand. `exudev minimal` builds it in a scratch copy and fails at
+the link when a file of the list calls a source missing from it; it takes about 90 s and runs in `exudev release`,
+not in the gates of a commit - run it by hand after adding a source that a file of the minimal list calls.
 
 ### 3. The full test suite passes
 
@@ -691,14 +743,14 @@ still has to be kept in sync with the C++ `#ifdef`s by hand.
 python tools/exudev --no-conda test --env venvExuP313
 ```
 
-`exudev test` runs `python/testing/runTestSuite.py`, serially, in a few minutes; it runs **in full, before every commit,
+`exudev test` runs `python/testing/runTestSuite.py`, serially, in about 100 s; it runs **in full, before every commit,
 never as a subset**. Record the failed-test count and compare it against the run before the change.
 
 Two things that will otherwise look like breakage:
 
-- **Pin scipy to 1.15.2.** scipy 1.18.0 slows the suite from ~22 s to over 10 minutes, apparently
-  in the eigensolver path. The `dev` group pins it except on macOS and Python 3.14+, which have no 1.15.2 wheel (#2886). If a run suddenly takes minutes, check the scipy version
-  before looking for a regression in Exudyn.
+- **A run that suddenly takes minutes**: check the versions of numpy and scipy and the BLAS threads in the header of
+  the log before looking for a regression in Exudyn; scipy 1.18.0 with the numpy of conda once made the suite take
+  over 10 minutes, scipy 1.18.1 from pip runs it as fast as 1.15.2 (#3802).
 - **The global tolerance is 5e-14 and some models sit close to it.** A failure just above it — for
   example `movingGroundRobotTest.py` at `5.0688e-14`, with result and reference agreeing to ~13
   significant digits — is floating-point noise from a different numpy/BLAS build, not a real
@@ -724,8 +776,8 @@ delete. The release-named logs go to `python/logs/{testmodels,examples,performan
 
 The header records what results depend on: Exudyn version and build date, CPU and core count, and
 the installed versions of the relevant packages (`numpy`, `scipy`, `matplotlib`, `ngsolve`, …,
-listed as `not installed` when absent). scipy 1.18 vs 1.15 already changed suite runtime by more
-than an order of magnitude, so this is not decoration.
+listed as `not installed` when absent). A scipy version once changed the suite runtime by more than an order of
+magnitude, so this is not decoration.
 
 The log ends with a per-test overview — one fixed-width line per test with result, error, effective
 tolerance and runtime, for both TestModels and MiniExamples, with sensitive tests marked `*`. That
@@ -753,6 +805,32 @@ reference values for the models whose results move under AVX2) and says so in th
 file gets a `_fast` suffix, so the two runs do not overwrite each other. If the fast module cannot
 be loaded — no AVX2 on this CPU, or it is not in the installed package — the run **stops** rather
 than quietly testing the regular module under a fast-module log name.
+
+**The fastmath module** `exudynCPPfastmath` is never shipped: `exudev build --fastmath` adds it to a local build
+(`EXUDYN_COMPILE_EXUDYN_FASTMATH=1`, `setup.py --fastmath`), for any Python version. It is the fast module with fast
+floating point (`/fp:fast`; a subset of `-ffast-math` without `-ffinite-math-only`, see `setup.py`) and the math
+functions of the C++ library (`EXUDYN_LIBRARY_MATH` instead of `EXUDYN_PORTABLE_MATH`), loaded with
+`EXUDYN_MODULE=fastmath`. It shows what is ultimately possible: its results differ beyond the tolerances of many test models, and the user
+checks them against the regular module, which is the reference (D19). It is not tested by the suite; a single trial
+run with `EXUDYN_MODULE=fastmath` set (log suffix `_fastmath`) only shows that nothing crashes or goes entirely wrong.
+
+**The modern renderer** (sokol_gfx, group RG28) is part of the default build (`EXUDYN_MODERN_RENDERER`,
+`modernRenderer` in `[tool.exudyn]`; in Visual Studio the define of the configurations);
+`exudev build --no-modern-renderer` (`EXUDYN_MODERN_RENDERER=0`) builds the OpenGL renderer alone and
+`exudyn.special.renderer.hasModernRenderer` is then False. On Windows it draws with Direct3D 11
+(`EXUDYN_MODERN_D3D11`), on macOS with Metal (`EXUDYN_MODERN_METAL`, the Objective-C++ file
+`src/Graphics/ModernMetal.mm`, which `setup.py` adds there and which is not in the Visual Studio project), on Linux
+with OpenGL; `exudev build --modern-gl` (`EXUDYN_MODERN_GL=1`) takes the OpenGL backend also on Windows and macOS;
+`exudyn.special.renderer.modernBackend` says which. Its shaders, `src/Graphics/shaders/modern.glsl`, are
+compiled into the generated `src/Autogenerated/modernShaders.h` by the stage `shaderEmitter.py` of `generate.py`
+with `sokol-shdc` ([sokol-tools-bin](https://github.com/floooh/sokol-tools-bin), a development tool: its path in the
+environment variable `SOKOL_SHDC`, or on the PATH); without the compiler the stage keeps the committed header and
+says so, and the build never needs it. The OpenGL 1.x renderer is its
+fallback (D21): `exudyn.special.renderer.useModern = False` before `Start()`. Its tests
+(`python/testing/test_modernRendererM0.py`, the self-test `exudyn.special.renderer.ModernRendererSelfTest()`;
+`test_modernRenderer.py`, the images of both renderers compared, the selection through
+`exudyn.special.renderer.SelectAt`; `test_rendererImages.py`, the images of each renderer against its references)
+are skipped in a build without it. What is built is `docs/dev/internals/renderer.md` section 12.
 
 **When the fast module is tested** (maintainer, 2026-11-06, #3296): not in every commit, but at least when the
 development of a group (RG) or of a significant step - the symbolic solvers, the C++ implicit Runge-Kutta solvers -
@@ -793,10 +871,12 @@ with `exudev examples` for releases and large steps only.
   `definitions/` and the docstrings.
 - `exudev docs` builds without a warning; for a change to `docs/`, `definitions/` or `conf.py`,
   `exudev docs --check` - the PDF as well, its log against the baseline (§1, #2856).
-- The step status in `docs/revision/exudynRevisionPlan2026c.md` (`planManager.py update`), the entry in its log. A
+- The step status in `docs/revision/exudynRevisionPlan1.15.md` (`planManager.py update`), the entry in its log. A
   fact of a document that turned out wrong is corrected in that document rather than worked around.
 - **A design note lives while its step is open.** `docs/dev/design/` holds the analyses, options and decisions of the
-  steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user
+  steps being planned; it is not published. A note of new functions or items specifies them down to the interface -
+  the signature, each argument with its type, default and unit, the results, the method and the tests - so that names
+  and parameters can be checked before the implementation. When the step closes, what it built goes where it is read: what a user
   does into the manual, how it works inside into `docs/dev/internals/` - the state as implemented, with the decisions
   and the measurements that support them, no plan, no earlier state, no open option -, the history stays in the log.
   Then the note leaves the repository; git keeps it. Its measurement scripts go to `tools/benchmarks/`.

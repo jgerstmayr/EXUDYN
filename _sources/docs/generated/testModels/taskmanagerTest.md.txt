@@ -2,7 +2,7 @@
 (testmodels-taskmanagertest)=
 # taskmanagerTest.py
 
-You can view and download this file on Github: [taskmanagerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/taskmanagerTest.py)
+You can view and download this file on Github: [taskmanagerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/taskmanagerTest.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [taskmanagerTest.py](https://gith
 # Details:  Systematic tests with several types of models, object types, and constraints;
 #           test for implicit, explicit and static solvers for number of threads in task manager
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -158,7 +159,7 @@ for nMasses in [0, 1, 2, 4]:
                         
                         simulationSettings.parallel.numberOfThreads = nThreads
                         
-                        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+                        SC.visualizationSettings.nodes.drawSimplified = False
                         SC.visualizationSettings.nodes.tiling = 32
                         SC.visualizationSettings.view0.window.alwaysOnTop = True
                         

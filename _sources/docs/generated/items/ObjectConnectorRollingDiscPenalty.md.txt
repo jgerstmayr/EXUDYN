@@ -6,7 +6,7 @@
 (sec-item-objectconnectorrollingdiscpenalty)=
 # ObjectConnectorRollingDiscPenalty
 
-A (flexible) connector representing a rolling rigid disc (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is based on a penalty formulation and adds friction and slipping. The contraints works for discs as long as the disc axis and the plane normal vector are not parallel. Parameters may need to be adjusted for better convergence (e.g., dryFrictionProportionalZone). The formulation for the arbitrary disc axis is still under development and needs further testing. Note that the rolling body must have the reference point at the center of the disc.
+A (flexible) connector representing a rolling rigid disc (marker 1) on a flat surface (marker 0, ground body, not moving) in global $x$-$y$ plane. The connector is based on a penalty formulation and adds friction and slipping. The contraints works for discs as long as the disc axis and the plane normal vector are not parallel. Parameters may need to be adjusted for better convergence (e.g., dryFrictionProportionalZone). An inclined disc axis rolls as with ObjectJointRollingDisc when the contact is stiff and dryFrictionProportionalZone small. Note that the rolling body must have the reference point at the center of the disc.
 ```{image} /docs/figures/itemImages/ObjectConnectorRollingDiscPenalty.png
 :width: 500
 ```
@@ -44,7 +44,9 @@ The parameters of the item; in a dictionary, its type is 'ConnectorRollingDiscPe
 | **visualization** | VObjectConnectorRollingDiscPenalty |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `rollingFrictionViscous` (deprecated since 1.12.258, removed in 2031): use `rollingViscousFriction`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `rollingFrictionViscous`: **DEPRECATED** (since 1.12.258, removed in 2031): use `rollingViscousFriction`
 
 ## Visualization parameters
 
@@ -172,8 +174,11 @@ $$
 is used for the computation of tangential forces,
 
 $$
-\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = \LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot f_n \cdot \LU{J1}{\ev_t} \right) \, ,
+\LU{J1}{\fv_t} = [f_{t,x} ,\; f_{t,y}]\tp = -\LU{J1}{\tmu} \cdot \left( \phi(|\vv_t|,v_\mu) \cdot \max(f_n, 0) \cdot \LU{J1}{\ev_t} \right) \, ,
 $$
+
+with the pressing normal force only: at the end of a contact the damping may exceed the spring and pull, and the
+friction of that force would hold the disc as if the ground were sticky, see [](#sec-contact-cylinder-disc).
 
 with the regularization function, see Geradin and Cardona [GeradinCardona2001] (Sec. 7.9.3), if `useLinearProportionalZone=False`,
 
@@ -267,7 +272,7 @@ $$
 in which $\LU{0}{\dot \wv}_3$ follows from the rotation of the axis $\LU{0}{\wv}_1$ and of the plane normal;
 this holds for any orientation of the axis to the plane. The part in the plane,
 $\vv_{r} = \LU{0}{\vv}_{trail} - (\LU{0}{\vv}_{trail}\tp \LU{0}{\vv_{PN}}) \LU{0}{\vv_{PN}}$, gives the force
-$-\mu_r |f_n| \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
+$-\mu_r \max(f_n, 0)\, \vv_{r}$ on the disc at its center, and the opposite force on marker $m0$ at
 $\LU{0}{\pv}_{C} - r \cdot \LU{0}{\wv}_3$, the center of the disc relative to $m0$. The output variable
 `Velocity` is $\LU{0}{\vv}_{trail}$.
 
@@ -289,8 +294,8 @@ node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,r]+eulerParameters0
                    initialVelocities=[0,-2,0]+list(AngularVelocity2EulerParameters_t([2/r,0,0], eulerParameters0))))
 disc = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=disc)), loadVector=[0,0,-9.81]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
-mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[0,0,0]))
 mbs.AddObject(ObjectConnectorRollingDiscPenalty(markerNumbers=[mGround, mDisc], nodeNumber=nData, discRadius=r,
                                                 discAxis=[1,0,0], planeNormal=[0,0,1], dryFriction=[0.5,0.5],
@@ -304,4 +309,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/reinforcementLearningRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py) (Ex), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py) (TM), [`explicitRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitRollingDiscTest.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM), [`rollingCoinPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollingCoinPenaltyTest.py) (TM), [`rollingDiscRollingFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollingDiscRollingFrictionTest.py) (TM), [`rollingDiscTangentialForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollingDiscTangentialForces.py) (TM), [`rotatingTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotatingTableTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`createRollingDiscPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createRollingDiscPenaltyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`robotics/leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/reinforcementLearningRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py) (Ex), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/carRollingDiscTest.py) (TM), [`explicitRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitRollingDiscTest.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/laserScannerTest.py) (TM), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py) (TM), [`rollingCoinPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingCoinPenaltyTest.py) (TM), [`rollingContactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingContactComparisonTest.py) (TM), [`rollingDiscRollingFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingDiscRollingFrictionTest.py) (TM), [`rollingDiscTangentialForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingDiscTangentialForces.py) (TM), [`rotatingTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rotatingTableTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/createFunctionsTest.py) (TM), [`createRollingDiscPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createRollingDiscPenaltyTest.py) (TM)

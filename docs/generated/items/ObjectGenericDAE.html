@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectGenericDAE &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectGenericDAE &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Object (FiniteElement)" href="objectFiniteElementIndex.html" />
-    <link rel="prev" title="ObjectGenericODE1" href="ObjectGenericODE1.html" /> 
+    <link rel="next" title="ObjectGenericODE1" href="ObjectGenericODE1.html" />
+    <link rel="prev" title="General info for all objects" href="objectObjectGeneral.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -76,8 +78,8 @@
 <li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectObjectGeneral.html">General info for all objects</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE1.html">ObjectGenericODE1</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectGenericDAE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE1.html">ObjectGenericODE1</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
@@ -122,7 +124,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -405,11 +407,11 @@
 <section id="equations">
 <h3>Equations<a class="headerlink" href="#equations" title="Link to this heading"></a></h3>
 <div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ode2">
-<span class="eqno">(66)<a class="headerlink" href="#equation-eq-objectgenericdae-ode2" title="Link to this equation"></a></span>\[\Mm \ddot\qv + \Dm\dot\qv + \Km\qv + \Em\yv + \Cm^{*}_{\qv}\tp\tlambda = \fv_0 + \fv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
+<span class="eqno">(65)<a class="headerlink" href="#equation-eq-objectgenericdae-ode2" title="Link to this equation"></a></span>\[\Mm \ddot\qv + \Dm\dot\qv + \Km\qv + \Em\yv + \Cm^{*}_{\qv}\tp\tlambda = \fv_0 + \fv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
 <div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ode1">
-<span class="eqno">(67)<a class="headerlink" href="#equation-eq-objectgenericdae-ode1" title="Link to this equation"></a></span>\[\dot\yv + \Cm^{*}_{\yv}\tp\tlambda = \Am\yv + \Bm\qv + \Bm_t\dot\qv + \gv_0 + \gv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
+<span class="eqno">(66)<a class="headerlink" href="#equation-eq-objectgenericdae-ode1" title="Link to this equation"></a></span>\[\dot\yv + \Cm^{*}_{\yv}\tp\tlambda = \Am\yv + \Bm\qv + \Bm_t\dot\qv + \gv_0 + \gv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \pv_{par})\]</div>
 <div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-ae">
-<span class="eqno">(68)<a class="headerlink" href="#equation-eq-objectgenericdae-ae" title="Link to this equation"></a></span>\[\Cm_{\qv}\qv + \Cm_{\yv}\yv - \cv_0 + \cv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \tlambda, \pv_{par}) = \Null\]</div>
+<span class="eqno">(67)<a class="headerlink" href="#equation-eq-objectgenericdae-ae" title="Link to this equation"></a></span>\[\Cm_{\qv}\qv + \Cm_{\yv}\yv - \cv_0 + \cv_u(mbs, t, i_N, \qv, \dot\qv, \yv, \tlambda, \pv_{par}) = \Null\]</div>
 <p>With a massMatrixUserFunction, <span class="math notranslate nohighlight">\(\Mm\)</span> is the matrix it returns. With index 2 constraints of the solver, the algebraic
 equations are <span class="math notranslate nohighlight">\(\Cm_{\qv}\dot\qv + \Cm_{\yv}\dot\yv + \cv_u = \Null\)</span>, <span class="math notranslate nohighlight">\(\cv_u\)</span> of the constraintUserFunction with
 <code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code>.
@@ -433,7 +435,7 @@ error 0, so that it acts from the next step.</p>
 <p>Without user functions, every Jacobian is given by the object from its matrices. The jacobianUserFunction gives the
 derivatives of the terms of all user functions, ordered as the coordinates <span class="math notranslate nohighlight">\(\qv\)</span>, <span class="math notranslate nohighlight">\(\yv\)</span>, <span class="math notranslate nohighlight">\(\tlambda\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectgenericdae-jac">
-<span class="eqno">(69)<a class="headerlink" href="#equation-eq-objectgenericdae-jac" title="Link to this equation"></a></span>\[\Jm_u = \mr{-\frac{\partial\fv_u}{\partial\qv'}}{-f_{ODE1}\frac{\partial\fv_u}{\partial\yv}}{\Null}
+<span class="eqno">(68)<a class="headerlink" href="#equation-eq-objectgenericdae-jac" title="Link to this equation"></a></span>\[\Jm_u = \mr{-\frac{\partial\fv_u}{\partial\qv'}}{-f_{ODE1}\frac{\partial\fv_u}{\partial\yv}}{\Null}
 {\frac{\partial\gv_u}{\partial\qv'}}{f_{ODE1}\frac{\partial\gv_u}{\partial\yv}}{\Null}
 {\frac{\partial\cv_u}{\partial\qv'}}{f_{ODE1}\frac{\partial\cv_u}{\partial\yv}}{\frac{\partial\cv_u}{\partial\tlambda}} , \quad
 \frac{\partial}{\partial\qv'} = f_{ODE2}\frac{\partial}{\partial\qv} + f_{ODE2_t}\frac{\partial}{\partial\dot\qv} ,\]</div>
@@ -441,7 +443,7 @@ derivatives of the terms of all user functions, ordered as the coordinates <span
 <span class="math notranslate nohighlight">\(\gv_u\)</span> of the right-hand side of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations; the object calls it with the factors of each block it
 needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
 forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
-jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
+jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically. The
 derivative of <span class="math notranslate nohighlight">\(\Mm\)</span> is not part of the Jacobian, as for the other bodies.</p>
 </section>
 <section id="solvers">
@@ -450,7 +452,7 @@ derivative of <span class="math notranslate nohighlight">\(\Mm\)</span> is not p
 object without algebraic coordinates. A constraintUserFunction that depends on <span class="math notranslate nohighlight">\(\dot\qv\)</span> at position level does not
 converge with the generalized-alpha solver; a compliance, <span class="math notranslate nohighlight">\(\cv_u = -\varepsilon\tlambda\)</span> with a small
 <span class="math notranslate nohighlight">\(\varepsilon &gt; 0\)</span>, does. SymbolicSystem of exudyn.symbolics takes the object with its matrices and symbolic user
-functions, but not a massMatrixUserFunction on an object with <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates (#3190, #3191).</p>
+functions, but not a massMatrixUserFunction on an object with <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinates.</p>
 </section>
 <section id="marker-interfaces">
 <h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
@@ -661,7 +663,7 @@ A user function, which computes the term <span class="math notranslate nohighlig
 </table>
 <p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">x,</span> <span class="pre">factorODE2,</span> <span class="pre">factorODE2_t,</span> <span class="pre">factorODE1,</span> <span class="pre">parameters)</span></code>
-A user function, which computes the local Jacobian <span class="math notranslate nohighlight">\(\Jm_u\)</span> of the terms of the user functions, see <a class="reference internal" href="#equation-eq-objectgenericdae-jac">(69)</a>.</p>
+A user function, which computes the local Jacobian <span class="math notranslate nohighlight">\(\Jm_u\)</span> of the terms of the user functions, see <a class="reference internal" href="#equation-eq-objectgenericdae-jac">(68)</a>.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>arguments / return</p></th>
@@ -793,7 +795,7 @@ A user function, which updates the data coordinates of the object after each New
 <span class="n">nODE1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE1</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="n">numberOfODE1Coordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">nAE</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericAE</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">numberOfAECoordinates</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGenericDAE</span><span class="p">(</span><span class="n">nodeNumbersODE2</span><span class="o">=</span><span class="p">[</span><span class="n">nODE2</span><span class="p">],</span> <span class="n">nodeNumbersODE1</span><span class="o">=</span><span class="p">[</span><span class="n">nODE1</span><span class="p">],</span> <span class="n">nodeNumbersAE</span><span class="o">=</span><span class="p">[</span><span class="n">nAE</span><span class="p">],</span>
-                               <span class="n">massMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">stiffnessMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">4</span><span class="p">]],</span>
+                               <span class="nf">massMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="nf">stiffnessMatrix</span><span class="o">=</span><span class="p">[[</span><span class="mi">4</span><span class="p">]],</span>
                                <span class="n">systemMatrix</span><span class="o">=</span><span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">couplingMatrixODE2</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span>
                                <span class="n">constraintMatrixODE2</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">constraintMatrixODE1</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">constraintVector</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
@@ -803,7 +805,7 @@ A user function, which updates the data coordinates of the object after each New
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAESymbolicTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAESymbolicTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py"><code class="docutils literal notranslate"><span class="pre">modelLibrary.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemDataTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemGenericDAETest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemGenericDAETest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEDataTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAESymbolicTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAESymbolicTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py"><code class="docutils literal notranslate"><span class="pre">modelLibrary.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemDataTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemGenericDAETest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemGenericDAETest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -811,8 +813,8 @@ A user function, which updates the data coordinates of the object after each New
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectGenericODE1.html" class="btn btn-neutral float-left" title="ObjectGenericODE1" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="objectFiniteElementIndex.html" class="btn btn-neutral float-right" title="Object (FiniteElement)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="objectObjectGeneral.html" class="btn btn-neutral float-left" title="General info for all objects" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectGenericODE1.html" class="btn btn-neutral float-right" title="ObjectGenericODE1" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

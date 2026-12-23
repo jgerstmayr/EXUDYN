@@ -12,7 +12,8 @@ You can view and download this file on Github: [particlesTest.py](https://github
 #
 # Details:  test with parallel computation and particles
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-11-01
 # Revised:  2024-03-24
 #

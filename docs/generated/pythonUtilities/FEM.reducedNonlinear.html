@@ -1,0 +1,377 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: FEM.reducedNonlinear &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: FEM.FFRF" href="FEM.FFRF.html" />
+    <link rel="prev" title="Module: FEM.stiffening" href="FEM.stiffening.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: FEM.reducedNonlinear</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-reducednonlinear-class-femmodel">CLASS FEMmodel (methods in module FEM.reducedNonlinear)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: FEM.reducedNonlinear</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/FEM.reducedNonlinear.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-fem-reducednonlinear">
+<span id="module-fem-reducednonlinear"></span><span id="module-femreducednonlinear"></span><h1>Module: FEM.reducedNonlinear<a class="headerlink" href="#sec-module-fem-reducednonlinear" title="Link to this heading"></a></h1>
+<p>The geometrically nonlinear reduced body (the mixin _ReducedNonlinearMixin of FEMmodel): the basis enriched
+by the modal derivatives of its modes and by the nonlinear static snapshots of its interfaces and loads,
+appended to the mode basis mass-orthonormal; the hyper-reduction of its elastic force by sampled and weighted
+elements (ECSW), and the exact cubic force of a St. Venant-Kirchhoff material as its reference; the forces and
+tangents of the mesh from the MeshEvaluator, for all element types.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-12</p></li>
+</ul>
+<section id="sec-module-fem-reducednonlinear-class-femmodel">
+<span id="class-femmodel-methods-in-module-fem-reducednonlinear"></span><span id="class-femmodel-methods-in-module-femreducednonlinear"></span><h2>CLASS FEMmodel (methods in module FEM.reducedNonlinear)<a class="headerlink" href="#sec-module-fem-reducednonlinear-class-femmodel" title="Link to this heading"></a></h2>
+<p>The methods of the class FEMmodel defined in this module; the class is described in <a class="reference internal" href="FEM.html#sec-module-fem-class-femmodel"><span class="std std-ref">CLASS FEMmodel (in module FEM)</span></a>.</p>
+<section id="sec-fem-femmodel-computemodalderivatives">
+<span id="class-function-computemodalderivatives"></span><h3>Class function: ComputeModalDerivatives<a class="headerlink" href="#sec-fem-femmodel-computemodalderivatives" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L97"><code class="docutils literal notranslate"><span class="pre">ComputeModalDerivatives(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">modeIndices</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">amplitudes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">support</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-3,</span> <span class="pre">numberOfIntegrationPoints</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">enforceFullIntegration</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">backend</span> <span class="pre">=</span> <span class="pre">'native',</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the static modal derivatives of the modes of modeBasis, the second-order shapes that a geometrically nonlinear deformation of the modes excites - in a solid mesh the axial and thickness shapes of bending -, for the enriched basis of a reduced body (EnrichBasis); of the modes psi_i, psi_j (columns of modeBasis) with the support of the basis, K_0 theta_ij = -(dK_T/du . psi_j) psi_i, symmetric in i, j: theta_ij is the second-order displacement of the load K_0 psi_i, u(e) = e psi_i + e^2 theta_ii/2 + …, and of a pair, of the mixed term; the derivative of the tangent of the mesh along psi_j comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); one factorization of K_0 serves all pairs; with the interfaces clamped the derivatives vanish at the interface nodes, and the second-order motion of an interface that turns comes from ComputeNonlinearSnapshots; the basis is not changed</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic materials only, as in MeshEvaluator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modeIndices</span></code>: the columns of modeBasis whose pairs i &lt;= j are derived; None: the vibration modes of the basis, the columns that vanish at the interface nodes of its Hurty-Craig-Bampton modes (all columns for a basis without interfaces), without rigid body motions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>: the largest amplitude expected of each mode of modeIndices, in the coordinates of the columns of modeBasis, which weights the pairs by a_i a_j |theta_ij| for the tolerance; None: the amplitudes of equal strain energy, inversely proportional to the eigenfrequency of the mode</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">support</span></code>: None: the nodes of all interfaces of the Hurty-Craig-Bampton modes of modeBasis clamped, inertia relief for a basis without interfaces; ‘inertiaRelief’: the loads balanced by the inertia of the rigid-body motion, R^T M theta = 0, as in ComputeInertiaReliefModes, for a free body; or the index of an interface of modeBasis, or a list of them, whose nodes are clamped</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the pairs whose weight a_i a_j |theta_ij| (mass norm) is below tolerance times the largest are left out; 0 keeps all pairs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code>: of the tetrahedra, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>: of the other element types, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code>: the factorization of K_0 with clamped interfaces, as in ComputeEigenmodes: ‘native’, ‘pardiso’ or ‘ngsolve’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the pairs and their weights are printed</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) Theta, n x k, the modal derivatives theta_ij of the columns of modeBasis as they are, of the pairs (i, j), i &lt;= j of modeIndices kept, in the order (0,0), (0,1), …, (1,1), …; not normalized and not yet in the basis</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">root</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">root</span><span class="p">],</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+  <span class="n">Theta</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">(</span><span class="n">modeIndices</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span> <span class="c1">#the 10 pairs of the lowest four modes</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">Theta</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computenonlinearsnapshots">
+<span id="class-function-computenonlinearsnapshots"></span><h3>Class function: ComputeNonlinearSnapshots<a class="headerlink" href="#sec-fem-femmodel-computenonlinearsnapshots" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L276"><code class="docutils literal notranslate"><span class="pre">ComputeNonlinearSnapshots(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">interfaces</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">amplitudes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">pairs</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">loadVectors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">support</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">loadSteps</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-8,</span> <span class="pre">numberOfIntegrationPoints</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">enforceFullIntegration</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">backend</span> <span class="pre">=</span> <span class="pre">'native',</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the nonlinear static snapshots of a reduced body, the displacements of the mesh along load paths, for the enriched basis (EnrichBasis) and the training of a hyper-reduced force: the interfaces turned as rigid surfaces by large motions, the nodes of interface k moved by t + (R(theta) - I)(X_i - X_c), X_c their weighted center, with the second-order rigid motion that a linear basis lacks - its linear rotation theta x (X_i - X_c) strains an interface by theta^2/2 -, and the loads of loadVectors; one path per motion of an interface, in each of the six directions (translations and rotations along x, y, z) with both signs and, with pairs, two directions together, each ramped in loadSteps steps; the static equilibrium f_int(u) = loads of the solid elements with nonlinear kinematics (MeshEvaluator, all element types) by Newton’s method; the basis is not changed</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic materials only, as in MeshEvaluator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaces</span></code>: the interfaces, node lists or dicts of GetInterface (their weights give the center); the one of support is clamped and the others are moved; None: the interfaces of the Hurty-Craig-Bampton modes of modeBasis, the centers the means of their nodes; [] for the load vectors only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">amplitudes</span></code>: [translation, rotation], the largest translation and rotation (in rad) of the moved interfaces; by default (None) 0.05 times the size of the mesh and 0.2 rad</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pairs</span></code>: if True, also the paths of two directions together with all four combinations of their signs, 60 paths besides the 12 of the single directions per moved interface</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loadVectors</span></code>: None, or the loads (n x k, or one vector of the n coordinates) of further load paths, each at its full value at the end of its path, with the interfaces at rest; e.g. a tip load, or the inertia loads of GetInertiaLoadVectors scaled to a speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">support</span></code>: None: the first interface clamped, inertia relief without interfaces; the index of the interface clamped; or ‘inertiaRelief’ for the load vectors of a free body, the loads balanced by the inertia of the rigid-body motion and R^T M u = 0, as in ComputeInertiaReliefModes, without the interface paths; the support must be that of the body in its model: for a basis clamped at its first interface (frame=’firstInterface’) snapshots that move this interface - e.g. with interfaces=[] - carry its rigid-body motion into the enriched basis as soft modes, and a warning is given</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loadSteps</span></code>: the number of steps of each path, each step a snapshot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: of Newton’s method, the residual relative to the loads and internal forces, or the correction relative to the state</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code>: of the tetrahedra, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>: of the other element types, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code>: the factorization of the tangents with a clamped interface, as in ComputeEigenmodes: ‘native’, ‘pardiso’ or ‘ngsolve’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the residuals of Newton’s method are printed</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) U, n x N_s, the displacements of the snapshots: the paths of the moved interfaces in their order, per interface the single directions +t_x, -t_x, +t_y, …, -theta_z, then with pairs the directions d_a, d_b, a &lt; b, with the signs ++, +-, -+, –; then the paths of loadVectors; per path its loadSteps steps</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">interfaces</span> <span class="o">=</span> <span class="p">[</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])]</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">interfaces</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+  <span class="n">U</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">amplitudes</span><span class="o">=</span><span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1">#interface 1 moved, 12 paths</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">U</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-enrichbasis">
+<span id="class-function-enrichbasis"></span><h3>Class function: EnrichBasis<a class="headerlink" href="#sec-fem-femmodel-enrichbasis" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L410"><code class="docutils literal notranslate"><span class="pre">EnrichBasis(self,</span> <span class="pre">shapes,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-3,</span> <span class="pre">normalize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: append shapes to modeBasis, for the geometric nonlinearity of a reduced body: the modal derivatives of ComputeModalDerivatives or the nonlinear snapshots of ComputeNonlinearSnapshots; the part of each shape in the span of the basis is removed, r = u - Psi (Psi^T M Psi)^-1 Psi^T M u, for a basis in the mean-axis frame (all columns mass-orthogonal to the rigid-body motions) also its rigid-body part, so that the frame stays; the remainders are compressed by the singular value decomposition in the mass metric, the directions of the singular values above tolerance times the largest kept; the existing columns stay as they are, so that the coordinates of the constraint modes of interfaces keep their meaning; the new columns are mass-orthonormal, to each other and to the basis, each with a fixed sign (its first entry of at least half the largest magnitude positive); the reduced mass matrix, the quadratic velocity terms and the markers of the reduced body stay exact, and a geometrically nonlinear elastic force of the mesh projected on the enriched basis reaches much further than the linear basis; a new basis clears the stiffening matrices</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">shapes</span></code>: the shapes, n x k, or one vector of the n coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the relative singular value below which the directions are left out, e.g. 1e-3 to 1e-4</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalize</span></code>: if True, each remainder is scaled to the mass norm 1 before the decomposition, so that the shapes count equally, whatever their amplitude - the nonlinear part of a snapshot grows with the square of its load -; if False the shapes count with their size, e.g. modal derivatives scaled by the amplitudes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the columns appended, n x k_added (none if all shapes are in the span of the basis, which then stays unchanged)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">root</span><span class="p">],</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">(</span><span class="n">modeIndices</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">loadVectors</span><span class="o">=</span><span class="n">tipLoad</span><span class="p">),</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-trainecsw">
+<span id="class-function-trainecsw"></span><h3>Class function: TrainECSW<a class="headerlink" href="#sec-fem-femmodel-trainecsw" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L480"><code class="docutils literal notranslate"><span class="pre">TrainECSW(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">snapshotCoordinates</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-3,</span> <span class="pre">linearStiffness</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">memoryLimit</span> <span class="pre">=</span> <span class="pre">2**28,</span> <span class="pre">numberOfIntegrationPoints</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">enforceFullIntegration</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the hyper-reduction of the elastic force of a geometrically nonlinear reduced body by energy-conserving sampling and weighting (ECSW): the reduced force f_r(q) = Psi^T f(Psi q) of the mesh, Psi the columns of modeBasis, approximated by a few sampled elements e with positive weights w_e, f_r(q) ~ sum_e w_e Psi_e^T f_e(Psi_e q), Psi_e the rows of the nodes of element e; the elements and weights by non-negative least squares (Lawson-Hanson) on training snapshots, the projected forces of each snapshot scaled by the norm of their sum over all elements, stopped when the residual is below tolerance, elements of equal benefit (mirror images in a symmetric mesh) taken in a fixed order, so that the sampling does not depend on round-off and platform; with linearStiffness also the m^2 entries of the reduced linear stiffness Psi^T K_0 Psi in the training, so that the sampled model has the linear frequencies of the basis to the tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no stiffnessMatrixReduced); the reduced tangent sum_e w_e Psi_e^T K_e Psi_e is symmetric and the sampled force has the potential sum_e w_e U_e, so that a time integration conserves the energy as with the full mesh; any elastic material of the solid elements (MeshEvaluator); a mesh larger than memoryLimit allows is streamed in blocks of elements in a random order (fixed), each block trained together with the elements sampled so far, of which only those with positive weights are kept, the blocks swept up to three times while the residual stays above the tolerance; the target is the force of the whole mesh; stored in fem.hyperReduction, which is saved with the FEMmodel and cleared by a new basis</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic materials only, as in MeshEvaluator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">snapshotCoordinates</span></code>: the states of the training, the coordinates q_s of the columns of modeBasis, m x N_s; or the displacements of the mesh, n x N_s (e.g. of ComputeNonlinearSnapshots), projected on the basis in the metric of the mass matrix; the load paths of the application, at large and small amplitudes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the residual of the training, relative to the target, at which the sampling stops, e.g. 1e-2 to 1e-4; smaller values sample more elements</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">linearStiffness</span></code>: if True, the entries K_ij of the reduced linear stiffness, by central differences of the forces, are trained as well, each relative to sqrt(K_ii K_jj), so that the soft modes count as the stiff ones</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">memoryLimit</span></code>: the memory in bytes of the projected forces of the elements of one block, 8 (N_s + 2 m) m bytes per element</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code>: of the tetrahedra, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>: of the other element types, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the blocks and the sampled elements are printed</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) fem.hyperReduction = {‘elementNumbers’: the sampled elements (numbers of GetSolidElementsByType), sorted, ‘weights’: their weights, ‘tolerance’, ‘error’: the relative residual of the training, ‘basisColumns’: m, ‘material’: the material given (None: the materials stored), ‘numberOfIntegrationPoints’, ‘enforceFullIntegration’, ‘linearStiffness’, ‘numberOfSnapshots’, ‘numberOfBlocks’}</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">root</span><span class="p">],</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">(</span><span class="n">modeIndices</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
+  <span class="n">U</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">loadVectors</span><span class="o">=</span><span class="n">tipLoads</span><span class="p">,</span> <span class="n">loadSteps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span> <span class="c1">#the full states of the load paths</span>
+  <span class="n">ecsw</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">TrainECSW</span><span class="p">(</span><span class="n">snapshotCoordinates</span><span class="o">=</span><span class="n">U</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+  <span class="n">ev</span> <span class="o">=</span> <span class="nc">MeshEvaluator</span><span class="p">(</span><span class="n">fem</span><span class="p">)</span>
+  <span class="n">fr</span> <span class="o">=</span> <span class="n">ev</span><span class="o">.</span><span class="nf">ProjectedElementForces</span><span class="p">(</span><span class="n">Psi</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">ecsw</span><span class="p">[</span><span class="s1">'elementNumbers'</span><span class="p">])</span> <span class="o">@</span> <span class="n">ecsw</span><span class="p">[</span><span class="s1">'weights'</span><span class="p">]</span> <span class="c1">#the hyper-reduced force at q</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computereducedsvktensors">
+<span id="class-function-computereducedsvktensors"></span><h3>Class function: ComputeReducedSVKTensors<a class="headerlink" href="#sec-fem-femmodel-computereducedsvktensors" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L615"><code class="docutils literal notranslate"><span class="pre">ComputeReducedSVKTensors(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">numberOfIntegrationPoints</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">enforceFullIntegration</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the reduced elastic force of a St. Venant-Kirchhoff body as the exact cubic polynomial of the coordinates q of the columns of modeBasis, f_r(q) = Psi^T f(Psi q), f_r,i = K1_ij q_j + K2_ijk q_j q_k + K3_ijkl q_j q_k q_l, and its tangent K1_ij + 2 K2_ijk q_k + 3 K3_ijkl q_k q_l, K2 symmetric in j, k and K3 in j, k, l; from the derivatives of the tangent of the mesh, the first along each column and the second along each pair of columns, m (m + 3)/2 in all (MeshEvaluator); for other materials the tensors are those of the derivatives at the reference, not the force; the reference of a hyper-reduction (TrainECSW), separating its error from that of the basis, for small m: the cost grows with m^2 derivatives and the force with m^4</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); MaterialSolidBasic (St. Venant-Kirchhoff)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code>: of the tetrahedra, as in ComputeMassAndStiffnessMatrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>: of the other element types, as in ComputeMassAndStiffnessMatrices</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) {‘K1’: m x m, ‘K2’: m x m x m, ‘K3’: m x m x m x m}</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="nf">T</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeReducedSVKTensors</span><span class="p">()</span>
+  <span class="n">fr</span> <span class="o">=</span> <span class="nf">T</span><span class="p">[</span><span class="s1">'K1'</span><span class="p">]</span> <span class="o">@</span> <span class="n">q</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ijk,j,k-&gt;i'</span><span class="p">,</span> <span class="nf">T</span><span class="p">[</span><span class="s1">'K2'</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">einsum</span><span class="p">(</span><span class="s1">'ijkl,j,k,l-&gt;i'</span><span class="p">,</span> <span class="nf">T</span><span class="p">[</span><span class="s1">'K3'</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.stiffening.html" class="btn btn-neutral float-left" title="Module: FEM.stiffening" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEM.FFRF.html" class="btn btn-neutral float-right" title="Module: FEM.FFRF" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

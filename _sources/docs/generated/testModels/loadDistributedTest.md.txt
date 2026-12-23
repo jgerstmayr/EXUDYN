@@ -2,7 +2,7 @@
 (testmodels-loaddistributedtest)=
 # loadDistributedTest.py
 
-You can view and download this file on Github: [loadDistributedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/loadDistributedTest.py)
+You can view and download this file on Github: [loadDistributedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/loadDistributedTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [loadDistributedTest.py](https://
 #           parameters and a missing user function are refused. The result is the number of failed checks plus the
 #           radial displacement of the outer radius of (4).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -31,7 +32,7 @@ You can view and download this file on Github: [loadDistributedTest.py](https://
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -86,7 +87,7 @@ def Pendulum(distributed):
     oGround = mbs.AddObject(ObjectGround())
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[1, 0, 0]))
     body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=3, inertia=0.5))
-    mJoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-1, 0, 0]))
+    mJoint = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-1, 0, 0])))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)), mJoint]))
     mPoint = mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0.5, 0.2, 0]))
     if distributed:
@@ -111,12 +112,12 @@ Check(difference < 1e-14, 'the pendulum against LoadForceVector: ' + str(differe
 #against ObjectSolidFEM in the centrifugal field
 E, nu, rho = 1000., 0.3, 50.
 def Cube(meshOrder, loadType, tetrahedra=False, material=None, linearKinematics=True, initialDeformation=0.,
-         loadUserFunction=0, parameters=None, densityWeighted=False):
+         loadUserFunction=0, parameters=None, densityWeighted=False, divisions=[2, 2, 2]):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material if material is not None else MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=divisions, elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     if not tetrahedra:
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
         meshes = [oMesh]
@@ -178,8 +179,8 @@ for meshOrder in [1, 2]:
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 nMaterial = mbs.AddMaterial(MaterialSolidBasic(density=rhoDisc, youngsModulus=E, poissonsRatio=nu))
-fem = FEMinterface()
-fem.CreateTetrahedralBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], meshOrder=2, position=[0, 0, 0])
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], elementType='Tet10')
 (inner, outer) = (fem.GetNodesInPlane([0, 0, 0], [0, 0, 1]), fem.GetNodesInPlane([0, 0, b - a], [0, 0, 1]))
 (symmetryY, symmetryX) = (fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([0.5*np.pi, 0, 0], [1, 0, 0]))
 block = fem.nodes['Position'].copy() #the block onto the quarter ring: x is the angle, z the radius, y the axis
@@ -226,8 +227,8 @@ if not testIsActive: #the disc, deformed, with the hoop stress at the nodes
     mbs.SolutionViewer()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) the Jacobians against central differences of the right-hand side, a deformed free cube of TET4 with a material
-#of a very small stiffness, so that the field dominates
+#(5) the Jacobians against central differences of the right-hand side, a deformed free cube of one cell of TET4 with
+#a material of a very small stiffness, so that the field dominates
 def UFcentrifugal(mbs, t, loadNumber, position, referencePosition, velocity, density, parameters):
     r = np.array(position) - np.array(parameters[0:3])
     w = np.array(parameters[3:6])
@@ -267,7 +268,7 @@ for (name, loadType, function, parameters, densityWeighted) in [('centrifugal', 
         ('user function, centrifugal', 'user', UFcentrifugal, [-0.2, 0.1, 0, 0.5, -0.3, 2.], True),
         ('user function of the velocity', 'user', UFvelocity, [0.7, 0.4], False)]:
     SC, mbs, nodes = Cube(1, loadType, material=soft, linearKinematics=False, initialDeformation=0.03,
-                          loadUserFunction=function, parameters=parameters, densityWeighted=densityWeighted)
+                          loadUserFunction=function, parameters=parameters, densityWeighted=densityWeighted, divisions=[1, 1, 1])
     n = mbs.systemData.ODE2Size()
     if loadType == 'user' and function == UFvelocity: #a velocity
         rng = np.random.default_rng(2)

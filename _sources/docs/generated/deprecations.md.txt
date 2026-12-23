@@ -4,14 +4,12 @@
 
 Every name of Exudyn that is deprecated, with the version it was deprecated in and the year it is removed. A use warns once per session and is counted in `exudyn.diagnostics.deprecation`; `tools/checkDeprecations.py` fails for a deprecation whose year has come, which then has to be removed. How to deprecate something: `CODING_STYLE.md` §10.5. The version is 1.11.0 for what was deprecated before the history of this repository begins.
 
-## Functions and arguments of the Python library (45)
+## Functions and arguments of the Python library (53)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
-| `robotics.roboticsCore.CreateRedundantCoordinateMBS.createJointTorqueLoads` | 1.13.0 | 2027 | Robot.SetControl | python/exudyn/robotics/roboticsCore.py |
-| `robotics.roboticsCore.CreateRedundantCoordinateMBS.jointLoadUserFunctionList` | 1.13.0 | 2027 | Robot.SetControl | python/exudyn/robotics/roboticsCore.py |
 | `FEM.CMS.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef` | 1.11.0 | 2029 | rotationMatrixRef | python/exudyn/FEM/CMS.py |
-| `FEM.importers.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMinterface.ImportFromAbaqusInputFile | python/exudyn/FEM/importers.py |
+| `FEM.importers.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMmodel.ImportFromAbaqusInputFile | python/exudyn/FEM/importers.py |
 | `basicUtilities.AddSensorRecorder` | 1.11.0 | 2029 | a sensor with storeInternal=True | python/exudyn/basicUtilities.py |
 | `beams.GenerateStraightBeam` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |
 | `beams.GenerateStraightLineANCFCable` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |
@@ -32,6 +30,16 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `robotics.utilities.GetRoboticsToolboxInternalModel` | 1.13.0 | 2029 | robotics.urdfImport.GetRoboticsToolboxInternalModel | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.GetURDFrobotData` | 1.13.0 | 2029 | robotics.urdfImport.GetURDFrobotData | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.LoadURDFrobot` | 1.13.0 | 2029 | robotics.urdfImport.LoadURDFrobot | python/exudyn/robotics/utilities.py |
+| `FEM.importAnsys.ReadNodalCoordinatesFromAnsysTxt.verbose` | 1.14.396 | 2031 |  | python/exudyn/FEM/importAnsys.py |
+| `FEM.legacy.FEMinterface` | 1.14.159 | 2031 | FEMmodel (interfaces for boundaryNodesList and boundaryNodesWeights, nEigenModes for nModes, verbose for verboseMode and timerTreshold, ComputeEigenmodesWithBoundaryNodes, GetNodesInBox) | python/exudyn/FEM/legacy.py |
+| `FEM.ngsolveInterface.KirchhoffMaterial` | 1.14.226 | 2031 | MaterialSolidBasic(density=..., youngsModulus=..., poissonsRatio=...), or {name: material} for the regions of an NGsolve mesh, or the materials stored by ImportMeshFromNGsolve (material=None) | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ComputeEigenmodesNGsolve` | 1.14.225 | 2031 | ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ComputeHurtyCraigBamptonModes.excludeRigidBodyMotion` | 1.14.225 | 2031 | frame=HCBframe.firstInterface or HCBframe.none | python/exudyn/FEM/CMS.py |
+| `FEMmodel.ComputeHurtyCraigBamptonModesNGsolve` | 1.14.225 | 2031 | ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ComputePostProcessingModesNGsolve` | 1.14.225 | 2031 | ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.GetNodesOfNGsolveBoundary` | 1.14.396 | 2031 | GetNodeSet(boundaryName) after ImportMeshFromNGsolve, or CreateNGsolveBoundaryNodeSets | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ImportMeshFromNGsolve.kwargs` | 1.14.396 | 2031 | the documented arguments (the others are ignored) | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ReadNodalCoordinatesFromAnsys.verbose` | 1.14.396 | 2031 |  | python/exudyn/FEM/importAnsys.py |
 | `MainSystem.CreateCartesianSpringDamper.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.factorValue1` | 1.12.258 | 2031 | factor1 | python/exudyn/misc/mainSystemExtensions.py |
@@ -85,13 +93,14 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `exudyn.SuppressWarnings` | 1.11.0 | 2029 |  | definitions/pybindModule.py |
 | `renderer.Detach` | 1.11.0 | 2029 |  | definitions/pybindRenderer.py |
 
-## Item parameters (83)
+## Item parameters (85)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
-| `MarkerBodyBeamShape` | 1.13.870 | 2027 | removed in 1.15; use MarkerBeamCurve, one marker over the chain of beam elements, with ObjectJointCurve | definitions (MarkerBodyBeamShape) |
-| `ObjectJointSliding` | 1.13.870 | 2027 | removed in 1.15; use ObjectJointCurve on a MarkerBeamCurve over the chain of beam elements | definitions (ObjectJointSliding) |
+| `MarkerSuperElementInterface.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementInterface) |
 | `MarkerSuperElementRigid.rotationMode = 0` | 1.13.796 | 2029 | rotationMode = Alternative, or BestFit for large rotations of the interface | definitions (MarkerSuperElementRigid) |
+| `MarkerBodyRigid.localPosition` | 1.13.326 | 2031 | use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame | definitions (MarkerBodyRigid) |
+| `MarkerKinematicTreeRigid.localPosition` | 1.13.326 | 2031 | use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame | definitions (MarkerKinematicTreeRigid) |
 | `MarkerSuperElementRigid.offset` | 1.13.802 | 2031 | use localHT, e.g. localHT=HTtranslate(offset): the translation of localHT, which offset sets, turns with the interface | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.rotationsExponentialMap` | 1.13.796 | 2031 | leave it out: the rotation is the exponential map and its angular velocity the rate of it | definitions (MarkerSuperElementRigid) |
 | `MarkerSuperElementRigid.useAlternativeApproach` | 1.13.796 | 2031 | rotationMode | definitions (MarkerSuperElementRigid) |
@@ -155,6 +164,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectFFRFreducedOrder.physicsCenterOfMassTilde` | 1.12.258 | 2031 | centerOfMassTilde | definitions (ObjectFFRFreducedOrder) |
 | `ObjectFFRFreducedOrder.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectFFRFreducedOrder) |
 | `ObjectFFRFreducedOrder.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectFFRFreducedOrder) |
+| `ObjectJointGeneric.alternativeConstraints` | 1.13.755 | 2031 | leave it out; True is refused | definitions (ObjectJointGeneric) |
 | `ObjectJointGeneric.rotationMarker0` | 1.12.244 | 2031 | give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointGeneric) |
 | `ObjectJointGeneric.rotationMarker1` | 1.12.244 | 2031 | give the rotation to marker 1 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointGeneric) |
 | `ObjectJointPrismaticX.rotationMarker0` | 1.12.244 | 2031 | give the rotation to marker 0 as its localHT, e.g. MarkerBodyRigid(bodyNumber=b, localHT=exu.HT(rotation=A, translation=p)) | definitions (ObjectJointPrismaticX) |
@@ -173,10 +183,37 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `ObjectRigidBody2D.physicsMass` | 1.12.258 | 2031 | mass | definitions (ObjectRigidBody2D) |
 | `ObjectRotationalMass1D.physicsInertia` | 1.12.258 | 2031 | inertia | definitions (ObjectRotationalMass1D) |
 
-## Settings (163)
+## Values of enumerations (1)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `MarkerRotationMode.Standard` | 1.13.796 | 2029 | use Alternative, or BestFit for large rotations of the interface | definitions/enumTypes.py |
+
+## Settings (185)
+
+| name | since | removed in | instead | declared in |
+|---|---|---|---|---|
+| `VSettingsGeneral.iconBarAndControlsInImages` | 1.14.363 | 2027 | general.iconBar.showInImages | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarFoldDistance` | 1.14.363 | 2027 | general.iconBar.foldDistance | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarScaling` | 1.14.363 | 2027 | general.iconBar.scaling | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarStartTime` | 1.14.363 | 2027 | general.iconBar.startTime | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarTimeout` | 1.14.363 | 2027 | general.iconBar.timeout | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.useBitmapText` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsGeneral) |
+| `VSettingsOpenGLAdvanced.textLineSmooth` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsOpenGLAdvanced) |
+| `VSettingsOpenGLAdvanced.textLineWidth` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsOpenGLAdvanced) |
+| `VSettingsConnectors.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsConnectors) |
+| `VSettingsConnectors.showContact` | 1.14.76 | 2029 | contact.show.curves | definitions (VSettingsConnectors) |
+| `VSettingsContact.colorBoundingBoxes` | 1.14.76 | 2029 | contact.color.boundingBoxes | definitions (VSettingsContact) |
+| `VSettingsContact.colorSearchTree` | 1.14.76 | 2029 | contact.color.searchTree | definitions (VSettingsContact) |
+| `VSettingsContact.contactForcesFactor` | 1.14.76 | 2029 | contact.forcesFactor | definitions (VSettingsContact) |
+| `VSettingsContact.contactForcesRadius` | 1.14.76 | 2029 | contact.forcesRadius | definitions (VSettingsContact) |
+| `VSettingsContact.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsContact) |
+| `VSettingsContact.showBoundingBoxes` | 1.14.76 | 2029 | contact.show.boundingBoxes | definitions (VSettingsContact) |
+| `VSettingsContact.showContactForces` | 1.14.76 | 2029 | contact.show.forces | definitions (VSettingsContact) |
+| `VSettingsContact.showContactForcesValues` | 1.14.76 | 2029 | contact.show.forceValues | definitions (VSettingsContact) |
+| `VSettingsContact.showSearchTree` | 1.14.76 | 2029 | contact.show.searchTree | definitions (VSettingsContact) |
+| `VSettingsContact.showSearchTreeCells` | 1.14.76 | 2029 | contact.show.searchTreeCells | definitions (VSettingsContact) |
+| `VSettingsContact.showSurfaceNormals` | 1.14.76 | 2029 | contact.show.surfaceNormals | definitions (VSettingsContact) |
 | `exudyn.special.deprecations.symbolicStarProduct` | 1.13.115 | 2029 | dot() or @ for the products, multiply() for the product of the components | definitions/pybindModule.py |
 | `VSettingsContour.colorBarPrecision` | 1.10.80 | 2030 | contour.advanced.colorBarPrecision | definitions (VSettingsContour) |
 | `VSettingsContour.colorBarTiling` | 1.10.80 | 2030 | contour.advanced.colorBarTiling | definitions (VSettingsContour) |
@@ -246,8 +283,8 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsOpenGL.showLines` | 1.10.80 | 2030 | view0.scene.showLines | definitions (VSettingsOpenGL) |
 | `VSettingsOpenGL.showMeshEdges` | 1.10.80 | 2030 | view0.scene.showMeshEdges | definitions (VSettingsOpenGL) |
 | `VSettingsOpenGL.showMeshFaces` | 1.10.80 | 2030 | view0.scene.showMeshFaces | definitions (VSettingsOpenGL) |
-| `VSettingsOpenGL.textLineSmooth` | 1.10.80 | 2030 | openGL.advanced.textLineSmooth | definitions (VSettingsOpenGL) |
-| `VSettingsOpenGL.textLineWidth` | 1.10.80 | 2030 | openGL.advanced.textLineWidth | definitions (VSettingsOpenGL) |
+| `VSettingsOpenGL.textLineSmooth` | 1.10.80 | 2030 | (no effect) | definitions (VSettingsOpenGL) |
+| `VSettingsOpenGL.textLineWidth` | 1.10.80 | 2030 | (no effect) | definitions (VSettingsOpenGL) |
 | `VSettingsRaytracer.ambientLightColor` | 1.10.80 | 2030 | openGL.lightModelAmbient | definitions (VSettingsRaytracer) |
 | `VSettingsRaytracer.backgroundColorReflections` | 1.10.80 | 2030 | raytracer.advanced.backgroundColorReflections | definitions (VSettingsRaytracer) |
 | `VSettingsRaytracer.enable` | 1.10.80 | 2030 | view0.camera.useRaytracer | definitions (VSettingsRaytracer) |
@@ -337,6 +374,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsContact.showTriangles` | 1.13.454 | 2031 | contact.show.triangles | definitions (VSettingsContact) |
 | `VSettingsGeneral.linuxDisplayScaleFactor` | 1.12.445 | 2031 | displayScaleFactor | definitions (VSettingsGeneral) |
 | `VSettingsGeneral.useWindowsDisplayScaleFactor` | 1.12.445 | 2031 | (no effect) | definitions (VSettingsGeneral) |
+| `VSettingsNodes.drawNodesAsPoint` | 1.14.23 | 2031 | drawSimplified | definitions (VSettingsNodes) |
 | `exudyn.special.deprecations.userFunctionListArguments` | 1.13.104 | 2031 | the read-only numpy arrays of the arguments; copy one to change it | definitions/pybindModule.py |
 | `exudyn.special.solver.multiThreadingLoadBalancing` | 1.13.812 | 2031 | simulationSettings.parallel.useLoadBalancing | definitions/pybindModule.py |
 | `VSettingsDialogs.fontScalingMacOS` | 1.12.15 | 2032 | dialogs.fontScaling | definitions (VSettingsDialogs) |

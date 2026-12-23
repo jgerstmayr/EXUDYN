@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exudyn coding style and conventions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Exudyn coding style and conventions &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -128,7 +130,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -202,7 +204,8 @@ reason. A small fix needs no mark; git records it.</p></li>
 <li><p><strong>The transcendental functions are <code class="docutils literal notranslate"><span class="pre">EM::Sin</span></code>, <code class="docutils literal notranslate"><span class="pre">Cos</span></code>, <code class="docutils literal notranslate"><span class="pre">Tan</span></code>, <code class="docutils literal notranslate"><span class="pre">Asin</span></code>, <code class="docutils literal notranslate"><span class="pre">Acos</span></code>, <code class="docutils literal notranslate"><span class="pre">Atan</span></code>, <code class="docutils literal notranslate"><span class="pre">Atan2</span></code>, <code class="docutils literal notranslate"><span class="pre">Exp</span></code>, <code class="docutils literal notranslate"><span class="pre">Log</span></code>, <code class="docutils literal notranslate"><span class="pre">Pow</span></code>,
 <code class="docutils literal notranslate"><span class="pre">Sinh</span></code>, <code class="docutils literal notranslate"><span class="pre">Cosh</span></code>, <code class="docutils literal notranslate"><span class="pre">Tanh</span></code>, <code class="docutils literal notranslate"><span class="pre">Cbrt</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">src/Utilities/MathFunctions.h</span></code>; EM = Exudyn math functions), not <code class="docutils literal notranslate"><span class="pre">std::sin</span></code> or
 <code class="docutils literal notranslate"><span class="pre">sin</span></code>: the switch <code class="docutils literal notranslate"><span class="pre">EXUDYN_PORTABLE_MATH</span></code> of <code class="docutils literal notranslate"><span class="pre">BasicDefinitions.h</span></code> makes them the portable functions, which give the
-same results on every platform (#2949, #2953).</p>
+same results on every platform (#2949, #2953); <code class="docutils literal notranslate"><span class="pre">EXUDYN_LIBRARY_MATH</span></code>, defined for the module <code class="docutils literal notranslate"><span class="pre">exudynCPPfastmath</span></code>,
+makes them those of the C++ library.</p>
 <ul>
 <li><p>A <code class="docutils literal notranslate"><span class="pre">.cpp</span></code> file with more than five calls - item implementations usually - writes <code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">namespace</span> <span class="pre">EM;</span></code> after its
 first <code class="docutils literal notranslate"><span class="pre">#include</span></code>, before any code (gcc looks up a name in a template where the template stands), and calls
@@ -219,6 +222,10 @@ documentation, and a run can be reproduced from it. <code class="docutils litera
 removed once decided) and for settings that act <strong>outside the solver routines</strong> or across simulations - for example
 the persistent threads or the tests of the linear algebra. A setting that is put into <code class="docutils literal notranslate"><span class="pre">exudyn.special</span></code> for another
 reason says why in its description (#3446).</p></li>
+<li><p><strong>A new parameter is proposed before it is added</strong> - in the settings structures, <code class="docutils literal notranslate"><span class="pre">exudyn.config</span></code>, <code class="docutils literal notranslate"><span class="pre">exudyn.special</span></code>
+or <code class="docutils literal notranslate"><span class="pre">exudyn.experimental</span></code>: an evaluation whether this is the right place (the rule above; an item parameter where it
+belongs to one item, as <code class="docutils literal notranslate"><span class="pre">lumpedMass</span></code> of the geometrically exact beam) and the right name, a proposal, and the
+approval of the maintainer. Once released, a setting is hard to move or to rename (#4256).</p></li>
 </ul>
 <p>The code follows four principles, in this order of priority (what follows from it for the C++ side:
 <a class="reference internal" href="ARCHITECTURE.html"><span class="std std-doc">ARCHITECTURE.md</span></a>, <em>Why it looks like this</em>):</p>
@@ -343,8 +350,8 @@ as a 3D vector.</p></li>
 the revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
 Cite one only where the reason is not evident from the code (a workaround, a limitation, a decision);
 a function description or docstring carries no issue numbers (see below).
-Plan steps are cited in issues and commit messages as “revision2026c step RG4.21” (the rules of
-<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md"><code class="docutils literal notranslate"><span class="pre">exudynRevisionPlan2026c.md</span></code></a>).</p>
+Plan steps are cited in issues and commit messages as “revision1.15 step RG17.6” (the rules of
+<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan1.15.md"><code class="docutils literal notranslate"><span class="pre">exudynRevisionPlan1.15.md</span></code></a>).</p>
 </section>
 <section id="documentation-says-what-is-not-what-it-was">
 <h3>Documentation says what IS, not what it was<a class="headerlink" href="#documentation-says-what-is-not-what-it-was" title="Link to this heading"></a></h3>
@@ -367,6 +374,12 @@ informative text, not before it.</p></li>
 <li><p>What changed between releases is said <strong>once</strong>, for users, in
 <a class="reference internal" href="../manual/revisions.html#sec-revisions"><span class="std std-ref">Revisions</span></a>. That is where a restructuring belongs, not in the pages it restructured.</p></li>
 </ul>
+</section>
+<section id="formulas-in-the-unpublished-notes">
+<h3>Formulas in the unpublished notes<a class="headerlink" href="#formulas-in-the-unpublished-notes" title="Link to this heading"></a></h3>
+<p>The design notes (<code class="docutils literal notranslate"><span class="pre">docs/dev/design/</span></code>), the revision plans and the logs write formulas in plain LaTeX
+(<code class="docutils literal notranslate"><span class="pre">\mathbf{q}</span></code>); the Exudyn macros (<code class="docutils literal notranslate"><span class="pre">\qv</span></code>) are for the published documentation only - the Markdown preview
+of VS Code and GitHub knows none of them.</p>
 </section>
 </section>
 <section id="file-headers">
@@ -404,6 +417,31 @@ informative text, not before it.</p></li>
 <span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
 </pre></div>
 </div>
+<p><strong>AI use</strong> is said in the header, in a line after the author field, in the syntax and alignment of the file
+(<code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">AI-use:</span></code> in Python, <code class="docutils literal notranslate"><span class="pre">*</span> <span class="pre">&#64;AI-use</span></code> in C++), with one of three values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Implemented</span> <span class="pre">by</span> <span class="pre">Anthropic</span> <span class="pre">Claude</span> <span class="pre">Code</span></code>: the file was created by Claude Code;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Modified</span> <span class="pre">by</span> <span class="pre">Anthropic</span> <span class="pre">Claude</span> <span class="pre">Code</span></code>: Claude Code changed a file written before; a file split or moved out of an
+older one counts as changed;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Assisted</span> <span class="pre">by</span> <span class="pre">Anthropic</span> <span class="pre">Claude</span> <span class="pre">Code</span></code>: the author wrote the file, with the help of Claude Code.</p></li>
+</ul>
+<p>The author field names the roles in parentheses after a name, in the name order of the file (<code class="docutils literal notranslate"><span class="pre">Gerstmayr</span> <span class="pre">Johannes</span></code>
+in C++):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Maintainer</span> <span class="pre">/</span> <span class="pre">Prompting</span></code>: the maintainer, who prompted Claude Code; a created file has
+<code class="docutils literal notranslate"><span class="pre">Author:</span> <span class="pre">Johannes</span> <span class="pre">Gerstmayr</span> <span class="pre">(Maintainer</span> <span class="pre">/</span> <span class="pre">Prompting)</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Original</span> <span class="pre">implementation</span></code>: who wrote the file before Claude Code changed it; a changed file of the maintainer has
+<code class="docutils literal notranslate"><span class="pre">Johannes</span> <span class="pre">Gerstmayr</span> <span class="pre">(Original</span> <span class="pre">implementation</span> <span class="pre">/</span> <span class="pre">Maintainer</span> <span class="pre">/</span> <span class="pre">Prompting)</span></code> and each of his co-authors the role as
+well, one for names in a row (<code class="docutils literal notranslate"><span class="pre">M.</span> <span class="pre">Pieber,</span> <span class="pre">R.</span> <span class="pre">Winkler</span> <span class="pre">(Original</span> <span class="pre">implementation),</span> <span class="pre">J.</span> <span class="pre">Gerstmayr</span> <span class="pre">(...)</span></code>); a changed file
+of another author keeps its author line;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Design</span> <span class="pre">/</span> <span class="pre">Prompting</span></code>: a contributor who designed the file and prompted Claude Code to implement it - the form
+recommended for a contribution made this way, e.g. <code class="docutils literal notranslate"><span class="pre">Michael</span> <span class="pre">Pieber</span> <span class="pre">(Design</span> <span class="pre">/</span> <span class="pre">Prompting)</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Original</span> <span class="pre">co-implementation</span></code>: a co-author of the original code, e.g. the importers of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>.</p></li>
+</ul>
+<p>This holds for the hand-written C++ and Python files; generated files carry their generator line instead. A commit by
+Claude Code carries the trailer <code class="docutils literal notranslate"><span class="pre">Co-Authored-By:</span> <span class="pre">Claude</span></code>, and <code class="docutils literal notranslate"><span class="pre">tools/checkAll.py</span></code> fails on a file changed by such a
+commit without an AI-use line of one of the three values; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/aiUseHeaders.py</span> <span class="pre">--write</span></code> writes the missing
+lines, and its table <code class="docutils literal notranslate"><span class="pre">exceptions</span></code> holds the files whose kind or author differs from these rules.</p>
 </section>
 <section id="deprecated-and-in-transition">
 <span id="8-deprecated-and-in-transition"></span><h2>8. Deprecated and in transition<a class="headerlink" href="#deprecated-and-in-transition" title="Link to this heading"></a></h2>
@@ -423,7 +461,7 @@ Do not enforce them retroactively, and do not introduce them into files that lac
 <td><p>not obeyed: a few classes have unit tests in <code class="docutils literal notranslate"><span class="pre">src/Tests/</span></code>. They are compiled only with <code class="docutils literal notranslate"><span class="pre">PERFORM_UNIT_TESTS</span></code> (<code class="docutils literal notranslate"><span class="pre">--unittests</span></code> or <code class="docutils literal notranslate"><span class="pre">EXUDYN_PERFORM_UNIT_TESTS=1</span></code>, see <code class="docutils literal notranslate"><span class="pre">setup.py</span></code>; always in the Debug configuration of Visual Studio) and run by <code class="docutils literal notranslate"><span class="pre">exudyn.special.RunCppUnitTests()</span></code>, which <code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> calls when the module has them. The test models are what tests a function.</p></td>
 </tr>
 <tr class="row-even"><td><p>The <code class="docutils literal notranslate"><span class="pre">#**</span></code> doc-comment convention in <code class="docutils literal notranslate"><span class="pre">python/exudyn/</span></code></p></td>
-<td><p><strong>replaced</strong> by Google-style docstrings: summary, then <code class="docutils literal notranslate"><span class="pre">Args:</span></code>, <code class="docutils literal notranslate"><span class="pre">Returns:</span></code>, <code class="docutils literal notranslate"><span class="pre">Note:</span></code>, <code class="docutils literal notranslate"><span class="pre">Example:</span></code>, each section’s text indented by four spaces. <code class="docutils literal notranslate"><span class="pre">author</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">public=False</span></code> go into <code class="docutils literal notranslate"><span class="pre">&#64;docmeta(...)</span></code> (<code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/docmeta.py</span></code>), a MainSystem method is marked <code class="docutils literal notranslate"><span class="pre">&#64;extends(exudyn.MainSystem)</span></code> (<code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/extensionRegistry.py</span></code>). Every module in <code class="docutils literal notranslate"><span class="pre">python/exudyn</span></code> has an <code class="docutils literal notranslate"><span class="pre">__all__</span></code> listing its public names (top-level functions, classes and assigned names not starting with <code class="docutils literal notranslate"><span class="pre">_</span></code>, except <code class="docutils literal notranslate"><span class="pre">&#64;docmeta(public=False)</span></code>); <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/checkAll.py</span> <span class="pre">--write</span></code> updates it after adding a function, and CI fails if it is incomplete. The text is Markdown: <code class="docutils literal notranslate"><span class="pre">code</span></code> in backquotes, <code class="docutils literal notranslate"><span class="pre">$...$</span></code> math, <code class="docutils literal notranslate"><span class="pre">[Key]</span></code> for a citation, <code class="docutils literal notranslate"><span class="pre">[text](#label)</span></code> for a reference (<code class="docutils literal notranslate"><span class="pre">[Section](#sec:...)</span></code>, an abbreviation as <code class="docutils literal notranslate"><span class="pre">[HT](#HT)</span></code>), <code class="docutils literal notranslate"><span class="pre">**bold**</span></code>, <code class="docutils literal notranslate"><span class="pre">*italics*</span></code>, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math.</p></td>
+<td><p><strong>replaced</strong> by Google-style docstrings: summary, then <code class="docutils literal notranslate"><span class="pre">Args:</span></code>, <code class="docutils literal notranslate"><span class="pre">Returns:</span></code>, <code class="docutils literal notranslate"><span class="pre">Note:</span></code>, <code class="docutils literal notranslate"><span class="pre">Example:</span></code>, each section’s text indented by four spaces. <code class="docutils literal notranslate"><span class="pre">author</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">public=False</span></code> go into <code class="docutils literal notranslate"><span class="pre">&#64;docmeta(...)</span></code> (<code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/docmeta.py</span></code>), a MainSystem method is marked <code class="docutils literal notranslate"><span class="pre">&#64;extends(exudyn.MainSystem)</span></code> (<code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/extensionRegistry.py</span></code>). Every module in <code class="docutils literal notranslate"><span class="pre">python/exudyn</span></code> has an <code class="docutils literal notranslate"><span class="pre">__all__</span></code> listing its public names (top-level functions, classes and assigned names not starting with <code class="docutils literal notranslate"><span class="pre">_</span></code>, except <code class="docutils literal notranslate"><span class="pre">&#64;docmeta(public=False)</span></code>); <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/checkAll.py</span> <span class="pre">--write</span></code> updates it after adding a function, and CI fails if it is incomplete - or if a docstring or a description of <code class="docutils literal notranslate"><span class="pre">definitions/</span></code> cites an issue number (CLAUDE.md rule 7). The text is Markdown: <code class="docutils literal notranslate"><span class="pre">code</span></code> in backquotes, <code class="docutils literal notranslate"><span class="pre">$...$</span></code> math, <code class="docutils literal notranslate"><span class="pre">[Key]</span></code> for a citation, <code class="docutils literal notranslate"><span class="pre">[text](#label)</span></code> for a reference (<code class="docutils literal notranslate"><span class="pre">[Section](#sec:...)</span></code>, an abbreviation as <code class="docutils literal notranslate"><span class="pre">[HT](#HT)</span></code>), <code class="docutils literal notranslate"><span class="pre">**bold**</span></code>, <code class="docutils literal notranslate"><span class="pre">*italics*</span></code>, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math.</p></td>
 </tr>
 </tbody>
 </table>
@@ -613,14 +651,26 @@ deprecated - there is no new name, as for <code class="docutils literal notransl
 definition and gets <code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated(since,</span> <span class="pre">expires,</span> <span class="pre">advice='&lt;what</span> <span class="pre">to</span> <span class="pre">do</span> <span class="pre">instead&gt;')</span></code>: the generated
 <code class="docutils literal notranslate"><span class="pre">SetWithDictionary</span></code> and <code class="docutils literal notranslate"><span class="pre">SetParameter</span></code> warn when it is set other than its default, the page lists it below the table, and
 <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">scripts</span></code> reports it (#2804, #2805). The library itself uses no deprecated name.</p>
-<p>A <strong>function of the Python library</strong> is decorated with <code class="docutils literal notranslate"><span class="pre">&#64;Deprecated(since,</span> <span class="pre">expires,</span> <span class="pre">use='...')</span></code> from
-<code class="docutils literal notranslate"><span class="pre">exudyn.misc.deprecation</span></code>, and its docstring starts with <code class="docutils literal notranslate"><span class="pre">DEPRECATED</span></code>; an <strong>argument</strong> is reported where the function sees
+<p>A <strong>function or a class of the Python library</strong> is decorated with <code class="docutils literal notranslate"><span class="pre">&#64;Deprecated(since,</span> <span class="pre">expires,</span> <span class="pre">use='...')</span></code> from
+<code class="docutils literal notranslate"><span class="pre">exudyn.misc.deprecation</span></code>, and its docstring starts with <code class="docutils literal notranslate"><span class="pre">DEPRECATED</span></code>; a deprecated class warns at each object created
+and stays a class (<code class="docutils literal notranslate"><span class="pre">isinstance</span></code>, subclasses), e.g. <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code>, the subclass of <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> that keeps the earlier
+signatures in one file (<code class="docutils literal notranslate"><span class="pre">FEM/legacy.py</span></code>); an <strong>argument</strong> is reported where the function sees
 it, with <code class="docutils literal notranslate"><span class="pre">DeprecatedArgument(name,</span> <span class="pre">since,</span> <span class="pre">expires,</span> <span class="pre">use='...')</span></code>. A <strong>function of the C++ module</strong> gets
 <code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated(since,</span> <span class="pre">expires)</span></code> in its <code class="docutils literal notranslate"><span class="pre">DefPyFunctionAccess</span></code> of <code class="docutils literal notranslate"><span class="pre">definitions/pybind*.py</span></code>, beside the
-<code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code> call in C++. <code class="docutils literal notranslate"><span class="pre">expires</span></code> is a year, five years after the deprecation unless decided otherwise.
+<code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code> call in C++ (or <code class="docutils literal notranslate"><span class="pre">exu.special.deprecations.Warn</span></code> where Python provides it), with source and name written
+out. A <strong>value of an enumeration</strong> gets <code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated(...)</span></code> in its <code class="docutils literal notranslate"><span class="pre">EnumValue</span></code> of <code class="docutils literal notranslate"><span class="pre">definitions/enumTypes.py</span></code>,
+and each item parameter of that type declares the value in <code class="docutils literal notranslate"><span class="pre">deprecatedValues</span></code>, whose check warns. The reference manual and the generated stubs and docstrings mark every declared deprecation with
+the same note, <code class="docutils literal notranslate"><span class="pre">DEPRECATED</span> <span class="pre">(since</span> <span class="pre">...,</span> <span class="pre">removed</span> <span class="pre">in</span> <span class="pre">...):</span> <span class="pre">...</span></code>, which the generators write from the declaration
+(<code class="docutils literal notranslate"><span class="pre">definitions/README.md</span></code>, <em>Members</em>). <code class="docutils literal notranslate"><span class="pre">expires</span></code> is a year, four years after the deprecation unless decided otherwise (D20).
 <code class="docutils literal notranslate"><span class="pre">tools/checkDeprecations.py</span></code> (in <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">generate</span> <span class="pre">--all-checks</span></code>) fails for a deprecation whose year has come - it is
-removed then - and for one said in a text but not declared; the list of all of them is
+removed then -, for one said in a text but not declared, and for a declaration that nothing warns about at its use; the
+list of all of them is
 <code class="docutils literal notranslate"><span class="pre">docs/generated/deprecations.md</span></code> (#2807).</p>
+<p><strong>A deprecation is tested until it is removed.</strong> The models users read - TestModels, Examples, MiniExamples,
+PerformanceModels - use the current names (<code class="docutils literal notranslate"><span class="pre">python/testing/test_modelsUseCurrentNames.py</span></code> runs <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">scripts</span></code> on
+them). A test model that uses deprecated names to check that they still work says so in a line
+<code class="docutils literal notranslate"><span class="pre">#uses</span> <span class="pre">deprecated</span> <span class="pre">names</span> <span class="pre">on</span> <span class="pre">purpose</span></code>, which exempts it: it compares the old names with the new ones and counts the
+warnings (<code class="docutils literal notranslate"><span class="pre">libraryDeprecationTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">femInterfaceLegacyTest.py</span></code>), and it is deleted together with the names.</p>
 </section>
 <section id="writing-the-message">
 <span id="106-writing-the-message"></span><h3>10.6 Writing the message<a class="headerlink" href="#writing-the-message" title="Link to this heading"></a></h3>

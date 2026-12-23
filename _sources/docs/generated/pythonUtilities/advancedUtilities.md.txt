@@ -6,13 +6,14 @@
 Advanced utility functions only depending on numpy or specified exudyn modules;
 Here, we gather special functions, which are depending on other modules and do not fit into exudyn.utilities as they cannot be imported e.g. in rigidBodyUtilities
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2023-01-06 (created)
 
 (sec-advancedutilities-plotlinecode)=
 ## Function: PlotLineCode
 
-[`PlotLineCode(index)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L40)
+[`PlotLineCode(index)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L41)
 
 - **function description**: helper functions for matplotlib, returns a list of 28 line codes to be used in plot, e.g. 'r-' for red solid line
 - **input**: index in range(0:28)
@@ -22,7 +23,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-findobjectindex)=
 ## Function: FindObjectIndex
 
-[`FindObjectIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L67)
+[`FindObjectIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L68)
 
 - **function description**: simple function to find object index i within the local or global scope of variables
 - **input**: i, the integer object number and  globalVariables=globals()
@@ -39,7 +40,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-findnodeindex)=
 ## Function: FindNodeIndex
 
-[`FindNodeIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L87)
+[`FindNodeIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L88)
 
 - **function description**: simple function to find node index i within the local or global scope of variables
 - **input**: i, the integer node number and  globalVariables=globals()
@@ -56,7 +57,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-islistorarray)=
 ## Function: IsListOrArray
 
-[`IsListOrArray(data, checkIfNoneEmpty = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L107)
+[`IsListOrArray(data, checkIfNoneEmpty = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L108)
 
 - **function description**: checks, if data is of type list or np.array; used in functions to check input data
 - **input**:
@@ -68,18 +69,18 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-raisetypeerror)=
 ## Function: RaiseTypeError
 
-[`RaiseTypeError(where = '', argumentName = '', received = None, expectedType = None, dim = None, cols = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L149)
+[`RaiseTypeError(where = '', argumentName = '', received = None, expectedType = None, dim = None, cols = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L150)
 
 - **function description**: internal function which is used to raise common errors in case of wrong types; dim is used for vectors and square matrices, cols is used for non-square matrices
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isnone)=
 ## Function: IsNone
 
-[`IsNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L183)
+[`IsNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L184)
 
 - **function description**: return True, if x is None; works also for numpy arrays or structures
 
@@ -87,18 +88,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isnotnone)=
 ## Function: IsNotNone
 
-[`IsNotNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L188)
+[`IsNotNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L189)
 
 - **function description**: return True, if x is not None; works also for numpy arrays or structures
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isvalidbool)=
 ## Function: IsValidBool
 
-[`IsValidBool(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L193)
+[`IsValidBool(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L194)
 
 - **function description**: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11
 
@@ -106,7 +107,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidrealint)=
 ## Function: IsValidRealInt
 
-[`IsValidRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L203)
+[`IsValidRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L204)
 
 - **function description**: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11
 
@@ -114,18 +115,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidint)=
 ## Function: IsValidInt
 
-[`IsValidInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L214)
+[`IsValidInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L215)
 
 - **function description**: return True, if x is int, np.integer or similar types that can be automatically casted to pybind11
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isvalidprealint)=
 ## Function: IsValidPRealInt
 
-[`IsValidPRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L223)
+[`IsValidPRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L224)
 
 - **function description**: return True, if x is valid Real/Int and positive
 
@@ -133,7 +134,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidurealint)=
 ## Function: IsValidURealInt
 
-[`IsValidURealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L230)
+[`IsValidURealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L231)
 
 - **function description**: return True, if x is valid Real/Int and unsigned (non-negative)
 
@@ -141,7 +142,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isreal)=
 ## Function: IsReal
 
-[`IsReal(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L237)
+[`IsReal(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L238)
 
 - **function description**: return True, if x is any python or numpy float type; could also be called IsFloat(), but Real has special meaning in Exudyn
 
@@ -149,7 +150,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isinteger)=
 ## Function: IsInteger
 
-[`IsInteger(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L245)
+[`IsInteger(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L246)
 
 - **function description**: return True, if x is any python or numpy float type
 
@@ -157,7 +158,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvector)=
 ## Function: IsVector
 
-[`IsVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L253)
+[`IsVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L254)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -165,7 +166,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isintvector)=
 ## Function: IsIntVector
 
-[`IsIntVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L268)
+[`IsIntVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L269)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -173,7 +174,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-issquarematrix)=
 ## Function: IsSquareMatrix
 
-[`IsSquareMatrix(m, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L284)
+[`IsSquareMatrix(m, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L285)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -181,7 +182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidobjectindex)=
 ## Function: IsValidObjectIndex
 
-[`IsValidObjectIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L302)
+[`IsValidObjectIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L303)
 
 - **function description**: return True, if x is valid exudyn object index
 
@@ -189,7 +190,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidnodeindex)=
 ## Function: IsValidNodeIndex
 
-[`IsValidNodeIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L309)
+[`IsValidNodeIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L310)
 
 - **function description**: return True, if x is valid exudyn node index
 
@@ -197,7 +198,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidmarkerindex)=
 ## Function: IsValidMarkerIndex
 
-[`IsValidMarkerIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L316)
+[`IsValidMarkerIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L317)
 
 - **function description**: return True, if x is valid exudyn marker index
 
@@ -205,7 +206,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isemptylist)=
 ## Function: IsEmptyList
 
-[`IsEmptyList(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L323)
+[`IsEmptyList(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L324)
 
 - **function description**: return True, if x is an empty list (or empty list converted from numpy array), otherwise return False
 
@@ -213,7 +214,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-fillinsubmatrix)=
 ## Function: FillInSubMatrix
 
-[`FillInSubMatrix(subMatrix, destinationMatrix, destRow, destColumn)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L332)
+[`FillInSubMatrix(subMatrix, destinationMatrix, destRow, destColumn)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L333)
 
 - **function description**: fill submatrix into given destinationMatrix; all matrices must be numpy arrays
 - **input**:
@@ -225,13 +226,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 - **notes**: may be erased in future!
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py) (TM)
 
 
 (sec-advancedutilities-sweepsin)=
 ## Function: SweepSin
 
-[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L358)
+[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L364)
 
 - **function description**: compute sin sweep at given time t
 - **input**:
@@ -242,13 +243,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 - **output**: evaluation of sin sweep (in range -1..+1)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-sweepcos)=
 ## Function: SweepCos
 
-[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L373)
+[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L379)
 
 - **function description**: compute cos sweep at given time t
 - **input**:
@@ -259,13 +260,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 - **output**: evaluation of cos sweep (in range -1..+1)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-frequencysweep)=
 ## Function: FrequencySweep
 
-[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L388)
+[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L394)
 
 - **function description**: frequency according to given sweep functions SweepSin, SweepCos
 - **input**:
@@ -276,13 +277,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 - **output**: frequency in Hz
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-smoothstep)=
 ## Function: SmoothStep
 
-[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L402)
+[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L408)
 
 - **function description**: step function with smooth transition from value0 to value1; transition is computed with cos function
 - **input**:
@@ -294,13 +295,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 - **output**: returns f(x)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`craneReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/craneReevingSystem.py) (Ex), [`leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/createKinematicTreeTest.py) (TM), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py) (TM), ...
 
 
 (sec-advancedutilities-smoothstepderivative)=
 ## Function: SmoothStepDerivative
 
-[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L425)
+[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L431)
 
 - **function description**: derivative of SmoothStep using same arguments
 - **input**:
@@ -312,13 +313,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 - **output**: returns d/dx(f(x))
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex)
 
 
 (sec-advancedutilities-indexfromvalue)=
 ## Function: IndexFromValue
 
-[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L445)
+[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L451)
 
 - **function description**: get index from value in given data vector (numpy array); usually used to get specific index of time vector; this function is slow (linear search), if sampling rate is non-constant; otherwise set assumeConstantSampleRate=True!
 - **input**:
@@ -333,7 +334,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot
 (sec-advancedutilities-roundmatrix)=
 ## Function: RoundMatrix
 
-[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L488)
+[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L494)
 
 - **function description**: set all entries in matrix to zero which are smaller than given treshold; operates directly on matrix
 - **input**: matrix as np.array, treshold as positive value
@@ -343,7 +344,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot
 (sec-advancedutilities-convertscipysparsetodict)=
 ## Function: ConvertScipySparseToDict
 
-[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L505)
+[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L511)
 
 - **function description**: Function to convert a scipy sparse matrix to a dictionary
 
@@ -351,7 +352,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot
 (sec-advancedutilities-convertdicttoscipysparse)=
 ## Function: ConvertDictToScipySparse
 
-[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L520)
+[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L526)
 
 - **function description**: Function to convert a dictionary back to a scipy sparse matrix
 
@@ -359,23 +360,23 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot
 (sec-advancedutilities-savedicttohdf5)=
 ## Function: SaveDictToHDF5
 
-[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L566)
+[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L572)
 
 - **function description**: recursively saves a hierarchical dictionary dataDict to a HDF5 file with given fileName; limitations for certain types and Python or symbolic user functions
 - **input**:
   - `fileName`: file name (possibly including path) for HDF5 file, including file ending
   - `dataDict`: the dictionary containing the hierarchical data to be saved; the data may contain the following data types in hierarchical form: int, bool, float, str (utf-8), list, dict, numpy array, scipy csr_matrix, exudyn.MatrixContainer, the lists exudyn.Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList, Python function; a list of only int or only float values is stored as one dataset
-  - `compression`: None, or a compression of h5py such as 'gzip', for the arrays in the file (#3387)
+  - `compression`: None, or a compression of h5py such as 'gzip', for the arrays in the file
 - **output**: None
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py) (TM)
 
 
 (sec-advancedutilities-loaddictfromhdf5)=
 ## Function: LoadDictFromHDF5
 
-[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L696)
+[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L702)
 
 - **function description**: recursively loads a hierarchical dictionary from a HDF5 file with given fileName
 - **input**:
@@ -384,15 +385,15 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePist
 - **output**: dict which contains loaded data
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`robotics/spotReinforcementLearning.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/spotReinforcementLearning.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotUR5MultiTurn.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotUR5MultiTurn.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py) (TM), ...
 
 
 (sec-advancedutilities-convertfunctiontosymbolic)=
 ## Function: ConvertFunctionToSymbolic
 
-[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L955)
+[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L961)
 
-- **function description**: Internal function to convert a Python user function into a dictionary containing the symbolic representation; this function is under development and should be used with care
+- **function description**: Internal function to convert a Python user function into a dictionary containing the symbolic representation
 - **input**:
   - `mbs`: MainSystem, needed currently for interface
   - `function`: Python function with interface according to desired user function
@@ -401,24 +402,24 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
   - `itemIndex`: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem
   - `userFunctionName`: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
   - `verbose`: if > 0, according output is printed
-  - `optimize`: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded (#3085)
+  - `optimize`: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded
 - **output**: return dictionary with 'functionName', 'argList', and 'returnList'
 
 
 (sec-advancedutilities-createsymbolicuserfunction)=
 ## Function: CreateSymbolicUserFunction
 
-[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1193)
+[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1198)
 
-- **function description**: Helper function to convert a Python user function into a symbolic user function; this function is under development and should be used with care
+- **function description**: Helper function to convert a Python user function into a symbolic user function
 - **input**:
   - `mbs`: MainSystem, needed currently for interface
-  - `function`: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises (#2984)
+  - `function`: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises
   - `itemIndex`: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead
   - `itemTypeName`: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None
   - `userFunctionName`: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
   - `verbose`: if > 0, according output may be printed
-  - `optimize`: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded (#3085)
+  - `optimize`: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded
 - **output**: returns symbolic user function; this can be transfered into an item using TransferUserFunction2Item
 - **notes**: keep the return value alive in a variable (or list), as it contains the expression tree which must exist for the lifetime of the user function
 
@@ -441,13 +442,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`SpringDamperMassUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactUserFunctionTest.py) (TM), [`genericDAEDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py) (TM), [`genericDAESymbolicTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAESymbolicTest.py) (TM), [`genericDAEUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`SpringDamperMassUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactUserFunctionTest.py) (TM), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py) (TM), ...
 
 
 (sec-advancedutilities-createtcpipconnection)=
 ## Function: CreateTCPIPconnection
 
-[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1340)
+[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1344)
 
 - **function description**: function which has to be called before simulation to setup TCP/IP socket (server) for sending and receiving data; can be used to communicate with other Python interpreters or for communication with MATLAB/Simulink
 - **input**:
@@ -503,7 +504,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-tcpipsendreceive)=
 ## Function: TCPIPsendReceive
 
-[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1411)
+[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1415)
 
 - **function description**: call this function at every simulation step at which you intend to communicate with other programs via TCPIP; e.g., call this function in preStepUserFunction of a mbs model
 - **input**:
@@ -527,7 +528,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-closetcpipconnection)=
 ## Function: CloseTCPIPconnection
 
-[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1439)
+[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1443)
 
 - **function description**: close a previously created TCPIP connection
 
@@ -544,7 +545,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-module-advancedutilities-class-parameterlayout)=
 ## CLASS ParameterLayout (in module advancedUtilities)
 
-**class description**: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser (#3056): named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: `ToVector` gives the `parameters` of each item, `ToDict` names them inside the user functions. `ToDict` works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python `if` - cannot come from the parameters of a symbolic function and stays a constant of the Python code.
+**class description**: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser: named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: `ToVector` gives the `parameters` of each item, `ToDict` names them inside the user functions. `ToDict` works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python `if` - cannot come from the parameters of a symbolic function and stays a constant of the Python code.
 
 - **input**:
   - `entries`: list of (name, size), e.g. `[('mass', 1), ('inertia', 6), ('com', 3)]`
@@ -563,7 +564,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1268)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1272)
 
 - **class function description**: The length of the parameter vector.
 - **output**: the sum of the sizes of the entries
@@ -572,7 +573,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-tovector)=
 ### Class function: ToVector
 
-[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1276)
+[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1280)
 
 - **class function description**: The parameter vector of named quantities.
 - **input**:
@@ -583,7 +584,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-todict)=
 ### Class function: ToDict
 
-[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1300)
+[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1304)
 
 - **class function description**: The named quantities of a parameter vector.
 - **input**:
@@ -591,7 +592,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 - **output**: dict with a number - or symbolic Real - for size 1 and a list otherwise
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userANCFCable2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userANCFCable2DTest.py) (TM), [`userOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userOutputVariablesTest.py) (TM), [`userParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userParametersTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userANCFCable2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userANCFCable2DTest.py) (TM), [`userOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userOutputVariablesTest.py) (TM), [`userParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userParametersTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-module-advancedutilities-class-tcpipdata)=

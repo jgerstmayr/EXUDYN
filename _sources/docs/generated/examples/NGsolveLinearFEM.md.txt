@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveLinearFEM.py](https://git
 #
 # Details:  Linear FEM model using NGsolve and ObjectGenericODE2
 #
-# Author:   Johannes Gerstmayr, Joachim Schöberl 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Joachim Schöberl (Original co-implementation)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -69,7 +70,7 @@ lam = youngsModulus * nu / ((1+nu)*(1-2*nu))
 density = 1
 
 
-fem=FEMinterface()
+fem=FEMmodel()
 fem.ImportMeshFromNGsolve(mesh, density, youngsModulus, nu, meshOrder=meshOrder)
 
 #%%++++++++++++++++++++++++++++++++++++++++
@@ -108,7 +109,7 @@ else: #use superelement marker
     #pMid = [0,wy*0.5,wz*0.5]
     pMid = fem.GetNodePositionsMean(nodeLists[0])
     mGroundI = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                localPosition=pMid))
+                                                localHT=exu.HT(translation=pMid)))
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                                   meshNodeNumbers=nodeLists[0],
                                                   rotationMode=exu.MarkerRotationMode.Alternative,
@@ -130,7 +131,7 @@ simulationSettings = exu.SimulationSettings()
 nodeDrawSize = 0.01
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 1.25*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = False

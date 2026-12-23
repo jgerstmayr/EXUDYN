@@ -52,9 +52,9 @@ The parameters of `VObjectContactSphereCylinder`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
+Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres` and the cylinder with `contact.show.cylinders`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -158,7 +158,7 @@ def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impact
     fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
     vt = tangentialVelocity
     vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
-    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    fT = mu*max(fN, 0.)/max(vtNorm, vReg)       #regularized Coulomb friction of the pressing force
     return [-fN*normal[i] + fT*vt[i] for i in range(3)]
 
 mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mGround], nodeNumber=nData, sphereRadius=0.1,
@@ -175,8 +175,8 @@ inertia = InertiaSphere(mass=1, radius=0.1)
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2,0,0.5]+eulerParameters0))
 ball = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=ball)), loadVector=[0,0,-9.81]))
-mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0], localHT=HTrotateY(0.5*pi)))
-mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball, localPosition=[0,0,0]))
+mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=HTrotateY(0.5*pi)))
+mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=3, initialCoordinates=[0,0,0]))
 mbs.AddObject(ObjectContactSphereCylinder(markerNumbers=[mBall, mCylinder], nodeNumber=nData, sphereRadius=0.1,
                                           cylinderRadius=0.2, cylinderLength=1, contactStiffness=1e5, contactDamping=1e3))
@@ -191,4 +191,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereCylinderContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`sphereCylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/sphereCylinderContactTest.py) (TM)

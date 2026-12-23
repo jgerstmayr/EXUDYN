@@ -1,0 +1,839 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Performance report: AMD Ryzen 9 9950X, WSL &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Performance report: AMD Ryzen 9 9950X, Windows" href="AMD-Ryzen-9-9950X_Windows_fast.html" />
+    <link rel="prev" title="Performance, errors and solver failures" href="../performanceErrors.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../performanceErrors.html">Performance, errors and solver failures</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../performanceErrors.html#sec-overview-basics-errors">Errors: what Exudyn raises, and what to do about it</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../performanceErrors.html#sec-overview-basics-convergenceproblems">Removing convergence problems and solver failures</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../performanceErrors.html#sec-overview-basics-speedup">Performance and ways to speed up computations</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../performanceErrors.html#sec-overview-basics-performancepaper">Multithreading: the performance tests of the Exudyn paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../performanceErrors.html#sec-overview-basics-performancereleases">Performance of the releases</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../performanceErrors.html">Performance, errors and solver failures</a></li>
+      <li class="breadcrumb-item active">Performance report: AMD Ryzen 9 9950X, WSL</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/manual/performanceReports/AMD-Ryzen-9-9950X_WSL_fast.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="performance-report-amd-ryzen-9-9950x-wsl">
+<h1>Performance report: AMD Ryzen 9 9950X, WSL<a class="headerlink" href="#performance-report-amd-ryzen-9-9950x-wsl" title="Link to this heading"></a></h1>
+<p>The performance tests of the Exudyn paper, see <a class="reference internal" href="../performanceErrors.html#sec-overview-basics-performancepaper"><span class="std std-ref">Multithreading: the performance tests of the Exudyn paper</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>processor</p></td>
+<td><p>AMD Ryzen 9 9950X 16-Core Processor, 16 cores, 32 logical processors</p></td>
+</tr>
+<tr class="row-odd"><td><p>platform</p></td>
+<td><p>WSL (<code class="docutils literal notranslate"><span class="pre">Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.39</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Python</p></td>
+<td><p>3.13.9</p></td>
+</tr>
+<tr class="row-odd"><td><p>Exudyn</p></td>
+<td><p>1.14.584.dev1</p></td>
+</tr>
+<tr class="row-even"><td><p>C++ module</p></td>
+<td><p>fast (exudynCPPfast) for all models</p></td>
+</tr>
+<tr class="row-odd"><td><p>date of the run</p></td>
+<td><p>2026-12-22</p></td>
+</tr>
+</tbody>
+</table>
+<p>The times are the solver’s <code class="docutils literal notranslate"><span class="pre">timer.total</span></code> in seconds, the minimum over the repetitions; the speedup is the time on 1 thread divided by the time on n threads. The paper: Exudyn 1.6 on an Intel i9-7940X, for the particles a node with 2 Xeon 8358, its times scaled to the steps of this run and its best speedup among the numbers of threads of this run.</p>
+<section id="time-and-best-speedup">
+<h2>Time and best speedup<a class="headerlink" href="#time-and-best-speedup" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head"><p>job</p></th>
+<th class="head"><p>module</p></th>
+<th class="head"><p>1 thread</p></th>
+<th class="head"><p>best</p></th>
+<th class="head"><p>threads</p></th>
+<th class="head"><p>speedup</p></th>
+<th class="head"><p>paper: 1 thread</p></th>
+<th class="head"><p>paper: speedup</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2000 mass-spring-dampers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msd</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>18.1</p></td>
+<td><p>8.36</p></td>
+<td><p>8</p></td>
+<td><p>2.17</p></td>
+<td><p>68.1</p></td>
+<td><p>4.19 (12)</p></td>
+</tr>
+<tr class="row-odd"><td><p>10000 mass-spring-dampers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msd10000</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>8.77</p></td>
+<td><p>3.88</p></td>
+<td><p>8</p></td>
+<td><p>2.26</p></td>
+<td><p>34.4</p></td>
+<td><p>4.67 (12)</p></td>
+</tr>
+<tr class="row-even"><td><p>500 robots, redundant coordinates</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robots</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>28.3</p></td>
+<td><p>9.53</p></td>
+<td><p>12</p></td>
+<td><p>2.96</p></td>
+<td><p>121</p></td>
+<td><p>2.58 (12)</p></td>
+</tr>
+<tr class="row-odd"><td><p>500 robots, KinematicTree</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotsKT</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>2.62</p></td>
+<td><p>0.502</p></td>
+<td><p>16</p></td>
+<td><p>5.22</p></td>
+<td><p>13.3</p></td>
+<td><p>6.28 (12)</p></td>
+</tr>
+<tr class="row-even"><td><p>PARTS, small</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partsSmall</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>2.96</p></td>
+<td><p>0.88</p></td>
+<td><p>8</p></td>
+<td><p>3.36</p></td>
+<td><p>8.1</p></td>
+<td><p>3.46 (8)</p></td>
+</tr>
+<tr class="row-odd"><td><p>PARTS, large</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partsLarge</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>2.64</p></td>
+<td><p>0.737</p></td>
+<td><p>12</p></td>
+<td><p>3.58</p></td>
+<td><p>8.19</p></td>
+<td><p>3.87 (12)</p></td>
+</tr>
+<tr class="row-even"><td><p>belt drive, 480 elements</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beltDrive</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>25.3</p></td>
+<td><p>10.8</p></td>
+<td><p>8</p></td>
+<td><p>2.35</p></td>
+<td><p>97.8</p></td>
+<td><p>3.03 (12)</p></td>
+</tr>
+<tr class="row-odd"><td><p>18-piston engine, mesh size 0.01</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">engine</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>2.53</p></td>
+<td><p>1.17</p></td>
+<td><p>4</p></td>
+<td><p>2.15</p></td>
+<td><p>76.7</p></td>
+<td><p>4.30 (12)</p></td>
+</tr>
+<tr class="row-even"><td><p>100000 particles</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">particles</span></code></p></td>
+<td><p>fast</p></td>
+<td><p>76.4</p></td>
+<td><p>16</p></td>
+<td><p>16</p></td>
+<td><p>4.77</p></td>
+<td><p>195</p></td>
+<td><p>8.59 (32)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-models">
+<h2>The models<a class="headerlink" href="#the-models" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head"><p>steps</p></th>
+<th class="head"><p>tEnd [s]</p></th>
+<th class="head"><p>bodies</p></th>
+<th class="head"><p>ODE2 / AE coordinates</p></th>
+<th class="head"><p>solver</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2000 mass-spring-dampers</p></td>
+<td><p>100000</p></td>
+<td><p>100</p></td>
+<td><p>2000</p></td>
+<td><p>2000 / 0</p></td>
+<td><p>GeneralizedAlpha, modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-odd"><td><p>10000 mass-spring-dampers</p></td>
+<td><p>10000</p></td>
+<td><p>10</p></td>
+<td><p>10000</p></td>
+<td><p>10000 / 0</p></td>
+<td><p>GeneralizedAlpha, modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-even"><td><p>500 robots, redundant coordinates</p></td>
+<td><p>1000</p></td>
+<td><p>1</p></td>
+<td><p>6 x 500</p></td>
+<td><p>21000 / 21000</p></td>
+<td><p>GeneralizedAlpha, modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-odd"><td><p>500 robots, KinematicTree</p></td>
+<td><p>1000</p></td>
+<td><p>1</p></td>
+<td><p>6 x 500</p></td>
+<td><p>3000 / 0</p></td>
+<td><p>RK44</p></td>
+</tr>
+<tr class="row-even"><td><p>PARTS, small</p></td>
+<td><p>2000</p></td>
+<td><p>20</p></td>
+<td><p>288</p></td>
+<td><p>864 / 777</p></td>
+<td><p>Newmark (index 2), modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-odd"><td><p>PARTS, large</p></td>
+<td><p>1000</p></td>
+<td><p>20</p></td>
+<td><p>576</p></td>
+<td><p>1728 / 1553</p></td>
+<td><p>Newmark (index 2), modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-even"><td><p>belt drive, 480 elements</p></td>
+<td><p>5000</p></td>
+<td><p>0.5</p></td>
+<td><p>482</p></td>
+<td><p>1926 / 8</p></td>
+<td><p>TrapezoidalIndex2, modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-odd"><td><p>18-piston engine, mesh size 0.01</p></td>
+<td><p>2000</p></td>
+<td><p>0.05</p></td>
+<td><p>37</p></td>
+<td><p>567 / 37</p></td>
+<td><p>GeneralizedAlpha, modified Newton, EigenSparse</p></td>
+</tr>
+<tr class="row-even"><td><p>100000 particles</p></td>
+<td><p>1000</p></td>
+<td><p>0.1</p></td>
+<td><p>100000</p></td>
+<td><p>600000 / 0</p></td>
+<td><p>ExplicitEuler</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="speedup-over-the-number-of-threads">
+<h2>Speedup over the number of threads<a class="headerlink" href="#speedup-over-the-number-of-threads" title="Link to this heading"></a></h2>
+<p>The best of each model in bold.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head"><p>job</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>8</p></th>
+<th class="head"><p>12</p></th>
+<th class="head"><p>16</p></th>
+<th class="head"><p>24</p></th>
+<th class="head"><p>32</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2000 mass-spring-dampers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msd</span></code></p></td>
+<td><p>1.28</p></td>
+<td><p>1.87</p></td>
+<td><p><strong>2.17</strong></p></td>
+<td><p>1.91</p></td>
+<td><p>1.78</p></td>
+<td><p>1.65</p></td>
+<td><p>1.37</p></td>
+</tr>
+<tr class="row-odd"><td><p>10000 mass-spring-dampers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">msd10000</span></code></p></td>
+<td><p>1.35</p></td>
+<td><p>1.86</p></td>
+<td><p><strong>2.26</strong></p></td>
+<td><p>2.09</p></td>
+<td><p>1.95</p></td>
+<td><p>1.83</p></td>
+<td><p>1.55</p></td>
+</tr>
+<tr class="row-even"><td><p>500 robots, redundant coordinates</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robots</span></code></p></td>
+<td><p>1.43</p></td>
+<td><p>2.20</p></td>
+<td><p>2.86</p></td>
+<td><p><strong>2.96</strong></p></td>
+<td><p>2.95</p></td>
+<td><p>2.60</p></td>
+<td><p>2.30</p></td>
+</tr>
+<tr class="row-odd"><td><p>500 robots, KinematicTree</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">robotsKT</span></code></p></td>
+<td><p>1.82</p></td>
+<td><p>3.17</p></td>
+<td><p>5.18</p></td>
+<td><p>5.06</p></td>
+<td><p><strong>5.22</strong></p></td>
+<td><p>4.92</p></td>
+<td><p>4.38</p></td>
+</tr>
+<tr class="row-even"><td><p>PARTS, small</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partsSmall</span></code></p></td>
+<td><p>1.58</p></td>
+<td><p>2.46</p></td>
+<td><p><strong>3.36</strong></p></td>
+<td><p>3.13</p></td>
+<td><p>3.07</p></td>
+<td><p>2.68</p></td>
+<td><p>2.42</p></td>
+</tr>
+<tr class="row-odd"><td><p>PARTS, large</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partsLarge</span></code></p></td>
+<td><p>1.62</p></td>
+<td><p>2.51</p></td>
+<td><p>3.43</p></td>
+<td><p><strong>3.58</strong></p></td>
+<td><p>3.36</p></td>
+<td><p>3.14</p></td>
+<td><p>2.89</p></td>
+</tr>
+<tr class="row-even"><td><p>belt drive, 480 elements</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">beltDrive</span></code></p></td>
+<td><p>1.45</p></td>
+<td><p>1.96</p></td>
+<td><p><strong>2.35</strong></p></td>
+<td><p>2.29</p></td>
+<td><p>2.20</p></td>
+<td><p>2.00</p></td>
+<td><p>1.72</p></td>
+</tr>
+<tr class="row-odd"><td><p>18-piston engine, mesh size 0.01</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">engine</span></code></p></td>
+<td><p>1.57</p></td>
+<td><p><strong>2.15</strong></p></td>
+<td><p>1.88</p></td>
+<td><p>2.01</p></td>
+<td><p>1.97</p></td>
+<td><p>1.89</p></td>
+<td><p>1.80</p></td>
+</tr>
+<tr class="row-even"><td><p>100000 particles</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">particles</span></code></p></td>
+<td><p>1.71</p></td>
+<td><p>2.84</p></td>
+<td><p>4.05</p></td>
+<td><p>4.51</p></td>
+<td><p><strong>4.77</strong></p></td>
+<td><p>4.60</p></td>
+<td><p>4.32</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="speedup-by-the-size-of-the-model">
+<h2>Speedup by the size of the model<a class="headerlink" href="#speedup-by-the-size-of-the-model" title="Link to this heading"></a></h2>
+<p>From which size the threads pay off: the speedup against 1 thread, the best of each size in bold.</p>
+<p>mass-spring-dampers, fast module:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>masses</p></th>
+<th class="head"><p>1 thread</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>8</p></th>
+<th class="head"><p>12</p></th>
+<th class="head"><p>16</p></th>
+<th class="head"><p>24</p></th>
+<th class="head"><p>32</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>0.0325</p></td>
+<td><p>0.20</p></td>
+<td><p>0.17</p></td>
+<td><p>0.13</p></td>
+<td><p>0.09</p></td>
+<td><p>0.07</p></td>
+<td><p>0.04</p></td>
+<td><p>0.04</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>0.0406</p></td>
+<td><p>0.24</p></td>
+<td><p>0.21</p></td>
+<td><p>0.15</p></td>
+<td><p>0.10</p></td>
+<td><p>0.08</p></td>
+<td><p>0.04</p></td>
+<td><p>0.03</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>0.0632</p></td>
+<td><p>0.36</p></td>
+<td><p>0.30</p></td>
+<td><p>0.22</p></td>
+<td><p>0.12</p></td>
+<td><p>0.10</p></td>
+<td><p>0.07</p></td>
+<td><p>0.05</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>0.101</p></td>
+<td><p>0.49</p></td>
+<td><p>0.43</p></td>
+<td><p>0.32</p></td>
+<td><p>0.22</p></td>
+<td><p>0.15</p></td>
+<td><p>0.10</p></td>
+<td><p>0.09</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>0.181</p></td>
+<td><p>0.61</p></td>
+<td><p>0.65</p></td>
+<td><p>0.53</p></td>
+<td><p>0.29</p></td>
+<td><p>0.25</p></td>
+<td><p>0.17</p></td>
+<td><p>0.15</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p>0.426</p></td>
+<td><p>0.76</p></td>
+<td><p>1.00</p></td>
+<td><p>0.93</p></td>
+<td><p>0.53</p></td>
+<td><p>0.48</p></td>
+<td><p>0.39</p></td>
+<td><p>0.23</p></td>
+</tr>
+<tr class="row-even"><td><p>100</p></td>
+<td><p>0.834</p></td>
+<td><p>0.94</p></td>
+<td><p>1.01</p></td>
+<td><p><strong>1.29</strong></p></td>
+<td><p>0.75</p></td>
+<td><p>0.69</p></td>
+<td><p>0.52</p></td>
+<td><p>0.44</p></td>
+</tr>
+<tr class="row-odd"><td><p>200</p></td>
+<td><p>1.66</p></td>
+<td><p>1.06</p></td>
+<td><p><strong>1.31</strong></p></td>
+<td><p>1.27</p></td>
+<td><p>1.03</p></td>
+<td><p>0.96</p></td>
+<td><p>0.76</p></td>
+<td><p>0.62</p></td>
+</tr>
+<tr class="row-even"><td><p>500</p></td>
+<td><p>4.01</p></td>
+<td><p>1.17</p></td>
+<td><p>1.53</p></td>
+<td><p><strong>1.73</strong></p></td>
+<td><p>1.23</p></td>
+<td><p>1.12</p></td>
+<td><p>1.11</p></td>
+<td><p>0.89</p></td>
+</tr>
+<tr class="row-odd"><td><p>1000</p></td>
+<td><p>8.93</p></td>
+<td><p>1.36</p></td>
+<td><p>1.85</p></td>
+<td><p><strong>2.14</strong></p></td>
+<td><p>1.74</p></td>
+<td><p>1.57</p></td>
+<td><p>1.39</p></td>
+<td><p>1.10</p></td>
+</tr>
+<tr class="row-even"><td><p>2000</p></td>
+<td><p>18.1</p></td>
+<td><p>1.28</p></td>
+<td><p>1.87</p></td>
+<td><p><strong>2.17</strong></p></td>
+<td><p>1.91</p></td>
+<td><p>1.78</p></td>
+<td><p>1.65</p></td>
+<td><p>1.37</p></td>
+</tr>
+</tbody>
+</table>
+<p>robots, redundant coordinates, fast module:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>robots</p></th>
+<th class="head"><p>1 thread</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>8</p></th>
+<th class="head"><p>12</p></th>
+<th class="head"><p>16</p></th>
+<th class="head"><p>24</p></th>
+<th class="head"><p>32</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>0.0447</p></td>
+<td><p>1.20</p></td>
+<td><p>1.30</p></td>
+<td><p><strong>1.35</strong></p></td>
+<td><p>0.81</p></td>
+<td><p>0.73</p></td>
+<td><p>0.57</p></td>
+<td><p>0.51</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>0.0834</p></td>
+<td><p>1.22</p></td>
+<td><p>1.49</p></td>
+<td><p><strong>1.60</strong></p></td>
+<td><p>0.99</p></td>
+<td><p>0.86</p></td>
+<td><p>0.72</p></td>
+<td><p>0.66</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>0.201</p></td>
+<td><p>1.26</p></td>
+<td><p>1.62</p></td>
+<td><p><strong>1.95</strong></p></td>
+<td><p>1.41</p></td>
+<td><p>1.29</p></td>
+<td><p>1.06</p></td>
+<td><p>0.86</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>0.396</p></td>
+<td><p>1.30</p></td>
+<td><p>1.76</p></td>
+<td><p><strong>2.08</strong></p></td>
+<td><p>1.61</p></td>
+<td><p>1.50</p></td>
+<td><p>1.32</p></td>
+<td><p>1.14</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>0.794</p></td>
+<td><p>1.34</p></td>
+<td><p>1.84</p></td>
+<td><p><strong>2.22</strong></p></td>
+<td><p>1.93</p></td>
+<td><p>1.85</p></td>
+<td><p>1.53</p></td>
+<td><p>1.24</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p>2.13</p></td>
+<td><p>1.40</p></td>
+<td><p>1.98</p></td>
+<td><p><strong>2.47</strong></p></td>
+<td><p>2.35</p></td>
+<td><p>2.20</p></td>
+<td><p>1.87</p></td>
+<td><p>1.60</p></td>
+</tr>
+<tr class="row-even"><td><p>100</p></td>
+<td><p>4.42</p></td>
+<td><p>1.42</p></td>
+<td><p>2.08</p></td>
+<td><p><strong>2.60</strong></p></td>
+<td><p>2.49</p></td>
+<td><p>2.33</p></td>
+<td><p>2.08</p></td>
+<td><p>1.83</p></td>
+</tr>
+<tr class="row-odd"><td><p>200</p></td>
+<td><p>9.48</p></td>
+<td><p>1.50</p></td>
+<td><p>2.15</p></td>
+<td><p><strong>2.75</strong></p></td>
+<td><p>2.73</p></td>
+<td><p>2.62</p></td>
+<td><p>2.30</p></td>
+<td><p>1.67</p></td>
+</tr>
+<tr class="row-even"><td><p>500</p></td>
+<td><p>28.3</p></td>
+<td><p>1.43</p></td>
+<td><p>2.20</p></td>
+<td><p>2.86</p></td>
+<td><p><strong>2.96</strong></p></td>
+<td><p>2.95</p></td>
+<td><p>2.60</p></td>
+<td><p>2.30</p></td>
+</tr>
+</tbody>
+</table>
+<p>robots, KinematicTree, fast module:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>robots</p></th>
+<th class="head"><p>1 thread</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>8</p></th>
+<th class="head"><p>12</p></th>
+<th class="head"><p>16</p></th>
+<th class="head"><p>24</p></th>
+<th class="head"><p>32</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>0.00716</p></td>
+<td><p>0.94</p></td>
+<td><p>0.82</p></td>
+<td><p>0.64</p></td>
+<td><p>0.29</p></td>
+<td><p>0.25</p></td>
+<td><p>0.18</p></td>
+<td><p>0.14</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>0.0119</p></td>
+<td><p>0.98</p></td>
+<td><p>0.92</p></td>
+<td><p>0.82</p></td>
+<td><p>0.47</p></td>
+<td><p>0.44</p></td>
+<td><p>0.28</p></td>
+<td><p>0.23</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>0.0276</p></td>
+<td><p>1.18</p></td>
+<td><p>1.35</p></td>
+<td><p><strong>1.67</strong></p></td>
+<td><p>0.98</p></td>
+<td><p>0.77</p></td>
+<td><p>0.60</p></td>
+<td><p>0.49</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>0.054</p></td>
+<td><p>1.51</p></td>
+<td><p>1.98</p></td>
+<td><p><strong>2.25</strong></p></td>
+<td><p>1.54</p></td>
+<td><p>1.36</p></td>
+<td><p>1.07</p></td>
+<td><p>0.84</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>0.107</p></td>
+<td><p>1.67</p></td>
+<td><p>2.59</p></td>
+<td><p><strong>3.23</strong></p></td>
+<td><p>2.21</p></td>
+<td><p>2.02</p></td>
+<td><p>1.71</p></td>
+<td><p>1.41</p></td>
+</tr>
+<tr class="row-odd"><td><p>50</p></td>
+<td><p>0.264</p></td>
+<td><p>1.79</p></td>
+<td><p>2.86</p></td>
+<td><p><strong>4.08</strong></p></td>
+<td><p>3.23</p></td>
+<td><p>3.06</p></td>
+<td><p>2.69</p></td>
+<td><p>2.27</p></td>
+</tr>
+<tr class="row-even"><td><p>100</p></td>
+<td><p>0.523</p></td>
+<td><p>1.76</p></td>
+<td><p>3.10</p></td>
+<td><p><strong>4.63</strong></p></td>
+<td><p>4.07</p></td>
+<td><p>3.91</p></td>
+<td><p>3.50</p></td>
+<td><p>3.07</p></td>
+</tr>
+<tr class="row-odd"><td><p>200</p></td>
+<td><p>1.05</p></td>
+<td><p>1.80</p></td>
+<td><p>3.10</p></td>
+<td><p><strong>4.98</strong></p></td>
+<td><p>4.73</p></td>
+<td><p>4.20</p></td>
+<td><p>4.36</p></td>
+<td><p>3.86</p></td>
+</tr>
+<tr class="row-even"><td><p>500</p></td>
+<td><p>2.62</p></td>
+<td><p>1.82</p></td>
+<td><p>3.17</p></td>
+<td><p>5.18</p></td>
+<td><p>5.06</p></td>
+<td><p><strong>5.22</strong></p></td>
+<td><p>4.92</p></td>
+<td><p>4.38</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../performanceErrors.html" class="btn btn-neutral float-left" title="Performance, errors and solver failures" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="AMD-Ryzen-9-9950X_Windows_fast.html" class="btn btn-neutral float-right" title="Performance report: AMD Ryzen 9 9950X, Windows" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

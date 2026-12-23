@@ -2,7 +2,7 @@
 (testmodels-superelementrigidjointtest)=
 # superElementRigidJointTest.py
 
-You can view and download this file on Github: [superElementRigidJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/superElementRigidJointTest.py)
+You can view and download this file on Github: [superElementRigidJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/superElementRigidJointTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [superElementRigidJointTest.py](h
 #
 # Details:  Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -33,9 +34,9 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 
@@ -96,8 +97,8 @@ nMid = fem.GetNodeAtPoint([0,0,0.25])
 mRB = mbs.AddMarker(MarkerNodeRigid(nodeNumber=objFFRF['nRigidBody']))
 oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 
-mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pLeft))
-mGroundPosRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pRight))
+mGroundPosLeft = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pLeft)))
+mGroundPosRight = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pRight)))
 
 #torque on reference frame:
 #mbs.AddLoad(Torque(markerNumber=mRB, loadVector=[0,0,100*2*pi])) 
@@ -187,7 +188,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = True

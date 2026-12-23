@@ -88,7 +88,7 @@ equations; marker 1 gets the opposite.
 Equal amplitudes make the displacements of the two interfaces equal in the space of the fields, in the inner product
 weighted by the node weights - a weak, mortar-like equality, not one per node, which would over-constrain the reduced
 bodies. Both markers with fields must have the same number of fields on the same parametrization of the interface,
-as FEMinterface.GetInterface gives them for the two sides of a cut with the same nodes.
+as FEMmodel.GetInterface gives them for the two sides of a cut with the same nodes.
 
 ### Use
 
@@ -108,8 +108,8 @@ b0 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), reference
 b1 = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2, 0.2, 0.2]), referencePosition=[0.2, 0, 0], gravity=[0, -9.81, 0])
 oGround = mbs.CreateGround()
 mbs.CreateGenericJoint(itemNumbers=[oGround, b0], position=[0, 0, 0])
-m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[0.1, 0, 0]))
-m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.1, 0, 0]))
+m0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[0.1, 0, 0])))
+m1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.1, 0, 0])))
 oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[m0, m1]))
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
@@ -121,4 +121,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.Force
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexBodyDemoTiedBodies.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoTiedBodies.py) (Ex), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexBodyDemoTiedBodies.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexBodyDemoTiedBodies.py) (Ex), [`demos/flexibleRobotArmFlanges.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py) (Ex), [`interfaceGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceGenericODE2Test.py) (TM), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceJointFFRFTest.py) (TM)

@@ -15,7 +15,8 @@ You can view and download this file on Github: [ObjectFFRFconvergenceTestBeam.py
 #           Note that the model is overly flexible (linearized strain assumption not valid), 
 #           but it should serve as a demonstration of the FFRFreducedOrder modeling
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-02-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -49,7 +50,7 @@ fileName = OutputFilePath('solution/netgenLshape', 'ObjectFFRFconvergenceTestBea
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.1 #height/width of beam
 b = a
@@ -142,7 +143,7 @@ if True: #now import mesh as mechanical model to EXUDYN
             
         print("compute HCB modes... ")
         start_time = time.time()
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+        fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                       nEigenModes=nModes, 
                                       useSparseSolver=True,
                                       computationMode = HCBstaticModeSelection.RBE2)
@@ -157,7 +158,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     #compute stress modes:
     varType = exu.OutputVariableType.Displacement
     if False:
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
@@ -198,7 +199,7 @@ if True: #now import mesh as mechanical model to EXUDYN
                                                         meshNodeNumbers=np.array(nodeListSupport), #these are the meshNodeNumbers
                                                         weightingFactors=weightsNodeListSupport))
         mGroundSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                    localPosition=supportMidPoint, 
+                                                    localHT=exu.HT(translation=supportMidPoint), 
                                                     visualization=VMarkerBodyRigid(show=True)))
         mbs.AddObject(GenericJoint(markerNumbers=[mGroundSupport, mSupport], 
                                     constrainedAxes = lockedAxes,
@@ -218,7 +219,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

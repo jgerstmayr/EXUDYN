@@ -153,7 +153,7 @@ NumericalDifferentiationSettings has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `addReferenceCoordinatesToEpsilon` | bool | False | True: for the size estimation of the differentiation parameter, the reference coordinate $q^{Ref}_i$ is added to {ref}`ODE2 <ODE2>` coordinates --> see; False: only the current coordinate is used for size estimation of the differentiation parameter |
-| `constraintReactionDerivative` | bool | False | True: the derivative of the reaction forces $\Cm_{\qv}\tp \tlambda$ of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint |
+| `constraintReactionDerivative` | bool | False | True: the derivative of the reaction forces $\Cm_{\qv}\tp \tlambda$ of the constraints, the bodies and the nodes with algebraic equations by the ODE2 coordinates and velocities is added to the Jacobian, by a numerical differentiation of the reaction forces of each item by its own coordinates at the current Lagrange multipliers, serially; False: it is neglected, in the local and in the system-wide Jacobian; it may improve the convergence of stiff constraints with large reaction forces and large rotations, at the cost of evaluating the constraint Jacobians once per coordinate of each constraint; in the static solver, a load step then starts with the Lagrange multipliers of the previous one, so that a mechanism (e.g. a pendulum) keeps the stiffness of its reaction forces |
 | `doSystemWideDifferentiation` | bool | False | True: the whole Jacobian by numerical differentiation - the {ref}`ODE2 <ODE2>`, {ref}`ODE1 <ODE1>` and algebraic equations by all coordinates -, for comparison and for dependencies outside the coordinates of the items, such as a user function reading a sensor; slow for larger systems; False: the Jacobian of each object, analytic, by automatic differentiation or numerical by its own coordinates |
 | `jacobianConnectorDerivative` | bool | True | True: for analytic Jacobians of connectors, the Jacobian derivative is computed, causing additional CPU costs and not beeing available for all connectors or markers (thus switching to numerical differentiation); False: Jacobian derivative is neglected in analytic Jacobians (but included in numerical Jacobians), which often has only minor influence on convergence |
 | `minimumCoordinateSize` | UReal | 0.01 | minimum size of coordinates in relative differentiation parameter |
@@ -206,11 +206,12 @@ NewtonSettings has the following items:
 | `maxModifiedNewtonIterations` | UInt | 8 | maximum number of iterations for modified Newton (without Jacobian update); after that number of iterations, the modified Newton method gets a jacobian update and is further iterated |
 | `maxModifiedNewtonRestartIterations` | UInt | 7 | maximum number of iterations for modified Newton after a Jacobian update; after that number of iterations, the full Newton method is started for this step |
 | `modifiedNewtonContractivity` | PReal | 0.5 | maximum contractivity (=reduction of error in every Newton iteration) accepted by modified Newton; if contractivity is greater, a Jacobian update is computed |
+| `modifiedNewtonInLocalFrame` | bool | True | True: modified Newton in the local frame - where the solver uses modified Newton (useModifiedNewton), the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed, nor the nodes of rolling discs and journal bearings; no effect with full Newton; False: the kept Jacobian stays in the global frame; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, and by the implicit Runge-Kutta solvers, which keep the stage Jacobian over the steps, also when the automatic step size changes the step size |
 | `modifiedNewtonJacUpdatePerStep` | bool | False | True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==> switch to full Newton) |
 | `relativeTolerance` | UReal | 1e-8 | relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor) |
 | `residualMode` | UInt | 0 | 0 ... use residual for computation of error (standard); 1 ... use {ref}`ODE2 <ODE2>` and {ref}`ODE1 <ODE1>` newton increment for error (set relTol and absTol to same values!) ==> may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag |
-| `roundOffFactor` | UReal | 10. | a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the {ref}`ODE2 <ODE2>` and {ref}`ODE1 <ODE1>` coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver |
-| `stagnationContraction` | PReal | 0.5 | the ratio of the residuals of two Newton iterations at and above which an iteration stagnates, for roundOffFactor |
+| `roundOffFactor` | UReal | 100. | a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the {ref}`ODE2 <ODE2>` and {ref}`ODE1 <ODE1>` coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; the implicit Runge-Kutta solvers with automaticStepSize accept such an iteration also when the changes of the {ref}`ODE2 <ODE2>` positions and velocities are below a tenth of the tolerances of the step size control, as the round-off of stiff forces moves coordinates of a small mass by more; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver |
+| `stagnationContraction` | PReal | 0.5 | the ratio of the residual of a Newton iteration to the smallest residual of the iterations before, at and above which an iteration stagnates, for roundOffFactor |
 | `useModifiedNewton` | bool | False | True: compute Jacobian only at first call to solver; the Jacobian (and its factorizations) is not computed in each Newton iteration, even not in every (time integration) step; False: Jacobian (and factorization) is computed in every Newton iteration, which may be costly; the default is True for timeIntegration.newton and False for staticSolver.newton |
 | `weightTolerancePerCoordinate` | bool | False | flag (true/false); false = compute error as L2-Norm of residual; true = compute error as (L2-Norm of residual) / (sqrt(number of coordinates)), which can help to use common tolerance independent of system size |
 
@@ -264,7 +265,7 @@ ExplicitIntegrationSettings has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `computeEndOfStepAccelerations` | bool | True | accelerations are computed at stages of the explicit integration scheme; if the user needs accelerations at the end of a step, this flag needs to be activated; if True, this causes a second call to the RHS of the equations, which may DOUBLE COMPUTATIONAL COSTS for one-step-methods; if False, the accelerations are re-used from the last stage, being slightly different |
-| `computeMassMatrixInversePerBody` | bool | False | If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) (#2400) |
+| `computeMassMatrixInversePerBody` | bool | False | If true, the solver computes the inverse of the mass matrix of each body independently and adds them, which needs bodies that share no nodes: bodies sharing a node - two MassPoint objects on one node, a beam with a mass point at its node, the single elements of a mesh or several ObjectSolidFEM of one mesh - are refused when the solver starts, unless the shared coordinates are fixed by a CoordinateConstraint to the ground (with eliminateConstraints), while one ObjectSolidFEM with lumpedMass for the whole mesh works; it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) |
 | `eliminateConstraints` | bool | True | True: make explicit solver work for simple CoordinateConstraints, which are eliminated for ground constraints (e.g. fixed nodes in finite element models): the coordinate is set to the value of the constraint equation in every stage and step. False: incompatible constraints are ignored (BE CAREFUL)! |
 | `useLieGroupIntegration` | bool | True | True: use Lie group integration for rigid body nodes; must be turned on for Lie group nodes (without data coordinates) to work properly; does not work for nodes with data coordinates! |
 
@@ -298,7 +299,7 @@ RealtimeSettings has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `active` | bool | False | True: simulate in realtime; the solver waits for computation of the next step until the CPU time reached the simulation time; if the simulation is slower than realtime, it simply continues |
-| `factor` | PReal | 1 | if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1) |
+| `factor` | PReal | 1 | if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1); a change during the simulation, e.g. by a slider or a user function, acts from then on, the time simulated so far stays |
 | `waitMicroseconds` | PInt | 1000 | if active=True, a loop runs which waits waitMicroseconds until checking again if the realtime is reached; using larger values leads to less CPU usage but less accurate realtime accuracy; smaller values (< 1000) increase CPU usage but improve realtime accuracy |
 
 
@@ -369,7 +370,7 @@ StaticSolverSettings has the following items:
 | `adaptiveStepRecoveryIterations` | UInt | 7 | Number of max. (Newton iterations + discontinuous iterations) at which a step increase is considered; in order to immediately increase steps after reduction, chose a high value |
 | `adaptiveStepRecoverySteps` | UInt | 4 | Number of steps needed after which steps will be increased after previous step reduction due to discontinuousIteration or Newton errors |
 | `computeLoadsJacobian` | bool | True | True: compute (currently numerical) Jacobian for loads, causing additional computational costs; this is advantageous in cases where loads are related nonlinearly to coordinates; False: jacobian of loads not considered (may lead to slow convergence or Newton failure); note that computeLoadsJacobian has no effect in case of doSystemWideDifferentiation, as this anyway includes all load dependencies |
-| `constrainODE1Coordinates` | bool | True | True: ODE1coordinates are constrained to initial values; False: undefined behavior, currently not supported |
+| `constrainODE1Coordinates` | bool | True | True: the ODE1 coordinates are held at their initial values; False: the ODE1 coordinates are solved for the steady state of their equations, $\dot \mathbf{y} = \mathbf{0}$, as the temperatures of the heat equation; this needs ODE1 equations that depend on their coordinates, otherwise the Jacobian is singular |
 | `loadStepDuration` | PReal | 1 | quasi-time for all load steps (added to current time in load steps) |
 | `loadStepGeometric` | bool | False | if loadStepGeometric=false, the load steps are incremental (arithmetic series, e.g. 0.1,0.2,0.3,...); if true, the load steps are increased in a geometric series, e.g. for $n=8$ numberOfLoadSteps and $d = 1000$ loadStepGeometricRange, it follows: $1000^{1/8}/1000=0.00237$, $1000^{2/8}/1000=0.00562$, $1000^{3/8}/1000=0.0133$, ..., $1000^{7/8}/1000=0.422$, $1000^{8/8}/1000=1$ |
 | `loadStepGeometricRange` | PReal | 1000 | if loadStepGeometric=true, the load steps are increased in a geometric series, see loadStepGeometric |
@@ -400,7 +401,30 @@ PardisoSettings has the following items:
 |---|---|---|---|
 | `fallback` | bool | True | if True, a failed factorization or residual check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error |
 | `maximumFallbacks` | UInt | 10 | the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; the solver statistics count them as pardisoMatrixFallbacks |
-| `parameters` | IndexMap | {} | for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost |
+| `parameters` | IndexMap | {} | for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied; iparm[7], the steps of iterative refinement in every solve, is 2 after a factorization with perturbed pivots and 0 otherwise, as two steps in every solve made a solve 2-4 times slower); assign a whole dict, as a change of a returned dict is lost |
+
+
+
+(sec-eigensparsesettings)=
+### EigenSparseSettings
+
+The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads.
+
+Reached as `simulationSettings.linearSolver.eigenSparseSettings`.
+
+EigenSparseSettings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `levelSubstitution` | bool | False | experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization |
+| `levelSubstitutionMinimumWork` | UReal | 2000 | the nonzeros of the rows of a level from which levelSubstitution solves it on the threads |
+| `parallelSubstitution` | bool | False | experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU |
+| `parallelSubstitutionPivotThreshold` | UReal | 1e-6 | the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions |
+| `parallelSubstitutionTreeDepth` | UInt | 0 | experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread |
+| `solveByRows` | bool | True | if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen |
 
 
 
@@ -418,6 +442,7 @@ LinearSolverSettings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `eigenSparse` | EigenSparseSettings |  | the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse |
 | `pardiso` | PardisoSettings |  | the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL |
 | `dropThreshold` | UReal | 0 | [ONLY for the sparse solvers] relative threshold for the entries of the Newton Jacobian: an entry whose magnitude is at most dropThreshold times the smaller of the largest magnitudes in its row and in its column is left out before the factorization; such entries are round-off of rotations and of numerical derivatives and cost fill-in; the solution is not changed, as the residual is computed exactly, only the convergence of the Newton iteration can be; 0: only exact zeros are left out |
 | `ignoreSingularJacobian` | bool | False | [ONLY implemented for dense, Eigen matrix mode] False: standard way, fails if jacobian is singular; True: use Eigen's FullPivLU (thus only works with LinearSolverType.EigenDense) which handles over- and underdetermined systems; can often resolve redundant constraints, but MAY ALSO LEAD TO ERRONEOUS RESULTS! |
@@ -426,7 +451,8 @@ LinearSolverSettings has the following items:
 | `refinementSteps` | UInt | 3 | [ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none |
 | `residualCheckPeriod` | UInt | 1 | [ONLY used by PardisoMKL so far] the residual of a solve is checked after the first factorization of a pattern and after every residualCheckPeriod-th factorization; 0: never; 1: every factorization |
 | `residualTolerance` | UReal | 1e-6 | [ONLY used by PardisoMKL so far] the relative residual \|A x - b\| / \|b\| of a checked solve above which it is refined (refinementSteps); a solve still above it falls back to SparseLU (pardiso.maximumFallbacks) |
-| `reuseAnalyzedPattern` | bool | False | [ONLY available for sparse matrices] True: the Eigen SparseLU solver offers the possibility to reuse an analyzed pattern of a previous factorization; this may reduce total factorization time by a factor of 2 or 3, depending on the matrix type; however, if the matrix patterns heavily change between computations, this may even slow down performance; this flag is set for SparseMatrices in InitializeSolverData(...) and should be handled with care! |
+| `reuseAnalyzedPattern` | bool | True | [ONLY for EigenSparse] True: the analysis of the pattern by SparseLU (the column ordering and the elimination tree, up to a third of the time of a factorization) is kept while the pattern of the Jacobian is the same, and computed again when it changes; as the analysis depends on the pattern only, the factors are the same as with a new analysis; False: every factorization analyzes the pattern |
+| `scaleConstraints` | bool | True | True: the implicit solvers (static solver, generalized-alpha, Newmark, trapezoidal rule, implicit Runge-Kutta) scale the algebraic equations and the Lagrange multipliers in the Newton Jacobian by $s = 2^{\lfloor \log_2 \max_i \vert J_{ii}\vert  \rfloor}$, the power of 2 of the largest diagonal entry of the ODE2 rows (the stiffness; in the dynamic solvers about $\mathbf{M} + \beta h^2 \mathbf{K}$), on top of the scaling by the step size, as constraint rows of order 1 against a stiffness of $10^{10}$ are otherwise met only to the round-off of the stiffness rows; the residual and the increment are scaled with it in the solve, exactly, as $s$ is a power of 2, so the Newton iteration solves the same equations; MainSolver.GetSystemJacobian() returns the scaled Jacobian; not applied with a system Jacobian user function; a Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it for the rest of the run, as the unscaled factorization may still pass on round-off; False: the constraints are scaled by the step size only |
 | `showCausingItems` | bool | True | False: no output, if solver fails; True: if redundant equations appear, they are resolved such that according solution variables are set to zero; in case of redundant constraints, this may help, but it may lead to erroneous behaviour; for static problems, this may suppress static motion or resolve problems in case of instabilities, but should in general be considered with care! |
 | `solverType` | LinearSolverType | LinearSolverType::EXUdense | selection of numerical linear solver: exu.LinearSolverType.EXUdense (dense matrix inverse), exu.LinearSolverType.EigenSparse (sparse matrix LU-factorization), ... (enumeration type) |
 
@@ -492,6 +518,33 @@ ShowSettings has the following items:
 
 
 
+(sec-kinematicsolversettings)=
+### KinematicSolverSettings
+
+Settings for the kinematic solver (MainSolverKinematic, mbs.SolveKinematic): the motion prescribed by the constraints with time functions at the time points $t_i = t_\mathrm{start} + i (t_\mathrm{end} - t_\mathrm{start}) / n$, $i = 0 \ldots n$ - the positions from the static equilibrium of all forces at rest, the velocities and accelerations as the time derivatives of this equilibrium, and the forces of the constraints with the inertia loads; the kinematic solver reads only these settings, linearSolver, parallel, solution and the general members of the simulation settings.
+
+Reached as `simulationSettings.kinematicSolverSettings`.
+
+KinematicSolverSettings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `discontinuous` | DiscontinuousSettings |  | parameters for the treatment of discontinuities, as in the static solver |
+| `newton` | NewtonSettings |  | parameters of the Newton method of the positions; the defaults here are residualMode 1, the increment of the coordinates, as the residual of a model without forces is the violation of the constraints alone, and adaptInitialResidual False, so that the increments converge to absoluteTolerance also after a poor prediction, e.g. beyond a dead point; starts from residualMode=1, adaptInitialResidual=False; every other value is the default of the type |
+| `computeAccelerations` | bool | True | True: the accelerations, and the Lagrange multipliers with the inertia loads (the inverse dynamics of the drives); False: the velocities only, and the Lagrange multipliers of the static equilibrium |
+| `differenceTimeStep` | PReal | 0.001 | the step $h$ (s) of the differences of the residual in time and along the path, of fourth order; a drive of the angular frequency $\omega$ gives a relative error of the accelerations of about $(\omega h)^4/90$, the round-off about $10^{-16}/h^2$ relative to the forces of the model |
+| `endTime` | PReal | 1 | the last time point (s); larger than startTime |
+| `numberOfSteps` | PInt | 100 | the number $n$ of steps between startTime and endTime, on a fixed grid without step reduction: a step that has no solution (a dead point, a coordinate held by no constraint and no stiffness) stops the solver |
+| `startTime` | UReal | 0 | the first time point (s); the solver solves the state at startTime first, which assembles the initial configuration |
+| `stepInformation` | UInt | 67 | the binary flags of staticSolver.stepInformation |
+| `verboseMode` | UInt | 1 | 0 ... no output, 1 ... show errors and steps, 2 ... show short Newton step information (error), 3 ... show also solution vector, 4 ... show also jacobian, 5 ... show also Jacobian inverse |
+| `verboseModeFile` | UInt | 0 | same behaviour as verboseMode, but outputs all solver information to file |
+
+
+
 (sec-simulationsettings)=
 ### SimulationSettings
 
@@ -506,6 +559,7 @@ SimulationSettings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `kinematicSolver` | KinematicSolverSettings |  | kinematic solver parameters |
 | `linearSolver` | LinearSolverSettings |  | linear solver parameters (used for dense and sparse solvers) |
 | `parallel` | Parallel |  | parameters for vectorized and parallelized (multi-threaded) computations |
 | `show` | ShowSettings |  | what the solvers show in the console at the end of solving |
@@ -514,69 +568,70 @@ SimulationSettings has the following items:
 | `timeIntegration` | TimeIntegrationSettings |  | time integration parameters |
 | `cleanUpMemory` | bool | False | True: solvers will free memory at exit (recommended for large systems); False: keep allocated memory for repeated computations to increase performance |
 | `consolePrecision` | UInt | 6 | precision for floating point numbers written to the console, e.g. the values written by the solver; the precision of the solution and sensor files is solution.precision |
+| `convergenceWarnings` | bool | True | True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed or a LoadDistributed with a Centrifugal field while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings) |
 | `pauseAfterEachStep` | bool | False | pause after every time step or static load step(user press SPACE) |
 
 
-The following parameter changes have been made:
+**Deprecated settings**, which are not in the tables above; each still works and gives a `DeprecationWarning` when it is used:
 
-- `simulationSettings.solutionSettings.appendToFile` → `simulationSettings.solution.file.append` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.binarySolutionFile` → `simulationSettings.solution.file.binary` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.coordinatesSolutionFileName` → `simulationSettings.solution.file.name` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportAccelerations` → `simulationSettings.solution.file.export.accelerations` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportAlgebraicCoordinates` → `simulationSettings.solution.file.export.algebraicCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportDataCoordinates` → `simulationSettings.solution.file.export.dataCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportODE1Velocities` → `simulationSettings.solution.file.export.ODE1Velocities` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.exportVelocities` → `simulationSettings.solution.file.export.velocities` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.flushFilesDOF` → `simulationSettings.solution.file.flushAboveCoordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.flushFilesImmediately` → `simulationSettings.solution.flushFilesImmediately` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.outputPrecision` → `simulationSettings.solution.precision` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.recordImagesInterval` → `simulationSettings.solution.recordImagesInterval` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.restartFileName` → `simulationSettings.solution.restart.name` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.restartWritePeriod` → `simulationSettings.solution.restart.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsAppendToFile` → `simulationSettings.solution.sensors.append` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsStoreAndWriteFiles` → `simulationSettings.solution.sensors.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWriteFileFooter` → `simulationSettings.solution.sensors.writeFooter` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWriteFileHeader` → `simulationSettings.solution.sensors.writeHeader` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.sensorsWritePeriod` → `simulationSettings.solution.sensors.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solutionInformation` → `simulationSettings.solution.file.information` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solutionWritePeriod` → `simulationSettings.solution.file.writePeriod` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.solverInformationFileName` → `simulationSettings.solution.solverInformationFileName` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeFileFooter` → `simulationSettings.solution.file.writeFooter` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeFileHeader` → `simulationSettings.solution.file.writeHeader` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeInitialValues` → `simulationSettings.solution.file.writeInitialValues` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeRestartFile` → `simulationSettings.solution.restart.write` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.solutionSettings.writeSolutionToFile` → `simulationSettings.solution.file.write` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forAE` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors` has no effect (deprecated in version 1.13.304, expires: 2031)
-- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors` has no effect (deprecated in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.newtonResidualMode` → `simulationSettings.timeIntegration.newton.residualMode` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.newtonResidualMode` → `simulationSettings.staticSolver.newton.residualMode` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.newton.useNewtonSolver` → `simulationSettings.timeIntegration.newton.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.newton.useNewtonSolver` → `simulationSettings.staticSolver.newton.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations` → `simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody` → `simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType` → `simulationSettings.timeIntegration.solverType` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints` → `simulationSettings.timeIntegration.explicit.eliminateConstraints` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration` → `simulationSettings.timeIntegration.explicit.useLieGroupIntegration` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.realtimeFactor` → `simulationSettings.timeIntegration.realtime.factor` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.realtimeWaitMicroseconds` → `simulationSettings.timeIntegration.realtime.waitMicroseconds` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.timeIntegration.simulateInRealtime` → `simulationSettings.timeIntegration.realtime.active` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.staticSolver.constrainODE1coordinates` → `simulationSettings.staticSolver.constrainODE1Coordinates` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.ignoreSingularJacobian` → `simulationSettings.linearSolver.ignoreSingularJacobian` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.pivotThreshold` → `simulationSettings.linearSolver.pivotThreshold` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.reuseAnalyzedPattern` → `simulationSettings.linearSolver.reuseAnalyzedPattern` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverSettings.showCausingItems` → `simulationSettings.linearSolver.showCausingItems` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitJacobians` → `simulationSettings.parallel.multithreadedLowerLimitJacobians` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitLoads` → `simulationSettings.parallel.multithreadedLowerLimitLoads` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitMassMatrices` → `simulationSettings.parallel.multithreadedLowerLimitMassMatrices` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.parallel.multithreadedLLimitResiduals` → `simulationSettings.parallel.multithreadedLowerLimitResiduals` (changed in version 1.12.244, expires: 2031)
-- `simulationSettings.displayComputationTime` → `simulationSettings.show.computationTime` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.displayGlobalTimers` → `simulationSettings.show.globalTimers` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.displayStatistics` → `simulationSettings.show.statistics` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.linearSolverType` → `simulationSettings.linearSolver.solverType` (changed in version 1.12.256, expires: 2031)
-- `simulationSettings.outputPrecision` → `simulationSettings.consolePrecision` (changed in version 1.12.256, expires: 2031)
+- `simulationSettings.solutionSettings.appendToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.append`
+- `simulationSettings.solutionSettings.binarySolutionFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.binary`
+- `simulationSettings.solutionSettings.coordinatesSolutionFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.name`
+- `simulationSettings.solutionSettings.exportAccelerations`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.accelerations`
+- `simulationSettings.solutionSettings.exportAlgebraicCoordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.algebraicCoordinates`
+- `simulationSettings.solutionSettings.exportDataCoordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.dataCoordinates`
+- `simulationSettings.solutionSettings.exportODE1Velocities`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.ODE1Velocities`
+- `simulationSettings.solutionSettings.exportVelocities`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.export.velocities`
+- `simulationSettings.solutionSettings.flushFilesDOF`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.flushAboveCoordinates`
+- `simulationSettings.solutionSettings.flushFilesImmediately`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.flushFilesImmediately`
+- `simulationSettings.solutionSettings.outputPrecision`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.precision`
+- `simulationSettings.solutionSettings.recordImagesInterval`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.recordImagesInterval`
+- `simulationSettings.solutionSettings.restartFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.name`
+- `simulationSettings.solutionSettings.restartWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.writePeriod`
+- `simulationSettings.solutionSettings.sensorsAppendToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.append`
+- `simulationSettings.solutionSettings.sensorsStoreAndWriteFiles`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.active`
+- `simulationSettings.solutionSettings.sensorsWriteFileFooter`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writeFooter`
+- `simulationSettings.solutionSettings.sensorsWriteFileHeader`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writeHeader`
+- `simulationSettings.solutionSettings.sensorsWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.sensors.writePeriod`
+- `simulationSettings.solutionSettings.solutionInformation`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.information`
+- `simulationSettings.solutionSettings.solutionWritePeriod`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writePeriod`
+- `simulationSettings.solutionSettings.solverInformationFileName`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.solverInformationFileName`
+- `simulationSettings.solutionSettings.writeFileFooter`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeFooter`
+- `simulationSettings.solutionSettings.writeFileHeader`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeHeader`
+- `simulationSettings.solutionSettings.writeInitialValues`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.writeInitialValues`
+- `simulationSettings.solutionSettings.writeRestartFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.restart.write`
+- `simulationSettings.solutionSettings.writeSolutionToFile`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.solution.file.write`
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forAE`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forAE`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2Connectors`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2Connectors`: **DEPRECATED** (since 1.13.304, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.numericalDifferentiation.forODE2connectors`: **DEPRECATED** (since 1.12.256, removed in 2031): has no effect
+- `simulationSettings.staticSolver.newton.numericalDifferentiation.forODE2connectors`: **DEPRECATED** (since 1.12.256, removed in 2031): has no effect
+- `simulationSettings.timeIntegration.newton.newtonResidualMode`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.newton.residualMode`
+- `simulationSettings.staticSolver.newton.newtonResidualMode`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.newton.residualMode`
+- `simulationSettings.timeIntegration.newton.useNewtonSolver`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.newton.active`
+- `simulationSettings.staticSolver.newton.useNewtonSolver`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.newton.active`
+- `simulationSettings.timeIntegration.explicitIntegration.computeEndOfStepAccelerations`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.computeEndOfStepAccelerations`
+- `simulationSettings.timeIntegration.explicitIntegration.computeMassMatrixInversePerBody`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody`
+- `simulationSettings.timeIntegration.explicitIntegration.dynamicSolverType`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.solverType`
+- `simulationSettings.timeIntegration.explicitIntegration.eliminateConstraints`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.eliminateConstraints`
+- `simulationSettings.timeIntegration.explicitIntegration.useLieGroupIntegration`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.explicit.useLieGroupIntegration`
+- `simulationSettings.timeIntegration.realtimeFactor`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.factor`
+- `simulationSettings.timeIntegration.realtimeWaitMicroseconds`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.waitMicroseconds`
+- `simulationSettings.timeIntegration.simulateInRealtime`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.timeIntegration.realtime.active`
+- `simulationSettings.staticSolver.constrainODE1coordinates`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.staticSolver.constrainODE1Coordinates`
+- `simulationSettings.linearSolverSettings.ignoreSingularJacobian`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.ignoreSingularJacobian`
+- `simulationSettings.linearSolverSettings.pivotThreshold`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.pivotThreshold`
+- `simulationSettings.linearSolverSettings.reuseAnalyzedPattern`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.reuseAnalyzedPattern`
+- `simulationSettings.linearSolverSettings.showCausingItems`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.showCausingItems`
+- `simulationSettings.parallel.multithreadedLLimitJacobians`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitJacobians`
+- `simulationSettings.parallel.multithreadedLLimitLoads`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitLoads`
+- `simulationSettings.parallel.multithreadedLLimitMassMatrices`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitMassMatrices`
+- `simulationSettings.parallel.multithreadedLLimitResiduals`: **DEPRECATED** (since 1.12.244, removed in 2031): use `simulationSettings.parallel.multithreadedLowerLimitResiduals`
+- `simulationSettings.displayComputationTime`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.computationTime`
+- `simulationSettings.displayGlobalTimers`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.globalTimers`
+- `simulationSettings.displayStatistics`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.show.statistics`
+- `simulationSettings.linearSolverType`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.linearSolver.solverType`
+- `simulationSettings.outputPrecision`: **DEPRECATED** (since 1.12.256, removed in 2031): use `simulationSettings.consolePrecision`

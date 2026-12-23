@@ -1,0 +1,414 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: FEM.meshGenerators &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: FEM.importAbaqus" href="FEM.importAbaqus.html" />
+    <link rel="prev" title="Module: FEM.mesh" href="FEM.mesh.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: FEM.meshGenerators</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-fem-quadmeshstrip">Function: QuadMeshStrip</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-fem-quadmeshbetweenlines">Function: QuadMeshBetweenLines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-fem-quadmeshaxisalignedpolygon">Function: QuadMeshAxisAlignedPolygon</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-meshgenerators-class-femmodel">CLASS FEMmodel (methods in module FEM.meshGenerators)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: FEM.meshGenerators</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/FEM.meshGenerators.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-fem-meshgenerators">
+<span id="module-fem-meshgenerators"></span><span id="module-femmeshgenerators"></span><h1>Module: FEM.meshGenerators<a class="headerlink" href="#sec-module-fem-meshgenerators" title="Link to this heading"></a></h1>
+<p>Meshes made without a mesher, for tests and examples: the block meshes and the 2D quad meshes of profiles,
+placed by a homogeneous transformation; the methods of FEMmodel (the mixin _MeshGeneratorMixin).</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-08</p></li>
+</ul>
+<section id="sec-fem-quadmeshstrip">
+<span id="function-quadmeshstrip"></span><h2>Function: QuadMeshStrip<a class="headerlink" href="#sec-fem-quadmeshstrip" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L77"><code class="docutils literal notranslate"><span class="pre">QuadMeshStrip(points,</span> <span class="pre">thickness,</span> <span class="pre">divisions</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">quadratic</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a 2D quad mesh of a strip of constant thickness about a polyline, e.g. the wall of a profile: the strip reaches thickness/2 to both sides of each point, along the normal perpendicular to the line through the two neighbours of the point (at the first and the last point perpendicular to the first and the last segment), so that the strip is thinner at a sharp corner; with divisions quads across and one quad between two points (two with quadratic=True); for CreateExtrudedMesh</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points of the polyline, a list or array of 2D points</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>: the thickness of the strip</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">divisions</span></code>: the number of quads across the thickness</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quadratic</span></code>: False for 4-node quads; True for 9-node quads, each through three adjacent points of the polyline, which gives curved edges for points on a curve; then the number of points must be odd</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict of the 2D mesh: ‘points’ (n x 2), ‘quads’ (one quad per row, counterclockwise: 4 corners, or with quadratic=True the 4 corners, the mid nodes of the edges 01, 12, 23, 30 and the centre), ‘edges’ (the node numbers along the boundary: ‘start’, ‘end’, ‘left’ and ‘right’, left of the direction of the polyline)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">profile</span> <span class="o">=</span> <span class="nf">QuadMeshStrip</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">]],</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">divisions</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="c1">#an L of two quads along each leg</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py"><code class="docutils literal notranslate"><span class="pre">femMeshGeneratorsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModelElementTypesTest.py"><code class="docutils literal notranslate"><span class="pre">femModelElementTypesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-fem-quadmeshbetweenlines">
+<span id="function-quadmeshbetweenlines"></span><h2>Function: QuadMeshBetweenLines<a class="headerlink" href="#sec-fem-quadmeshbetweenlines" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L113"><code class="docutils literal notranslate"><span class="pre">QuadMeshBetweenLines(points0,</span> <span class="pre">points1,</span> <span class="pre">divisions</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">quadratic</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a 2D quad mesh between two polylines with the same number of points: the points i of both lines and the divisions quads between them make the quads, the inner points on the straight lines between the points i; for CreateExtrudedMesh</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points0</span></code>: the points of the first polyline, a list or array of 2D points</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">points1</span></code>: the points of the second polyline, as many as points0</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">divisions</span></code>: the number of quads between the lines</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quadratic</span></code>: False for 4-node quads; True for 9-node quads, each through three adjacent points of each line; then the number of points must be odd</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict of the 2D mesh as QuadMeshStrip gives it, with the ‘edges’ ‘start’, ‘end’, ‘line0’ and ‘line1’</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">ring</span> <span class="o">=</span> <span class="nf">QuadMeshBetweenLines</span><span class="p">([[</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">9</span><span class="p">)],</span>
+                              <span class="p">[[</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">9</span><span class="p">)],</span>
+                              <span class="n">divisions</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">quadratic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1">#a half ring of 4 x 2 curved quads</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourseNative.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py"><code class="docutils literal notranslate"><span class="pre">CMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ffrfBladedRotor.py"><code class="docutils literal notranslate"><span class="pre">ffrfBladedRotor.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py"><code class="docutils literal notranslate"><span class="pre">demos/windTurbineFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py"><code class="docutils literal notranslate"><span class="pre">femMeshGeneratorsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSurfacePatchesTest.py"><code class="docutils literal notranslate"><span class="pre">femSurfacePatchesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-fem-quadmeshaxisalignedpolygon">
+<span id="function-quadmeshaxisalignedpolygon"></span><h2>Function: QuadMeshAxisAlignedPolygon<a class="headerlink" href="#sec-fem-quadmeshaxisalignedpolygon" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L145"><code class="docutils literal notranslate"><span class="pre">QuadMeshAxisAlignedPolygon(points,</span> <span class="pre">elementSize,</span> <span class="pre">quadratic</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: a 2D quad mesh of a polygon whose edges are parallel to the axes, e.g. an L, T, U or C cross-section: the grid of the corner coordinates, each interval divided into quads of at most elementSize, the cells inside the polygon; for CreateExtrudedMesh</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the corners of the polygon in order (the last connects to the first), a list or array of 2D points; each edge parallel to the x or the y-axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSize</span></code>: the largest edge length of a quad</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">quadratic</span></code>: True for 9-node quads (with straight edges)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict of the 2D mesh as QuadMeshStrip gives it, with the ‘edges’ ‘edge0’, ‘edge1’, …: the nodes of the edge from the corner i to the corner i+1, in this order</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">profileL</span> <span class="o">=</span> <span class="nf">QuadMeshAxisAlignedPolygon</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span><span class="mf">1.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mf">1.5</span><span class="p">]],</span> <span class="n">elementSize</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusExportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusExportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py"><code class="docutils literal notranslate"><span class="pre">femMeshGeneratorsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-fem-meshgenerators-class-femmodel">
+<span id="class-femmodel-methods-in-module-fem-meshgenerators"></span><span id="class-femmodel-methods-in-module-femmeshgenerators"></span><h2>CLASS FEMmodel (methods in module FEM.meshGenerators)<a class="headerlink" href="#sec-module-fem-meshgenerators-class-femmodel" title="Link to this heading"></a></h2>
+<p>The methods of the class FEMmodel defined in this module; the class is described in <a class="reference internal" href="FEM.html#sec-module-fem-class-femmodel"><span class="std std-ref">CLASS FEMmodel (in module FEM)</span></a>.</p>
+<section id="sec-fem-femmodel-createblockmesh">
+<span id="class-function-createblockmesh"></span><h3>Class function: CreateBlockMesh<a class="headerlink" href="#sec-fem-femmodel-createblockmesh" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L329"><code class="docutils literal notranslate"><span class="pre">CreateBlockMesh(self,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">(1,1,1),</span> <span class="pre">divisions</span> <span class="pre">=</span> <span class="pre">(2,2,2),</span> <span class="pre">elementType</span> <span class="pre">=</span> <span class="pre">'Tet4',</span> <span class="pre">transformation</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron or split as in CreateExtrudedMesh - into six tetrahedra along its diagonal from the corner with the smallest coordinates, two wedges or six pyramids -, with its surface; the rectangle in x-y extruded along z; replaces the mesh of the FEMmodel</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: the edge lengths of the block in x, y and z</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">divisions</span></code>: the number of cells in x, y and z</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementType</span></code>: ‘Tet4’, ‘Tet10’, ‘Hex8’, ‘Hex20’, ‘Wedge6’, ‘Wedge15’ or ‘Pyramid5’ as in CreateExtrudedMesh, the quadratic ones with the mid nodes on the straight edges</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transformation</span></code>: None for the block from the origin to size, or the homogeneous transformation of the block, an exu.HT or a 4x4 matrix (e.g. of HTtranslate), which moves and rotates it from there</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the number of nodes; the nodes, the elements and the surface are stored in the FEMmodel</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">8</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Tet10'</span><span class="p">,</span>
+                      <span class="n">transformation</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span><span class="o">-</span><span class="mf">0.5</span><span class="p">]))</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-createextrudedmesh">
+<span id="class-function-createextrudedmesh"></span><h3>Class function: CreateExtrudedMesh<a class="headerlink" href="#sec-fem-femmodel-createextrudedmesh" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L365"><code class="docutils literal notranslate"><span class="pre">CreateExtrudedMesh(self,</span> <span class="pre">quadMesh,</span> <span class="pre">layers,</span> <span class="pre">height</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">transformation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">endTransformation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">elementType</span> <span class="pre">=</span> <span class="pre">'Hex8',</span> <span class="pre">setPrefix</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; the hexahedra between the layers are elements or split into tetrahedra, wedges or pyramids; replaces the nodes, elements, sets and surface of the FEMmodel</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">quadMesh</span></code>: the dict of a 2D quad mesh, with 9-node quads (quadratic=True) for Hex20, Tet10 and Wedge15, else with 4-node quads</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">layers</span></code>: the number of element layers</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: the length of the straight extrusion along the local z-axis; None with endTransformation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transformation</span></code>: the frame of the first layer, an exu.HT or a 4x4 matrix; None for the global frame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">endTransformation</span></code>: the frame of the last layer for the screw extrusion: the layers lie in the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)), 0 &lt;= s &lt;= 1, with H0 the transformation and H1 the endTransformation (the motion of constant twist, exu.HT.InterpolateSE3); None with height</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementType</span></code>: in the node order of Abaqus: ‘Hex8’ (C3D8) or ‘Hex20’ (C3D20); ‘Tet4’ (C3D4) or ‘Tet10’ (C3D10), each quad split into two triangles from its lowest node and each prism of two triangles into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh; ‘Wedge6’ (C3D6) or ‘Wedge15’ (C3D15), the prisms of these triangles; ‘Pyramid5’ (C3D5), six pyramids per hexahedron about a node at its centre, the base first</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">setPrefix</span></code>: the start of the names of the node sets, e.g. ‘part1.’ to merge two extruded meshes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the number of nodes; the node sets ‘bottom’ (the first layer), ‘top’ (the last layer) and one per edge of the quad mesh (e.g. ‘left’, ‘edge0’) with the nodes of its face are added, and the surface sets of their element faces (GetSolidElementFaces), of the same names</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">profile</span> <span class="o">=</span> <span class="nf">QuadMeshStrip</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span><span class="mi">0</span><span class="p">]],</span> <span class="n">thickness</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">divisions</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateExtrudedMesh</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">transformation</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(),</span>
+                         <span class="n">endTransformation</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="nf">RotationMatrixY</span><span class="p">(</span><span class="mf">0.5</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">),</span> <span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]))</span> <span class="c1">#an L bent by 90 degrees</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-createcylindermesh">
+<span id="class-function-createcylindermesh"></span><h3>Class function: CreateCylinderMesh<a class="headerlink" href="#sec-fem-femmodel-createcylindermesh" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L406"><code class="docutils literal notranslate"><span class="pre">CreateCylinderMesh(self,</span> <span class="pre">length</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">radius</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">innerRadius</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">divisions</span> <span class="pre">=</span> <span class="pre">(16,</span> <span class="pre">2,</span> <span class="pre">8),</span> <span class="pre">elementType</span> <span class="pre">=</span> <span class="pre">'Hex8',</span> <span class="pre">transformation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">setPrefix</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create the structured mesh of a cylinder, or of a tube with innerRadius &gt; 0, along the local z-axis from 0 to length; the cross-section is a ring of quads, with a square core in a full cylinder (an O-grid, no element degenerates at the axis), extruded along the axis; CreateRotorMesh of one segment; replaces the nodes, elements, sets and surface of the FEMmodel</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">length</span></code>: the length of the cylinder along the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: the outer radius</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">innerRadius</span></code>: 0 for a full cylinder, else the inner radius of the tube</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">divisions</span></code>: the number of elements (circumferential, radial, axial): around the axis (a multiple of 4 for a full cylinder), along the radius (in a full cylinder the core counts with circumferential/8 of them) and along the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementType</span></code>: ‘Hex8’, ‘Hex20’, ‘Tet4’ or ‘Tet10’ as in CreateExtrudedMesh; the quadratic ones with the mid nodes on the circles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transformation</span></code>: None for the axis along z from the origin, or the homogeneous transformation of the cylinder, an exu.HT or a 4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis along x</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">setPrefix</span></code>: the start of the names of the sets, e.g. ‘part1.’ to merge two meshes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the number of nodes; the node sets and the surface sets of their element faces (GetSolidElementFaces), of the same names, are added: ‘start’ and ‘end’ (the end faces at z=0 and z=length), ‘outer’ and, for a tube, ‘inner’ (the cylindrical faces)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateCylinderMesh</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">divisions</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Hex20'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMesh</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-createrotormesh">
+<span id="class-function-createrotormesh"></span><h3>Class function: CreateRotorMesh<a class="headerlink" href="#sec-fem-femmodel-createrotormesh" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L444"><code class="docutils literal notranslate"><span class="pre">CreateRotorMesh(self,</span> <span class="pre">contour,</span> <span class="pre">circumferentialDivisions</span> <span class="pre">=</span> <span class="pre">16,</span> <span class="pre">elementSize</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">radialDivisions</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">elementType</span> <span class="pre">=</span> <span class="pre">'Hex8',</span> <span class="pre">transformation</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">setPrefix</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: create the structured mesh of an axisymmetric rotor of shafts, shoulders, disks and hollow shafts from its contour, segments along the local z-axis each with an outer and an inner radius: the cross-section of the rotor is one 2D mesh of rings between all radii of the contour, with a square core where a segment reaches the axis (an O-grid, no element degenerates at the axis); each segment is the extrusion of the rings within its radii, so that the elements of neighbouring segments share their nodes; replaces the nodes, elements, sets and surface of the FEMmodel</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">contour</span></code>: the segments in order along the axis, each starting where the previous one ends: [zStart, zEnd, radius], [zStart, zEnd, radius, innerRadius] (innerRadius &gt; 0 for a hollow segment), or a dict {‘axialRange’: [zStart, zEnd], ‘radius’: …, ‘innerRadius’: 0, ‘axialDivisions’: n, ‘name’: …}; neighbouring segments must have a common range of radii; the names default to ‘segment0’, ‘segment1’, …</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">circumferentialDivisions</span></code>: the number of elements around the axis, the same for all segments; a multiple of 4 if a segment reaches the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementSize</span></code>: the target edge length along the radius and the axis; None: the circumferential edge length at the largest radius</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radialDivisions</span></code>: None for elementSize, else the number of elements between neighbouring radii of the contour (in the interval from the axis the core counts with circumferentialDivisions/8 of them)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elementType</span></code>: ‘Hex8’, ‘Hex20’, ‘Tet4’ or ‘Tet10’ as in CreateExtrudedMesh; the quadratic ones with the mid nodes on the circles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transformation</span></code>: None for the axis along z, or the homogeneous transformation of the rotor, an exu.HT or a 4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis along x</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">setPrefix</span></code>: the start of the names of the sets, e.g. ‘part1.’ to merge two meshes</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the number of nodes; added are the element set of each segment, named as the segment (for several materials), and the node sets and the surface sets of their element faces (GetSolidElementFaces), of the same names: ‘start’ and ‘end’ (the end faces at the first zStart and the last zEnd), for each segment name + ‘.outer’ (its outer cylindrical face, e.g. a bearing seat, for GetInterface) and, for a hollow segment, name + ‘.inner’; the faces of the shoulders are found with GetNodesInPlane</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateRotorMesh</span><span class="p">([{</span><span class="s1">'axialRange'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="s1">'radius'</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'bearing0'</span><span class="p">},</span>
+                       <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">],</span>
+                       <span class="p">{</span><span class="s1">'axialRange'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">],</span> <span class="s1">'radius'</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'bearing1'</span><span class="p">}],</span>
+                      <span class="n">circumferentialDivisions</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">elementSize</span><span class="o">=</span><span class="mf">0.025</span><span class="p">,</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Hex20'</span><span class="p">)</span>
+  <span class="n">seat</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeSet</span><span class="p">(</span><span class="s1">'bearing0.outer'</span><span class="p">)</span>
+  <span class="n">interface</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">seat</span><span class="p">)</span> <span class="c1">#its center is on the axis</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.mesh.html" class="btn btn-neutral float-left" title="Module: FEM.mesh" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEM.importAbaqus.html" class="btn btn-neutral float-right" title="Module: FEM.importAbaqus" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

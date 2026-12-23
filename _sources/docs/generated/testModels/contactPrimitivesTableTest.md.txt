@@ -2,7 +2,7 @@
 (testmodels-contactprimitivestabletest)=
 # contactPrimitivesTableTest.py
 
-You can view and download this file on Github: [contactPrimitivesTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactPrimitivesTableTest.py)
+You can view and download this file on Github: [contactPrimitivesTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactPrimitivesTableTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [contactPrimitivesTableTest.py](h
 #           bodies jump, and, run directly for 2 s, they come nearly to rest (spheres and cylinders roll on). As a test only the first 0.4 s are computed, through the
 #           pulse and the first impacts. Run directly, the SolutionViewer shows the table with the contact forces.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -188,10 +189,31 @@ if not testIsActive: #at rest at the end
     checks += [velocity < 0.05] #spheres and cylinders roll on without a rolling resistance
 
 if not testIsActive:
-    SC.visualizationSettings.contact.showContactForces = True
-    SC.visualizationSettings.contact.contactForcesFactor = 0.01
+    SC.visualizationSettings.contact.show.forces = True
+    SC.visualizationSettings.contact.forcesFactor = 0.01
     SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
+
+#the impact model GonthierCarvalhoMartins divides by the coefficient of restitution: 0 is refused when the item is
+#created, and at Assemble also without the range checks of the parameters
+rangeChecks = exu.special.exceptions.parameterRangeChecks
+exu.special.exceptions.parameterRangeChecks = False
+SC2 = exu.SystemContainer()
+mbs2 = SC2.AddSystem()
+nPoint = mbs2.AddNode(NodePoint(referenceCoordinates=[0, 0, 0]))
+mGround = mbs2.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs2.AddNode(NodePointGround()), coordinate=0))
+mPoint = mbs2.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=0))
+nData = mbs2.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+mbs2.AddObject(ObjectContactCoordinate(markerNumbers=[mGround, mPoint], nodeNumber=nData, contactStiffness=1e4,
+                                       impactModel=exu.ContactImpactModel.GonthierCarvalhoMartins, restitutionCoefficient=0))
+try:
+    mbs2.Assemble()
+    refused = False
+except Exception as e:
+    refused = 'restitutionCoefficient must be larger than 0' in str(e)
+exu.special.exceptions.parameterRangeChecks = rangeChecks
+exu.Print('restitutionCoefficient=0 with GonthierCarvalhoMartins refused:', refused)
+checks += [refused]
 
 u = sum(checks) + sum(mbs.GetObjectOutputBody(b, exu.OutputVariableType.Position)[2] for b in bodies)
 exu.Print('checks:', checks)

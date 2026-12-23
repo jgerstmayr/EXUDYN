@@ -1,0 +1,614 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAD geometry &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Symbolic system and user functions" href="symbolic.html" />
+    <link rel="prev" title="Solid finite elements" href="FEMsolids.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">CAD geometry</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#the-modules">The modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#units">Units</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#importing-and-checking-a-step-file">Importing and checking a STEP file</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#building-a-part-in-a-script">Building a part in a script</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#selecting-and-naming-faces">Selecting and naming faces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#assemblies-and-contact-pairs">Assemblies and contact pairs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#interfaces-and-fem-roles">Interfaces and FEM roles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rigid-bodies-and-joints">Rigid bodies and joints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#the-model-description">The model description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#flexible-bodies">Flexible bodies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-geometry-meshing">Meshing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#formats">Formats</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#complete-examples">Complete examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rules-for-scripts">Rules for scripts</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">CAD geometry</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/geometry.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-geometry">
+<span id="cad-geometry"></span><h1>CAD geometry<a class="headerlink" href="#sec-geometry" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code> holds solid geometry from CAD: parts read from STEP files or built in a script, with their solids,
+faces and edges as an exact boundary representation (B-rep). A part is selected and named by queries - the
+cylinders of a radius, the planes facing down, the faces in a box - and gives its exact mass properties, the axes of
+its bores, and graphics with smooth curved surfaces, without a mesh. An assembly gives the places where its parts
+touch, and from them a multibody model with bodies and joints. It uses the OpenCASCADE kernel of
+<a class="reference external" href="https://pypi.org/project/netgen-mesher/">netgen.occ</a>, installed by <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">netgen-mesher</span></code> (Python 3.10-3.14,
+Windows, Linux, macOS) and loaded only when a geometry is read or built.</p>
+<p>The chapter goes by task: importing and checking a file, building a part, naming faces, assemblies and their
+contact pairs, choosing interfaces and FEM roles, rigid bodies and joints, meshing. Each task has a short example;
+the complete examples are listed at the end, together with the rules for scripts, written for people and for AI
+tools.</p>
+<section id="the-modules">
+<h2>The modules<a class="headerlink" href="#the-modules" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>module</p></th>
+<th class="head"><p>what it has</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code> (geometryCore)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Geometry</span></code> with its table of solids, faces and edges, <code class="docutils literal notranslate"><span class="pre">Selection</span></code>, the generation functions <code class="docutils literal notranslate"><span class="pre">Box</span></code>, <code class="docutils literal notranslate"><span class="pre">Cylinder</span></code>, <code class="docutils literal notranslate"><span class="pre">Sphere</span></code>, <code class="docutils literal notranslate"><span class="pre">Cone</span></code>, <code class="docutils literal notranslate"><span class="pre">Torus</span></code>, <code class="docutils literal notranslate"><span class="pre">ExtrudePolygon</span></code>, <code class="docutils literal notranslate"><span class="pre">RevolvePolygon</span></code>, <code class="docutils literal notranslate"><span class="pre">Assembly</span></code>, <code class="docutils literal notranslate"><span class="pre">FromDict</span></code>; the import functions <code class="docutils literal notranslate"><span class="pre">ImportSTEP</span></code>, <code class="docutils literal notranslate"><span class="pre">ImportIGES</span></code>, <code class="docutils literal notranslate"><span class="pre">ImportBREP</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry.multibodyModel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateMultibodyModel</span></code>: the rigid bodies and joints of an assembly</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry.modelDescription</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ModelDescription</span></code>: the materials and the parts of an assembly with body type, material and color, named faces with roles, the couplings by part pair; as JSON and as script lines</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry.geometryViewer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">GeometryViewer</span></code>: the parts in the render window with a dialog (Qt, in geometryDialog); <code class="docutils literal notranslate"><span class="pre">RenderImage</span></code>: a raytraced image without a window; <code class="docutils literal notranslate"><span class="pre">FaceRoles</span></code>: names and FEM roles as script lines; <code class="docutils literal notranslate"><span class="pre">GeometryScene</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.geometry.netgenBackend</span></code></p></td>
+<td><p>the backend on netgen.occ</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.geometry</span> <span class="pre">as</span> <span class="pre">eg</span></code> gives all of them. The functions are listed in the reference manual under the Exudyn
+Python modules.</p>
+</section>
+<section id="units">
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading"></a></h2>
+<p>Every length, point, area, volume and mass property of <code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code> is in meters (and kg, with the density in
+kg/m^3); angles are in radians. Inside, the netgen backend keeps the shapes in millimeters, the unit for which the
+tolerances of OpenCASCADE and netgen are made, and converts at every function. <code class="docutils literal notranslate"><span class="pre">ImportSTEP</span></code> reads the unit of the
+file; <code class="docutils literal notranslate"><span class="pre">SaveSTEP</span></code> writes millimeters, as CAD systems expect them. A netgen.occ shape built directly in a script becomes
+a geometry with <code class="docutils literal notranslate"><span class="pre">Geometry(shape)</span></code> if it is in meters, or <code class="docutils literal notranslate"><span class="pre">Geometry(shape,</span> <span class="pre">unit=0.001)</span></code> if it is in millimeters;
+<code class="docutils literal notranslate"><span class="pre">geo.shape</span></code> is the netgen.occ shape in millimeters.</p>
+</section>
+<section id="importing-and-checking-a-step-file">
+<h2>Importing and checking a STEP file<a class="headerlink" href="#importing-and-checking-a-step-file" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.geometry</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eg</span>
+<span class="n">geo</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'bracket.step'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">geo</span><span class="o">.</span><span class="nf">Describe</span><span class="p">())</span>       <span class="c1">#counts, unit of the file, box, volume, the parts, the named entities, the faces by type</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="nf">Summary</span><span class="p">()</span>           <span class="c1">#the same as a dict: every face with its type, area, center, normal or axis and radius</span>
+<span class="n">eg</span><span class="o">.</span><span class="nf">GeometryViewer</span><span class="p">(</span><span class="n">geo</span><span class="p">)</span>      <span class="c1">#the parts in the render window, with a dialog of the parts and their faces</span>
+</pre></div>
+</div>
+<p>The names and colors of faces and solids come from the STEP file and go back into it. <code class="docutils literal notranslate"><span class="pre">Describe</span></code> is the first check
+of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
+there is to select. <code class="docutils literal notranslate"><span class="pre">GeometryViewer(geo)</span></code> shows the parts in the render window of a separate system, with a dialog:
+a tree of the parts with their faces - a part or a single face is hidden, made transparent or colored by a click on its
+cell, show and transparent of a part pass to its faces, several rows are set at once; the parts start transparent -,
+with a model description (below) the body type and the material of each part, the options of a flexible part and the
+materials in subdialogs, the names at the parts, an explosion view by part or by face, and a window of
+the view options (transparency, edges, the tessellation, the background); a double click in the render window
+selects the part and the face under the mouse, and its query is printed, to be copied into the script. The ‘?’ button
+explains the dialog. It needs a Qt binding - PySide6, PyQt6 or PyQt5 (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">PySide6-Essentials</span></code>); the one
+already imported in the process is used, else the one named by the environment variable <code class="docutils literal notranslate"><span class="pre">QT_API</span></code>.
+<code class="docutils literal notranslate"><span class="pre">RenderImage(geo,</span> <span class="pre">'part.png')</span></code> draws the same scene with the raytracer, without a window.</p>
+<p>The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
+about 30 s, half of it in OpenCASCADE’s reader; the faces are evaluated once when the file is read. A STEP file with
+triangulated faces only, written for viewing, is refused, since it has no exact geometry.</p>
+</section>
+<section id="building-a-part-in-a-script">
+<h2>Building a part in a script<a class="headerlink" href="#building-a-part-in-a-script" title="Link to this heading"></a></h2>
+<p>A part is a combination of the generation functions with <code class="docutils literal notranslate"><span class="pre">+</span></code> (fuse), <code class="docutils literal notranslate"><span class="pre">-</span></code> (cut) and <code class="docutils literal notranslate"><span class="pre">*</span></code> (common), moved and rotated,
+with rounded edges:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">link</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Box</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s1">'link'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">]:</span>
+    <span class="n">link</span> <span class="o">=</span> <span class="n">link</span> <span class="o">-</span> <span class="n">eg</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.006</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">link</span> <span class="o">=</span> <span class="n">link</span><span class="o">.</span><span class="nf">Fillet</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="nf">Edges</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">inBox</span><span class="o">=</span><span class="p">([</span><span class="mf">0.199</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])),</span> <span class="mf">0.004</span><span class="p">)</span>
+<span class="n">lProfile</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ExtrudePolygon</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]],</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+                             <span class="n">edgeNames</span><span class="o">=</span><span class="p">[</span><span class="s1">'bottom'</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'back'</span><span class="p">])</span>
+<span class="n">link</span><span class="o">.</span><span class="nf">SaveSTEP</span><span class="p">(</span><span class="s1">'link.step'</span><span class="p">)</span>   <span class="c1">#for a CAD system, or to be read again</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ExtrudePolygon</span></code> and <code class="docutils literal notranslate"><span class="pre">RevolvePolygon</span></code> take the polygon and its holes in either sense of rotation. The functions
+refuse what makes OpenCASCADE fail or crash, for example two fillets that would meet on a face (a radius of at least
+half the distance of two selected edges of one face) or a fillet whose radius does not fit into a face at the edge.
+A fuse makes a new solid that keeps the names of the faces but not the name of the solid: name it again with
+<code class="docutils literal notranslate"><span class="pre">part.Solids().Name('part')</span></code>.</p>
+</section>
+<section id="selecting-and-naming-faces">
+<h2>Selecting and naming faces<a class="headerlink" href="#selecting-and-naming-faces" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Faces</span></code>, <code class="docutils literal notranslate"><span class="pre">Edges</span></code> and <code class="docutils literal notranslate"><span class="pre">Solids</span></code> return a <code class="docutils literal notranslate"><span class="pre">Selection</span></code> of the entities that fulfil all given conditions: a name (with the
+wildcards <code class="docutils literal notranslate"><span class="pre">*</span></code> and <code class="docutils literal notranslate"><span class="pre">?</span></code>), a surface or curve type (<code class="docutils literal notranslate"><span class="pre">'plane'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cylinder'</span></code>, <code class="docutils literal notranslate"><span class="pre">'cone'</span></code>, <code class="docutils literal notranslate"><span class="pre">'sphere'</span></code>, <code class="docutils literal notranslate"><span class="pre">'torus'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'bspline'</span></code>, … and <code class="docutils literal notranslate"><span class="pre">'line'</span></code>, <code class="docutils literal notranslate"><span class="pre">'circle'</span></code>, …), a normal, an axis, a radius, a box, the closest to a point, the
+extreme in a coordinate, the faces of solids or the edges of faces. <code class="docutils literal notranslate"><span class="pre">Expect(n)</span></code> raises an error that lists what was
+found if the count differs, so that a script stops at the query when the geometry changes:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">bores</span> <span class="o">=</span> <span class="n">link</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.006</span><span class="p">)</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">bores</span><span class="o">.</span><span class="nf">Sorted</span><span class="p">(</span><span class="s1">'x'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'boreLeft'</span><span class="p">)</span>
+<span class="n">bores</span><span class="o">.</span><span class="nf">Sorted</span><span class="p">(</span><span class="s1">'x'</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'boreRight'</span><span class="p">)</span>
+<span class="n">link</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'bottom'</span><span class="p">)</span>
+<span class="n">point</span><span class="p">,</span> <span class="n">axis</span> <span class="o">=</span> <span class="n">link</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'boreLeft'</span><span class="p">)</span><span class="o">.</span><span class="nf">Axis</span><span class="p">()</span>     <span class="c1">#the exact axis of the bore</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'bore*'</span><span class="p">)</span><span class="o">.</span><span class="nf">Describe</span><span class="p">())</span>           <span class="c1">#one line per face: id, name, type, parameters, area</span>
+</pre></div>
+</div>
+<p>The ids of the entities are ordered by their centers, so they do not depend on the order of the file, but they
+change with the geometry; names and queries are the reference across changes and runs. <code class="docutils literal notranslate"><span class="pre">Selection.Query()</span></code> gives the
+query of any entity as a line of the script. The names stay in the script and in STEP; <code class="docutils literal notranslate"><span class="pre">ToDict</span></code> and <code class="docutils literal notranslate"><span class="pre">FromDict</span></code> store
+a geometry with its names inside other data, such as a model saved to JSON or HDF5.</p>
+</section>
+<section id="assemblies-and-contact-pairs">
+<h2>Assemblies and contact pairs<a class="headerlink" href="#assemblies-and-contact-pairs" title="Link to this heading"></a></h2>
+<p>A STEP file of an assembly gives its parts: <code class="docutils literal notranslate"><span class="pre">Parts()</span></code> lists every placed part with the name of its product, the name
+of the instance, the assemblies above it, its solids and its placement in the file. The unnamed solids of a part get
+the name of the part, so that <code class="docutils literal notranslate"><span class="pre">Solids(name='Gear*')</span></code> finds all instances; <code class="docutils literal notranslate"><span class="pre">Describe</span></code> lists the parts and names the
+CAD system that wrote the file. <code class="docutils literal notranslate"><span class="pre">GeometryViewer(gearbox,</span> <span class="pre">parts='parts')</span></code> shows each placed part in its own color.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gearbox</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">ImportSTEP</span><span class="p">(</span><span class="s1">'gearbox.step'</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">gearbox</span><span class="o">.</span><span class="nf">Parts</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'Shaft*'</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">part</span><span class="p">[</span><span class="s1">'instance'</span><span class="p">],</span> <span class="n">part</span><span class="p">[</span><span class="s1">'solids'</span><span class="p">]</span><span class="o">.</span><span class="nf">Size</span><span class="p">(),</span> <span class="n">part</span><span class="p">[</span><span class="s1">'position'</span><span class="p">])</span>   <span class="c1">#volume of its solids, placement</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Assembly([shaft,</span> <span class="pre">hub,</span> <span class="pre">...])</span></code> builds an assembly in a script: the solids stay separate, each geometry is a part of its
+name. With <code class="docutils literal notranslate"><span class="pre">glue=True</span></code> the touching faces are shared by both solids, so that a mesh of the assembly is conforming.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ContactPairs</span></code> finds where the parts touch: planes with opposite normals in one plane, coaxial cylinders of equal
+radius overlapping along the axis, concentric spheres, coaxial cones, and other surfaces that touch over an area.
+Faces that meet only along an edge are not pairs. With a <code class="docutils literal notranslate"><span class="pre">clearance</span></code>, cylinders and spheres with a radial gap up to it
+are found as well - a bearing seat. Each pair has its faces and solids, the gap, the common area, a point and an
+axis, and a suggested coupling: <code class="docutils literal notranslate"><span class="pre">'tie'</span></code> for touching faces (bonded), <code class="docutils literal notranslate"><span class="pre">'revolute'</span></code> for a cylinder pair with clearance,
+<code class="docutils literal notranslate"><span class="pre">'spherical'</span></code> for spheres with clearance, <code class="docutils literal notranslate"><span class="pre">'contact'</span></code> for planes with a gap, <code class="docutils literal notranslate"><span class="pre">'shared'</span></code> for the shared faces of a
+glued assembly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pairs</span> <span class="o">=</span> <span class="n">gearbox</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">(</span><span class="n">clearance</span><span class="o">=</span><span class="mf">0.0002</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">gearbox</span><span class="o">.</span><span class="nf">DescribePairs</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
+<span class="c1">#pair 3: 'Shaft' - 'Bearing', cylindrical, gap 0.0002, r=0.01, at [0, 0, 0.05]; faces 9, 11 -&gt; revolute</span>
+</pre></div>
+</div>
+<p>The suggestion is a starting point: a CAD model often draws a rolling bearing as one solid with equal radii, which
+gives <code class="docutils literal notranslate"><span class="pre">'tie'</span></code> and ties the shaft to the housing. The switches of <code class="docutils literal notranslate"><span class="pre">couplings</span></code> change the suggestions by rules:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>switch</p></th>
+<th class="head"><p>the pairs</p></th>
+<th class="head"><p>example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'looseFit':</span> <span class="pre">0.01</span></code></p></td>
+<td><p>cylinders with a gap of at least 0.01 times the radius become <code class="docutils literal notranslate"><span class="pre">'tie'</span></code></p></td>
+<td><p>a screw in a clearance hole</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'shaft':</span> <span class="pre">'revolute'</span></code></p></td>
+<td><p>touching cylinders where the inner solid reaches beyond the outer face on both sides, or on one side by more than two diameters</p></td>
+<td><p>a shaft in a bearing, a pin through a link</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'cylinder':</span> <span class="pre">'revolute'</span></code></p></td>
+<td><p>all touching cylinders</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'thrust':</span> <span class="pre">'contact'</span></code></p></td>
+<td><p>touching planes normal to the axis of a revolute pair that would tie its two sides into one body</p></td>
+<td><p>the shoulder of a shaft against its bearing</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">couplings='machine'</span></code> switches on the first, second and fourth, a preselection for machines with rotating shafts; on a
+gearbox of 276 solids it gives the four shafts with their gears, nuts and washers as rotating bodies in the housing.
+A hub that is held on its shaft only by friction, without a key, then rotates freely, and a screw drawn without a gap
+in its holes may become a revolute pair; such a pair is changed in the script (<code class="docutils literal notranslate"><span class="pre">pairs[3]['coupling']</span> <span class="pre">=</span> <span class="pre">'tie'</span></code>) or in
+the viewer. Bearings have a gap of 0.001 to 0.003 times the radius, clearance holes 0.05 and more.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pairs</span> <span class="o">=</span> <span class="n">gearbox</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">(</span><span class="n">clearance</span><span class="o">=</span><span class="mf">0.0002</span><span class="p">,</span> <span class="n">couplings</span><span class="o">=</span><span class="s1">'machine'</span><span class="p">)</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">gearbox</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">(</span><span class="n">clearance</span><span class="o">=</span><span class="mf">0.0002</span><span class="p">,</span> <span class="n">couplings</span><span class="o">=</span><span class="p">{</span><span class="s1">'shaft'</span><span class="p">:</span> <span class="s1">'revolute'</span><span class="p">,</span> <span class="s1">'thrust'</span><span class="p">:</span> <span class="s1">'contact'</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The search takes 0.1 s for an assembly of 400 faces and up to a minute for 10000 faces.</p>
+</section>
+<section id="interfaces-and-fem-roles">
+<h2>Interfaces and FEM roles<a class="headerlink" href="#interfaces-and-fem-roles" title="Link to this heading"></a></h2>
+<p>The faces of FEM interfaces, supports, loads and ties are chosen on the geometry, before meshing: a face is one entity
+here, and its name becomes the name of a node and a surface set of the mesh. In <code class="docutils literal notranslate"><span class="pre">GeometryViewer(geo,</span> <span class="pre">pairs=pairs)</span></code> a
+double click on a face in the render window selects its row in the tree of the parts, where it is named and given a
+role (<code class="docutils literal notranslate"><span class="pre">'RBE2'</span></code>, <code class="docutils literal notranslate"><span class="pre">'RBE3'</span></code>, <code class="docutils literal notranslate"><span class="pre">'FlexibleIE'</span></code>, <code class="docutils literal notranslate"><span class="pre">'fixed'</span></code>, <code class="docutils literal notranslate"><span class="pre">'load'</span></code>); the tab of the pairs lists them by part pair with
+their couplings, to be changed. The viewer returns its scene; <code class="docutils literal notranslate"><span class="pre">scene.roles.Script()</span></code> gives the lines for the script -
+a query that names each face and the dict of the roles
+(<a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py">geometryFacePicking.py</a>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">near</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'hubOuter'</span><span class="p">)</span>
+<span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">near</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'shaft_9'</span><span class="p">)</span>
+<span class="n">geo</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">surfaceType</span><span class="o">=</span><span class="s1">'cylinder'</span><span class="p">,</span> <span class="n">radius</span><span class="o">=</span><span class="mf">0.0102</span><span class="p">,</span> <span class="n">near</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'bearing_11'</span><span class="p">)</span>
+<span class="n">femRoles</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'hubOuter'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'RBE3'</span><span class="p">},</span>
+    <span class="s1">'revolute1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'revolute'</span><span class="p">,</span> <span class="s1">'faces'</span><span class="p">:</span> <span class="p">(</span><span class="s1">'shaft_9'</span><span class="p">,</span> <span class="s1">'bearing_11'</span><span class="p">),</span> <span class="s1">'kind'</span><span class="p">:</span> <span class="s1">'cylindrical'</span><span class="p">,</span> <span class="s1">'gap'</span><span class="p">:</span> <span class="mf">0.0002</span><span class="p">,</span>
+                  <span class="s1">'point'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="s1">'axis'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span>
+    <span class="p">}</span>
+</pre></div>
+</div>
+<p>The script is the record: it runs again on a changed geometry and stops at a query that no longer fits. The roles are
+not part of the geometry. <code class="docutils literal notranslate"><span class="pre">FaceRoles</span></code> gives the same lines without a window (<code class="docutils literal notranslate"><span class="pre">SetFace</span></code>, <code class="docutils literal notranslate"><span class="pre">SetPair</span></code>, <code class="docutils literal notranslate"><span class="pre">Script</span></code>); the
+model description below keeps them in a file.</p>
+</section>
+<section id="rigid-bodies-and-joints">
+<h2>Rigid bodies and joints<a class="headerlink" href="#rigid-bodies-and-joints" title="Link to this heading"></a></h2>
+<p>A single part becomes a rigid body with <code class="docutils literal notranslate"><span class="pre">RigidBodyParameters</span></code>: the center of mass as the reference position, the
+inertia about it, exact from the B-rep, and the graphics in the body frame. The joint takes the exact axis of a named
+bore:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="n">oGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateGround</span><span class="p">()</span>
+<span class="n">body</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateRigidBody</span><span class="p">(</span><span class="o">**</span><span class="n">link</span><span class="o">.</span><span class="nf">RigidBodyParameters</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">),</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">CreateRevoluteJoint</span><span class="p">(</span><span class="n">bodyNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">oGround</span><span class="p">,</span> <span class="n">body</span><span class="p">],</span> <span class="n">position</span><span class="o">=</span><span class="n">point</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>An assembly becomes a multibody model with <code class="docutils literal notranslate"><span class="pre">CreateMultibodyModel</span></code>: the solids tied to each other and the solids of one
+part form one rigid body, the solids given as <code class="docutils literal notranslate"><span class="pre">ground</span></code> are fixed, and each pair with the coupling <code class="docutils literal notranslate"><span class="pre">'revolute'</span></code> or
+<code class="docutils literal notranslate"><span class="pre">'spherical'</span></code> becomes a joint - one per two bodies, so that a shaft in two bearings gets one revolute joint. The pairs
+with the coupling <code class="docutils literal notranslate"><span class="pre">'none'</span></code> connect nothing; those with other couplings (<code class="docutils literal notranslate"><span class="pre">'contact'</span></code>, …) are listed as skipped, to be
+modeled in the script.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pairs</span> <span class="o">=</span> <span class="n">asm</span><span class="o">.</span><span class="nf">ContactPairs</span><span class="p">(</span><span class="n">clearance</span><span class="o">=</span><span class="mf">0.0005</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">CreateMultibodyModel</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">asm</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">pairs</span><span class="o">=</span><span class="n">pairs</span><span class="p">,</span> <span class="n">ground</span><span class="o">=</span><span class="s1">'base*'</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">[</span><span class="s1">'text'</span><span class="p">])</span>
+<span class="c1">#multibody model of 'pendulum': 3 bodies, 3 joints, 2 solids fixed</span>
+<span class="c1">#body 0 'arm+shaft+pin': 3 solids, mass 1.095 kg</span>
+<span class="c1">#revolute joint ground - 'arm+shaft+pin' at [0, 0, 0], axis [1, 0, 0]; pairs 0, 3</span>
+<span class="c1">#...</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">density</span></code> is one value or a dict by the names of solids or parts (<code class="docutils literal notranslate"><span class="pre">{'bob':</span> <span class="pre">2000,</span> <span class="pre">'*':</span> <span class="pre">7850}</span></code>). The returned dict has
+the object numbers of the bodies and joints, for sensors and loads; the text ends with the bodies that have no joint
+and would fall freely. Above 2000 faces the curved faces are drawn coarser, as in the viewer (<code class="docutils literal notranslate"><span class="pre">angle</span></code>). A closed kinematic loop gives redundant joints,
+which the model does not remove. <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> alone gives the surface for any body or the ground: triangles from
+the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
+triangles, the edges of the B-rep as lines, and colors by name or face id (<code class="docutils literal notranslate"><span class="pre">faceColors={'bore*':</span> <span class="pre">[1,</span> <span class="pre">0,</span> <span class="pre">0,</span> <span class="pre">1],</span> <span class="pre">12:</span> <span class="pre">[0,</span> <span class="pre">0,</span> <span class="pre">1,</span> <span class="pre">1]}</span></code>).</p>
+</section>
+<section id="the-model-description">
+<h2>The model description<a class="headerlink" href="#the-model-description" title="Link to this heading"></a></h2>
+<p>What is chosen about an assembly - which parts are fixed, which are bodies of which material, how the parts are
+coupled, which faces have a name and a role - is a <code class="docutils literal notranslate"><span class="pre">ModelDescription</span></code>, edited in the viewer or in the script and
+saved as a JSON file beside the script. It stores the parts and faces by queries, not by ids, and the couplings that
+differ from the suggestion, by part pair; so it is read again for a changed CAD file, and stops with an error where a
+part or a face is not found any more:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">desc</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nc">ModelDescription</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">pairOptions</span><span class="o">=</span><span class="p">{</span><span class="s1">'clearance'</span><span class="p">:</span> <span class="mf">0.0002</span><span class="p">,</span> <span class="s1">'couplings'</span><span class="p">:</span> <span class="s1">'machine'</span><span class="p">})</span> <span class="c1">#parts of 'Steel'</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'housing*'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'ground'</span><span class="p">)</span>         <span class="c1">#'rigid', 'ground', 'ffrf', 'fem'</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="s1">'bronze'</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">8800.</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">1.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.34</span><span class="p">)</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'bob'</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="s1">'bronze'</span><span class="p">,</span> <span class="nc">color</span><span class="o">=</span><span class="s1">'red'</span><span class="p">)</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'cover'</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="s1">'Aluminium'</span><span class="p">)</span>         <span class="c1">#a standard material</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetCoupling</span><span class="p">(</span><span class="s1">'contact'</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="p">[</span><span class="s1">'link'</span><span class="p">,</span> <span class="s1">'bob'</span><span class="p">])</span>  <span class="c1">#all pairs of the two parts</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">desc</span><span class="o">.</span><span class="nf">BodiesText</span><span class="p">())</span>                            <span class="c1">#the bodies and joints it gives, without building them</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">Save</span><span class="p">(</span><span class="s1">'gearbox.json'</span><span class="p">)</span>                           <span class="c1">#later: desc = eg.ModelDescription.Load('gearbox.json', geo)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">CreateMultibodyModel</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">desc</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The JSON file stores the file the geometry was read from relative to its own folder; <code class="docutils literal notranslate"><span class="pre">ModelDescription.Load('gearbox.json')</span></code>
+without a geometry reads the geometry from there (STEP or IGES), so that the two files are moved together.
+<code class="docutils literal notranslate"><span class="pre">GeometryViewer(geo,</span> <span class="pre">fileName='gearbox.json')</span></code> opens the viewer with the description of the file if it exists;
+‘save…’ writes it, ‘print’ prints it with the lines of a script that make it (<code class="docutils literal notranslate"><span class="pre">desc.Script()</span></code>), and the returned
+scene has it as <code class="docutils literal notranslate"><span class="pre">scene.description</span></code>. The parts are the parts of the STEP structure (<code class="docutils literal notranslate"><span class="pre">parts='parts'</span></code>) or the solids
+(<code class="docutils literal notranslate"><span class="pre">parts='solids'</span></code>).</p>
+<p><strong>Materials</strong> are named: the standard materials of <code class="docutils literal notranslate"><span class="pre">exudyn.materials</span></code> (<code class="docutils literal notranslate"><span class="pre">'Steel'</span></code>, <code class="docutils literal notranslate"><span class="pre">'StainlessSteel'</span></code>, <code class="docutils literal notranslate"><span class="pre">'CastIron'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'Aluminium'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Titanium'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Copper'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Glass'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Concrete'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ABS'</span></code>, <code class="docutils literal notranslate"><span class="pre">'PLA'</span></code>, <code class="docutils literal notranslate"><span class="pre">'PMMA'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Rubber'</span></code>, with the
+values of <code class="docutils literal notranslate"><span class="pre">standardMaterialData</span></code>) are always there, and <code class="docutils literal notranslate"><span class="pre">AddMaterial</span></code> adds one by its density, Young’s modulus and
+Poisson’s ratio, or from a <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code>; <code class="docutils literal notranslate"><span class="pre">ModelDescription(geo,</span> <span class="pre">material='Aluminium',</span> <span class="pre">materials={...})</span></code> sets
+the material of all parts (default <code class="docutils literal notranslate"><span class="pre">'Steel'</span></code>) and adds the materials of the dict. A rigid part takes the density of
+its material, a flexible part also its Young’s modulus and Poisson’s ratio. The JSON file and <code class="docutils literal notranslate"><span class="pre">desc.Script()</span></code> hold the
+added materials and the material of each part that differs from the default. In the viewer the column <em>material</em>
+chooses the material of a part, the panel sets it for several parts, and <em>materials…</em> lists the materials and adds
+one.</p>
+<p>The body types <code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code> (a reduced flexible body) and <code class="docutils literal notranslate"><span class="pre">'fem'</span></code> (nonlinear finite elements) give
+flexible bodies, below.</p>
+</section>
+<section id="flexible-bodies">
+<h2>Flexible bodies<a class="headerlink" href="#flexible-bodies" title="Link to this heading"></a></h2>
+<p>A part of the body type <code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code> or <code class="docutils literal notranslate"><span class="pre">'fem'</span></code> in the description becomes a flexible body of its solid, meshed by netgen
+(<code class="docutils literal notranslate"><span class="pre">FEMmodel.MeshFromGeometry</span></code>, below) with the material of the part (a <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code>) and its <code class="docutils literal notranslate"><span class="pre">options</span></code>, set
+in the viewer by <em>options…</em> of the body type menu of the part:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>option</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nModes</span></code></p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code>: the eigenmodes beside the static modes of the interfaces; ignored by <code class="docutils literal notranslate"><span class="pre">'fem'</span></code>, so that the options stay when the body type is switched</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maxMeshSize</span></code></p></td>
+<td><p>a tenth of the diagonal of the part</p></td>
+<td><p>the largest element size in meters</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">order</span></code></p></td>
+<td><p>2</p></td>
+<td><p>1: Tet4, 2: Tet10 with the mid nodes on the exact surface</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code>: a reduced body, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> of <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>, with the
+Hurty-Craig-Bampton modes of its interfaces (the free-free eigenmodes if it has none) and their stress modes, so
+that the contour shows <code class="docutils literal notranslate"><span class="pre">StressLocal</span></code> as well as <code class="docutils literal notranslate"><span class="pre">DisplacementLocal</span></code>; its frame follows the first interface.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'fem'</span></code>: the nonlinear finite elements of the mesh, one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> (<code class="docutils literal notranslate"><span class="pre">FEM.nonlinear.CreateSolidFEM</span></code>).</p></li>
+</ul>
+<p><strong>The interfaces</strong> of a flexible body are chosen on the geometry: the faces of each of its joints (the faces of the
+pairs of one joint together) and the faces with a role. A joint face takes the interface type of its role
+(<code class="docutils literal notranslate"><span class="pre">'RBE2'</span></code>, <code class="docutils literal notranslate"><span class="pre">'RBE3'</span></code>, <code class="docutils literal notranslate"><span class="pre">'FlexibleIE'</span></code>), else RBE3; a face of the role <code class="docutils literal notranslate"><span class="pre">'load'</span></code> is an RBE3 interface for loads and
+sensors; a face of the role <code class="docutils literal notranslate"><span class="pre">'fixed'</span></code> is fixed to the ground - an RBE2 interface with a fixed joint for <code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code>, its
+nodes fixed for <code class="docutils literal notranslate"><span class="pre">'fem'</span></code>. Every interface has a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> (with the best-fit rotation on <code class="docutils literal notranslate"><span class="pre">'fem'</span></code>
+bodies); a joint acts on the marker of its interface at the point of the joint. Two flexible or a flexible and a
+rigid part touching with the coupling <code class="docutils literal notranslate"><span class="pre">'tie'</span></code> are not one body: the tie is a fixed joint (<code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code>) on
+the interfaces of the touching faces.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">desc</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nc">ModelDescription</span><span class="p">(</span><span class="n">asm</span><span class="p">,</span> <span class="n">pairOptions</span><span class="o">=</span><span class="p">{</span><span class="s1">'clearance'</span><span class="p">:</span> <span class="mf">0.0005</span><span class="p">})</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'base'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'ground'</span><span class="p">)</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'arm'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'ffrf'</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s1">'nModes'</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s1">'maxMeshSize'</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetPart</span><span class="p">(</span><span class="s1">'link'</span><span class="p">,</span> <span class="n">bodyType</span><span class="o">=</span><span class="s1">'fem'</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="s1">'Aluminium'</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s1">'maxMeshSize'</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
+<span class="n">desc</span><span class="o">.</span><span class="nf">SetFace</span><span class="p">(</span><span class="n">asm</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">ofSolids</span><span class="o">=</span><span class="n">asm</span><span class="o">.</span><span class="nf">Solids</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'link'</span><span class="p">))</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="s1">'tip'</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s1">'RBE3'</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">eg</span><span class="o">.</span><span class="nf">CreateMultibodyModel</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">asm</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">desc</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.81</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">[</span><span class="s1">'text'</span><span class="p">])</span>
+<span class="c1">#multibody model of 'flexiblePendulum': 2 bodies, 2 joints, 1 solids fixed</span>
+<span class="c1">#body 0 'link' (fem: 220 nodes; interfaces tip, link_13): 1 solid, mass 0.0378 kg</span>
+<span class="c1">#body 1 'arm' (ffrf: 1372 nodes, 12 modes; interfaces arm_14, arm_12): 1 solid, mass 0.2445 kg</span>
+<span class="c1">#revolute joint ground - 'arm' at [0.005, 0, 0], axis [1, 0, 0]; pairs 0</span>
+<span class="c1">#fixed joint 'link' - 'arm' at [0.005, 0, -0.15]; pairs 1</span>
+<span class="n">link</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">model</span><span class="p">[</span><span class="s1">'bodies'</span><span class="p">]</span> <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'link'</span><span class="p">)</span>
+<span class="n">mTip</span> <span class="o">=</span> <span class="n">link</span><span class="p">[</span><span class="s1">'markers'</span><span class="p">][</span><span class="s1">'tip'</span><span class="p">]</span>          <span class="c1">#for loads and sensors</span>
+</pre></div>
+</div>
+<p>A body of the result has its <code class="docutils literal notranslate"><span class="pre">'bodyType'</span></code>, the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> of its mesh (<code class="docutils literal notranslate"><span class="pre">'fem'</span></code>), its markers by the names of the
+interfaces (<code class="docutils literal notranslate"><span class="pre">'markers'</span></code>; the name of a face, or of the faces of a joint joined by <code class="docutils literal notranslate"><span class="pre">+</span></code>, an unnamed face named by its
+solid and id) and, for <code class="docutils literal notranslate"><span class="pre">'fem'</span></code>, the nodes of the mesh in the system (<code class="docutils literal notranslate"><span class="pre">'nodeNumbers'</span></code>). A flexible part is one solid;
+its mesh is not joined to the meshes of other parts.</p>
+<p>A rigid body and the ground have <code class="docutils literal notranslate"><span class="pre">'markers'</span></code> as well: a <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> at the center of each named face with a
+role, parallel to the global frame. A load, a drive or a sensor attached to the marker of a face name therefore stays
+valid whatever body type the part gets in the viewer:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">markers</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">m</span> <span class="k">for</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">model</span><span class="p">[</span><span class="s1">'bodies'</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">model</span><span class="p">[</span><span class="s1">'ground'</span><span class="p">]]</span> <span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span> <span class="ow">in</span> <span class="n">body</span><span class="p">[</span><span class="s1">'markers'</span><span class="p">]</span><span class="o">.</span><span class="nf">items</span><span class="p">()}</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadTorqueVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">markers</span><span class="p">[</span><span class="s1">'tip'</span><span class="p">],</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">bodyFixed</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>With a description, each part is drawn in its color, also in a body of several parts and in the ground, and a face in
+the color set by <code class="docutils literal notranslate"><span class="pre">SetFace(...,</span> <span class="pre">color=...)</span></code>, also on the mesh of a flexible body until a contour replaces it.</p>
+</section>
+<section id="sec-geometry-meshing">
+<span id="meshing"></span><h2>Meshing<a class="headerlink" href="#sec-geometry-meshing" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">FEMmodel.MeshFromGeometry</span></code> meshes the solids of a geometry with netgen, without NGsolve, in meters: Tet4 or Tet10
+(<code class="docutils literal notranslate"><span class="pre">order=2</span></code>, the default), the mid nodes on the exact surface. Each named face becomes a node set (with the weights of
+the surface areas) and a surface set of its name, each solid an element set; <code class="docutils literal notranslate"><span class="pre">metaData['geometry']</span></code> keeps the type,
+area, normal, axis and radius of the named faces, exact from the geometry. <code class="docutils literal notranslate"><span class="pre">Selection.MeshSize(maxMeshSize)</span></code> and <code class="docutils literal notranslate"><span class="pre">localMaxMeshSize</span></code>
+make the mesh finer at faces:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.FEM</span><span class="w"> </span><span class="kn">import</span> <span class="nc">FEMmodel</span>
+<span class="n">beam</span><span class="o">.</span><span class="nf">Faces</span><span class="p">(</span><span class="n">normal</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="nf">Expect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="nf">Name</span><span class="p">(</span><span class="s1">'clamped'</span><span class="p">)</span>
+<span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">MeshFromGeometry</span><span class="p">(</span><span class="n">beam</span><span class="p">,</span> <span class="n">maxMeshSize</span><span class="o">=</span><span class="mf">0.008</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">localMaxMeshSize</span><span class="o">=</span><span class="p">{</span><span class="s1">'bore*'</span><span class="p">:</span> <span class="mf">0.003</span><span class="p">})</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+<span class="n">interface</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="s1">'clamped'</span><span class="p">)</span>                <span class="c1">#the nodes and weights of the node set</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="n">metaData</span><span class="p">[</span><span class="s1">'geometry'</span><span class="p">][</span><span class="s1">'entities'</span><span class="p">][</span><span class="s1">'clamped'</span><span class="p">])</span> <span class="c1">#surfaceType, area, center, normal</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">solids</span></code> meshes a selection of the solids, <code class="docutils literal notranslate"><span class="pre">faceNames</span></code> names faces for the sets without naming them in the geometry
+(as the model description does). The mesh does not depend on what was meshed or drawn before. netgen alone meshes
+<code class="docutils literal notranslate"><span class="pre">geo.shape</span></code> as well, in millimeters, its boundaries named as the faces
+(<code class="docutils literal notranslate"><span class="pre">OCCGeometry(geo.shape).GenerateMesh(maxh=10)</span></code>).</p>
+<p>With the mid nodes on a curved face, a Tet10 in a thin layer - the 0.5-1 mm shoulder of a stepped shaft against
+an element size of several millimeters - can be inverted at a corner. <code class="docutils literal notranslate"><span class="pre">MeshFromGeometry</span></code> checks every Tet10 by its
+scaled Jacobians at the corners and the centroid, as <code class="docutils literal notranslate"><span class="pre">CheckMesh</span></code> does: the mid nodes of an inverted or degenerate
+element go to the midpoints of its straight edges, the elements sharing them are checked again, and a warning
+(<code class="docutils literal notranslate"><span class="pre">FEM.meshElementsStraightened</span></code>) names the solids and the number of elements; these mid nodes leave the exact surface.
+An element that stays invalid with straight edges raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming the solids; a smaller <code class="docutils literal notranslate"><span class="pre">maxMeshSize</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">localMaxMeshSize</span></code> at the thin region or <code class="docutils literal notranslate"><span class="pre">order=1</span></code> gives a valid mesh.</p>
+</section>
+<section id="formats">
+<h2>Formats<a class="headerlink" href="#formats" title="Link to this heading"></a></h2>
+<p>STEP (AP203, AP214, AP242) is the format of exchange; IGES is read, without names. BREP, the native format of
+OpenCASCADE, has neither names nor a unit: <code class="docutils literal notranslate"><span class="pre">ImportBREP(fileName,</span> <span class="pre">unit=0.001)</span></code>. The files of CAD systems themselves
+(SolidWorks, Parasolid, CATIA, NX, Creo) are exported as STEP by these systems; there is no free reader for them.</p>
+</section>
+<section id="complete-examples">
+<h2>Complete examples<a class="headerlink" href="#complete-examples" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py">driveTrainFromCAD.py</a></p></td>
+<td><p>a motor, an elastic coupling, a two-stage gearbox and a brake built in the script, written to STEP and read back; the body types and faces chosen in the GeometryViewer and kept in the description <code class="docutils literal notranslate"><span class="pre">driveTrainFromCAD.json</span></code>; the coupling of finite elements, the output shaft a reduced body; the drive, the gear meshes and the brake on the markers of named faces</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py">excavatorFromCAD.py</a></p></td>
+<td><p>a compact excavator - upper carriage, boom, stick, bucket with its linkage and three cylinders of barrel and rod - built in the script, written to STEP and read back; the pins in their bores become revolute joints by the description <code class="docutils literal notranslate"><span class="pre">excavatorFromCAD.json</span></code>; the closed loops of the arm completed by joints of the plane, without redundant constraints; hydraulic actuators on the markers of the pin faces in a digging cycle, a soil force on the cutting edge</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/gearboxFlexibleFromCAD.py">gearboxFlexibleFromCAD.py</a></p></td>
+<td><p>a two-stage gearbox with stepped shafts and wheels with hub, web and rim, an aluminium housing; the shafts and the wheels reduced flexible bodies of the description <code class="docutils literal notranslate"><span class="pre">gearboxFlexibleFromCAD.json</span></code>; the motor on a speed profile, the load a torque profile; the tooth forces at the pitch points bend the shafts; the twist and the bending of the output shaft against a stepped bar and beam, its bearing forces against the statics</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py">geometryAssemblyPendulum.py</a></p></td>
+<td><p>an assembly built in the script (or a STEP file given as argument), its contact pairs, the multibody model, the simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py">geometryViewerDemo.py</a></p></td>
+<td><p>parts built with all generation functions, described, shown in the viewer (or a STEP file given as argument)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py">geometryFacePicking.py</a></p></td>
+<td><p>the faces of a small machine picked in the viewer, named and given FEM roles, the couplings of its pairs chosen, the lines of the script printed and run</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py">geometryTest.py</a></p></td>
+<td><p>generated parts, queries, STEP and dict, tessellation, a pendulum on the axis of a named bore</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py">geometryContactPairsTest.py</a></p></td>
+<td><p>all kinds of contact pairs, <code class="docutils literal notranslate"><span class="pre">Selection.Query</span></code> of every entity, the script of <code class="docutils literal notranslate"><span class="pre">FaceRoles</span></code> run again</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py">geometryMultibodyTest.py</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateMultibodyModel</span></code> checked against the drawing: bodies, masses, joints, densities per part</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py">geometryModelDescriptionTest.py</a></p></td>
+<td><p>the model description as JSON and as script lines, the model built from it, the scene of the viewer</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py">geometryFlexibleBodiesTest.py</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MeshFromGeometry</span></code> with the sets of the named faces; cantilevers of the body types <code class="docutils literal notranslate"><span class="pre">'ffrf'</span></code> and <code class="docutils literal notranslate"><span class="pre">'fem'</span></code> against the beam theory; a pendulum of a reduced and a finite element body against the rigid one</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rules-for-scripts">
+<h2>Rules for scripts<a class="headerlink" href="#rules-for-scripts" title="Link to this heading"></a></h2>
+<p>For people and AI tools writing a script with <code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code>; each rule keeps the script right when the geometry
+changes or comes from another file:</p>
+<ul class="simple">
+<li><p><strong>Meters and radians</strong> at every function; the density in kg/m^3. A netgen.occ shape in millimeters becomes a
+geometry by <code class="docutils literal notranslate"><span class="pre">Geometry(shape,</span> <span class="pre">unit=0.001)</span></code>.</p></li>
+<li><p><strong>Check first</strong>: <code class="docutils literal notranslate"><span class="pre">print(geo.Describe())</span></code> after the import, <code class="docutils literal notranslate"><span class="pre">print(geo.DescribePairs(pairs))</span></code> after <code class="docutils literal notranslate"><span class="pre">ContactPairs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">print(model['text'])</span></code> after <code class="docutils literal notranslate"><span class="pre">CreateMultibodyModel</span></code>; read them before going on.</p></li>
+<li><p><strong>Every query ends with <code class="docutils literal notranslate"><span class="pre">Expect(n)</span></code></strong> when the script relies on the count: <code class="docutils literal notranslate"><span class="pre">geo.Faces(...).Expect(1).Name(...)</span></code>.</p></li>
+<li><p><strong>Names, not ids</strong>: select by type, normal, axis, radius and <code class="docutils literal notranslate"><span class="pre">near</span></code>, name the result, and use the name afterwards;
+the ids change with the geometry. <code class="docutils literal notranslate"><span class="pre">Selection.Query()</span></code> writes the query of an entity, <code class="docutils literal notranslate"><span class="pre">Selection.QueryArgs()</span></code> the
+same as data for a file, which <code class="docutils literal notranslate"><span class="pre">Geometry.Select</span></code> runs.</p></li>
+<li><p><strong>Axes from the geometry</strong>: joint points and axes from <code class="docutils literal notranslate"><span class="pre">Selection.Axis()</span></code> or from the pairs, not typed in.</p></li>
+<li><p><strong>Couplings are suggestions</strong>: change <code class="docutils literal notranslate"><span class="pre">pair['coupling']</span></code> in the script where the CAD model does not show the
+function (equal radii of a bearing).</p></li>
+<li><p><strong>No windows in automated runs</strong>: <code class="docutils literal notranslate"><span class="pre">RenderImage</span></code> instead of <code class="docutils literal notranslate"><span class="pre">GeometryViewer</span></code>, and the environment variable
+<code class="docutils literal notranslate"><span class="pre">EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEMsolids.html" class="btn btn-neutral float-left" title="Solid finite elements" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="symbolic.html" class="btn btn-neutral float-right" title="Symbolic system and user functions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

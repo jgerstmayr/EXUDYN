@@ -2,7 +2,7 @@
 (testmodels-computeitemtest)=
 # computeItemTest.py
 
-You can view and download this file on Github: [computeItemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/computeItemTest.py)
+You can view and download this file on Github: [computeItemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/computeItemTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [computeItemTest.py](https://gith
 #           (4) the position Jacobian of a body at a point, the derivative of its velocity by the velocities;
 #           (5) the kinematics of a marker, the rotation Jacobian of a node.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -48,7 +49,7 @@ oJoint = mbs.CreateRevoluteJoint(itemNumbers=[oGround, b0['bodyNumber']], positi
 oSpring = mbs.CreateSpringDamper(itemNumbers=[b0['bodyNumber'], b1['bodyNumber']], localPosition0=[0.2, 0, 0],
                                  localPosition1=[-0.2, 0, 0], stiffness=1e3, damping=1)
 p = [0.2, 0, 0] #a point of the first body
-marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0['bodyNumber'], localPosition=p))
+marker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0['bodyNumber'], localHT=exu.HT(translation=p)))
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()

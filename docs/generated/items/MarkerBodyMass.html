@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MarkerBodyMass &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>MarkerBodyMass &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="MarkerBodyPosition" href="MarkerBodyPosition.html" />
-    <link rel="prev" title="General info for all markers" href="markerGeneral.html" /> 
+    <link rel="prev" title="MarkerBodyCable2DShape" href="MarkerBodyCable2DShape.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,33 +84,35 @@
 <li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="markerIndex.html">Marker</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="markerGeneral.html">General info for all markers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html">MarkerBodiesRelativeTranslationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">MarkerBodyMass</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyPosition.html">MarkerBodyPosition</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerBodyRigid.html">MarkerBodyRigid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerNodePosition.html">MarkerNodePosition</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRigid.html">MarkerNodeRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinate.html">MarkerNodeCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerNodeCoordinates.html">MarkerNodeCoordinates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerNodeODE1Coordinate.html">MarkerNodeODE1Coordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodePosition.html">MarkerNodePosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodeRigid.html">MarkerNodeRigid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerNodeRotationCoordinate.html">MarkerNodeRotationCoordinate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeTranslationCoordinate.html">MarkerBodiesRelativeTranslationCoordinate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodiesRelativeRotationCoordinate.html">MarkerBodiesRelativeRotationCoordinate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerKinematicTreeRigid.html">MarkerKinematicTreeRigid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DShape.html">MarkerBodyCable2DShape</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodyCable2DCoordinates.html">MarkerBodyCable2DCoordinates</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodyBeamShape.html">MarkerBodyBeamShape</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBodyUser.html">MarkerBodyUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerNodesSurface.html">MarkerNodesSurface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerNodeUser.html">MarkerNodeUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerObjectODE2Coordinates.html">MarkerObjectODE2Coordinates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRelativeRotationCoordinate.html">MarkerRelativeRotationCoordinate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerRelativeTranslationCoordinate.html">MarkerRelativeTranslationCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerRigidCurve.html">MarkerRigidCurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerRigidSurface.html">MarkerRigidSurface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerPlateSurface.html">MarkerPlateSurface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="MarkerBeamCurve.html">MarkerBeamCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerShellSurface.html">MarkerShellSurface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementCurve.html">MarkerSuperElementCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementInterface.html">MarkerSuperElementInterface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementPosition.html">MarkerSuperElementPosition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementRigid.html">MarkerSuperElementRigid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="MarkerSuperElementSurface.html">MarkerSuperElementSurface</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
@@ -147,7 +151,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -175,7 +179,7 @@
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Provides: <code class="docutils literal notranslate"><span class="pre">BodyMass</span></code></p></li>
-<li><p>Bodies it can be placed on: <a class="reference internal" href="ObjectGround.html#sec-item-objectground"><span class="std std-ref">ObjectGround</span></a>, <a class="reference internal" href="ObjectMassPoint.html#sec-item-objectmasspoint"><span class="std std-ref">ObjectMassPoint</span></a>, <a class="reference internal" href="ObjectMassPoint2D.html#sec-item-objectmasspoint2d"><span class="std std-ref">ObjectMassPoint2D</span></a>, <a class="reference internal" href="ObjectMass1D.html#sec-item-objectmass1d"><span class="std std-ref">ObjectMass1D</span></a>, <a class="reference internal" href="ObjectRigidBody.html#sec-item-objectrigidbody"><span class="std std-ref">ObjectRigidBody</span></a>, <a class="reference internal" href="ObjectRigidBody2D.html#sec-item-objectrigidbody2d"><span class="std std-ref">ObjectRigidBody2D</span></a>, <a class="reference internal" href="ObjectUserBody.html#sec-item-objectuserbody"><span class="std std-ref">ObjectUserBody</span></a>, <a class="reference internal" href="ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, <a class="reference internal" href="ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a>, <a class="reference internal" href="ObjectANCFCable.html#sec-item-objectancfcable"><span class="std std-ref">ObjectANCFCable</span></a>, <a class="reference internal" href="ObjectANCFCable2D.html#sec-item-objectancfcable2d"><span class="std std-ref">ObjectANCFCable2D</span></a>, <a class="reference internal" href="ObjectALEANCFCable2D.html#sec-item-objectaleancfcable2d"><span class="std std-ref">ObjectALEANCFCable2D</span></a>, <a class="reference internal" href="ObjectANCFBeam.html#sec-item-objectancfbeam"><span class="std std-ref">ObjectANCFBeam</span></a>, <a class="reference internal" href="ObjectBeamGeometricallyExact2D.html#sec-item-objectbeamgeometricallyexact2d"><span class="std std-ref">ObjectBeamGeometricallyExact2D</span></a>, <a class="reference internal" href="ObjectBeamGeometricallyExact.html#sec-item-objectbeamgeometricallyexact"><span class="std std-ref">ObjectBeamGeometricallyExact</span></a>, <a class="reference internal" href="ObjectANCFThinPlate.html#sec-item-objectancfthinplate"><span class="std std-ref">ObjectANCFThinPlate</span></a>, <a class="reference internal" href="ObjectSolidTetrahedron.html#sec-item-objectsolidtetrahedron"><span class="std std-ref">ObjectSolidTetrahedron</span></a>, <a class="reference internal" href="ObjectSolidFEM.html#sec-item-objectsolidfem"><span class="std std-ref">ObjectSolidFEM</span></a></p></li>
+<li><p>Bodies it can be placed on: <a class="reference internal" href="ObjectGround.html#sec-item-objectground"><span class="std std-ref">ObjectGround</span></a>, <a class="reference internal" href="ObjectMassPoint.html#sec-item-objectmasspoint"><span class="std std-ref">ObjectMassPoint</span></a>, <a class="reference internal" href="ObjectMassPoint2D.html#sec-item-objectmasspoint2d"><span class="std std-ref">ObjectMassPoint2D</span></a>, <a class="reference internal" href="ObjectMass1D.html#sec-item-objectmass1d"><span class="std std-ref">ObjectMass1D</span></a>, <a class="reference internal" href="ObjectRigidBody.html#sec-item-objectrigidbody"><span class="std std-ref">ObjectRigidBody</span></a>, <a class="reference internal" href="ObjectRigidBody2D.html#sec-item-objectrigidbody2d"><span class="std std-ref">ObjectRigidBody2D</span></a>, <a class="reference internal" href="ObjectUserBody.html#sec-item-objectuserbody"><span class="std std-ref">ObjectUserBody</span></a>, <a class="reference internal" href="ObjectFFRF.html#sec-item-objectffrf"><span class="std std-ref">ObjectFFRF</span></a>, <a class="reference internal" href="ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a>, <a class="reference internal" href="ObjectANCFCable.html#sec-item-objectancfcable"><span class="std std-ref">ObjectANCFCable</span></a>, <a class="reference internal" href="ObjectANCFCable2D.html#sec-item-objectancfcable2d"><span class="std std-ref">ObjectANCFCable2D</span></a>, <a class="reference internal" href="ObjectALEANCFCable2D.html#sec-item-objectaleancfcable2d"><span class="std std-ref">ObjectALEANCFCable2D</span></a>, <a class="reference internal" href="ObjectANCFBeam.html#sec-item-objectancfbeam"><span class="std std-ref">ObjectANCFBeam</span></a>, <a class="reference internal" href="ObjectBeamGeometricallyExact2D.html#sec-item-objectbeamgeometricallyexact2d"><span class="std std-ref">ObjectBeamGeometricallyExact2D</span></a>, <a class="reference internal" href="ObjectBeamGeometricallyExact.html#sec-item-objectbeamgeometricallyexact"><span class="std std-ref">ObjectBeamGeometricallyExact</span></a>, <a class="reference internal" href="ObjectANCFThinPlate.html#sec-item-objectancfthinplate"><span class="std std-ref">ObjectANCFThinPlate</span></a>, <a class="reference internal" href="ObjectSolidTetrahedron.html#sec-item-objectsolidtetrahedron"><span class="std std-ref">ObjectSolidTetrahedron</span></a>, <a class="reference internal" href="ObjectSolidElement.html#sec-item-objectsolidelement"><span class="std std-ref">ObjectSolidElement</span></a>, <a class="reference internal" href="ObjectSolidFEM.html#sec-item-objectsolidfem"><span class="std std-ref">ObjectSolidFEM</span></a></p></li>
 <li><p>Connectors, constraints and loads that can use it: <a class="reference internal" href="LoadMassProportional.html#sec-item-loadmassproportional"><span class="std std-ref">LoadMassProportional</span></a></p></li>
 </ul>
 </section>
@@ -279,7 +283,7 @@ times the position Jacobian of the center of mass.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="markerGeneral.html" class="btn btn-neutral float-left" title="General info for all markers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="MarkerBodyCable2DShape.html" class="btn btn-neutral float-left" title="MarkerBodyCable2DShape" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="MarkerBodyPosition.html" class="btn btn-neutral float-right" title="MarkerBodyPosition" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

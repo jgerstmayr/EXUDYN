@@ -2,7 +2,7 @@
 (testmodels-ballbearingtest)=
 # ballBearingTest.py
 
-You can view and download this file on Github: [ballBearingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ballBearingTest.py)
+You can view and download this file on Github: [ballBearingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/ballBearingTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [ballBearingTest.py](https://gith
 #
 # Details:  Test for ContactSphereTorus
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -74,7 +75,7 @@ gBack = graphics.CheckerBoard([0,0,-shaftLength*0.55], size=outsideDiameter*2)
 
 oGround = mbs.CreateGround(graphicsDataList=[gBack])
 #fixed outer ring:
-mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mOuterRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 #create body for inner ring:
 omega = 2*pi*2
@@ -101,7 +102,7 @@ mbs.CreateCoordinateConstraint(itemNumbers=[bodyInner, None],
                                coordinates=[5,None],
                                velocityLevel=True, offset=omega, show=False)
 
-mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner, localPosition=[0,0,0]))
+mInnerRing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodyInner))
 
 #++++++++++++++++++++++++++++++++++
 contactParametersRingBalls={'contactStiffness':5e6,'contactDamping':50,
@@ -206,7 +207,7 @@ SC.visualizationSettings.openGL.light0.shadow = 0.25
 SC.visualizationSettings.loads.show = False
 SC.visualizationSettings.loads.drawSimplified=False
 SC.visualizationSettings.nodes.basisSize = radiusBalls*1.5
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 
 SC.visualizationSettings.sensors.traces.listOfPositionSensors = listContactSensors
 SC.visualizationSettings.sensors.traces.showPositionTrace = True if len(listContactSensors) else False

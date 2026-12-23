@@ -85,6 +85,8 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markernoderotationcoordinate) | a node with `Orientation` | `Coordinate` | 5 items |
 | [](#sec-item-markerbodiesrelativetranslationcoordinate) | two bodies | `Coordinate` | 5 items |
 | [](#sec-item-markerbodiesrelativerotationcoordinate) | two bodies | `Coordinate` | 5 items |
+| [](#sec-item-markerrelativetranslationcoordinate) | a node | `Coordinate` | 5 items |
+| [](#sec-item-markerrelativerotationcoordinate) | a node | `Coordinate` | 5 items |
 | [](#sec-item-markersuperelementposition) | mesh nodes of a super element | `Position` | 11 items |
 | [](#sec-item-markersuperelementrigid) | mesh nodes of a super element | `Position`, `Orientation` | 35 items |
 | [](#sec-item-markersuperelementinterface) | mesh nodes of a super element | `Position`, `Orientation`, `Coordinates` | 36 items |
@@ -92,12 +94,12 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markerobjectode2coordinates) | a body | `Coordinates` | 1 item |
 | [](#sec-item-markerbodycable2dshape) | a body | `Coordinate` | 5 items |
 | [](#sec-item-markerbodycable2dcoordinates) | a body | `Coordinate` | 5 items |
-| [](#sec-item-markerbodybeamshape) | a body | `Beam3DShape` | the items that name it |
 | [](#sec-item-markerbodyuser) | a body | `Position`, `Orientation` | 35 items |
 | [](#sec-item-markernodeuser) | a node | `Coordinate` | 5 items |
 | [](#sec-item-markerrigidcurve) | a node | - | the items that name it |
-| [](#sec-item-markerrigidsurface) | a node | - | the items that name it |
-| [](#sec-item-markerplatesurface) | a node | - | the items that name it |
-| [](#sec-item-markersuperelementsurface) | a node | - | the items that name it |
+| [](#sec-item-markerrigidsurface) | a node | - | 1 item |
+| [](#sec-item-markershellsurface) | a node | - | 1 item |
+| [](#sec-item-markersuperelementsurface) | a node | - | 1 item |
 | [](#sec-item-markerbeamcurve) | a node | - | the items that name it |
 | [](#sec-item-markersuperelementcurve) | a node | - | the items that name it |
+| [](#sec-item-markernodessurface) | a node | - | 1 item |

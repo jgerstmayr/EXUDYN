@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dynamics: mechanical principles &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Dynamics: mechanical principles &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,6 +62,8 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
@@ -77,15 +79,12 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -121,7 +120,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -156,7 +155,7 @@ In this section, we shortly recap mechanical principles, which are used througho
 \[  \fv= \frac{\dd\,\Jm}{\dd t} = \dot \Jm\]</div>
 <p>where <span class="math notranslate nohighlight">\(\Jm\)</span> is the (linear, translational) momentum of the mass <span class="math notranslate nohighlight">\(m\)</span>. Assuming a constant mass of the body (which is not true for some cases such as rockets), we find that the acceleration <span class="math notranslate nohighlight">\(\av\)</span> of an object is directly proportional to the net force <span class="math notranslate nohighlight">\(\fv\)</span> acting upon it and inversely proportional to its mass, given by the equation:</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-newton-fma">
-<span class="eqno">(4)<a class="headerlink" href="#equation-eq-theory-newton-fma" title="Link to this equation"></a></span>\[  \fv= m \av\]</div>
+<span class="eqno">(14)<a class="headerlink" href="#equation-eq-theory-newton-fma" title="Link to this equation"></a></span>\[  \fv= m \av\]</div>
 <p>where <span class="math notranslate nohighlight">\(m\)</span> is the mass of the object.</p>
 <p><strong>3. Newton’s third law (action and reaction)</strong>: For every action, there is an equal and opposite reaction. This principle is fundamental in analyzing the interactions within multibody systems and can be summarized as:</p>
 <div class="math notranslate nohighlight">
@@ -169,8 +168,8 @@ Newton’s principles represent linear (translational) motion, but may be transf
 <span id="the-lagrange-dalembert-principle"></span><h2>The Lagrange-d’Alembert principle<a class="headerlink" href="#the-lagrange-d-alembert-principle" title="Link to this heading"></a></h2>
 <p>For a constant mass <span class="math notranslate nohighlight">\(m\)</span>, it follows from Newton’s second law that</p>
 <div class="math notranslate nohighlight" id="equation-eq-newton-dalembert">
-<span class="eqno">(5)<a class="headerlink" href="#equation-eq-newton-dalembert" title="Link to this equation"></a></span>\[  \sum \fv  = m \av \, ,\]</div>
-<p><a class="reference internal" href="#equation-eq-newton-dalembert">(5)</a> can also be written in the form</p>
+<span class="eqno">(15)<a class="headerlink" href="#equation-eq-newton-dalembert" title="Link to this equation"></a></span>\[  \sum \fv  = m \av \, ,\]</div>
+<p><a class="reference internal" href="#equation-eq-newton-dalembert">(15)</a> can also be written in the form</p>
 <div class="math notranslate nohighlight">
 \[  \sum \fv - m \av = \Null\]</div>
 <p>The vector <span class="math notranslate nohighlight">\((- m \av )\)</span> is referred to as the inertia force, since it can apparently be balanced to zero in the sense of a generalized equilibrium. This equilibrium is called dynamic equilibrium, in analogy to statics.</p>
@@ -180,7 +179,7 @@ Newton’s principles represent linear (translational) motion, but may be transf
 <p>where applied forces <span class="math notranslate nohighlight">\(\fv_e\)</span> and constraint forces <span class="math notranslate nohighlight">\(\fv_c\)</span> are distinguished.</p>
 <p>A key property of the constraint forces is that the virtual work done by constraint forces always vanishes,</p>
 <div class="math notranslate nohighlight" id="equation-eq-virt-arb-zwangskraefte">
-<span class="eqno">(6)<a class="headerlink" href="#equation-eq-virt-arb-zwangskraefte" title="Link to this equation"></a></span>\[  \fv_c \cdot \delta \rv = 0 \, .\]</div>
+<span class="eqno">(16)<a class="headerlink" href="#equation-eq-virt-arb-zwangskraefte" title="Link to this equation"></a></span>\[  \fv_c \cdot \delta \rv = 0 \, .\]</div>
 <p>where here <span class="math notranslate nohighlight">\(\delta \rv\)</span> is the virtual displacement associated with the constraint force.</p>
 </section>
 <section id="generalized-principle-of-virtual-work">
@@ -205,7 +204,7 @@ Newton’s principles represent linear (translational) motion, but may be transf
 <h2>Virtual displacements<a class="headerlink" href="#virtual-displacements" title="Link to this heading"></a></h2>
 <p>The virtual displacement <span class="math notranslate nohighlight">\(\delta \rv_j\)</span> or the variation of any quantity can be written in terms of variation of the underlying coordinates, see <a class="reference internal" href="theoryMultibody.html#sec-theory-generalized-coordinates"><span class="std std-ref">Generalized coordinates</span></a>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-virtual-displacement">
-<span class="eqno">(7)<a class="headerlink" href="#equation-eq-theory-virtual-displacement" title="Link to this equation"></a></span>\[  \delta \rv_j = \sum_{i=1}^n \frac{\partial \rv_j}{\partial  q_i} \delta q_i \, .\]</div>
+<span class="eqno">(17)<a class="headerlink" href="#equation-eq-theory-virtual-displacement" title="Link to this equation"></a></span>\[  \delta \rv_j = \sum_{i=1}^n \frac{\partial \rv_j}{\partial  q_i} \delta q_i \, .\]</div>
 </section>
 <section id="generalized-forces">
 <h2>Generalized forces<a class="headerlink" href="#generalized-forces" title="Link to this heading"></a></h2>
@@ -213,13 +212,13 @@ Newton’s principles represent linear (translational) motion, but may be transf
 <div class="math notranslate nohighlight">
 \[  \delta W = \sum_{j=1}^N \fv_j \cdot \delta \rv_j \, .\]</div>
 <p>Here, <span class="math notranslate nohighlight">\(\fv_j\)</span> represents the force on, and <span class="math notranslate nohighlight">\(\delta \rv_j\)</span> represents the displacement of, the <span class="math notranslate nohighlight">\(j\)</span>th mass point.</p>
-<p>Using <a class="reference internal" href="#equation-eq-theory-virtual-displacement">(7)</a>, the virtual work can be expressed as</p>
+<p>Using <a class="reference internal" href="#equation-eq-theory-virtual-displacement">(17)</a>, the virtual work can be expressed as</p>
 <div class="math notranslate nohighlight">
 \[  \delta W = \sum_{j=1}^N \fv_j \cdot \sum_{i=1}^n \frac{\partial \rv_j}{\partial  q_i} \delta q_i =
   \sum_{i=1}^n \left(\sum_{j=1}^N \fv_j \cdot \frac{\partial \rv_j}{\partial  q_i} \right) \delta q_i \, .\]</div>
 <p>In the process of translating the virtual work of forces or moments, we identify what are called generalized forces <span class="math notranslate nohighlight">\(Q_i\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-generalized-forces">
-<span class="eqno">(8)<a class="headerlink" href="#equation-eq-theory-generalized-forces" title="Link to this equation"></a></span>\[  Q_i = \sum_{j=1}^N \fv_j \cdot \frac{\partial \rv_j}{\partial  q_i} \, .\]</div>
+<span class="eqno">(18)<a class="headerlink" href="#equation-eq-theory-generalized-forces" title="Link to this equation"></a></span>\[  Q_i = \sum_{j=1}^N \fv_j \cdot \frac{\partial \rv_j}{\partial  q_i} \, .\]</div>
 <p>Consequently, the virtual work can also be written as,</p>
 <div class="math notranslate nohighlight">
 \[  \delta W = \sum_{i=1}^n Q_i \, \delta q_i \, .\]</div>
@@ -253,7 +252,7 @@ Newton’s principles represent linear (translational) motion, but may be transf
 <li><p><strong>minimal coordinates</strong></p></li>
 </ul>
 <p>Formulations based on minimal coordinates appeared naturally and early, in principle every model in dynamics,
-such as a 1D motion of a mass point according to Newton’s laws, see <a class="reference internal" href="#equation-eq-theory-newton-fma">(4)</a>, Euler’s equations, or a single DOF mass-spring-damper model.
+such as a 1D motion of a mass point according to Newton’s laws, see <a class="reference internal" href="#equation-eq-theory-newton-fma">(14)</a>, Euler’s equations, or a single DOF mass-spring-damper model.
 The <strong>advantages of a minimal-coordinates</strong> formulation are:</p>
 <ul class="simple">
 <li><p>coordinates represent the degrees of freedom</p></li>
@@ -280,7 +279,7 @@ using the <code class="docutils literal notranslate"><span class="pre">ObjectKin
 multibody dynamics formulation for reasons of simpler assembly of equations of motion.</p>
 <p>As an example, we investigate the equations of motion for a <strong>mathematical pendulum</strong> with mass <span class="math notranslate nohighlight">\(m\)</span>, distance <span class="math notranslate nohighlight">\(L\)</span> between support and mass,
 under gravity <span class="math notranslate nohighlight">\(g\)</span>.</p>
-<p>In the minimal coordinates formulation, see <a class="reference internal" href="#fig-theory-formulations-pendulum"><span class="std std-numref">Fig. 17</span></a>, we define the angle <span class="math notranslate nohighlight">\(\varphi\)</span>, being zero in the horizontal configuration,</p>
+<p>In the minimal coordinates formulation, see <a class="reference internal" href="#fig-theory-formulations-pendulum"><span class="std std-numref">Fig. 22</span></a>, we define the angle <span class="math notranslate nohighlight">\(\varphi\)</span>, being zero in the horizontal configuration,</p>
 <div class="math notranslate nohighlight">
 \[  m L \ddot \varphi = m g \cos \varphi\]</div>
 <p>leading to one <span class="math notranslate nohighlight">\(2^\mathrm{nd}\)</span> order ordinary differential equation (ODE2), using the minimal coordinate <span class="math notranslate nohighlight">\(\varphi\)</span>.</p>
@@ -288,39 +287,39 @@ under gravity <span class="math notranslate nohighlight">\(g\)</span>.</p>
 <span id="fig-theory-formulations-pendulum"></span><a class="reference internal image-reference" href="../../_images/pendulum.svg"><img alt="../../_images/pendulum.svg" src="../../_images/pendulum.svg" width="200" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 17 </span><span class="caption-text">Mathematical pendulum with minimal coordinate <span class="math notranslate nohighlight">\(\varphi\)</span>.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 22 </span><span class="caption-text">Mathematical pendulum with minimal coordinate <span class="math notranslate nohighlight">\(\varphi\)</span>.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>With redundant coordinates, see <a class="reference internal" href="#fig-theory-formulations-pendulumconstraint"><span class="std std-numref">Fig. 18</span></a>, we may introduce two Cartesian coordinates (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>), to define the location of the mass in
+<p>With redundant coordinates, see <a class="reference internal" href="#fig-theory-formulations-pendulumconstraint"><span class="std std-numref">Fig. 23</span></a>, we may introduce two Cartesian coordinates (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>), to define the location of the mass in
 the plane, leading to two differential equations for the mass point,</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-pendulum-redundantcoords">
-<span class="eqno">(9)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantcoords" title="Link to this equation"></a></span>\[  m \ddot x = f_x, \quad
+<span class="eqno">(19)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantcoords" title="Link to this equation"></a></span>\[  m \ddot x = f_x, \quad
   m \ddot y = f_y\]</div>
 <p>together with a constraint equation</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-pendulum-redundantconstraint">
-<span class="eqno">(10)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantconstraint" title="Link to this equation"></a></span>\[	c(x,y) = \sqrt{x^2 + y^2} - L = 0\]</div>
+<span class="eqno">(20)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantconstraint" title="Link to this equation"></a></span>\[	c(x,y) = \sqrt{x^2 + y^2} - L = 0\]</div>
 <figure class="align-default" id="id2">
 <span id="fig-theory-formulations-pendulumconstraint"></span><a class="reference internal image-reference" href="../../_images/pendulumConstraint.svg"><img alt="../../_images/pendulumConstraint.svg" src="../../_images/pendulumConstraint.svg" width="200" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 18 </span><span class="caption-text">Mathematical pendulum with redundant coordinates (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 23 </span><span class="caption-text">Mathematical pendulum with redundant coordinates (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>).</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>Note that <a class="reference internal" href="#equation-eq-theory-pendulum-redundantcoords">(9)</a> and <a class="reference internal" href="#equation-eq-theory-pendulum-redundantconstraint">(10)</a> include 3 equations for only two unknowns (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>).
+<p>Note that <a class="reference internal" href="#equation-eq-theory-pendulum-redundantcoords">(19)</a> and <a class="reference internal" href="#equation-eq-theory-pendulum-redundantconstraint">(20)</a> include 3 equations for only two unknowns (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>).
 Therefore, we need to introduce an additional unknown Lagrange multiplier <span class="math notranslate nohighlight">\(\lambda\)</span> for the redundant multibody formulation,
 which represents a force in direction of the pendulum’s string, exactly such that the length <span class="math notranslate nohighlight">\(L\)</span> is preserved.
 The factor <span class="math notranslate nohighlight">\(\lambda\)</span> has to be projected with the constraint derivatives (Jacobian) onto the coordinates (<span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>), giving the forces</p>
 <div class="math notranslate nohighlight">
 \[  f_x = -\frac{\partial c}{\partial x} \lambda, \quad
   f_y = m g - \frac{\partial c}{\partial y} \lambda \, .\]</div>
-<p>Therefore, we can rewrite <a class="reference internal" href="#equation-eq-theory-pendulum-redundantcoords">(9)</a> as</p>
+<p>Therefore, we can rewrite <a class="reference internal" href="#equation-eq-theory-pendulum-redundantcoords">(19)</a> as</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-pendulum-redundantfinal">
-<span class="eqno">(11)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantfinal" title="Link to this equation"></a></span>\[  m \ddot x + \frac{\partial c}{\partial x} \lambda = 0, \quad
+<span class="eqno">(21)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantfinal" title="Link to this equation"></a></span>\[  m \ddot x + \frac{\partial c}{\partial x} \lambda = 0, \quad
   m \ddot y + \frac{\partial c}{\partial y} \lambda = m g\]</div>
 <p>with the algebraic constraint, written in a computationally more efficient form,</p>
 <div class="math notranslate nohighlight" id="equation-eq-theory-pendulum-redundantconstraintfinal">
-<span class="eqno">(12)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantconstraintfinal" title="Link to this equation"></a></span>\[  c(x,y) = x^2 + y^2 - L^2 = 0\]</div>
-<p>The equations of motion are formed by both <a class="reference internal" href="#equation-eq-theory-pendulum-redundantfinal">(11)</a> and <a class="reference internal" href="#equation-eq-theory-pendulum-redundantconstraintfinal">(12)</a>,
+<span class="eqno">(22)<a class="headerlink" href="#equation-eq-theory-pendulum-redundantconstraintfinal" title="Link to this equation"></a></span>\[  c(x,y) = x^2 + y^2 - L^2 = 0\]</div>
+<p>The equations of motion are formed by both <a class="reference internal" href="#equation-eq-theory-pendulum-redundantfinal">(21)</a> and <a class="reference internal" href="#equation-eq-theory-pendulum-redundantconstraintfinal">(22)</a>,
 which are <strong>differential-algebraic equations (DAEs) of index 3</strong> and therefore much harder to solve than ordinary differential equations
 in case of minimal coordinates.</p>
 <p>In Exudyn, we therefore use either the generalized-<span class="math notranslate nohighlight">\(\alpha\)</span> solver, or an implicit trapezoidal rule in combination with an index 2

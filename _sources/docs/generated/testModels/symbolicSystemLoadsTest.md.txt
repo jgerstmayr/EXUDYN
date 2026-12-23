@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemloadstest)=
 # symbolicSystemLoadsTest.py
 
-You can view and download this file on Github: [symbolicSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemLoadsTest.py)
+You can view and download this file on Github: [symbolicSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [symbolicSystemLoadsTest.py](http
 #           Jacobians and the rotation matrix of the body by which the loads act - against central differences; a
 #           load with a Python user function and a load on a body without the user function it needs are refused.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-27
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -123,7 +124,7 @@ def Model(pythonLoadFunction=False, withoutMassIntegral=False):
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=g))
     loadOfTime = mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=body, localPosition=[0.2, 0.1, 0.05])),
                                              loadVector=[0, 2, 5]))
-    markerRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.2, 0, 0.05]))
+    markerRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.2, 0, 0.05])))
     mbs.AddLoad(LoadForceVector(markerNumber=markerRigid, loadVector=[3, 0, 1], bodyFixed=True))
     mbs.AddLoad(LoadTorqueVector(markerNumber=markerRigid, loadVector=[0.5, 0.2, 0], bodyFixed=True))
     mbs.AddLoad(LoadTorqueVector(markerNumber=markerRigid, loadVector=[0, 0, 0.4]))

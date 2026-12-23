@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Decisions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Decisions &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -119,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -225,13 +227,29 @@ by that number. A decision stands until a later one replaces it, which says so. 
 <td><p><strong>Values are recomputed, not stored or hashed between evaluations</strong> (maintainer, 2026-10-19/20, #3047). This holds for the Exudyn items and the core (CSystem, the solvers) and for the visualization: an intermediate result - of an expression, a user function, a node or body function - is not kept to be reused by a later evaluation, even where markers are evaluated twice or node and body functions overlap (the G matrix and similar). Storing such values <strong>shall be rarely used, and each case is discussed with and approved by the maintainer</strong>. A faster path is a function that computes what belongs together at once, as the rigid-body marker data of a body.</p></td>
 <td><p>In parallel computation, recomputing is often faster than loading a value from memory, and intermediate storage destroys the flexibility and transparency of the approach and leads to errors that are very hard to find - the time spent on them is usually much longer than the time saved. The result caches of ObjectUserBody and NodeUser (#3028) were removed for it (#3049), and the cache of the split 6-node triangles of the OpenGL renderer after a measurement showed no difference (#3052). Reusing the memory of a buffer is not storing a value. How a symbolic expression may reuse a value inside one evaluation is evaluated separately (#3048).</p></td>
 </tr>
+<tr class="row-even"><td><p>D19</p></td>
+<td><p><strong>The fastmath module shows what is ultimately possible</strong> (maintainer, 2026-12-07, #3845, #3928). <code class="docutils literal notranslate"><span class="pre">exudynCPPfastmath</span></code> - the fast module with <code class="docutils literal notranslate"><span class="pre">/fp:fast</span></code> (or its gcc/clang subset) and the math functions of the C++ library - is built by the user only (<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fastmath</span></code>, <code class="docutils literal notranslate"><span class="pre">setup.py</span> <span class="pre">--fastmath</span></code>), as the fast module on macOS, and is in no wheel. The user checks its results against the regular module, which is checked and is the reference. The test suite does not test it; a single trial run shows only that nothing crashes or goes entirely wrong. The releases carry the fast module of D2 (AVX2, no range checks).</p></td>
+<td><p>Its gain (2x on GeneralContact) comes from <code class="docutils literal notranslate"><span class="pre">/fp:fast</span></code> alone, and its results differ beyond the tolerances of many test models: references or tolerances for it would test the compiler, not Exudyn.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D20</p></td>
+<td><p><strong>Deprecations last four years</strong> (maintainer, 2026-12-07): a name deprecated in a release is removed in the year four years later - 2031 for 1.15 - unless decided otherwise (CODING_STYLE.md §10.5).</p></td>
+<td><p>Five years were too long while the code changes fast; every year of a deprecation keeps the old and the new way side by side in the code, the tests and the documentation.</p></td>
+</tr>
+<tr class="row-even"><td><p>D21</p></td>
+<td><p><strong>The OpenGL 1.x renderer stays as the fallback of the modern renderer</strong> (maintainer, 2026-12-15, revision1.15 step RG28.8): the modern renderer (sokol_gfx) is the default on Windows and Linux, <code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.useModern</span> <span class="pre">=</span> <span class="pre">False</span></code> brings the OpenGL renderer back, and below OpenGL 4.1 it draws automatically; the Direct3D 11 and Metal backends keep the GL window path for it. Its removal (RG28.11) is not scheduled: the maintainer decides it once the modern renderer has proven itself on all platforms and backends.</p></td>
+<td><p>A user never gets a build in which no renderer draws (design note section 9): old Intel graphics, remote desktops and virtual machines without OpenGL 4.1 exist, platforms such as the Raspberry Pi offer no OpenGL 4.1 at all, macOS has no modern renderer until Metal, and the two renderers drawing the same scene is the test of the new one. The cost is the legacy code kept, which draws nothing new and may lose features over time: it is a fallback, not a second full renderer.</p></td>
+</tr>
+<tr class="row-odd"><td><p>D22</p></td>
+<td><p><strong>The fast module on macOS is built by the user</strong> (maintainer, 2026-12-17, #3813): on macOS <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> drops only the range checks (no vector extensions; the same results, 1.25x on Apple silicon) and is built only when asked for by name (<code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--fast</span></code>, <code class="docutils literal notranslate"><span class="pre">setup.py</span> <span class="pre">--fast</span></code>, <code class="docutils literal notranslate"><span class="pre">EXUDYN_COMPILE_EXUDYN_FAST=1</span></code>); the macOS wheels built on GitHub do not contain it. A fast macOS wheel for PyPI may be built on a local Mac from time to time, decided then.</p></td>
+<td><p>The macOS build on a GitHub runner takes 10 minutes and would about double with the fast module, and macOS runners are scarce.</p></td>
+</tr>
 </tbody>
 </table>
 </section>
 <section id="open-questions">
 <h2>Open questions<a class="headerlink" href="#open-questions" title="Link to this heading"></a></h2>
 <p>None at present. The two the revision left are settled by the build: <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> is in the release wheels of
-x86-64 Windows and Linux, and macOS has no fast module (<a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>, <a class="reference internal" href="BUILD.html"><span class="std std-doc">BUILD.md</span></a>).</p>
+x86-64 Windows and Linux; on macOS it is built from the sources only (D22, <a class="reference internal" href="RELEASE.html"><span class="std std-doc">RELEASE.md</span></a>, <a class="reference internal" href="BUILD.html"><span class="std std-doc">BUILD.md</span></a>).</p>
 </section>
 </section>
 

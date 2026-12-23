@@ -12,7 +12,8 @@ You can view and download this file on Github: [contactCurveWithLongCurve.py](ht
 #
 # Details:  Test for ObjectContactCurveCircles, curves generated from reeving system functionality
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -20,6 +21,7 @@ You can view and download this file on Github: [contactCurveWithLongCurve.py](ht
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import exudyn as exu
 from exudyn.utilities import *
+import exudyn.plot  #added by exudev scripts --fix
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn.beams import CreateReevingCurve
@@ -133,7 +135,7 @@ segmentsData = np.vstack((segmentsData0,segmentsData1))
 print('len(segmentsData)=',len(segmentsData))
 nSeg = len(segmentsData)
         
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*len(listMarkers), #2 contact regions per circle
                                            numberOfDataCoordinates=4*len(listMarkers)))
 
@@ -166,7 +168,7 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 
 simulationSettings.timeIntegration.verboseMode = 1
-SC.visualizationSettings.connectors.contactPointsDefaultSize = 0
+SC.visualizationSettings.contact.pointsSize = 0
 
 SC.visualizationSettings.general.graphicsUpdateInterval = 0.02
 SC.visualizationSettings.view0.scene.drawWorldBasis = True
@@ -175,6 +177,10 @@ SC.visualizationSettings.openGL.multiSampling=4
 #SC.visualizationSettings.view0.scene.facesTransparent=True
 SC.visualizationSettings.openGL.light0.shadow=0.3*useGraphics
 SC.visualizationSettings.loads.show = False
+SC.visualizationSettings.raytracer.lightRadiusVariations = 25
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 SC.renderer.Start()              #start graphics visualization
 SC.renderer.DoIdleTasks()    #wait for pressing SPACE bar to continue

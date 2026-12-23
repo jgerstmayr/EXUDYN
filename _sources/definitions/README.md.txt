@@ -30,7 +30,7 @@ and structures written into one C++ header (`appendToFile`) depend on it.
 | `itemKindDefinitions.py` | hand | one `ItemKindDefinition(...)` per kind of item: the page of the kind, with the general section every item of the kind refers to |
 | `structureDefs*.py` | hand | one `StructureDefinition(...)` per settings / solver / system structure |
 | `pybindTypes.py` | hand | `PybindInterface`, the recorder of the hand-written Python interface declarations, with its call vocabulary and the shared stub type names |
-| `pybindModule.py`, `pybindSystemContainer.py`, `pybindRenderer.py`, `pybindMainSystem.py`, `pybindSystemData.py`, `pybindSymbolic.py`, `pybindGeneralContact.py`, `pybindDataStructures.py`, `pybindStructuralElements.py`, `pybindEnums.py`, `pybindGeneralInformation.py`, `pybindEnvironment.py`, `pybindCMath.py`, `pybindCUtilities.py` | hand | the hand-written Python interface (functions and classes whose C++ binding is not generated from an item or structure), in declaration calls on `pb`; order matters, as the calls are replayed in order |
+| `pybindModule.py`, `pybindSystemContainer.py`, `pybindRenderer.py`, `pybindMainSystem.py`, `pybindSystemData.py`, `pybindSymbolic.py`, `pybindGeneralContact.py`, `pybindDataStructures.py`, `pybindStructuralElements.py`, `pybindEnums.py`, `pybindGeneralInformation.py`, `pybindItemIndices.py`, `pybindEnvironment.py`, `pybindCMath.py`, `pybindCUtilities.py` | hand | the hand-written Python interface (functions and classes whose C++ binding is not generated from an item or structure), in declaration calls on `pb`; order matters, as the calls are replayed in order |
 
 `definitionTypes.py` is grouped in three blocks by where a name is used: **SHARED** (types, default
 values, sentinels), **ITEMS**, **STRUCTURES**.
@@ -74,16 +74,22 @@ ItemFunctionDef('GetNumberOfNodes', implementation='return 1;')
   definition and adds `deprecated=Deprecated('<version>', <year>, advice='<what to do instead>')`: it is stored and
   works as before, setting it other than its default warns, the page lists it below the table with the advice, and
   `exudev scripts` reports it (#2804, #2805).
-- **A deprecated item** - one that is removed after its expiry, as `MarkerBodyBeamShape` and `ObjectJointSliding` -
+- **A deprecated item** - one that is removed after its expiry -
   gets `deprecated=Deprecated('<version>', <year>, advice='<what to use instead>')` in its `ItemDefinition(...)`;
-  `advice` is required. Its description starts with `DEPRECATED since <version>: <advice>`, creating or changing the
+  `advice` is required. Its description starts with the note below, creating or changing the
   item warns (`PyDeprecated`, source `items`), and the item is listed in `docs/generated/deprecations.md` (#3693).
 - **A deprecated value of a parameter** - a parameter that stays, but one of its values goes, as `contactModel = 0` of
   `ObjectContactCurveCircles` - is declared by `deprecatedValues={'<parameter>': {<value>: Deprecated('<version>', <year>,
   advice='<what to use instead>')}}` in its `ItemDefinition(...)`; the C++ warns with `PyDeprecated("items",
   "<Item>.<parameter><value>", ...)`. A deprecated setting of the module (`exudyn.special.*`) is declared by
-  `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. `tools/checkDeprecations.py` fails for a
-  warning in C++ that is not declared (#3763).
+  `deprecated=Deprecated(...)` of its `DefDataAccess` in `pybindModule.py`. A deprecated value of an enumeration
+  (`MarkerRotationMode.Standard`) is declared by `EnumValue(..., deprecated=Deprecated(...))` in `enumTypes.py`, and as a
+  deprecated value of each item parameter of that type, which warns. `tools/checkDeprecations.py` fails for a warning in
+  C++ that is not declared (#3763), and for a declaration that does not warn at its use.
+- **Where the reader meets a deprecated name** - the row of its table, the list below the table, the reference of a
+  function or a setting, the docstring - the generators put the note `DEPRECATED (since <version>, removed in <year>):
+  <advice>` first, from the declaration (`DeprecationNote` of `definitionTypes.py`); the description itself does not
+  say that the name is deprecated, nor when it goes (#3860).
 - A function with `implementation=None` is a declaration whose body is in the hand-written `.cpp`;
   `''` is an empty body. `isVirtual` defaults to `True`.
 
@@ -172,7 +178,11 @@ not in the list below reaches the page as itself and is a defect.
   `tools/checkDefinitions.py`, which rejects both a wrong level and a recurring title spelled
   differently.
 - **Inline code** - a parameter name, a Python call, a type - is a backtick span, `mbs.Assemble()`. `tools/checkDefinitions.py` rejects a `\texttt{...}` outside mathematics.
-- **A list** is `\bi ... \item ... \ei` (bulleted) or `\ben ... \item ... \een` (numbered).
+- **A list** is a Markdown list, one item per line starting with `- ` (bulleted) or `1. `, `2. `, ...
+  (numbered). The converter removes the indentation of every line outside a code block, so a list is
+  flat: an indented line continues the item above it, a sub-list becomes items of the same list, and
+  a display formula or a code block ends the list. The LaTeX lists `\bi`, `\ben` and `\item` are
+  LaTeX commands outside mathematics, which `tools/checkDefinitions.py` rejects.
 - **An abbreviation** is `ABRV:ODE2` - no backslash, no braces - which links to the list of
   abbreviations. The key ends where the word ends. The keys are the `abbreviations` dict in
   `tools/generators/examplesDocsEmitter.py`, which also writes the list; add one there before using

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The diagnostics of a run inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The diagnostics of a run inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Conda environments for Exudyn" href="../../howTo/condaEnvironments.html" />
+    <link rel="next" title="Item handles and parameter IDs inside" href="itemHandles.html" />
     <link rel="prev" title="ObjectANCFBeam inside" href="ancfBeam.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -102,23 +104,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -147,7 +157,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -194,7 +204,7 @@ Python library reaches it, and how the test runners report the counts. What a us
 <td><p>the context (system, time of the step), <code class="docutils literal notranslate"><span class="pre">FlushMessages</span></code> after each step, the summary at the end of a run</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/testing/testRunnerTools.py</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">DiagnosticsCounts</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsLine</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsReport</span></code>; <code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DiagnosticsCounts</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsLine</span></code>, <code class="docutils literal notranslate"><span class="pre">DiagnosticsReport</span></code>; <code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code>; the solver statistics of the suite: <code class="docutils literal notranslate"><span class="pre">SolverStatistics</span></code>, <code class="docutils literal notranslate"><span class="pre">CompareSolverStatistics</span></code>, <code class="docutils literal notranslate"><span class="pre">python/testing/runTestSuiteRefStatistics.py</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -237,6 +247,11 @@ prints the first <code class="docutils literal notranslate"><span class="pre">ma
 <td><p>2, 10, 1000</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PyWarning</span></code> in C++, <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.Warn</span></code> in Python</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solverStatistics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">solves</span></code>, <code class="docutils literal notranslate"><span class="pre">steps</span></code>, <code class="docutils literal notranslate"><span class="pre">rejectedSteps</span></code>, <code class="docutils literal notranslate"><span class="pre">newtonIterations</span></code>, <code class="docutils literal notranslate"><span class="pre">jacobians</span></code>, <code class="docutils literal notranslate"><span class="pre">discontinuousIterations</span></code></p></td>
+<td><p>0, 0, - (no records)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CSolverBase::AddSolverStatistics</span></code></p></td>
+</tr>
 </tbody>
 </table>
 <ul class="simple">
@@ -252,6 +267,13 @@ of the category; the lines to print wait in the category (<code class="docutils 
 <code class="docutils literal notranslate"><span class="pre">verboseMode</span> <span class="pre">&gt;=</span> <span class="pre">1</span></code> and new events it prints the counts since the import or the last <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> at its end.</p></li>
 <li><p>The categories are one class each, members of <code class="docutils literal notranslate"><span class="pre">PyDiagnostics</span></code>; <code class="docutils literal notranslate"><span class="pre">Categories()</span></code> gives them in the order of the summary,
 so that a new category is a member, a line in the constructor and one in <code class="docutils literal notranslate"><span class="pre">Categories()</span></code>, and its binding.</p></li>
+<li><p><strong>Statistics</strong> (<code class="docutils literal notranslate"><span class="pre">solverStatistics</span></code>, #4306) are a member of <code class="docutils literal notranslate"><span class="pre">PyDiagnostics</span></code> but not in <code class="docutils literal notranslate"><span class="pre">Categories()</span></code>: they are not
+events, so <code class="docutils literal notranslate"><span class="pre">Summary()</span></code>, <code class="docutils literal notranslate"><span class="pre">HasEvents()</span></code>, <code class="docutils literal notranslate"><span class="pre">NumberOfEvents()</span></code> and the summary at the end of a run leave them out;
+<code class="docutils literal notranslate"><span class="pre">PyDiagnostics::Reset</span></code> clears them with the categories. <code class="docutils literal notranslate"><span class="pre">DiagnosticsCategory::AddCount(event,</span> <span class="pre">n)</span></code> adds to a count
+without a record. The solver keeps its counts of the run (<code class="docutils literal notranslate"><span class="pre">it.newtonStepsCount</span></code>, <code class="docutils literal notranslate"><span class="pre">it.newtonJacobiCount</span></code>,
+<code class="docutils literal notranslate"><span class="pre">it.discontinuousIterationsCount</span></code>, and <code class="docutils literal notranslate"><span class="pre">acceptedStepsCount</span></code>, <code class="docutils literal notranslate"><span class="pre">rejectedStepsCount</span></code> of <code class="docutils literal notranslate"><span class="pre">CSolverBase</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">AddSolverStatistics</span></code> adds what is new since its last call, at the end of <code class="docutils literal notranslate"><span class="pre">SolveSteps</span></code> and in <code class="docutils literal notranslate"><span class="pre">FinalizeSolver</span></code>, so
+that a loop of <code class="docutils literal notranslate"><span class="pre">SolveSteps</span></code> is counted once and no step pays for a lock; <code class="docutils literal notranslate"><span class="pre">InitializeSolver</span></code> counts the solve.</p></li>
 </ul>
 </section>
 <section id="warnings-one-path-for-c-and-python">
@@ -260,7 +282,7 @@ so that a new category is a member, a line in the constructor and one in <code c
 the user’s script (<code class="docutils literal notranslate"><span class="pre">PyGetCurrentFileInformation</span></code>, the first frame outside the package) is known only during the call.
 It counts and stores by <code class="docutils literal notranslate"><span class="pre">CountAndStore</span></code>, the record’s item being <code class="docutils literal notranslate"><span class="pre">file:line</span></code>; with <code class="docutils literal notranslate"><span class="pre">reportLevel</span></code> 2, without
 <code class="docutils literal notranslate"><span class="pre">suppressWarnings</span></code> and within the first <code class="docutils literal notranslate"><span class="pre">maxPrintedEvents</span></code> of its event name it prints</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Python WARNING [file '&lt;script&gt;', line &lt;n&gt;] (&lt;event&gt;):
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Python WARNING [file '&lt;script&gt;', line &lt;n&gt;]:
 &lt;message&gt;
 </pre></div>
 </div>
@@ -299,6 +321,13 @@ takes out of the output (<code class="docutils literal notranslate"><span class=
 and the events that are new or grew by more than a factor 2 and at least 10 against
 <code class="docutils literal notranslate"><span class="pre">python/testing/diagnosticsBaseline.json</span></code> (a key per runner) - a remark, not a failure.
 <code class="docutils literal notranslate"><span class="pre">--write-diagnostics-baseline</span></code> writes the totals of the run as the baseline.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code> writes the iterations / Jacobians of <code class="docutils literal notranslate"><span class="pre">solverStatistics</span></code> per model into the columns <code class="docutils literal notranslate"><span class="pre">it</span> <span class="pre">/</span> <span class="pre">jac</span></code> and
+<code class="docutils literal notranslate"><span class="pre">reference</span></code> of its overview tables (<code class="docutils literal notranslate"><span class="pre">FormatTestOverview</span></code>, <code class="docutils literal notranslate"><span class="pre">StatisticsText</span></code>); a worker prints them behind a marker
+line of their own (<code class="docutils literal notranslate"><span class="pre">PrintSolverStatistics</span></code>). The reference counts are <code class="docutils literal notranslate"><span class="pre">python/testing/runTestSuiteRefStatistics.py</span></code>,
+written by <code class="docutils literal notranslate"><span class="pre">--record-statistics</span></code> (<code class="docutils literal notranslate"><span class="pre">WriteReferenceStatistics</span></code>; the models that did not run keep theirs);
+<code class="docutils literal notranslate"><span class="pre">--statistics-json=FILE</span></code> writes all counts per model, and <code class="docutils literal notranslate"><span class="pre">--compare-statistics</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">[--threshold=0.1]</span></code> lists the
+models whose iterations or Jacobians differ between two such files or the reference file
+(<code class="docutils literal notranslate"><span class="pre">CompareSolverStatistics</span></code>) and runs no test.</p></li>
 </ul>
 </section>
 <section id="decisions">
@@ -321,7 +350,7 @@ test logs is a remark, not a failure.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ancfBeam.html" class="btn btn-neutral float-left" title="ObjectANCFBeam inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../../howTo/condaEnvironments.html" class="btn btn-neutral float-right" title="Conda environments for Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="itemHandles.html" class="btn btn-neutral float-right" title="Item handles and parameter IDs inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

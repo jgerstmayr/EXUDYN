@@ -76,7 +76,7 @@ $$
 $$
 
 with the in-plane axes $\ev_1$, $\ev_2$ and the length $L_I$ of the interface (`interfaceAxes`, `interfaceLength`
-of the marker, from FEMinterface.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
+of the marker, from FEMmodel.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
 marker 0 and $L_I = 1$. The two markers coincide in the reference configuration, as for the cut of a body. On
 side $s$, with the position $\pv_s$, the rotation $\Rot_s$ and the field amplitudes $\av_s$ of its marker and the
 fields $\tPhi_s(u, v)$, polynomials in $u$, $v$ (`interfaceFieldCoefficients` of the marker; none for a rigid
@@ -180,4 +180,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(b1, exu.OutputVariableType.Posit
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceSpringDamperFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorInterfaceMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorInterfaceMarkerTest.py) (TM), [`interfaceGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceGenericODE2Test.py) (TM), [`interfaceJointFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceJointFFRFTest.py) (TM), [`interfaceLayerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceLayerTest.py) (TM), [`interfaceSpringDamperFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceSpringDamperFFRFTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-robotcollisionshapestest)=
 # robotCollisionShapesTest.py
 
-You can view and download this file on Github: [robotCollisionShapesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotCollisionShapesTest.py)
+You can view and download this file on Github: [robotCollisionShapesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotCollisionShapesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -15,7 +15,8 @@ You can view and download this file on Github: [robotCollisionShapesTest.py](htt
 #           a link with a sphere, a box, a cylinder or convex points against a sphere as obstacle, with distances known from the geometry; the shapes on the base.
 #           The result is the sum of the checks and the distances.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -111,6 +112,21 @@ try:
     checks += [False]
 except ValueError:
     checks += [True]
+
+if not testIsActive: #the L-shaped mesh with its two fitted capsules, and beside it with the single capsule
+    meshColor = [0.6, 0.6, 0.6, 1]
+    capsuleColor = [0.2, 0.5, 0.9, 0.35]
+    graphicsList = [graphics.FromPointsAndTrigs(points, triangles, color=meshColor),
+                    graphics.FromPointsAndTrigs(points + [2, 0, 0], triangles, color=meshColor)]
+    graphicsList += [graphics.Capsule(c['pAxis'], c['vAxis'], c['radius'], color=capsuleColor) for c in capsules]
+    graphicsList += [graphics.Capsule(np.array(single[0]['pAxis']) + [2, 0, 0], single[0]['vAxis'], single[0]['radius'], color=capsuleColor)]
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    mbs.CreateGround(graphicsDataList=graphicsList)
+    mbs.Assemble()
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 
 u = sum(checks) + sum(distances) + dBase
 exu.Print('checks:', checks)

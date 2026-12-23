@@ -12,7 +12,8 @@ You can view and download this file on Github: [pendulumVerify.py](https://githu
 #
 # Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -44,7 +45,7 @@ fileName = 'testData/pendulumSimple' #for load/save of FEM data
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 
 #geometrical parameters:
 L = 400  #Length of plate (X)
@@ -124,10 +125,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #Use femInterface to import femInterface model and create FFRFreducedOrder object
-    eigenModesComputed = False
-    femInterface.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus, poissonsRatio=nu, 
-                              computeEigenmodes=eigenModesComputed, verbose=False, excludeRigidBodyModes = 6,
-                              numberOfModes = nModes, maxEigensolveIterations=20)
+    femInterface.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus, poissonsRatio=nu, verbose=False)
 
     P1=[0,0,0]
     nodesLeft = femInterface.GetNodesInPlane(P1, [1,0,0])
@@ -148,7 +146,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         
     print("compute HCB modes... ")
     start_time = time.time()
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
@@ -161,7 +159,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
     if False:
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
@@ -215,7 +213,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         if True:
     
             mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                                        localPosition=P1, 
+                                                        localHT=exu.HT(translation=P1), 
                                                         visualization=VMarkerBodyRigid(show=True)))
             mbs.AddObject(GenericJoint(markerNumbers=[mGround, mLeft], 
                                         constrainedAxes = lockedAxes,
@@ -287,7 +285,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

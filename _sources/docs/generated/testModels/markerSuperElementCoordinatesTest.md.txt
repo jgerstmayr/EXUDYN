@@ -2,7 +2,7 @@
 (testmodels-markersuperelementcoordinatestest)=
 # markerSuperElementCoordinatesTest.py
 
-You can view and download this file on Github: [markerSuperElementCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerSuperElementCoordinatesTest.py)
+You can view and download this file on Github: [markerSuperElementCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/markerSuperElementCoordinatesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [markerSuperElementCoordinatesTes
 #           by construction. Run directly, a finer mesh, the time of a Jacobian and the bent cantilever in the
 #           renderer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -29,7 +30,7 @@ You can view and download this file on Github: [markerSuperElementCoordinatesTes
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 import time
@@ -55,8 +56,8 @@ def Solve(onView, storeSolution=False):
     oGround = mbs.AddObject(ObjectGround())
     markers = []
     for k in range(2):
-        fem = FEMinterface()
-        fem.CreateTetrahedralBlockMesh(size=[L/2, h, h], divisions=divisions, meshOrder=2, position=[k*L/2, -h/2, -h/2])
+        fem = FEMmodel()
+        fem.CreateBlockMesh(size=[L/2, h, h], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[k*L/2, -h/2, -h/2]))
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         for x in [k*L/2, (k+1)*L/2]:
             face = list(fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]))
@@ -72,7 +73,7 @@ def Solve(onView, storeSolution=False):
                 markers.append(mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, meshNodeNumbers=meshNodes, weightingFactors=weights,
                                                                      rotationMode=RM.BestFit)))
     [mClamp, mCut0, mCut1, mEnd] = markers
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, mClamp], constrainedAxes=[1]*6, visualization=VGenericJoint(show=False)))
     #the cut: the joint leaves the rotation about z free, which the torsional spring (about z) takes
     mbs.AddObject(GenericJoint(markerNumbers=[mCut0, mCut1], constrainedAxes=[1, 1, 1, 1, 1, 0], visualization=VGenericJoint(show=False)))

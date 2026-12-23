@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectConnectorHydraulicActuatorSimple &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectConnectorHydraulicActuatorSimple &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectConnectorUser" href="ObjectConnectorUser.html" />
+    <link rel="next" title="ObjectConnectorInterfaceSpringDamper" href="ObjectConnectorInterfaceSpringDamper.html" />
     <link rel="prev" title="ObjectConnectorGravity" href="ObjectConnectorGravity.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -78,18 +80,18 @@
 <li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectConnectorGeneral.html">General info for all connectors</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCartesianSpringDamper.html">ObjectConnectorCartesianSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html">ObjectConnectorInterfaceSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamper.html">ObjectConnectorCoordinateSpringDamper</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinateSpringDamperExt.html">ObjectConnectorCoordinateSpringDamperExt</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorGravity.html">ObjectConnectorGravity</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectConnectorHydraulicActuatorSimple</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorUser.html">ObjectConnectorUser</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorInterfaceSpringDamper.html">ObjectConnectorInterfaceSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorLinearSpringDamper.html">ObjectConnectorLinearSpringDamper</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorReevingSystemSprings.html">ObjectConnectorReevingSystemSprings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRigidBodySpringDamper.html">ObjectConnectorRigidBodySpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorSpringDamper.html">ObjectConnectorSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorTorsionalSpringDamper.html">ObjectConnectorTorsionalSpringDamper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorUser.html">ObjectConnectorUser</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
@@ -132,7 +134,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -155,7 +157,7 @@
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectconnectorhydraulicactuatorsimple">
 <span id="objectconnectorhydraulicactuatorsimple"></span><h1>ObjectConnectorHydraulicActuatorSimple<a class="headerlink" href="#sec-item-objectconnectorhydraulicactuatorsimple" title="Link to this heading"></a></h1>
-<p>A basic hydraulic actuator with pressure build up equations. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> <code class="docutils literal notranslate"><span class="pre">PreStepUserFunction(...)</span></code>.</p>
+<p>A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> <code class="docutils literal notranslate"><span class="pre">PreStepUserFunction(...)</span></code>. Optional end stops at the stroke limits 0 and strokeLength, with a data node.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -193,7 +195,7 @@
 <td><p>ArrayNodeIndex</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\mathbf{n}_n = [n_{ODE1}]\tp\)</span>) currently a list with one node number of NodeGenericODE1 for 2 hydraulic pressures (reference values for this node must be zero); data node may be added in future for switching</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\mathbf{n}_n = [n_{ODE1}, n_{d}]\tp\)</span>) the node number of a NodeGenericODE1 for the 2 hydraulic pressures (reference values for this node must be zero), and, with end stops (<span class="math notranslate nohighlight">\(k_{st} &gt; 0\)</span>), the node number of a NodeGenericData for the state of the stops, with 1 data coordinate, 2 with an impactModel other than Linear</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>offsetLength</strong></p></td>
 <td><p>UReal</p></td>
@@ -214,10 +216,10 @@
 <td><p>(symbol: <span class="math notranslate nohighlight">\(A_0\)</span>) cross section [SI:m<span class="math notranslate nohighlight">\(^2\)</span>] of chamber (inner cylinder) at piston head (nut) side (0); <strong>must be given</strong>: the default is only a placeholder</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>chamberCrossSection1</strong></p></td>
-<td><p>PReal</p></td>
+<td><p>UReal</p></td>
 <td><p></p></td>
 <td><p>0.</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(A_1\)</span>) cross section [SI:m<span class="math notranslate nohighlight">\(^2\)</span>] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; <strong>must be given</strong>: the default is only a placeholder</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(A_1\)</span>) cross section [SI:m<span class="math notranslate nohighlight">\(^2\)</span>] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; 0, the default, for a single-acting cylinder, whose rod side has no pressure force</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>hoseVolume0</strong></p></td>
 <td><p>PReal</p></td>
@@ -284,6 +286,42 @@
 <td><p></p></td>
 <td><p>0.</p></td>
 <td><p>(symbol: <span class="math notranslate nohighlight">\(p_t\)</span>) tank pressure [SI:N/(m<span class="math notranslate nohighlight">\(^2\)</span>)]</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>transitionPressureDifference</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>10000.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Delta p_{tr}\)</span>) pressure difference [SI:N/(m<span class="math notranslate nohighlight">\(^2\)</span>)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>limitStopsStiffness</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(k_{st}\)</span>) stiffness [SI:N/m] of the end stops at the stroke 0 and strokeLength; 0: no end stops; with end stops, nodeNumbers needs the data node</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>limitStopsDamping</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(d_{st}\)</span>) damping [SI:N/(m/s)] of the end stops, in contact only; the stops never pull</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>impactModel</strong></p></td>
+<td><p>ContactImpactModel</p></td>
+<td><p></p></td>
+<td><p>ContactImpactModel.Linear</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(m_\mathrm{impact}\)</span>) the impact model of the end stops, see ContactImpactModel: Linear (only limitStopsDamping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 2 data coordinates</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>restitutionCoefficient</strong></p></td>
+<td><p>PReal</p></td>
+<td><p></p></td>
+<td><p>1.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(e_\mathrm{res}\)</span>) coefficient of restitution [SI:1] of the end stops, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 &lt; <span class="math notranslate nohighlight">\(e_\mathrm{res}\)</span> &lt;= 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>minimumImpactVelocity</strong></p></td>
+<td><p>UReal</p></td>
+<td><p></p></td>
+<td><p>0.</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(v_\mathrm{-,min}\)</span>) lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>useChamberVolumeChange</strong></p></td>
 <td><p>Bool</p></td>
@@ -416,7 +454,15 @@
 </tr>
 <tr class="row-even"><td><p>Force</p></td>
 <td><p></p></td>
-<td><p>force in actuator resulting as the difference of both pressures times according cross sections</p></td>
+<td><p>force in actuator resulting as the difference of both pressures times according cross sections, with the force of the end stops</p></td>
+</tr>
+<tr class="row-odd"><td><p>Pressure</p></td>
+<td><p><span class="math notranslate nohighlight">\([p_0, p_1]\)</span></p></td>
+<td><p>the pressures of the two chambers, the coordinates of the <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> node</p></td>
+</tr>
+<tr class="row-even"><td><p>Flow</p></td>
+<td><p><span class="math notranslate nohighlight">\([Q_0, Q_1]\)</span></p></td>
+<td><p>the flows through the two valves into the chambers</p></td>
 </tr>
 </tbody>
 </table>
@@ -483,7 +529,10 @@ while the pressure <span class="math notranslate nohighlight">\(p_1\)</span> cou
 <p>If <code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">True</span></code>, the scalar actuator force (tension = positive) is computed as</p>
 <div class="math notranslate nohighlight">
 \[f_{HA} = -p_0 \cdot A_0 + p_1 \cdot A_1 + v \cdot d_HA\]</div>
-<p>where <span class="math notranslate nohighlight">\(v\)</span> represents the actuator velocitiy and <span class="math notranslate nohighlight">\(d_HA\)</span> is the viscous damping coefficient.</p>
+<p>where <span class="math notranslate nohighlight">\(v\)</span> represents the actuator velocitiy and <span class="math notranslate nohighlight">\(d_HA\)</span> is the viscous damping coefficient.
+With <span class="math notranslate nohighlight">\(A_1 = 0\)</span>, the cylinder is single-acting: the pressure <span class="math notranslate nohighlight">\(p_1\)</span> has no area, gives no force, and its equation
+is decoupled from the motion; the rod side is then usually left with a closed valve.</p>
+<p>With end stops (<span class="math notranslate nohighlight">\(k_{st} &gt; 0\)</span>, see the section on end stops), the force of the stops <span class="math notranslate nohighlight">\(f_{st}\)</span> is added to <span class="math notranslate nohighlight">\(f_{HA}\)</span>.</p>
 <p>The vector of the actuator force applied at both markers finally reads</p>
 <div class="math notranslate nohighlight">
 \[\fv = f_{HA}\vv_{f}\]</div>
@@ -531,8 +580,16 @@ are set to zero (which other wise would give infinity).</p>
 <li><p><span class="math notranslate nohighlight">\(A_{v,k} &gt; 0\)</span>: valve k opened towards system pressure (pump)</p></li>
 <li><p><span class="math notranslate nohighlight">\(A_{v,k} &lt; 0\)</span>: valve k opened towards tank pressure</p></li>
 </ul>
-<p>Thus, the following equations are used (while it would happen rarely in regular operation, the arguments of the square roots could become negative;
-thus, in the implementation we use <span class="math notranslate nohighlight">\(\mathrm{sqrts}(x) = \mathrm{sign}(x) \cdot \sqrt{\mathrm{abs}(x)}\)</span>.):</p>
+<p>Thus, the following equations are used, with the flow characteristic <span class="math notranslate nohighlight">\(\mathrm{sqrts}(x)\)</span> of the valve.
+It is the signed square root of the pressure difference <span class="math notranslate nohighlight">\(x\)</span> above the transition pressure difference
+<span class="math notranslate nohighlight">\(\Delta p_{tr}\)</span>, and a cubic polynomial below it, which has the same value and slope at <span class="math notranslate nohighlight">\(|x| = \Delta p_{tr}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathrm{sqrts}(x) = \begin{cases} \mathrm{sign}(x) \cdot \sqrt{|x|} &amp; \mathrm{if} \quad |x| \ge \Delta p_{tr} \\
+\sqrt{\Delta p_{tr}} \cdot \xi \left(\frac{5}{4} - \frac{1}{4}\xi^2 \right), \quad \xi = \frac{x}{\Delta p_{tr}} &amp; \mathrm{if} \quad |x| &lt; \Delta p_{tr} \end{cases}\end{split}\]</div>
+<p>The negative argument is a flow back through the valve. The polynomial gives a finite derivative of the flow at the
+pressure difference 0, which the square root has not: a chamber reaches the system or the tank pressure while its
+valve is open whenever the actuator stalls against a load, and Newton’s method then fails with the square root.
+With <span class="math notranslate nohighlight">\(\Delta p_{tr} = 0\)</span>, the derivative of the square root is limited at <span class="math notranslate nohighlight">\(10^{-8} \cdot \max(|p_s|, 1)\)</span>.</p>
 <div class="math notranslate nohighlight">
 \[\dot p_0 = \frac{K_{0,eff}}{V_{0,cur}} \left( -A_0 \cdot \dot s + A_{v,0} \cdot Q_n \cdot \mathrm{sqrts}(p_s - p_0)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,0} \ge 0\]</div>
 <div class="math notranslate nohighlight">
@@ -541,6 +598,25 @@ thus, in the implementation we use <span class="math notranslate nohighlight">\(
 \[\dot p_1 = \frac{K_{1,eff}}{V_{1,cur}} \left(  A_1 \cdot \dot s + A_{v,1} \cdot Q_n \cdot \mathrm{sqrts}(p_s - p_1)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,1} \ge 0\]</div>
 <div class="math notranslate nohighlight">
 \[\dot p_1 = \frac{K_{1,eff}}{V_{1,cur}} \left(  A_1 \cdot \dot s + A_{v,1} \cdot Q_n \cdot \mathrm{sqrts}(p_1 - p_t)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,1} &lt; 0\]</div>
+<p>The terms <span class="math notranslate nohighlight">\(Q_k = A_{v,k} \cdot Q_n \cdot \mathrm{sqrts}(\ldots)\)</span> are the flows through the valves into the
+chambers, the output Flow; the output Pressure gives <span class="math notranslate nohighlight">\([p_0, p_1]\)</span>.
+With <code class="docutils literal notranslate"><span class="pre">useChamberVolumeChange</span> <span class="pre">==</span> <span class="pre">True</span></code>, a chamber volume <span class="math notranslate nohighlight">\(V_{k,cur} \le 0\)</span> raises an error: the stroke has left
+<span class="math notranslate nohighlight">\([0, L_s]\)</span> by more than the hose volume allows, which the end stops prevent.</p>
+</section>
+<section id="end-stops">
+<h3>End stops<a class="headerlink" href="#end-stops" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">limitStopsStiffness</span></code> <span class="math notranslate nohighlight">\(k_{st} &gt; 0\)</span>, the stroke is limited at <span class="math notranslate nohighlight">\(s = 0\)</span> and <span class="math notranslate nohighlight">\(s = L_s\)</span> by stops, which act as the
+limit stops of <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamperExt</span></code> and the contacts: a penalty with the stiffness <span class="math notranslate nohighlight">\(k_{st}\)</span>,
+the damping <span class="math notranslate nohighlight">\(d_{st}\)</span> (<code class="docutils literal notranslate"><span class="pre">limitStopsDamping</span></code>) and the damping factor <span class="math notranslate nohighlight">\(\lambda\)</span> of the <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> (0 for <code class="docutils literal notranslate"><span class="pre">Linear</span></code>),
+with the depth <span class="math notranslate nohighlight">\(\delta = -s\)</span> at the lower and <span class="math notranslate nohighlight">\(\delta = s - L_s\)</span> at the upper stop,</p>
+<div class="math notranslate nohighlight">
+\[f_{st} = \min\left(0,\; k_{st} s + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(lower)}, \qquad
+f_{st} = \max\left(0,\; k_{st} (s - L_s) + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(upper)},\]</div>
+<p>so a stop pushes and never pulls. The state of the stops is in a data node, the second node of <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> with 1 data coordinate (2 with <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> <code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code> or <code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code>, the
+second the impact velocity): 0 free, the depth <span class="math notranslate nohighlight">\(-\delta\)</span> in contact with the lower stop and <span class="math notranslate nohighlight">\(\delta\)</span> with the upper
+one. The state is frozen during the Newton iterations and switched after them (the discontinuous iteration), and
+the step to a switch is recommended to the adaptive solvers, as for the contacts.</p>
 </section>
 </section>
 <section id="miniexample-objectconnectorhydraulicactuatorsimple">
@@ -569,7 +645,7 @@ thus, in the implementation we use <span class="math notranslate nohighlight">\(
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutput</span><span class="p">(</span><span class="n">oCylinder</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Distance</span><span class="p">)</span> <span class="c1">#1</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py"><code class="docutils literal notranslate"><span class="pre">HydraulicActuator2Arms.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py"><code class="docutils literal notranslate"><span class="pre">HydraulicActuatorStaticInitialization.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hydraulicActuatorSimpleTest.py"><code class="docutils literal notranslate"><span class="pre">hydraulicActuatorSimpleTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py"><code class="docutils literal notranslate"><span class="pre">demos/excavatorFromCAD.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleBoomNGsolve.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py"><code class="docutils literal notranslate"><span class="pre">demos/hydraulicTipper.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py"><code class="docutils literal notranslate"><span class="pre">HydraulicActuator2Arms.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py"><code class="docutils literal notranslate"><span class="pre">HydraulicActuatorStaticInitialization.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorEndStopsTest.py"><code class="docutils literal notranslate"><span class="pre">hydraulicActuatorEndStopsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorStallTest.py"><code class="docutils literal notranslate"><span class="pre">hydraulicActuatorStallTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py"><code class="docutils literal notranslate"><span class="pre">hydraulicActuatorSimpleTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -578,7 +654,7 @@ thus, in the implementation we use <span class="math notranslate nohighlight">\(
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectConnectorGravity.html" class="btn btn-neutral float-left" title="ObjectConnectorGravity" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectConnectorUser.html" class="btn btn-neutral float-right" title="ObjectConnectorUser" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectConnectorInterfaceSpringDamper.html" class="btn btn-neutral float-right" title="ObjectConnectorInterfaceSpringDamper" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

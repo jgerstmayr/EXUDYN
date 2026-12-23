@@ -2,7 +2,7 @@
 (testmodels-compareabaqusansysrotoreigenfrequencies)=
 # compareAbaqusAnsysRotorEigenfrequencies.py
 
-You can view and download this file on Github: [compareAbaqusAnsysRotorEigenfrequencies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/compareAbaqusAnsysRotorEigenfrequencies.py)
+You can view and download this file on Github: [compareAbaqusAnsysRotorEigenfrequencies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/compareAbaqusAnsysRotorEigenfrequencies.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [compareAbaqusAnsysRotorEigenfreq
 # Details:  Example to compute eigenfrequencies of a rotor
 #           NOTE that this example requires files from a subdirectory testData as provided on github
 #
-# Author:   Stefan Holzinver, Johannes Gerstmayr
+# Author:   Stefan Holzinver (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -37,7 +38,7 @@ useSparseSolverRoutine = False
 
 errorResult = 0
 
-testDataDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', '')
+testDataDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', '')
 #if not testIsActive:
 #    testDataDir = "testData/"
 
@@ -51,7 +52,7 @@ for testNumber in range(2):
     if testNumber == 1:
         useSparseSolverRoutine = True
     
-    fem = FEMinterface()
+    fem = FEMmodel()
     #exu.Print("read matrices ...")
     fem.ReadMassMatrixFromAnsys(fileName=testDataDir + 'rotorAnsysMassMatrixSparse.txt', 
                                 dofMappingVectorFile=testDataDir + 'rotorAnsysMatrixDofMappingVector.txt')
@@ -81,7 +82,7 @@ for testNumber in range(2):
     ###############################################################################
     
     #read finite element model
-    fem = FEMinterface()
+    fem = FEMmodel()
     #exu.Print("read matrices ...")
     fem.ReadMassMatrixFromAbaqus(fileName=testDataDir + 'rotorDiscTestMASS1.mtx')
     fem.ReadStiffnessMatrixFromAbaqus(fileName=testDataDir + 'rotorDiscTestSTIF1.mtx')

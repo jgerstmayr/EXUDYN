@@ -14,13 +14,14 @@ Arguments are sequences indexed by component: lists, numpy arrays, symbolic vect
 The classes HT and Twist hold a frame and its velocities with symbolic parts, with the methods of
 exudyn.HT and exudyn.Twist; PointVelocity, LocalTwist and RelativeTwist take either (#3182).
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-10-23 (created)
 
 (sec-kinematics-skew)=
 ## Function: Skew
 
-[`Skew(vector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L55)
+[`Skew(vector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L56)
 
 - **function description**: skew symmetric 3 x 3 matrix of a 3D vector, Skew(a) @ b = a x b; equals exudyn.cUtilities.Skew for a 3D vector
 - **input**:
@@ -29,13 +30,13 @@ exudyn.HT and exudyn.Twist; PointVelocity, LocalTwist and RelativeTwist take eit
 - **output**: 3 x 3 matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/leggedRobot.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py) (TM), [`createRollingDiscPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createRollingDiscPenaltyTest.py) (TM), [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`explicitLieGroupIntegratorPythonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorPythonTest.py) (TM), [`explicitLieGroupIntegratorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/carRollingDiscTest.py) (TM), [`createRollingDiscPenaltyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createRollingDiscPenaltyTest.py) (TM), [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/curvesTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`explicitLieGroupIntegratorPythonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupIntegratorPythonTest.py) (TM), [`explicitLieGroupIntegratorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupIntegratorTest.py) (TM), [`explicitLieGroupMBSTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupMBSTest.py) (TM), ...
 
 
 (sec-kinematics-cross)=
 ## Function: Cross
 
-[`Cross(vector0, vector1, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L70)
+[`Cross(vector0, vector1, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L71)
 
 - **function description**: cross product of two 3D vectors, as numpy.cross
 - **input**:
@@ -45,13 +46,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`leggedRobot
 - **output**: 3D vector vector0 x vector1, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-kinematics-inertia6d2inertiatensor)=
 ## Function: Inertia6D2InertiaTensor
 
-[`Inertia6D2InertiaTensor(inertia6D, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L84)
+[`Inertia6D2InertiaTensor(inertia6D, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L85)
 
 - **function description**: 3 x 3 inertia tensor of its 6 components [J00, J11, J22, J12, J02, J01]; equals exudyn.rigidBodyUtilities.Inertia6D2InertiaTensor
 - **input**:
@@ -60,13 +61,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 - **output**: 3 x 3 inertia tensor, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/rigidBodyAsUserFunctionTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-kinematics-rotationmatrixx)=
 ## Function: RotationMatrixX
 
-[`RotationMatrixX(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L103)
+[`RotationMatrixX(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L104)
 
 - **function description**: rotation matrix about the x-axis; equals exudyn.cUtilities.RotationMatrixX
 - **input**:
@@ -75,13 +76,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coneContactTest.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorFrameOutputsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFBeam3NodeTest.py) (TM), [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/coneContactTest.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorFrameOutputsTest.py) (TM), ...
 
 
 (sec-kinematics-rotationmatrixy)=
 ## Function: RotationMatrixY
 
-[`RotationMatrixY(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L118)
+[`RotationMatrixY(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L119)
 
 - **function description**: rotation matrix about the y-axis; equals exudyn.cUtilities.RotationMatrixY
 - **input**:
@@ -90,13 +91,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`flexBodyDemoSlidingRails.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`complexEigenvaluesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/complexEigenvaluesTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFBeam3NodeTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/bricardMechanism.py) (TM), [`complexEigenvaluesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/complexEigenvaluesTest.py) (TM), ...
 
 
 (sec-kinematics-rotationmatrixz)=
 ## Function: RotationMatrixZ
 
-[`RotationMatrixZ(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L133)
+[`RotationMatrixZ(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L134)
 
 - **function description**: rotation matrix about the z-axis; equals exudyn.cUtilities.RotationMatrixZ
 - **input**:
@@ -105,13 +106,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamReferenceStrainsTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamReferenceStrainsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFBeamReferenceStrainsTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/bricardMechanism.py) (TM), ...
 
 
 (sec-kinematics-rotationmatrix2d)=
 ## Function: RotationMatrix2D
 
-[`RotationMatrix2D(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L148)
+[`RotationMatrix2D(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L149)
 
 - **function description**: 2D rotation matrix; equals exudyn.cUtilities.RotationMatrix2D
 - **input**:
@@ -120,13 +121,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 - **output**: 2 x 2 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM)
 
 
 (sec-kinematics-rotxyz2rotationmatrix)=
 ## Function: RotXYZ2RotationMatrix
 
-[`RotXYZ2RotationMatrix(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L165)
+[`RotXYZ2RotationMatrix(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L166)
 
 - **function description**: rotation matrix Rx(rot[0]) Ry(rot[1]) Rz(rot[2]) of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2RotationMatrix
 - **input**:
@@ -135,13 +136,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`explicitLieGroupMBSTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupMBSTest.py) (TM), [`generalContactImplicit2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/generalContactImplicit2.py) (TM), [`homogeneousTransformationInterfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationInterfaceTest.py) (TM), [`homogeneousTransformationParameterTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py) (TM), [`homogeneousTransformationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`explicitLieGroupMBSTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupMBSTest.py) (TM), [`generalContactImplicit2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/generalContactImplicit2.py) (TM), [`homogeneousTransformationInterfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationInterfaceTest.py) (TM), [`homogeneousTransformationParameterTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationParameterTest.py) (TM), [`homogeneousTransformationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationTest.py) (TM), ...
 
 
 (sec-kinematics-rotxyz2g)=
 ## Function: RotXYZ2G
 
-[`RotXYZ2G(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L183)
+[`RotXYZ2G(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L184)
 
 - **function description**: G matrix of the Tait-Bryan angles, omega = G @ rot_t with the global angular velocity omega; equals exudyn.cUtilities.RotXYZ2G
 - **input**:
@@ -150,13 +151,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 - **output**: 3 x 3 matrix G, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userNodeTest.py) (TM)
 
 
 (sec-kinematics-rotxyz2g-t)=
 ## Function: RotXYZ2G_t
 
-[`RotXYZ2G_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L200)
+[`RotXYZ2G_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L201)
 
 - **function description**: time derivative of the G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2G_t
 - **input**:
@@ -166,13 +167,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 3 matrix G_t, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM)
 
 
 (sec-kinematics-rotxyz2glocal)=
 ## Function: RotXYZ2GLocal
 
-[`RotXYZ2GLocal(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L217)
+[`RotXYZ2GLocal(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L218)
 
 - **function description**: local G matrix of the Tait-Bryan angles, omegaLocal = GLocal @ rot_t with the angular velocity in body coordinates; equals exudyn.cUtilities.RotXYZ2GLocal
 - **input**:
@@ -181,13 +182,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 3 matrix GLocal, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userMarkerTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`femParametricStiffeningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femParametricStiffeningTest.py) (TM), [`ffrfGeometricStiffeningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) (TM), [`ffrfParametricStiffeningRotorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userMarkerTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userNodeTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-kinematics-rotxyz2glocal-t)=
 ## Function: RotXYZ2GLocal_t
 
-[`RotXYZ2GLocal_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L234)
+[`RotXYZ2GLocal_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L235)
 
 - **function description**: time derivative of the local G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2GLocal_t
 - **input**:
@@ -197,13 +198,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 3 matrix GLocal_t, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userNodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userNodeTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-kinematics-angularvelocity2rotxyz-t)=
 ## Function: AngularVelocity2RotXYZ_t
 
-[`AngularVelocity2RotXYZ_t(angularVelocity, rotation, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L251)
+[`AngularVelocity2RotXYZ_t(angularVelocity, rotation, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L252)
 
 - **function description**: time derivatives of the Tait-Bryan angles of the global angular velocity, G^-1 @ angularVelocity; equals exudyn.cUtilities.AngularVelocity2RotXYZ_t; singular at cos(rotation[1]) = 0, where it divides by zero
 - **input**:
@@ -213,13 +214,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3D vector of the time derivatives of the angles, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`explicitLieGroupIntegratorPythonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorPythonTest.py) (TM), [`explicitLieGroupIntegratorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupIntegratorTest.py) (TM), [`explicitLieGroupMBSTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitLieGroupMBSTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamDampingTest.py) (TM), [`geometricallyExactBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometricallyExactBeamJacobianTest.py) (TM), [`heavyTop.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/heavyTop.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`explicitLieGroupIntegratorPythonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupIntegratorPythonTest.py) (TM), [`explicitLieGroupIntegratorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupIntegratorTest.py) (TM), [`explicitLieGroupMBSTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitLieGroupMBSTest.py) (TM), [`geometricallyExactBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/geometricallyExactBeamDampingTest.py) (TM), [`geometricallyExactBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/geometricallyExactBeamJacobianTest.py) (TM), [`heavyTop.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/heavyTop.py) (TM)
 
 
 (sec-kinematics-rotxyz2eulerparameters)=
 ## Function: RotXYZ2EulerParameters
 
-[`RotXYZ2EulerParameters(alpha, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L270)
+[`RotXYZ2EulerParameters(alpha, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L271)
 
 - **function description**: the 4 Euler parameters of the Tait-Bryan angles, see [Henderson1977], entry 0 the scalar part; equals exudyn.cUtilities.RotXYZ2EulerParameters
 - **input**:
@@ -228,13 +229,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 4D vector of Euler parameters, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/inactiveConnectorForceTest.py) (TM)
 
 
 (sec-kinematics-eulerparameters2rotationmatrix)=
 ## Function: EulerParameters2RotationMatrix
 
-[`EulerParameters2RotationMatrix(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L292)
+[`EulerParameters2RotationMatrix(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L293)
 
 - **function description**: rotation matrix of the 4 Euler parameters; equals exudyn.cUtilities.EulerParameters2RotationMatrix
 - **input**:
@@ -243,13 +244,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`stiffFlyballGovernor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stiffFlyballGovernor.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`stiffFlyballGovernor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/stiffFlyballGovernor.py) (TM)
 
 
 (sec-kinematics-eulerparameters2g)=
 ## Function: EulerParameters2G
 
-[`EulerParameters2G(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L307)
+[`EulerParameters2G(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L308)
 
 - **function description**: G matrix of the Euler parameters, omega = G @ ep_t with the global angular velocity omega; equals exudyn.cUtilities.EulerParameters2G
 - **input**:
@@ -258,13 +259,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlybal
 - **output**: 3 x 4 matrix G, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM)
 
 
 (sec-kinematics-eulerparameters2glocal)=
 ## Function: EulerParameters2GLocal
 
-[`EulerParameters2GLocal(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L323)
+[`EulerParameters2GLocal(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L324)
 
 - **function description**: local G matrix of the Euler parameters, omegaLocal = GLocal @ ep_t with the angular velocity in body coordinates; equals exudyn.cUtilities.EulerParameters2GLocal
 - **input**:
@@ -273,13 +274,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 3 x 4 matrix GLocal, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`objectFFRFforceVectorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFforceVectorTest.py) (TM), [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`objectFFRFforceVectorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFforceVectorTest.py) (TM), [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/rigidBodyAsUserFunctionTest.py) (TM)
 
 
 (sec-kinematics-angularvelocity2eulerparameters-t)=
 ## Function: AngularVelocity2EulerParameters_t
 
-[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L339)
+[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L340)
 
 - **function description**: time derivatives of the Euler parameters of the global angular velocity, 0.25 G^T @ angularVelocity for unit Euler parameters; equals exudyn.cUtilities.AngularVelocity2EulerParameters_t
 - **input**:
@@ -289,13 +290,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **output**: 4D vector of the time derivatives of the Euler parameters, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`flexibleRotor3Dtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleRotor3Dtest.py) (Ex), [`performanceMultiThreadingNG.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/performanceMultiThreadingNG.py) (Ex), [`rigid3Dexample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigid3Dexample.py) (Ex), [`rigidBodyIMUtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidBodyIMUtest.py) (Ex), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusMomentumTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`energiesFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleRotor3Dtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleRotor3Dtest.py) (Ex), [`performanceMultiThreadingNG.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/performanceMultiThreadingNG.py) (Ex), [`rigid3Dexample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigid3Dexample.py) (Ex), [`rigidBodyIMUtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidBodyIMUtest.py) (Ex), [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereTorusMomentumTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), ...
 
 
 (sec-kinematics-rotationvector2rotationmatrix)=
 ## Function: RotationVector2RotationMatrix
 
-[`RotationVector2RotationMatrix(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L361)
+[`RotationVector2RotationMatrix(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L362)
 
 - **function description**: rotation matrix of the rotation vector v with the angle a = |v|, I + sin(a)/a Skew(v) + 2 sin(a/2)^2/a^2 Skew(v)^2, see appendix B in [Simo1988]; below a = 1e-12 the factors are their limits 1 and 1/2, for symbolic arguments chosen by exudyn.symbolic.IfThenElse; equals exudyn.cUtilities.RotationVector2RotationMatrix
 - **input**:
@@ -304,13 +305,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 - **output**: 3 x 3 rotation matrix, symbolic for exudyn.symbolic, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`universalJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/universalJoint.py) (Ex), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFunctionsTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`chatGPTupdate2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate2.py) (Ex), [`stiffFlyballGovernor2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernor2.py) (Ex), [`universalJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/universalJoint.py) (Ex), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactPrimitivesTableTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/convexConvexContactTest.py) (TM), [`createFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/createFunctionsTest.py) (TM), [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), ...
 
 
 (sec-kinematics-rotationvector2g)=
 ## Function: RotationVector2G
 
-[`RotationVector2G(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L391)
+[`RotationVector2G(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L392)
 
 - **function description**: G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the rotation matrix; equals exudyn.rigidBodyUtilities.RotationVector2G
 - **input**:
@@ -322,7 +323,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-kinematics-rotationvector2glocal)=
 ## Function: RotationVector2GLocal
 
-[`RotationVector2GLocal(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L404)
+[`RotationVector2GLocal(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L405)
 
 - **function description**: local G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the unit matrix; equals exudyn.rigidBodyUtilities.RotationVector2GLocal
 - **input**:
@@ -344,7 +345,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 - **output**: 3D velocity of the point, global components; symbolic for symbolic parts, else as np.array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicHTTest.py) (TM)
 
 
 (sec-kinematics-localtwist)=
@@ -359,7 +360,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 - **output**: the twist in local components, an exudyn.Twist for exudyn.HT and exudyn.Twist, else a kinematics.Twist
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py) (TM), [`symbolicJointJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicJointJacobianTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicHTTest.py) (TM), [`symbolicJointJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicJointJacobianTest.py) (TM)
 
 
 (sec-kinematics-relativetwist)=
@@ -376,13 +377,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 - **output**: the relative twist, an exudyn.Twist for exudyn.HT and exudyn.Twist, else a kinematics.Twist
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicHTTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicHTTest.py) (TM)
 
 
 (sec-module-symbolics.kinematics-class-ht)=
 ## CLASS HT (in module symbolics.kinematics)
 
-**class description**: the homogeneous transformation of exudyn.HT for symbolic parts (#3174): a rotation matrix and a translation, each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once, so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An exudyn.HT is taken as constant in the products, in either order.
+**class description**: the homogeneous transformation of exudyn.HT for symbolic parts: a rotation matrix and a translation, each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once, so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An exudyn.HT is taken as constant in the products, in either order.
 
 - **input**:
   - `rotation`: 3 x 3 rotation matrix, None for the unit matrix; or an exudyn.HT or HT, copied
@@ -391,9 +392,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-fromsymbolicarguments)=
 ### Class function: FromSymbolicArguments
 
-[`FromSymbolicArguments(rotation = None, translation = None, eulerParameters = None, Rxyz = None, rotationVector = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L470)
+[`FromSymbolicArguments(rotation = None, translation = None, eulerParameters = None, Rxyz = None, rotationVector = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L471)
 
-- **class function description**: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments (#3186); the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
+- **class function description**: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments; the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
 - **input**:
   - `rotation`: 3 x 3 rotation matrix, or a kinematics.HT to copy; None for the unit rotation
   - `translation`: 3D translation, None for zero
@@ -406,7 +407,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---mul--)=
 ### Class function: __mul__
 
-[`__mul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L502)
+[`__mul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L503)
 
 - **class function description**: H1*H2, the composition, an HT; H*v, the transformed point A v + p of a 3D vector
 
@@ -414,7 +415,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---rmul--)=
 ### Class function: __rmul__
 
-[`__rmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L509)
+[`__rmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L510)
 
 - **class function description**: exudyn.HT * HT, the composition with the exudyn.HT as constant
 
@@ -422,7 +423,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---matmul--)=
 ### Class function: __matmul__
 
-[`__matmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L515)
+[`__matmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L516)
 
 - **class function description**: H1@H2, the composition as H1*H2
 
@@ -430,7 +431,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---rmatmul--)=
 ### Class function: __rmatmul__
 
-[`__rmatmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L521)
+[`__rmatmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L522)
 
 - **class function description**: exudyn.HT @ HT, the composition as exudyn.HT * HT
 
@@ -438,7 +439,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-inverse)=
 ### Class function: Inverse
 
-[`Inverse(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L525)
+[`Inverse(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L526)
 
 - **class function description**: the inverse transformation [A^T, -A^T p], an HT
 
@@ -446,7 +447,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-relative)=
 ### Class function: Relative
 
-[`Relative(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L530)
+[`Relative(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L531)
 
 - **class function description**: the frame of other seen from this one, H.Inverse()*other = [A^T A2, A^T (p2 - p)], without the inverse
 
@@ -454,7 +455,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-getrotationvector)=
 ### Class function: GetRotationVector
 
-[`GetRotationVector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L544)
+[`GetRotationVector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L545)
 
 - **class function description**: the rotation as rotation vector (axis times angle), the rotation parameters of NodeRigidBodyRotVecLG; for symbolic parts from the skew part s and the trace of the rotation, angle = atan2(|s|, (trace - 1)/2), the factor angle/|s| by its limit 1 + |s|^2/6 below |s| = 1e-6; the angle must stay below pi, where the vector is not unique
 - **output**: 3D rotation vector, symbolic for symbolic parts, else as np.array
@@ -463,7 +464,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-getrxyz)=
 ### Class function: GetRxyz
 
-[`GetRxyz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L564)
+[`GetRxyz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L565)
 
 - **class function description**: the rotation as the 3 Tait-Bryan angles [rotX, rotY, rotZ], the rotation parameters of NodeRigidBodyRxyz, as exudyn.HT computes them: at the singularity |cos(rotY)| < 1e-14 rotX is 0
 - **output**: 3D vector of the angles, symbolic for symbolic parts, else as np.array
@@ -472,7 +473,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-logr3xso3)=
 ### Class function: LogR3xSO3
 
-[`LogR3xSO3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L582)
+[`LogR3xSO3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L583)
 
 - **class function description**: the logarithm on R3xSO(3): [translation, rotation vector], 6 components, as GetCoordinatesRotationVector
 - **output**: 6D vector, symbolic for symbolic parts, else as np.array
@@ -481,7 +482,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-setexpr3xso3)=
 ### Class function: SetExpR3xSO3
 
-[`SetExpR3xSO3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L594)
+[`SetExpR3xSO3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L595)
 
 - **class function description**: set from the exponential map on R3xSO(3) of [U, Omega], 6 components: the translation U and the rotation of the rotation vector Omega, each on its own; returns the HT
 
@@ -489,7 +490,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-logse3)=
 ### Class function: LogSE3
 
-[`LogSE3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L606)
+[`LogSE3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L607)
 
 - **class function description**: the logarithm on SE(3): the motion vector [U, Omega], 6 components, from which SetExpSE3 gives this HT back; Omega is the rotation vector, U = TExpSO3Inv(Omega)^T p = beta p - Omega x p / 2 + gamma Omega (Omega . p) with beta = (phi/2) cot(phi/2), gamma = (1 - beta)/phi^2, by their series below phi = 0.02 as in exudyn.HT
 - **output**: 6D vector, symbolic for symbolic parts, else as np.array
@@ -498,18 +499,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-setexpse3)=
 ### Class function: SetExpSE3
 
-[`SetExpSE3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L630)
+[`SetExpSE3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L631)
 
 - **class function description**: set from the exponential map on SE(3) of the motion vector [U, Omega], 6 components: the rotation of the rotation vector Omega and the translation TExpSO3(Omega)^T U = U - t1 Omega x U + t2 Omega x (Omega x U) with t1 = -(1 - cos(phi))/phi^2, t2 = (1 - sin(phi)/phi)/phi^2, by their series below phi = 0.01 as in exudyn.HT; returns the HT
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneousTransformationInterpolation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`kinematicTreePendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py) (Ex), [`mouseInteractionExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mouseInteractionExample.py) (Ex), [`openAIgymNLinkAdvanced.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py) (Ex), [`analyticInverseKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py) (TM), [`carRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/carRollingDiscTest.py) (TM), [`convexDistanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexDistanceTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFcontactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle.py) (Ex), [`ANCFcontactCircle2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ANCFslidingJoint2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint2D.py) (Ex), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusImportTest.py) (TM), [`accessFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/accessFunctionsTest.py) (TM), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ACFtest.py) (TM), ...
 
 
 (sec-module-symbolics.kinematics-class-twist)=
 ## CLASS Twist (in module symbolics.kinematics)
 
-**class description**: the twist of exudyn.Twist for symbolic parts (#3174): the velocity of the origin of a frame and its angular velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.
+**class description**: the twist of exudyn.Twist for symbolic parts: the velocity of the origin of a frame and its angular velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.
 
 - **input**:
   - `velocity`: 3D velocity of the origin, None for zero; or an exudyn.Twist or Twist, copied
@@ -518,9 +519,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-kinematics-twist-fromsymbolicarguments)=
 ### Class function: FromSymbolicArguments
 
-[`FromSymbolicArguments(velocity = None, angularVelocity = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L673)
+[`FromSymbolicArguments(velocity = None, angularVelocity = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L674)
 
-- **class function description**: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic arguments (#3186)
+- **class function description**: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic arguments
 - **input**:
   - `velocity`: 3D velocity of the origin, or a kinematics.Twist to copy; None for zero
   - `angularVelocity`: 3D angular velocity, None for zero
@@ -530,9 +531,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 (sec-kinematics-twist---add--)=
 ### Class function: __add__
 
-[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L690)
+[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L691)
 
-- **class function description**: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist (#3235)
+- **class function description**: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist
 
 
 (sec-kinematics-twist---radd--)=
@@ -548,7 +549,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 
 [`__sub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L699)
 
-- **class function description**: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist (#3235)
+- **class function description**: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist
 
 
 (sec-kinematics-twist---rsub--)=
@@ -559,4 +560,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`homogeneous
 - **class function description**: exudyn.Twist - Twist
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ROSMassPoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ROSMassPoint.py) (Ex), [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`robotics/ROSTurtle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSTurtle.py) (Ex), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM), [`symbolicUserFunctionSignaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicUserFunctionSignaturesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/curveBuilderBeamsTest.py) (TM), [`symbolicUserFunctionSignaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicUserFunctionSignaturesTest.py) (TM)

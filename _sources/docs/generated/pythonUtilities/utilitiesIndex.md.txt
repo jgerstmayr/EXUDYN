@@ -22,6 +22,11 @@ Functions have been implemented, if not otherwise mentioned, by Johannes Gerstma
 :maxdepth: 2
 
 advancedUtilities
+analysis.nonlinear
+analysis.modal
+analysis.linear
+analysis.comfort
+analysis.rotordynamics
 artificialIntelligence
 basicUtilities
 beams
@@ -29,6 +34,26 @@ curves
 surfaces
 demos
 FEM
+FEM.misc
+FEM.mesh
+FEM.meshGenerators
+FEM.importAbaqus
+FEM.importAnsys
+FEM.importGmsh
+FEM.meshFromGeometry
+FEM.meshExport
+FEM.importers
+FEM.ngsolveInterface
+FEM.CMS
+FEM.stiffening
+FEM.reducedNonlinear
+FEM.FFRF
+FEM.legacy
+FEM.nonlinear
+geometry
+geometry.modelDescription
+geometry.geometryViewer
+geometry.multibodyModel
 graphics
 graphicsDataUtilities
 misc.GUI

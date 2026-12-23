@@ -28,7 +28,9 @@ The parameters of the item; in a dictionary, its type is 'Mass1D':
 | **visualization** | VObjectMass1D |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsMass` (deprecated since 1.12.258, removed in 2031): use `mass`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
 
 ## Visualization parameters
 
@@ -41,7 +43,7 @@ The parameters of `VObjectMass1D`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all bodies](#sec-drawing-objectsbody); its `graphicsData`, moved along the axis of its reference rotation by the coordinate of its node.
+Drawn as [all bodies](#sec-drawing-objectsbody); its `graphicsData`, in the frame of its reference position and rotation, moved along the axis of its reference rotation by the coordinate of its node.
 
 ## Output variables
 
@@ -59,7 +61,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Rotation |  | vector with 3 components of the Euler/Tait-Bryan angles in xyz-sequence ($\LU{0b}{\Rot}\cConfig=:\Rot_0(\varphi_0) \cdot \Rot_1(\varphi_1) \cdot \Rot_2(\varphi_2)$), recomputed from rotation matrix $\LU{0b}{\Rot}$ |
 | AngularVelocity | $\LU{0}{\tomega}\cConfig$ | global 3D angular velocity vector of body |
 | AngularVelocityLocal | $\LU{b}{\tomega}\cConfig$ | local (body-fixed) 3D angular velocity vector of body |
-| KineticEnergy | $T = \frac{1}{2} m\, \dot q_0^2$ | kinetic energy of the mass; localPosition must be $[0,0,0]$ |
+| KineticEnergy | $T = \frac{1}{2} m\, \dot c_0^2$ | kinetic energy of the mass; localPosition must be $[0,0,0]$ |
 | PotentialEnergy | $V = 0$ | the body has no elastic energy; gravity and other loads are not part of it (see exudyn.systemUtilities.LoadPotentialEnergy) - the value stays the same when a body gets a built-in gravity; localPosition must be $[0,0,0]$ |
 
 (description-objectmass1d)=
@@ -113,4 +115,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`craneReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/craneReevingSystem.py) (Ex), [`lugreFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionTest.py) (Ex), [`mpi4pyExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mpi4pyExample.py) (Ex), [`multiprocessingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiprocessingTest.py) (Ex), [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`connectorOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectorOutputVariablesTest.py) (TM), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactComparisonTest.py) (TM), [`coordinateSpringDamperExtVelocityOffsetTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateSpringDamperExtVelocityOffsetTest.py) (TM), [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`explicitSolversPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewtonTest.py) (TM), [`coSimulationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coSimulationTest.py) (TM), [`driveTrainTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/driveTrainTest.py) (TM), [`mainSystemUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mainSystemUserFunctionsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`lugreFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionTest.py) (Ex), [`mpi4pyExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mpi4pyExample.py) (Ex), [`multiprocessingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiprocessingTest.py) (Ex), [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`demos/craneReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/craneReevingSystem.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`connectorOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputVariablesTest.py) (TM), [`contactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactComparisonTest.py) (TM), [`coordinateSpringDamperExtBacklashOscillationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtBacklashOscillationTest.py) (TM), [`coordinateSpringDamperExtBacklashTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtBacklashTest.py) (TM), [`coordinateSpringDamperExtImpactModelTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py) (TM), [`coordinateSpringDamperExtLimitStopStepTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtLimitStopStepTest.py) (TM), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), ...

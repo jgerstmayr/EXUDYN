@@ -6,7 +6,7 @@
 
 Exudyn is a Python package with a compiled core, so what you need is a Python it was built for.
 
-**Wheels are published for Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15**, on Windows, Linux and
+**Wheels are published for Python 3.11, 3.12, 3.13, 3.14 and 3.15**, on Windows, Linux and
 MacOS. Newer Python versions are usually added in line with the Python release cycle (every
 October).
 
@@ -14,7 +14,7 @@ October).
 matching 32-bit and 64-bit installations, it is out of date.
 
 - **conda environments** are what the developers use and what is tested most; the environment decides which Python you get, and `pip install exudyn` inside it installs the matching wheel.
-- **Spyder** (any recent version), **Visual Studio Code** and **Jupyter** all work with default settings. Spyder works with all virtual environments.
+- **Spyder** (any recent version), **Visual Studio Code** and **Jupyter** all work with default settings. Spyder works with all virtual environments. On **macOS**, Exudyn handles app switching: when the renderer is closed, the IDE is the active app again, and Python leaves the Dock (tested with Spyder and Visual Studio Code); in Spyder we recommend the graphics backend Inline.
 - The Python running your script and the Python Exudyn was installed into must be the same one. In an environment that is automatic; outside one it is the usual source of `import exudyn` failing, see {ref}`sec-install-troubleshootingfaq`.
 
  If you plan to extend the **C++ code**, you need **Microsoft Visual Studio 2022** on
@@ -68,6 +68,13 @@ build from source as described in {ref}`sec-dev-build`.
 - **Without Anaconda**: Exudyn needs numpy, which pip installs with it; the extras above add scipy and matplotlib. The
   dialogs (right mouse click, settings, SolutionViewer) need `tkinter`, which is part of Python on Windows and macOS and
   of the Anaconda Python; a Linux system Python needs the package `python3-tk` (`apt install python3-tk`).
+- **Versions of numpy and scipy that work together**, from pip: numpy 2.5.5 with scipy 1.18.1 (Python 3.12 and
+  later), numpy 2.4.6 with scipy 1.17.1 or 1.15.2 (Python 3.11); numpy 2.5 does not go with scipy 1.15. Do not mix
+  the numpy of conda with a scipy of pip: conda's numpy (MKL) with scipy 1.18.0 makes the dense eigenvalue solvers
+  many times slower, and it sums in a different order, so that results differ in the last digits. In a conda
+  environment, install both with pip (`pip install -U numpy scipy`).
+- **NGsolve**, for the meshes and the eigenvalues of `exudyn.FEM`, is installed with `pip install ngsolve`; the
+  tests of Exudyn run with NGsolve 6.2.2608.
 - **Videos from recorded frames** need the program ffmpeg, on every platform: `conda install ffmpeg` and
   `pip install ffmpeg-python` (part of `[common]`), see {ref}`sec-overview-basics-animations`.
 
@@ -105,7 +112,7 @@ example):
 - **Linux**, Python 3.13: `pip3 install exudyn-1.11.0-cp313-cp313-manylinux_2_28_x86_64.whl`
 - **MacOS**, Python 3.13: `pip3 install exudyn-1.11.0-cp313-cp313-macosx_11_0_arm64.whl`
 
- The same pattern holds for `cp310` to `cp314`. Installing a wheel built
+ The same pattern holds for `cp311` to `cp314`. Installing a wheel built
 for a different Python version fails with a message about the wheel not being supported on this
 platform, which is the intended outcome rather than a problem to work around.
 
@@ -134,6 +141,17 @@ pip install --force-reinstall --no-deps dist/<the wheel that was built>
 
 It takes about a minute. On Linux the OpenGL and X11 development packages have to be
 installed first, which is what {ref}`sec-dev-build` lists.
+
+On a computer without OpenGL 4.1 or Direct3D 11 - a Raspberry Pi, an old graphics card, a remote
+desktop - Exudyn draws with its legacy OpenGL 1.x renderer, which every wheel contains and takes by
+itself. A wheel with the legacy renderer alone, which is smaller and needs no modern graphics
+driver to build, comes from
+
+```bash
+EXUDYN_MODERN_RENDERER=0 python -m pip wheel . -w dist --no-deps
+```
+
+or `exudev build --no-modern-renderer` in a development setup ({ref}`sec-dev-build`).
 
 (sec-install-installinstructions-uninstall)=
 ## Uninstall Exudyn

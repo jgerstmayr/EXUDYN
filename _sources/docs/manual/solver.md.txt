@@ -1,17 +1,25 @@
 (sec-solvers)=
-# Solvers and system equations
+# System, solvers and analysis
 
-This chapter describes the equations of motion that the system assembles from its items, their Jacobian, and the
-solvers that integrate them: the explicit and implicit dynamic solvers, the static solver and the optimizers.
+This chapter describes the equations of motion that the system assembles from its items, their Jacobian, the
+solvers that integrate them - the explicit and implicit dynamic solvers, the static and the kinematic solver -, the
+analysis of a system - its degrees of freedom, linearization and eigenvalues, frequency response, modal tools,
+nonlinear dynamics, rotordynamics and ride comfort - and the optimizers.
 
 ## Solvers in Exudyn
 
 The user has a couple of basic solvers available in Exudyn , see {numref}`fig-available-solvers`:
 
-- `mbs.SolveStatic(...)`: compute static solution for given problem (may also be used to compute kinematic behavior by prescribing joint motion)
+- `mbs.SolveStatic(...)`: compute static solution for given problem
+- `mbs.SolveKinematic(...)`: the motion prescribed by drives, with positions, velocities, accelerations and the forces
+  of the constraints at each time point, see {ref}`sec-solver-kinematic`
 - `mbs.SolveDynamic(...)`: time integration of equations of motion, by one of the solvers of {ref}`sec-solver-overview`
-- `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations and returns mass, stiffness, damping matrices
-- `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations; only possible if no algebraic constraints in system; uses scipy to compute eigenvalues
+- `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations at the initial state, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the loads, and returns mass, stiffness, damping matrices
+- `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues
+- `mbs.ComputeLinearizedMotion(...)`: computes the eigenvalues of the equations linearized about a steady motion, e.g. a
+  vehicle at constant speed, also with constraints on velocity level, see {ref}`sec-solver-linearizedmotion`
+- `mbs.ComputeSystemDegreeOfFreedom(...)` and the procedures of `exudyn.analysis` (state space and frequency response,
+  modal tools, nonlinear dynamics, rotordynamics, ride comfort), see {ref}`sec-solver-analysis`
 
 (fig-available-solvers)=
 ```{figure} /docs/figures/solversAvailableSolvers.*
@@ -185,6 +193,15 @@ of the reaction forces $\Cm_{\qv}\tp\tlambda$ by $\qv$ and $\dot\qv$ is added wi
 forces of each constraint by its own coordinates, serially; it is off by default, as it seldom saves iterations and
 costs one evaluation of the constraint Jacobian per coordinate.
 
+A **mechanism** - a pendulum, a linkage without springs - has no stiffness across its motion except that of the
+reaction forces, so its static Jacobian is singular without this derivative, and also with it while the Lagrange
+multipliers are 0. With `constraintReactionDerivative`, the static solver therefore starts the Newton iteration of a
+load step with the multipliers of the end of the previous one (or of the initial state), not with 0: load steps with
+`staticSolver.stabilizerODE2term`, whose mass-proportional term carries the first steps and vanishes at the full load,
+reach the equilibrium of a mechanism. `computeAtStaticEquilibrium` of the linearization (below) sets this derivative
+and starts with the multipliers that balance the forces of the initial state best, by least squares, so that a
+mechanism that starts close to its equilibrium needs no load steps.
+
 For rigid bodies on Euler parameters, the Jacobians of the connectors and joints contain the derivative along the
 Euler parameters on which the unnormalized rotation matrix depends, as the predictor of a time step leaves the unit
 sphere of the parameters.
@@ -213,8 +230,8 @@ $\Cm_{\qv}$. On Euler parameters, the derivative along the parameters is added t
 relative frame of their joint frames J1 in J0, and their derivatives are analytic. With the axes
 $\tv_{i0}$ of J0 (the columns of $\Am_0$), $\tv_{j1}$ of J1, and $\dv = \pv_1 - \pv_0$:
 
-- a translation constrained in J0, $g = \tv_{i0}\tp \dv$: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0)
-  + (\tv_{i0}\times\dv)\tp \delta\ttheta_0$; if all three translations are constrained, $\gv = \dv$ in global
+- a translation constrained in J0, $g = \tv_{i0}\tp \dv$: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0) +
+  (\tv_{i0}\times\dv)\tp \delta\ttheta_0$; if all three translations are constrained, $\gv = \dv$ in global
   coordinates;
 - a rotation, $g = \tv_{i0}\tp \tv_{j1}$, an entry of $\Am_0\tp\Am_1$: $\delta g = (\tv_{i0}\times\tv_{j1})\tp
   (\delta\ttheta_0 - \delta\ttheta_1)$;
@@ -320,19 +337,27 @@ number of equations with `weightTolerancePerCoordinate`):
   $r_0$ (with `adaptInitialResidual`, $r_0$ is raised to the residual of the first iteration if that is larger);
 - $r_k \leq$ `absoluteTolerance`, for a step that starts close to the solution;
 - the iteration **stagnates at the round-off level**: the Jacobian was computed in this iteration, the residual is
-  reduced by no more than `stagnationContraction` (0.5) in this and in the previous iteration,
-  $r_k \geq 0.5 r_{k-1}$, and the largest Newton increment of the coordinates is below the resolution of the coordinates,
+  reduced by no more than `stagnationContraction` (0.5) against the smallest residual before, in this and in the
+  previous iteration, $r_k \geq 0.5 \min_{j<k} r_j$, and the largest Newton increment of the coordinates is below the resolution of the coordinates,
 
   $$
   \max_i |\Delta q_i| \leq c_{ro}\, \varepsilon \max_i |q_{ref,i} + q_i|
   $$
 
-  with $c_{ro}$ = `roundOffFactor` (10), $\varepsilon$ the machine precision and the maximum over the ODE2 and ODE1
+  with $c_{ro}$ = `roundOffFactor` (100), $\varepsilon$ the machine precision and the maximum over the ODE2 and ODE1
   coordinates. Then the correction cannot change the coordinates any more and the residual is the round-off of its
   evaluation: a contact of stiffness $10^6$ at positions of 0.5 m evaluates its force to about
   $10^6 \cdot 0.5 \varepsilon \approx 10^{-10}$, so that a body at rest on stiff contacts does not reach `absoluteTolerance` $=10^{-10}$
-  and its steps would be reduced to the minimum. With a small step size the increment is small as well, but then the
-  update of the accelerations still reduces the residual, so the iteration does not stagnate. Each such step is
+  and its steps would be reduced to the minimum; a fine mesh of stiff beams has a round-off level of its elastic
+  forces of $10^{-7}$ and more, which the iteration reaches after one or two iterations. The increments of such a
+  residual are the round-off mapped through the inverse of the Jacobian, larger in the soft directions: some ten times
+  $\varepsilon$ of the coordinates, hence the factor 100. The implicit Runge-Kutta solvers apply the same criterion,
+  with the factorization they keep over the step, to the changes of their stage coordinates, $h^2$ times the increments
+  of the stage accelerations. With a small step size the increment is small as well, but then the
+  update of the accelerations still reduces the residual, so the iteration does not stagnate. With
+  `automaticStepSize` such an iteration is also accepted when the changes of the ODE2 positions and velocities are below
+  a tenth of the tolerances of the step size control, as the round-off of stiff forces moves the coordinates of a small
+  mass by more than the round-off of the coordinates. Each such step is
   counted as the event `newtonRoundOff` of `exudyn.diagnostics.solver`, see {ref}`sec-solver-diagnostics`;
   `roundOffFactor = 0` switches the criterion off.
 
@@ -348,11 +373,23 @@ and the round-off criterion is not applied.
 solver and for the implicit time integration, with the settings `newton` of `staticSolver` or `timeIntegration`:
 
 1. **Start.** The coordinates of the step are predicted from the start of the step (the accelerations of the start of
-   the step for the dynamic solvers), the Lagrange multipliers are set to 0, and the residual $r_0$ is computed. If
+   the step for the dynamic solvers), the Lagrange multipliers are set to 0 - in the static solver with
+   `constraintReactionDerivative` they keep the values of the start of the step, see below -, and the residual $r_0$
+   is computed. If
    $r_0 \leq$ `absoluteTolerance`, it is set to $2\,$`absoluteTolerance`, so that at least one iteration is made.
 2. **Jacobian.** If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
    the iteration: with `adaptiveStep` the step is reduced, otherwise the solver stops with an error that names the
-   equation.
+   equation. The static solver and the implicit time integrators, with every linear solver, scale the rows of the
+   algebraic equations and the columns of the Lagrange multipliers by $s = 2^{\lfloor \log_2 \max_i |J_{ii}| \rfloor}$,
+   the power of 2 next below the largest diagonal entry of the ODE2 rows - the stiffness, in the time integration
+   about $\mathbf{M} + \beta h^2 \mathbf{K}$ -, on top of the scaling of the time integrators by the step size; it is
+   undone exactly in the solve of 3., and the Jacobian of the solver object contains these factors. The linear solvers
+   order and pivot by magnitude, and would otherwise fulfill constraints with entries of 1 next to a stiffness of
+   $10^{10}$ only to the round-off of the stiffness rows, $10^{-5}$ of the displacements of a clamped solid.
+   `linearSolver.scaleConstraints = False` switches the scaling off; it is not applied with a system Jacobian user
+   function. A Jacobian that is singular with the scaling - redundant constraints give exactly zero pivots there, while
+   the unscaled factorization may still pass on the round-off of the stiffness rows - is computed again without it,
+   and the run continues without the scaling.
 3. **Update.** The Newton increment is solved with the factorized Jacobian, the coordinates are updated and the residual
    $r_k$ is computed. With `adaptInitialResidual`, the residual of the first iteration replaces $r_0$ if it is larger:
    a step that starts at a residual close to zero, as at rest, then reaches the relative tolerance.
@@ -369,8 +406,8 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    - in every iteration after `maxModifiedNewtonIterations` (8) iterations of the step;
    - when the contraction $r_k / r_{k-1}$ exceeds `modifiedNewtonContractivity` (0.5) from the third iteration on,
      or the solution diverged (5.). If the contraction exceeds 2 or the solution diverged, the step is also
-     **restarted**: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers 0
-     and the residual $r_0$. When this happens again after a restart, the rest of the step uses full Newton.
+     **restarted**: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers
+     as in 1. and the residual $r_0$. When this happens again after a restart, the rest of the step uses full Newton.
 
    After `maxModifiedNewtonIterations` + `maxModifiedNewtonRestartIterations` (8 + 7) iterations, or
    `maxModifiedNewtonIterations` with `modifiedNewtonJacUpdatePerStep`, the step continues with full Newton, a
@@ -378,6 +415,84 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    {ref}`sec-solveriterationdata`.
    A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
    fits.
+
+   With `modifiedNewtonInLocalFrame` (True by default), the kept Jacobian $\Jm_0$ of modified Newton is turned with
+   the structure; it acts only where modified Newton is used (`useModifiedNewton`, True for `timeIntegration` and
+   False for `staticSolver` by default) and has no effect with full Newton; `modifiedNewtonInLocalFrame = False`
+   keeps the Jacobian in the global frame. Each node gives a transformation $\Tm$ of its coordinates, the rotation of its
+   position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
+   Tait-Bryan angles, and a joint whose equations form a vector in the global frame the rotation of its markers on
+   moving bodies (their average for two); the table below lists the items. With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
+   $$
+   \Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
+   $$
+   exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
+   the change of the forces. The implicit Runge-Kutta solvers use it as well, see {ref}`sec-solver-irk-newton`.
+   A smaller `maxModifiedNewtonIterations`, such as 6, may lower the number of iterations at the cost of a few more
+   Jacobians, which pays where the iterations are costly. The models of `modifiedNewtonInLocalFrameTest.py` (run
+   directly), 1000 steps of 1 ms, `maxModifiedNewtonIterations` = 6, iterations / Jacobians / computation time on a
+   desktop PC:
+
+   | model | full Newton | modified Newton | local frame |
+   |---|---|---|---|
+   | chain of 40 rigid bodies with springs, spinning | 2000 / 2000 / 0.44 s | 5514 / 27 / 0.15 s | 5177 / 8 / 0.15 s |
+   | robot, 7 links with revolute joints, 2 rev/s, gravity | 2992 / 2992 / 0.13 s | 6745 / 250 / 0.048 s | 5806 / 41 / 0.039 s |
+   | ANCF cable, 64 elements, hinged, spinning, gravity | 2011 / 2011 / 1.71 s | 6242 / 311 / 0.47 s | 6009 / 2 / 0.23 s |
+   | ANCF cable, 64 elements, clamped, large deformation | 2633 / 2633 / 2.24 s | 7226 / 867 / 0.96 s | 6441 / 535 / 0.68 s |
+   | bar of 32 Hex8 elements (`ObjectSolidFEM`, 243 unknowns), free, 50 rad/s | 2000 / 2000 / 1.81 s | 7811 / 816 / 1.31 s | 3997 / 1 / 0.40 s |
+
+   The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
+   body (`ObjectFFRFreducedOrder`) turning with its reference node needs a single Jacobian, as its flexible
+   coordinates are in the body frame. Where the kept Jacobian fits anyway, the transformation costs a little per
+   iteration (about 20 percent for 1000 bodies at one iteration per step).
+
+   **The items it acts on**:
+
+   | item | what turns with the local frame |
+   |---|---|
+   | `NodeRigidBodyEP`, `NodeRigidBody2D` (rigid bodies, `ObjectBeamGeometricallyExact2D`) | position and rotation coordinates |
+   | `NodeRigidBodyRxyz` | position and angles; none near the singular angle, abs(cos theta_1) < 0.05 |
+   | `NodeRigidBodyRotVecLG` (rigid bodies, `ObjectBeamGeometricallyExact`) | position; the rotation increments are in the body frame already |
+   | `NodePoint2DSlope1`, `NodePointSlope1`, `NodePointSlope23`, `NodePointSlope12` (`ObjectANCFCable2D`, `ObjectANCFCable`, `ObjectANCFBeam`, `ObjectANCFThinPlate`) | position and slopes; `NodePointSlope1` none for a slope turned by more than about 154 degrees |
+   | `NodePoint` of `ObjectSolidFEM` | the rotation of the elements at the node (the polar factor of their deformation gradients); a node of several meshes that of the first; none with `linearKinematics`, whose Jacobian does not turn |
+   | `ObjectFFRFreducedOrder` | its reference node; the modal coordinates are in the body frame and need nothing |
+   | other nodes: point nodes of mass points (except on a curve joint, below) and of `ObjectSolidTetrahedron`, `NodeGenericODE2`, ODE1 and data nodes | none |
+   | a node with a coordinate held by `CoordinateConstraint` (or another constraint on a `MarkerNodeCoordinate`) | none for the block of that coordinate |
+   | the nodes of the bodies of `ObjectJointRollingDisc`, `ObjectConnectorRollingDiscPenalty`, `ObjectContactConvexRoll` and `ObjectJournalBearing` | none; a joint on such a body takes the rotation of its other marker |
+   | `ObjectJointRevoluteZ`, `ObjectJointSpherical` and `ObjectJointGeneric` with all translations constrained, `ObjectJointRevolute2D` | the position equations and their multipliers, by the rotation of the markers on moving bodies; on an `ObjectSolidFEM` a node marker that of its node, a superelement marker the mean of its nodes |
+   | `ObjectJointCurve`, `ObjectJointCurve2D` | the position equations and their multipliers: on a body with a frame as the joints above; on a mass point the frame of the curve at the joint point (in 2D the rotation of the tangent), which the point node takes as well |
+   | other joints and constraints (`ObjectJointPrismaticX`, distance and coordinate constraints) | nothing needed: scalar equations, or written in the frame of a marker |
+   | `SpringDamper`; `RigidBodySpringDamper`, `TorsionalSpringDamper` between bodies | turn by their own geometry |
+   | `CartesianSpringDamper` with a stiffness per global axis, `RigidBodySpringDamper` to the ground, `CoordinateSpringDamper` on a global coordinate, contact | their part of the Jacobian is fixed in space and does not turn |
+
+   A constraint on single coordinates does not turn with the node, so the block of such a coordinate keeps the
+   fixed frame. A rolling disc and a journal act in a frame fixed in space (the plane, the bearing) against which their
+   body spins: in the frame of the body their Jacobian would turn by the angle of the spin, so their bodies keep the
+   fixed frame - the journal bearing of `journalBearingTemperatureTest.py` needs 5 Jacobians in 40400 steps, in the
+   frame of the journal it would need one per step. A joint between two moving bodies takes the average of the
+   rotations of its markers, of the two averages half a turn apart the one nearer to the kept Jacobian, so that its
+   frame does not jump where the joint passes half a turn. A mass point on a curve turns with the frame of the curve
+   at the joint point, so that the point, the tangent and the joint force keep their coupling in the kept Jacobian
+   while the point runs along the bent curve; its mass matrix is the same in every frame (a point sliding down a helix,
+   `jointCurveTest.py`: 7 Jacobians in 2000 steps, 1723 in the fixed frame). A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
+   term, of the order $m/h^2$; where it is comparable, the local frame needs about
+   as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
+   164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonInLocalFrame` together with
+   `staticSolver.newton.useModifiedNewton`) gains where a
+   structure turns more than it deforms, such as a beam on a soft hinge; a slender beam bent over the load steps needs
+   a Jacobian in most iterations in either frame, as the change of its geometry acts on its axial stiffness, which is
+   large against its bending stiffness. 1000 steps of 1 ms, iterations / Jacobians / computation time; the rows of
+   the beam of `ObjectBeamGeometricallyExact`, the rigid rotor and the static beam are models of
+   `modifiedNewtonInLocalFrameTest.py` (`maxModifiedNewtonIterations` = 6), the others take the default of 8:
+
+   | model | full Newton | modified Newton | local frame |
+   |---|---|---|---|
+   | rotor blade, 16 `ObjectBeamGeometricallyExact` on a free hub, 2 rev/s, gravity | 2138 / 2138 / 0.44 s | 6839 / 452 / 0.41 s | 5582 / 3 / 0.29 s |
+   | rotor blade, 16 `ObjectANCFBeam` | 2000 / 2000 / 1.39 s | 7815 / 504 / 0.95 s | 5642 / 1 / 0.47 s |
+   | rotor blade, 8 x 2 `ObjectANCFThinPlate` | 2405 / 2405 / 6.2 s | 7987 / 258 / 4.3 s | 7029 / 60 / 3.3 s |
+   | rigid rotor, 50 rad/s, two `CartesianSpringDamper` of 1e5, 2e5, 1e6 N/m | 2000 / 2000 / 0.015 s | 6918 / 337 / 0.010 s | 3848 / 1 / 0.006 s |
+   | beam on a hinge with a rotational spring, static, 50 load steps | 177 / 177 / 0.006 s | 391 / 52 / 0.003 s | 339 / 30 / 0.002 s |
+
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.
@@ -391,8 +506,8 @@ modified method saves the factorizations, which are the main cost of large syste
 ### Output of the solution and the sensors
 
 The dynamic solvers write the solution file and the sensors at the multiples of their write periods,
-`solution.file.writePeriod` and `solution.sensors.writePeriod`, and at the end time, independently of the step size
-. A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
+`solution.file.writePeriod` and `solution.sensors.writePeriod`, and at the end time, independently of the step
+size. A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
 the end of the step, with $\tau = (t - t_0)/h$:
 
 - the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities at both ends,
@@ -408,7 +523,7 @@ the end of the step, with $\tau = (t - t_0)/h$:
   and `LobattoIIIC4GGL` by the quintic Hermite polynomial of the coordinates, velocities and accelerations at both ends, with the velocities and accelerations by
   its derivatives, and in the collocation solvers `Radau3`, `Radau5` and `LobattoIIIA4` the ODE1 coordinates by the collocation polynomial. The interpolated
   output then has the order of the method, also for `Radau5`, where the collocation polynomial would only reach order 4; a measurement of this is in
-  `python/TestModels/outputInterpolationOrderTest.py`;
+  `python/TestModels/solvers/outputInterpolationOrderTest.py`;
 - else the accelerations, the ODE1 coordinates and their derivatives; and in all solvers the algebraic coordinates linearly;
 - the rotation of Lie group nodes (rotation vectors updated by composition, whose angular velocities are not the derivatives of their
   coordinates) as $\Rot_0 \exp(\tilde{\tpsi})$, with $\tpsi$ the cubic Hermite polynomial of the rotation relative to the start of the step,
@@ -424,6 +539,32 @@ than the step gives a row per period rather than per step, and with automatic st
 Runge-Kutta solvers) the rows are at the multiples of the period, not at the varying steps. A period of 0 writes every
 step. The static solver writes at its load steps, without interpolation. The solvers of `exudyn.symbolics` follow the
 same rule, see {ref}`sec-symbolicsolvers`.
+
+{numref}`fig-solveroutputinterpolation` shows the interpolated output of a double pendulum in a regular motion of two
+frequencies, computed by the example `python/Examples/solverOutputInterpolation.py`: the sensors are written every
+0.005 s, `LobattoIIIA4` takes steps of 0.08 s (the markers) and follows the reference also between them, while
+`GeneralizedAlpha` deviates visibly at a step of 0.02 s and needs about 0.01 s for the error of `LobattoIIIA4`.
+
+The interpolation is exact for the solution of the method, but between the steps that solution can be less accurate
+than at the steps. `LobattoIIIA4` is superconvergent at its steps; where joints constrain the bodies its inner stages
+are less accurate, and the output between the steps carries their error: in the example the error of the angular
+velocity is 0.2 rad/s between the steps and 0.08 rad/s at them, and the joints are violated by about 2 mm between the
+steps while they are met at the steps. Without constraints (a flexible body, an elastic pendulum) the error between the
+steps is that at the steps; `Radau5` has 1.0 to 1.2 times the error at the steps also with joints. Where the output
+between the steps of a constrained model matters,
+
+- compare with a run at half the step size: the error between the steps of `LobattoIIIA4` falls by about ten
+  (0.019 rad/s at 0.04 s in the example, which prints the errors at and between the steps of each run), or
+- take `Radau5`, at about twice the cost per step (0.015 rad/s at 0.04 s).
+
+(fig-solveroutputinterpolation)=
+```{figure} /docs/figures/solverOutputInterpolation.*
+:width: 700
+
+Double pendulum, x-position of the tip and angular velocity of the second link, sensors written every 0.005 s; right:
+zoom into the end of the run. `LobattoIIIA4` at h = 0.08 s, interpolated between its steps (markers);
+`GeneralizedAlpha` at h = 0.02 s and 0.01 s; reference `LobattoIIIA4` at h = 0.001 s.
+```
 
 (sec-solver-storeinternal)=
 #### The solution in memory
@@ -490,9 +631,9 @@ Each category has the same fields:
 its end when the run added an event. An item evaluated by a worker thread counts and stores its event at once; its
 line is printed by the main thread after the step.
 
-A warning is printed at once, as `Python WARNING [file '...', line n] (event): message`, with the line of the script
+A warning is printed at once, as `Python WARNING [file '...', line n]: message`, with the line of the script
 that caused it - for a warning of a function of the Python library, the line of the script that called the library;
-the tenth warning of a class says that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
+the tenth warning of a class says, with the name of the class, that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
 the printing of all categories and of the deprecation warnings; they are still counted and stored.
 
 ```python
@@ -503,6 +644,22 @@ if exu.diagnostics.HasEvents():
     print(exu.diagnostics.Summary(asText=True))
     for record in exu.diagnostics.localIterations.GetRecords()[:5]:
         print(record['item'], record['itemNumber'], record['time'], record['iterations'], record['residual'])
+```
+
+**Solver statistics.** `exu.diagnostics.solverStatistics` is a category of the same kind that holds statistics, not
+events: the counts of the static and dynamic solvers, summed over every solve since the import or the last `Reset()`:
+`solves`, `steps` (accomplished), `rejectedSteps` (repeated with a smaller step size, by `adaptiveStep` or the
+automatic step size), `newtonIterations`, `jacobians` (computed and factorized) and `discontinuousIterations`; the
+explicit solvers count no Newton iterations and Jacobians. They are always counted, without records and without printing, and are
+not part of `Summary()` and `HasEvents()`; `exu.diagnostics.Reset()` clears them. The iteration data of a solver,
+`solver.it` ({ref}`sec-solveriterationdata`), holds the counts of its last run only.
+
+```python
+exu.diagnostics.Reset()
+mbs.SolveDynamic(simulationSettings)
+mbs.SolveStatic(simulationSettings)
+counts = exu.diagnostics.solverStatistics.counts #e.g. {'solves': 2, 'steps': 1010, 'jacobians': 54, ...}
+print(counts['newtonIterations'], '/', counts['jacobians'])
 ```
 
 (sec-explicitsolver)=
@@ -534,6 +691,16 @@ The system first order differential equations for explicit solvers thus read
 $$
   \dot \txi = \fv_e (\txi, t)
 $$
+
+The solver factorizes the system mass matrix $\Mm$ - once, if it is constant -, or, with
+`timeIntegration.explicit.computeMassMatrixInversePerBody = True`, adds the inverses of the mass matrices of the bodies,
+which is $\Mm^{-1}$ only if no two bodies share a node: bodies sharing an {ref}`ODE2 <ODE2>` coordinate - two mass
+points on one node, a mass point at the node of a beam, the single elements of a finite element mesh or several mesh
+objects on its nodes - are refused when the solver starts, naming the coordinate, its node and the two objects. A shared
+coordinate that an active `CoordinateConstraint` to the ground fixes or prescribes, eliminated as in
+*Constraints with explicit solvers* below, is allowed, as the solver sets its value, velocity and acceleration itself. A mesh
+of solid elements is one `ObjectSolidFEM` with `lumpedMass = True` for it, see {ref}`sec-theory-solids-mixedmesh`.
+
 (sec-rungekuttamethod)=
 ### Explicit Runge-Kutta method
 
@@ -632,13 +799,15 @@ For more details, see Hairer et al. [Hairer1987].
 
 Note that there are hard limitations for every explicit integration method regarding the step size. Especially for stiff systems (basically with high stiffness parameters and small masses, but also with restrictions to damping), the **step size** $h$ **has an upper limit**: $h < h_{lim}$. Above that limit the method is inherently unstable, which needs to be considered both for constant and automatic step size selection.
 
+(sec-explicitsolver-liegroup)=
 ### Explicit Lie group integrators
 
 All explicit solvers including the automatic step size solvers (DOPRI5, ODE23) have been equiped with Lie group integration functionality, see Holzinger et al. [HolzingerArnoldGerst2023].
 
 Basically, the integration formulas, see {ref}`sec-rungekuttamethod` are extended for special rotation parameters.
-Lie group integration is currently only available for `NodeRigidBodyRotVecLG` used in `ObjectRigidBody` (3D rigid body).
-`FFRFreducedOrder` will be extended to such nodes in the near future.
+Lie group integration is available for `NodeRigidBodyRotVecLG`, e.g. in `ObjectRigidBody` (3D rigid body) and in
+`ObjectFFRFreducedOrder` (`ObjectFFRFreducedOrderInterface(..., rigidBodyNodeType=exu.NodeType.RotationRotationVector)`,
+[ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
 To get Lie group integrators running with rigid body models, all 3D node types need to be set to `NodeRigidBodyRotVecLG` and
 set `explicit.useLieGroupIntegration = True`.
 
@@ -658,7 +827,8 @@ $$
 with $\bar q_j$ the value its equation `factor1*value1 - value0 - offset = 0` gives - 0 without an offset -, which the
 explicit solvers set in every stage and at the end of every step, its time derivative, by `offsetUserFunction_t`, as
 $\dot q_j$, and its second time derivative, by a central difference of `offsetUserFunction_t` in time, as $\ddot q_j$
-($\dot q_j = \ddot q_j = 0$ without `offsetUserFunction_t`). So the Runge-Kutta methods keep their order with
+($\dot q_j = \ddot q_j = 0$ for a constant offset; an `offsetUserFunction` needs `offsetUserFunction_t`, see
+{ref}`sec-solver-constraintlevels`). So the Runge-Kutta methods keep their order with
 eliminated coordinates. The row and the column of $q_j$ in the mass matrix are replaced by those of the unit matrix, so
 that the accelerations of the free coordinates follow from their own mass matrix; where the mass matrix couples them
 with $q_j$, as the consistent mass matrix of a beam or a finite element does, the inertia $M_{kj} \ddot q_j$ of the
@@ -796,6 +966,7 @@ which shows that numerical damping is very low for moderately small step sizes (
 
 Obviously, $\rho_\infty$ does not have a large influence for very high or low frequencies in the system as long as it is $\neq 1$ and we could even use $\rho_\infty=0$.
 Regarding differential algebraic equations (DAEs), $\rho_\infty<1$ allows to integrate index 3 DAEs. Typically a value of $\rho_\infty=0.7$ leads to a stable integration, but values depend on the structure of the multibody system.
+The constraint of Euler parameters is such an index 3 constraint: a model with Euler parameter nodes needs $\rho_\infty<1$, or the GGL solvers (`TrapezoidalGGL` integrates without numerical damping).
 
 Once having chosen $\rho_\infty$, all other parameters follow automatically [Chung1993], regarding the $\alpha$s
 
@@ -989,8 +1160,8 @@ terms by the time are zero.
 
 The initial positions $\qv_0$ and velocities $\dot \qv_0$ shall fulfill the constraints: $\gv(\qv_0) = \Null$ for
 position-level constraints, and the velocity-level form $\gv_v(\qv_0, \dot \qv_0) = \Null$ - the time derivative
-$\frac{\partial \gv}{\partial \qv} \dot \qv_0$ of a position-level constraint, or the equation of a velocity-level
-constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
+$\frac{\partial \gv}{\partial \qv} \dot \qv_0 + \frac{\partial \gv}{\partial t}$ of a position-level constraint, or
+the equation of a velocity-level constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
 integration enforce them by a jump: the constraint forces become large and oscillate, and the Newton method may need
 smaller steps. A typical cause is an initial velocity given to one body of a mechanism but not to the bodies connected
 to it, or a constraint that prescribes a velocity different from the initial one.
@@ -1006,8 +1177,12 @@ exceeds the tolerance, naming the item:
 The residuals are in the output of the solver, `initialConstraintsResidualPosition` and
 `initialConstraintsResidualVelocity` (-1 if not computed), see `mbs.sys['dynamicSolver'].output` after
 `mbs.SolveDynamic(..., storeSolver=True)`; `exudyn.diagnostics.solver.counts['initialConstraintsViolations']` counts the
-time integrations that started from inconsistent initial conditions, see {ref}`sec-solver-diagnostics`. If a constraint does not provide its velocity-level
-equations, the check says so and the simulation continues.
+time integrations that started from inconsistent initial conditions, see {ref}`sec-solver-diagnostics`. For a
+position-level constraint, $\frac{\partial \gv}{\partial \qv} \dot \qv_0$ comes from its velocity-level equations and
+$\frac{\partial \gv}{\partial t}$ from its residual, by central differences in time as for the initial accelerations:
+a time-dependent offset, such as `offsetUserFunction` of a coordinate constraint or a generic joint, needs no
+derivative given by the user. A velocity-level constraint is
+evaluated by its velocity equation; if it cannot be evaluated, the check says so and the simulation continues.
 
 With
 
@@ -1025,6 +1200,49 @@ $$ (eq-projectinitialvelocities)
 with the matrix of the initial accelerations, for which $\frac{\partial \gv}{\partial \dot \qv}$ takes the place of
 $\frac{\partial \gv}{\partial \qv}$ for velocity-level constraints. The initial positions are not corrected; they must
 fulfill the position-level constraints, which the check reports.
+
+(sec-solver-constraintlevels)=
+### Position and velocity level of the constraints
+
+The solvers evaluate the constraint equations at position level (index 3: the static solver and the default
+generalized-alpha method), at velocity level (index 2: `generalizedAlpha.useIndex2Constraints = True`, the solver
+`TrapezoidalIndex2`) or at both (the implicit Runge-Kutta solvers, and the explicit solvers with
+`timeIntegration.explicit.eliminateConstraints`, which set the coordinate and its velocity). A time-dependent offset
+needs the user function of the level: `offsetUserFunction` at position level, its time derivative
+`offsetUserFunction_t` at velocity level, both for a solver that takes both levels (`ObjectJointGeneric`,
+`ObjectConnectorCoordinate`, which takes `offsetUserFunction_t` alone with `velocityLevel = True`). At its start, the
+solver checks every active constraint and raises `exudyn.ModelError` for a user function that it would not evaluate,
+naming the object and the function to add. `ObjectJointCurve` and `ObjectJointCurve2D`, whose equations at velocity level
+serve only the check of the initial velocities, raise `exudyn.NotImplementedFeatureError` at index 2. The check of the
+initial velocities, the initial accelerations and `projectInitialVelocities` of the index 3 solver take the derivative of
+the offset by the time from `offsetUserFunction`, by differences, and need no `offsetUserFunction_t`.
+
+(sec-solver-convergencewarnings)=
+### Warnings about the convergence
+
+Some combinations of the model and the settings run, but the Newton iterations of the static solver and of the implicit
+time integrators converge slowly or diverge with them. At its start, the solver gives one warning (event
+`solver.loadsJacobian` of `exudyn.diagnostics.warnings`) listing the loads whose forces depend on the coordinates while
+the solver does not compute the Jacobian of the loads - `timeIntegration.computeLoadsJacobian` is 0 by default (or 3 and
+4 for a load without user function), `staticSolver.computeLoadsJacobian` is True by default -, and says what to set:
+
+- a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed`: without the follower stiffness, the iterations
+  need many more Jacobians or diverge once the pressure is not small against the stiffness of the body, in a slow,
+  nearly static loading;
+- a `LoadDistributed` with the `Centrifugal` field, which acts at the current position: without its stiffness (spin
+  softening) a mass point on a spring with $m \omega^2 = 0.3 k$ to $0.9 k$ needs three to four times the Newton
+  iterations in small steps, and fifteen to a hundred times, with many Jacobians, in steps of the order of its period;
+  the static solver of a cantilever of solid elements 1.5 to 3.3 times;
+- a `LoadDistributed` with the `FrameMotion` field, which has the centrifugal and the Euler force at the current
+  position; its Coriolis force, which depends on the velocity, enters the Jacobian of a time integrator with
+  `timeIntegration.computeLoadsJacobian = 2`.
+
+A `LoadMassProportional` on a body with a rotation - a rigid body, `ObjectFFRF`, `ObjectFFRFreducedOrder` - depends on
+the orientation as well, but its stiffness, of the order of the weight times the distance of the center of mass, is
+small against the inertia in the time integration and gives no warning.
+
+`simulationSettings.convergenceWarnings = False` switches these warnings off, `exudyn.config.suppressWarnings` all
+warnings. The explicit solvers have no Newton iteration and give none of them.
 
 (sec-solver-constraintdrift)=
 ### Drift of the constraints
@@ -1048,7 +1266,9 @@ left out:
   `constraintDriftItem`, `constraintDriftTime`.
 
 `mbs.SolveDynamic(..., solverType = exu.DynamicSolverType.TrapezoidalIndex2)` switches the check on for its run, unless
-`index2CheckConstraints = False` is given.
+`index2CheckConstraints = False` is given. `TrapezoidalIndex2` is the generalized-alpha solver with `useNewmark` and
+`useIndex2Constraints`, so its settings - and the settings its messages name - are those of
+`timeIntegration.generalizedAlpha`.
 
 The drift in the current state, e.g., in a user function: `mbs.ComputeConstraintResiduals()` returns the residuals of
 all algebraic equations of the system and the item of each, `velocityLevel = True` those at velocity level;
@@ -1126,6 +1346,30 @@ that grows as the step shrinks. A residual of a position constraint below $16 \v
 q_j|$, $\varepsilon$ the machine precision, therefore counts as zero, and the Newton iteration reaches tolerances of
 $10^{-12}$ also with steps of $10^{-5}$.
 
+(sec-solver-irk-newton)=
+### The Newton iteration
+
+The Newton iteration solves for the unknowns of all implicit stages at once, with the stage Jacobian of the system at
+the end of the step for all stages. With modified Newton (`useModifiedNewton`, the default) it is computed once per
+step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
+it is the same at all stages. Full Newton computes it in every iteration. With modified Newton and `modifiedNewtonInLocalFrame` (the
+default; False: once per step as above) the factorization is kept over the steps and turned with the nodes, as in
+{ref}`sec-solver-newton-iteration` (6.): the residual and the increment of each stage with $\Delta\Rm$ of the node at
+the predicted end of the step; it is computed again when the contraction exceeds `modifiedNewtonContractivity`, after
+`maxModifiedNewtonIterations`, after a rejected step, or when the step size differs by more than a factor of 2 from
+that of the factorization - the automatic step size changes it in every step. A rotating model then needs a few
+Jacobians instead of one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with
+`Radau5`, the models of `implicitRungeKuttaLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2
+(2 ms steps: 0.27 s against 1.02 s). With `automaticStepSize` the steps are the same as without the local frame; 1 s
+of the chain of 20 links with `Radau5` takes 47 Jacobians instead of 1009 (0.50 s against 0.79 s), with
+`TrapezoidalGGL` 21 instead of 67385 (5.0 s against 18 s).
+
+The methods without numerical damping (`TrapezoidalGGL`, the Lobatto IIIA methods) keep the vibrations of a stiff
+structure without damping, which the error estimate of `automaticStepSize` then resolves with very small steps; a
+small damping proportional to the stiffness, as real structures have, removes them. The ANCF cable of 16 elements of
+`implicitRungeKuttaLocalFrameTest.py`, 1 s, damped with 2e-5 s (`axialDamping` 2, `bendingDamping` 4e-5): 776 steps
+with `LobattoIIIA4` instead of 16853 undamped, 592 with `Radau5` instead of 2636.
+
 (sec-solver-stagetimes)=
 ### Prescribed values and the stage times
 
@@ -1143,7 +1387,20 @@ constant during the step:
   size, `TrapezoidalGGL`, `Radau3` and `Radau5` converge with an order below 1, `LobattoIIIA4` with order 2.
 
 Generalized-alpha and `TrapezoidalIndex2` evaluate the system at the end of the step, the time passed to
-`PreStepUserFunction`; a load or a target set there keeps their order 2. `PreNewtonResidualUserFunction` is called
+`PreStepUserFunction`; a load or a target set there keeps their order 2. The state that `PreStepUserFunction` sees -
+the coordinates, the velocities, the sensors and the outputs of the items - is the state at the start of the step, the
+end of the previous one, while its argument $t$ and `mbs.systemData.GetTime()` are already the end of the step: a
+controller that measures the state there acts with a delay of one step, for every solver.
+
+A load that jumps, e.g. a piecewise constant control, gives an error of order $h$ with every integrator, also if the
+jump lies on a step time. Generalized-alpha and the trapezoidal rule carry the acceleration of the previous step into
+the update, $\dot \qv_{n+1} = \dot \qv_n + h \left[ (1 - \gamma) \ddot \qv_n + \gamma \ddot \qv_{n+1} \right]$ for
+the trapezoidal rule, and $\ddot \qv_n$ still holds the load before the jump: the velocity is off by about
+$\frac h 2 \Delta \fv / m$ for a jump $\Delta \fv$ of the load on a mass $m$, also if the load is set in
+`PreStepUserFunction`; the explicit Runge-Kutta solver `RK44` is off by $\frac h 6 \Delta \fv / m$. Remedies are a
+ramp of the load over a few steps, smaller steps near the jump, or two simulations split at the jump, the second with
+`timeIntegration.generalizedAlpha.computeInitialAccelerations = True`, which computes the accelerations of the new
+load. `PreNewtonResidualUserFunction` is called
 by the implicit Runge-Kutta solvers before each residual of all stages, with the time of the end of the step.
 
 `mbs.SetPreStageUserFunction(function)`, `function(mbs, t)`, is called with the time of each stage before the system
@@ -1356,6 +1613,341 @@ Which solver to take, from the study above:
   coordinates (constraint forces) have to be accurate at small steps as well. They suit convergence studies and cases where
   the influence of the numerical errors of the dynamic solver is to be reduced. See the warning on the algebraic
   coordinates in {ref}`sec-solver-convergence`.
+
+(sec-solver-kinematic)=
+## Kinematic solver
+
+A mechanism whose motion is prescribed - a slider-crank driven at the crank, a parallel robot whose platform follows a
+path - is computed by `mbs.SolveKinematic(...)` without time integration: at each time point of
+`simulationSettings.kinematicSolver` (`startTime`, `endTime`, `numberOfSteps`) it computes the positions, the
+velocities, the accelerations and the forces of the constraints. The motion is prescribed by **drives**, constraints
+with a time function: `CoordinateConstraint` and `GenericJoint` with `offsetUserFunction`. The solver is
+`exudyn.MainSolverKinematic`; its settings are `simulationSettings.kinematicSolver`
+({ref}`sec-kinematicsolversettings`).
+
+With $\xv = [\qv;\ \tlambda]$ and the residual $\mathbf{R}(\xv, t)$ of the static solver - the forces of all items and
+loads, and the constraints - each time point is solved in four parts:
+
+1. **Positions**: the Newton iteration of the static solver on $\mathbf{R}(\xv, t) = \Null$, at rest (velocities zero),
+   from the positions of the previous time point extrapolated with its velocities and accelerations. The first time
+   point `startTime` is solved as well, which assembles the initial configuration.
+2. **Velocities**: $\mathbf{R}$ stays zero along the motion, so its time derivative vanishes,
+   $\mathbf{J}\, \dot \xv = -\mathbf{R}_t$ with the Jacobian $\mathbf{J}$ of $\mathbf{R}$ at the solution.
+3. **Accelerations** (`computeAccelerations`): the second time derivative of $\mathbf{R}$ along the motion vanishes as
+   well, which gives $\mathbf{J}\, \ddot \xv$.
+4. **Forces of the constraints** (`computeAccelerations`): the Lagrange multipliers with the inertia loads, from one
+   Newton correction of the equations of motion $\Mm \ddot \qv - \fv(\qv, \dot \qv) + \Cm_q\tp \tlambda = \Null$ at the
+   positions of step 1.
+
+The derivatives of $\mathbf{R}$ by time and along the motion are central differences of fourth order with the step
+`differenceTimeStep` (default $10^{-3}$ s): the error is about $(\omega h)^4/90$ for a drive of angular frequency
+$\omega$, and the round-off about $10^{-16}/h^2$ relative to the forces. For drives faster than about $10$ rad/s, set
+`differenceTimeStep` to about $10^{-2}/\omega$. The velocities are corrected once by the derivative along the motion,
+so that a Jacobian computed by numerical differentiation does not limit them.
+
+**Inverse dynamics.** With degree of freedom 0, the multipliers of step 4 are those of the equations of motion: the
+force of a drive is the force that produces the prescribed motion. A sensor of the drive measures it as for any
+constraint, as the force on its first marker; the force that the drive applies to the driven coordinate or body is
+the negative:
+- a `CoordinateConstraint` with the markers `[ground, joint coordinate]`: the joint torque or force is minus the
+  sensor `Force`, e.g. the joint torques of a robot by `Robot.CreateRedundantCoordinateMBS`, with the joint
+  coordinates prescribed on its `jointCoordinateMarkerList`, are those of `Robot.InverseDynamics`
+  ([kinematicSolverRobotTest.py](../../python/TestModels/solvers/kinematicSolverRobotTest.py));
+- a `GenericJoint` with the markers `[ground, crank]` and a prescribed rotation: the torque on the crank is minus
+  the sensor `TorqueLocal` (in the frame of the ground marker); applied as a load to the freely rotating crank, it
+  reproduces the motion ([kinematicSolverSliderCrankTest.py](../../python/TestModels/solvers/kinematicSolverSliderCrankTest.py)).
+
+The joints measure their reaction forces in the same way.
+
+**Actuators away from the prescribed motion.** The motion may be prescribed where no actuator acts - the angle of a
+crane boom moved by a hydraulic cylinder, the pose of the platform of a parallel robot moved by its legs. Such
+constraints are **servo constraints**: they determine the motion, but their multipliers are no forces of the model.
+The actuators are loads whose load vector gives the direction and the unit, and whose magnitudes $\uv$ are unknown;
+with the structural constraints $\Cm_s$ (all others) the equations of motion
+
+$$
+  \Mm \ddot \qv - \fv + \Cm_{s,q}\tp \tlambda_s = \Bm \uv
+$$
+
+are solved by least squares for $\tlambda_s$ and $\uv$, at the state of each time point. A column of $\Bm$ is the
+change of the forces when the load vector of an actuator goes from zero to its value, so a load user function must be
+linear in the load vector it receives, e.g. its first component times the current direction of the cylinder.
+`SolveKinematic(..., actuators=[loads], servoConstraints=[constraints])` returns `'actuatorLoads'` (one row per time
+point) and `'actuatorResidual'`, zero when the actuators produce the motion; during the run, `mbs.sys['actuatorLoads']`
+holds the result of the current time point for sensors and graphics. `mbs.ComputeActuatorLoads(actuators,
+servoConstraints)` does the same for the current state. The kinematic run applies the actuator loads with their load
+vectors as given, which matters only for flexible components; dense matrices.
+Test: [actuatorLoadsCraneTest.py](../../python/TestModels/solvers/actuatorLoadsCraneTest.py), the cylinder force of a luffing
+crane against the moment balance and a forward simulation; example:
+[parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py), a planar parallel robot
+with three legs, with sliders and scopes.
+
+**Flexible components.** A coordinate that no drive prescribes and that is held by a stiffness - a spring, a flexible
+body - follows the static equilibrium of the forces (quasi-static); its velocities and accelerations are the time
+derivatives of this equilibrium. The forces of step 4 are then kineto-static: they contain the inertia loads, and the
+deflection of the flexible coordinates under them to first order, which is not added to the positions.
+Velocity-dependent forces (dampers) act in step 4, not on the positions.
+
+**What it refuses.**
+- A coordinate held by neither a constraint nor a stiffness (a degree of freedom without a drive) makes $\mathbf{J}$
+  singular: the solver stops at the first time point with the coordinate; `SolveKinematic` names the degree of freedom.
+- Redundant constraints: `SolveKinematic` raises `exudyn.ModelError` with their number (`checkDegreeOfFreedom`, by
+  `mbs.ComputeSystemDegreeOfFreedom`, dense).
+- Constraints at velocity level (a rolling disc) do not determine positions; the solver raises at its start.
+- A dead point of the mechanism, or a drive beyond the reach of the mechanism: the solver stops with its time; the
+  solution file and the sensors hold the time points before. The time points form a fixed grid, without step reduction.
+
+**Outputs.** The state of each time point - coordinates, velocities, accelerations and the multipliers - goes to the
+sensors, the solution file (with `solution.file.exportSettings.velocities`, `accelerations`, `algebraicCoordinates`)
+and the renderer; the sensors and the solution file write at the first time point after each multiple of their write
+period (`solution.sensors.writePeriod`, `solution.file.writePeriod`, default 0.01 s); the period 0 writes every time
+point. `SolveKinematic(mbs, simulationSettings, outputs=[...])` returns every time point and, for the
+`outputs` - sensor numbers, or dicts with `'marker'` and `'variableType'` of `mbs.GetMarkerOutput`, e.g. the
+`Acceleration` of a point of a link - an array with one column per component:
+
+```python
+settings = exu.SimulationSettings()
+settings.kinematicSolver.endTime = 2
+settings.kinematicSolver.numberOfSteps = 100
+result = mbs.SolveKinematic(settings, outputs=[{'marker': mSlider, 'variableType': exu.OutputVariableType.Position},
+                                               sDriveForce])
+#result['time'], result['outputs'], result['outputNames']
+```
+
+**Transmission ratios.** With `drives=[...]` - constraint numbers with an `offsetUserFunction` or a scalar `offset`,
+or dicts `{'constraint': n, 'component': k}` for the row $k$ of a constraint with several equations, e.g. the
+rotation about $z$ of a `GenericJoint` with $k = 5$ - `SolveKinematic` returns `'transmissionRatios'`, the velocity of
+each output channel per unit rate of the offset of each drive (time points $\times$ channels $\times$ drives), and
+`'driveNames'`. They follow from the Jacobian of the positions with a unit rate of one drive and the others at rest,
+also with flexible components; channels that are no velocity (`Velocity`, `AngularVelocity`, `AngularVelocityLocal`,
+`Coordinates_t` of markers or sensors) get NaN. For a slider-crank, the ratio of the slider velocity to the crank
+speed is $\mathrm{d}x/\mathrm{d}\varphi$; for a serial arm with its joint angles as drives, the ratios of the tip
+velocity are the columns of its Jacobian ([kinematicSolverTransmissionTest.py](../../python/TestModels/solvers/kinematicSolverTransmissionTest.py)).
+
+Examples: [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py), a four-bar
+linkage, and [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py), a
+slider-crank with a flexible rod, both with sliders and scopes in the render window; the test models
+[kinematicSolverMassPointTest.py](../../python/TestModels/solvers/kinematicSolverMassPointTest.py),
+[kinematicSolverSliderCrankTest.py](../../python/TestModels/solvers/kinematicSolverSliderCrankTest.py) and
+[kinematicSolverCompliantTest.py](../../python/TestModels/solvers/kinematicSolverCompliantTest.py).
+
+(sec-solver-analysis)=
+## Analysis of a system
+
+Besides its motion, Exudyn computes what a model does in general: its degrees of freedom, its linearized equations
+and eigenvalues, transfer functions and the response to random excitation, modal measures, nonlinear dynamics,
+rotordynamics and ride comfort. The matrices and numbers of one system at one state are the `mbs.Compute...`
+functions of `exudyn.solver`; the procedures built on them are in the package `exudyn.analysis`, one module per kind
+of analysis - {ref}`nonlinear <sec-module-analysis.nonlinear>`, {ref}`modal <sec-module-analysis.modal>`,
+{ref}`linear <sec-module-analysis.linear>`, {ref}`comfort <sec-module-analysis.comfort>` and
+{ref}`rotordynamics <sec-module-analysis.rotordynamics>` -, whose functions are also imported from the package,
+`from exudyn.analysis import ComputeLinearStateSpace`. The modules modal, linear and rotordynamics need SciPy. Their
+results are dicts with fixed keys; frequencies are in Hz with the unit in the name (`frequenciesHz`), the speed of a
+rotor and the frequency $\omega$ of the nonlinear methods in rad/s. Repeated runs of a model over parameters and
+optimization are in `exudyn.processing`, see {ref}`sec-parametervariation`.
+
+(sec-solver-dof)=
+### Degrees of freedom of a system
+
+`mbs.ComputeSystemDegreeOfFreedom(verbose=True)` gives the number of ODE2 coordinates, of the constraints, of the
+redundant constraints and of the constraints that act on algebraic variables only, and from them the degree of
+freedom by the extended Grübler-Kutzbach criterion of {ref}`sec-theory-dof`, from the rank of the constraint
+Jacobian at the initial state. Redundant constraints make the multipliers not unique; the kinematic solver
+({ref}`sec-solver-kinematic`) needs a degree of freedom of zero. Test models
+[bricardMechanism.py](../../python/TestModels/rigidBodies/bricardMechanism.py) and
+[mainSystemExtensionsTests.py](../../python/TestModels/system/mainSystemExtensionsTests.py), example
+[fourBarMechanism3D.py](../../python/Examples/fourBarMechanism3D.py).
+
+(sec-solver-linearizedsystem)=
+### Linearized system and eigenvalues
+
+`mbs.ComputeLinearizedSystem(...)` gives the matrices of the ODE2 equations linearized at the initial state,
+```{math}
+  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv = \Null,
+```
+from the Jacobians the solvers compute, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the
+loads, which `SolveStatic` computes first, with the stiffness of all loads and of the reaction forces (e.g. of a
+pendulum under gravity). At the initial state the loads are not applied, so constant loads give no stiffness; loads
+with a user function and the couplings they add are included. With `projectIntoConstraintNullspace=True` the
+constraints are eliminated by the null space $\mathbf{N}$ of their Jacobian, $\qv = \qv_0 + \mathbf{N}\tp \mathbf{z}$,
+and the matrices are those of the coordinates $\mathbf{z}$, e.g. $\mathbf{N} \Mm \mathbf{N}\tp$; the basis
+$\mathbf{N}$ is not unique. `useSparseMatrices=True` gives sparse matrices for large systems without constraints.
+
+`mbs.ComputeODE2Eigenvalues(...)` computes the eigenvalues and eigenvectors of these matrices: undamped, or with the
+damping and gyroscopic terms complex (`computeComplexEigenvalues=True`), dense, or sparse for the lowest ones of a
+large system, as frequencies in Hz with `convert2Frequencies=True`. Test models
+[computeODE2EigenvaluesTest.py](../../python/TestModels/analysis/computeODE2EigenvaluesTest.py),
+[computeODE2AEeigenvaluesTest.py](../../python/TestModels/analysis/computeODE2AEeigenvaluesTest.py),
+[complexEigenvaluesTest.py](../../python/TestModels/analysis/complexEigenvaluesTest.py) and
+[linearizedSystemLoadsTest.py](../../python/TestModels/analysis/linearizedSystemLoadsTest.py), examples
+[nMassOscillatorEigenmodes.py](../../python/Examples/nMassOscillatorEigenmodes.py) and
+[solverFunctionsTestEigenvalues.py](../../python/Examples/solverFunctionsTestEigenvalues.py).
+
+(sec-solver-linearizedmotion)=
+### Linearization about a steady motion
+
+`mbs.ComputeLinearizedSystem` and `mbs.ComputeODE2Eigenvalues` linearize about a state at rest, a static equilibrium
+or the initial state. A vehicle, a bicycle or a rolling disc at constant speed is in a **steady motion**: its
+coordinates change, but its coordinate velocities are constant, and its stability follows from the equations
+linearized about that motion. `mbs.ComputeLinearizedMotion(...)` computes their eigenvalues for the motion given by the
+initial state, also with constraints on velocity level (nonholonomic, e.g. `ObjectJointRollingDisc`). The rotations
+are given by Tait-Bryan angles (`NodeType.RotationRxyz`) or rotation vectors, whose velocities are constant in a
+steady rotation; Euler parameters are not.
+
+With the right-hand side $\fv(\qv, \dot \qv)$ of the ODE2 equations, the constraints $\gv(\qv, \dot \qv)=\Null$ at the
+level of each constraint and the reaction forces $\tlambda_0$ of the motion, by least squares from
+$\fv = \Cm\tp \tlambda_0$ with the transposed constraint Jacobian $\Cm\tp$, the variations $\Delta\qv$, $\Delta\dot\qv$,
+$\Delta\tlambda$ fulfill
+```{math}
+  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv + \Cm\tp \Delta \tlambda = \Null, \quad
+  \Gm_q \Delta \qv + \Gm_v \Delta \dot \qv = \Null,
+```
+with
+```{math}
+  \Km = -\frac{\partial \fv}{\partial \qv} + \frac{\partial (\Cm\tp \tlambda_0)}{\partial \qv}, \quad
+  \Dm = -\frac{\partial \fv}{\partial \dot \qv}, \quad
+  \Gm_q = \frac{\partial \gv}{\partial \qv}, \quad \Gm_v = \frac{\partial \gv}{\partial \dot \qv},
+```
+all by central differences of the residuals the solver evaluates. $\Km$ contains the stiffness of the reaction forces,
+$\Dm$ the gyroscopic terms. The descriptor system in $(\Delta\qv, \Delta\dot\qv, \Delta\tlambda)$ is reduced in two
+stages:
+
+- **the cyclic coordinates** are left out: the position directions $\sv$ without stiffness,
+  $\Km \sv + \Cm\tp \tmu = \Null$, that fulfill $\Gm_q \sv = \Null$ - e.g. the translation of the vehicle, the rotation
+  of its wheels, and at rest also its heading;
+- **the neighbouring steady motions** are left out: the zero eigenvalues of the reduced system, e.g. a slightly
+  different speed or heading.
+
+The multipliers that act on no coordinate, e.g. that of a free axis of a `GenericJoint`, are left out as well. The
+ranks of both stages are decided on the matrices scaled by blocks - stiffness, mass and constraints, which differ by
+many orders of magnitude in a stiff system such as a reduced flexible body.
+
+The eigenvalues left decide the stability of the motion; the infinite eigenvalues of the constraints are left out. A
+warning is given if the initial state is not a steady motion (its accelerations do not vanish) or does not fulfill the
+constraints. The matrices are dense, which suits small systems. The test model `bicycleLinearizationTest.py` computes
+the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed and agrees with the benchmark to
+$10^{-10}$.
+
+(sec-solver-linearanalysis)=
+### Linear analysis: state space, frequency response and random response
+
+`exudyn.analysis.ComputeLinearStateSpace(mbs, inputs, outputs, ...)` gives the linear model of a system from loads to
+measured quantities, linearized as `ComputeLinearizedSystem` at the initial state or at the static equilibrium, the
+constraints eliminated by their null space:
+```{math}
+  \Mm_z \ddot{\mathbf{z}} + \Dm_z \dot{\mathbf{z}} + \Km_z \mathbf{z} = \mathbf{B}_z \mathbf{u}, \quad
+  \mathbf{y} = \mathbf{C}_p \mathbf{z} + \mathbf{C}_v \dot{\mathbf{z}},
+```
+and the state space $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}$,
+$\mathbf{y} = \mathbf{C}\mathbf{x} + \mathbf{D}\mathbf{u}$ with $\mathbf{x} = [\mathbf{z}, \dot{\mathbf{z}}]$, or
+with `numberOfModes` in the lowest undamped modes, mass-normalized, optionally with modal damping ratios.
+
+- An **input** is a load; its load vector gives the direction and the unit of the input $u_i$, and it is zero at the
+  linearization point. The column of $\mathbf{B}_z$ is the change of the generalized forces by the load.
+- An **output** is a sensor or a marker with an output variable type, with selected components, as the outputs of
+  `mbs.SolveKinematic`; $\mathbf{C}_p$ and $\mathbf{C}_v$ are central differences by the coordinates and the
+  velocities. With `'derivative'` 1 or 2 an output is its velocity or acceleration in the linear model, e.g. the
+  acceleration of a position, with the feedthrough $\mathbf{D}$ of the inputs.
+- The basis of the null space is not unique, but the transfer functions are.
+
+`ComputeFrequencyResponse(stateSpace, frequenciesHz)` gives the transfer functions
+$\mathbf{H}(f) = \mathbf{C}(\mathrm{j}\omega\mathbf{I} - \mathbf{A})^{-1}\mathbf{B} + \mathbf{D}$, $\omega = 2\pi f$,
+with magnitude and phase; `exudyn.plot.PlotFrequencyResponse` draws them as a Bode plot.
+`ComputePSDResponse(frequencyResponse, inputPSD)` gives the response to stationary random inputs, the power
+spectral densities $\mathbf{S}_{yy}(f) = \mathbf{H}(f)\,\mathbf{S}_{uu}(f)\,\mathbf{H}(f)^H$ of the outputs for
+uncorrelated or correlated inputs and their RMS values $\sqrt{\int S_{yy,ii}\,df}$, all PSDs one-sided. Test model
+[linearStateSpaceTest.py](../../python/TestModels/analysis/linearStateSpaceTest.py): an oscillator against the analytic
+transfer function and the RMS value under white noise, two masses in the coordinates and in the modes, a pendulum
+at its static equilibrium.
+
+(sec-solver-modaltools)=
+### Modal tools
+
+`exudyn.analysis.modal` works on matrices and modes, dense or sparse, from `ComputeLinearizedSystem`, from a
+`FEMmodel` or from elsewhere:
+
+- `ComputeMAC`: the modal assurance criterion between two sets of modes, mass-weighted on request;
+- `ComputeModalMasses`: participation factors and effective modal masses for rigid-body directions;
+- `CheckMassOrthogonality`: the largest off-diagonal entry of the modal mass matrix;
+- `ComputeModalDampingMatrix`: the Rayleigh damping $\alpha \Mm + \beta \Km$, corrected in the given modes so that
+  each has its damping ratio $\zeta_i$ exactly, while the other modes keep
+  $\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$;
+- `TrackModes`: the order of modes that continues those of a neighbouring parameter value, by the largest MAC;
+- `PairModes`: the pairs of computed and measured modes, by the MAC of measured mode shapes or by the frequency.
+
+The `FEMmodel` has methods of the same names on its mesh and modes, and the reduced bodies take damping ratios, see
+{ref}`sec-theory-cms-modaltools`. Test models
+[femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py) and
+[modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py).
+
+(sec-solver-nonlineardynamics)=
+### Nonlinear dynamics
+
+`exudyn.analysis.nonlinear` analyses nonlinear dynamics, by simulation and by continuation, with a parameter set by
+a function `SetParameter(mbs, value)`:
+
+- `BifurcationDiagram`: the Poincaré section values of a sensor over a parameter, by simulation;
+- `LargestLyapunovExponent`: whether a motion is chaotic;
+- `ContinuationOfEquilibria`: a branch of static equilibria with its stability, folds and Hopf points, and
+  `FirstLyapunovCoefficient`, whether a Hopf point is super- or subcritical;
+- `PeriodicSolution` (shooting) and `HarmonicBalance`: periodic solutions with their Floquet multipliers, and
+  `ContinuationOfPeriodicSolutions`, `ContinuationOfHarmonicBalance`: their branches over a parameter or the
+  frequency, also the unstable ones, e.g. the frequency response of a nonlinear oscillator.
+
+Test models [bifurcationDiagramTest.py](../../python/TestModels/analysis/bifurcationDiagramTest.py),
+[lyapunovExponentTest.py](../../python/TestModels/analysis/lyapunovExponentTest.py),
+[continuationEquilibriaTest.py](../../python/TestModels/analysis/continuationEquilibriaTest.py),
+[hopfBifurcationTest.py](../../python/TestModels/analysis/hopfBifurcationTest.py),
+[periodicSolutionsTest.py](../../python/TestModels/analysis/periodicSolutionsTest.py) and
+[harmonicBalanceTest.py](../../python/TestModels/analysis/harmonicBalanceTest.py), example
+[frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py).
+
+(sec-solver-rotordynamics)=
+### Rotordynamics
+
+`exudyn.analysis.rotordynamics` analyses a rotor modelled in an `mbs` - rigid bodies, beams or reduced flexible
+bodies on joints, bearings or spring-dampers - over its speed, set by a function `SetSpeed(mbs, speed)`. Each speed
+is linearized about the steady rotation by `mbs.ComputeLinearizedMotion` ({ref}`sec-solver-linearizedmotion`), so the
+rotations of the rotor are given by Tait-Bryan angles or rotation vectors:
+
+- `ComputeCampbellDiagram`: the eigenfrequencies, damping ratios and whirl directions over the speed, the modes
+  tracked across crossings; `exudyn.plot.PlotCampbellDiagram` draws it with the order lines; a reduced flexible
+  body whose frame turns with the rotor has the frequencies of the turning frame, which `rotatingFrameBody` maps to
+  the fixed frame by the circumferential harmonic of each mode;
+  `ComputeCampbellDiagramFromMatrices` does the same for given mass, stiffness and gyroscopic matrices, e.g. of a
+  `FEMmodel`;
+- `ComputeCriticalSpeeds`: the speeds at which an eigenfrequency crosses an order line;
+- `ComputeStabilityThreshold`: the lowest speed at which the steady rotation becomes unstable, e.g. by internal
+  damping;
+- `ComputeSteadyMotion`: the state of a spinning flexible rotor deformed by its centrifugal loads, about which
+  `ComputeCampbellDiagram(steadyMotion=True)` linearizes;
+- `ComputeUnbalanceResponse`: the response to unbalances over the speed by harmonic balance, also of nonlinear
+  bearings, through the folds of the branch.
+
+Test models [rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamicsTest.py),
+[rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py),
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) and
+[ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py), a reduced rotor whose frequencies are
+those of its rotating frame, mapped to the fixed frame ({ref}`sec-theory-cms`); rotors simulated in the
+examples [lavalRotor2Dtest.py](../../python/Examples/lavalRotor2Dtest.py),
+[rigidRotor3DFWBW.py](../../python/Examples/rigidRotor3DFWBW.py) and
+[flexibleRotor3Dtest.py](../../python/Examples/flexibleRotor3Dtest.py).
+
+(sec-solver-comfort)=
+### Ride comfort by ISO 2631-1
+
+`exudyn.analysis.ComputeISO2631Comfort(acceleration, ...)` evaluates the whole-body vibration of a seated person by
+ISO 2631-1 from the accelerations at the seat over time, e.g. the stored data of a sensor, for the health, the
+comfort or motion sickness. Each axis is weighted in the frequency domain by the weighting $W(f)$ of the standard -
+Wk for the vertical, Wd for the horizontal axes, Wf for motion sickness -, the product of the band-limiting high-pass
+and low-pass filters, the acceleration-velocity transition and the upward step of its Annex A. From the weighted
+signal $a_w(t)$ follow the weighted RMS value $a_w$ per axis, the total value
+$a_v = \sqrt{\sum_i (k_i a_{w,i})^2}$ with the factors $k_i$ of the evaluation, the vibration dose value
+$\mathrm{VDV} = (\int a_w^4\,dt)^{1/4}$, the maximum transient vibration value (the largest running RMS value over
+1 s) and the crest factor. `ISO2631Weighting(frequenciesHz, weighting)` gives $W(f)$, also for the PSD of an
+acceleration from `ComputePSDResponse`, $a_w = \sqrt{\int |W(f)|^2 S_{aa}(f)\,df}$. Test model
+[iso2631ComfortTest.py](../../python/TestModels/analysis/iso2631ComfortTest.py): a simulated seat, sines against the analytic
+values, and a random signal from the time signal and from its PSD.
 
 ## Optimization and parameter variation
 

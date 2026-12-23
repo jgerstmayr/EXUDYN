@@ -13,7 +13,8 @@ You can view and download this file on Github: [3SpringsDistance.py](https://git
 # Details:  File to test ConnectorDistance and ConnectorSpringDamper with point mass
 #           NOTE: this is a very old example, still using dictionaries! check other examples, which use itemInterface!
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-07-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -43,13 +44,13 @@ n3=mbs.AddNode({'nodeType': 'Point','referenceCoordinates': [0,L,0]})
 graphics1 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[-2*L,-2*L,0, 2*L,-2*L,0, 2*L,2*L,0, -2*L,2*L,0, -2*L,-2*L, 0]}
 
 #add mass points and ground object:
-mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,0,0], 'graphicsData': [graphics1]})
+mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,0,0], 'VgraphicsData': [graphics1]})
 mbs.AddObject({'objectType': 'Ground', 'referencePosition': [L,L,0]})
 mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,L,L]})
 mbs.AddObject({'objectType': 'MassPoint', 'mass': 2.5, 'nodeNumber': n3}) #, 'graphicsData': [graphics1]})
 
 #add markers (needed for connectors and loads):
-for i in range(nBodies): mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': i,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+for i in range(nBodies): mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': i,  'localPosition': [0.0, 0.0, 0.0]})
 
 k = 4000 #spring stiffness
 d = 200*0.1  #damping coefficient
@@ -59,8 +60,8 @@ if useConstraint:
     mbs.AddObject({'objectType': 'ConnectorDistance', 
                    'distance': L, 
                    'markerNumbers': [0,3], 
-                   'drawSize': 0.01,
-                   'color': [1,0,0,1]})
+                   'VdrawSize': 0.01,
+                   'Vcolor': [1,0,0,1]})
 else:
     mbs.AddObject({'objectType': 'ConnectorSpringDamper', 
                    'stiffness': k, 
@@ -68,21 +69,21 @@ else:
                    'force': 0, 
                    'referenceLength':L, 
                    'markerNumbers': [0,3], 
-                   'drawSize': 0.01})
+                   'VdrawSize': 0.01})
 mbs.AddObject({'objectType': 'ConnectorSpringDamper', 
                'stiffness': k, 
                'damping': d, 
                'force': 0, 
                'referenceLength':L, 
                'markerNumbers': [1,3], 
-               'drawSize': 0.01})
+               'VdrawSize': 0.01})
 mbs.AddObject({'objectType': 'ConnectorSpringDamper', 
                'stiffness': k, 
                'damping': d, 
                'force': 0, 
                'referenceLength':L, 
                'markerNumbers': [2,3], 
-               'drawSize': 0.01})
+               'VdrawSize': 0.01})
 
 #add loads:
 #mbs.AddLoad({'loadType': 'ForceVector',  'markerNumber': nBodies-1,  'loadVector': [0, 20, 0]}) #gives 20N tension in Distance constraint

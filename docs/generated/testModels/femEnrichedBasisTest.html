@@ -1,0 +1,324 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>femEnrichedBasisTest.py &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">femEnrichedBasisTest.py</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/testModels/femEnrichedBasisTest.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="testmodels-femenrichedbasistest">
+<span id="femenrichedbasistest-py"></span><span id="femenrichedbasistestpy"></span><h1>femEnrichedBasisTest.py<a class="headerlink" href="#testmodels-femenrichedbasistest" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femEnrichedBasisTest.py">femEnrichedBasisTest.py</a></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">  2</span><span class="c1"># This is an EXUDYN example</span>
+<span class="linenos">  3</span><span class="c1">#</span>
+<span class="linenos">  4</span><span class="c1"># Details:  The enriched basis of a geometrically nonlinear reduced body (FEMmodel.ComputeModalDerivatives,</span>
+<span class="linenos">  5</span><span class="c1">#           ComputeNonlinearSnapshots, EnrichBasis): a TET10 cantilever 1 x 0.1 x 0.1 of St. Venant-Kirchhoff material,</span>
+<span class="linenos">  6</span><span class="c1">#           clamped at x = 0, reduced by six eigenmodes with the root clamped; static large deflections under a tip</span>
+<span class="linenos">  7</span><span class="c1">#           load of 100 (linear deflection 0.4, nonlinear 0.345 with a shortening of 0.075) at 30 degrees in the y-z</span>
+<span class="linenos">  8</span><span class="c1">#           plane and along z with an axial load, by the full mesh and by the full nonlinear force projected on the</span>
+<span class="linenos">  9</span><span class="c1">#           basis (Galerkin); the error of the tip displacement of the linear basis (84 percent, it lacks the</span>
+<span class="linenos"> 10</span><span class="c1">#           shortening), with the modal derivatives of the lowest four modes appended (0.55 percent), and with the</span>
+<span class="linenos"> 11</span><span class="c1">#           nonlinear snapshots of tip loads along y, z and at 45 degrees as well (0.05 percent); the existing columns</span>
+<span class="linenos"> 12</span><span class="c1">#           unchanged, the new ones mass-orthonormal; the modal derivatives symmetric and against the second-order part</span>
+<span class="linenos"> 13</span><span class="c1">#           of static solutions; the warning for snapshots by inertia relief, which move the clamped root; the</span>
+<span class="linenos"> 14</span><span class="c1">#           snapshots of a turned interface with the second-order rigid motion; the modal derivatives of a free body by</span>
+<span class="linenos"> 15</span><span class="c1">#           inertia relief, the mean-axis conditions kept. The result is the number of failed checks plus the three</span>
+<span class="linenos"> 16</span><span class="c1">#           errors.</span>
+<span class="linenos"> 17</span><span class="c1">#</span>
+<span class="linenos"> 18</span><span class="c1"># Author:   Johannes Gerstmayr (Maintainer / Prompting)</span>
+<span class="linenos"> 19</span><span class="c1"># AI-use:   Implemented by Anthropic Claude Code</span>
+<span class="linenos"> 20</span><span class="c1"># Date:     2026-12-12</span>
+<span class="linenos"> 21</span><span class="c1">#</span>
+<span class="linenos"> 22</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos"> 23</span><span class="c1">#</span>
+<span class="linenos"> 24</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="linenos"> 27</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.cMath</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cMath</span>
+<span class="linenos"> 28</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span> <span class="c1">#includes itemInterface and rigidBodyUtilities</span>
+<span class="linenos"> 29</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.FEM</span><span class="w"> </span><span class="kn">import</span> <span class="nc">FEMmodel</span><span class="p">,</span> <span class="nc">HCBstaticModeSelection</span>
+<span class="linenos"> 30</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.FEM.nonlinear</span><span class="w"> </span><span class="kn">import</span> <span class="nc">MeshEvaluator</span>
+<span class="linenos"> 31</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="linenos"> 32</span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.sparse.linalg</span><span class="w"> </span><span class="kn">import</span> <span class="n">splu</span>
+<span class="linenos"> 33</span>
+<span class="linenos"> 34</span><span class="n">testIsActive</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'testIsActive'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span><span class="n">failed</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1">#the number of failed checks</span>
+<span class="linenos"> 37</span><span class="k">def</span><span class="w"> </span><span class="nf">Check</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+<span class="linenos"> 38</span>    <span class="k">global</span> <span class="n">failed</span>
+<span class="linenos"> 39</span>    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+<span class="linenos"> 40</span>        <span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'femEnrichedBasisTest: FAILED: '</span> <span class="o">+</span> <span class="n">message</span><span class="p">)</span>
+<span class="linenos"> 41</span>        <span class="n">failed</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span><span class="nc">material</span> <span class="o">=</span> <span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">1e7</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span> <span class="c1">#St. Venant-Kirchhoff</span>
+<span class="linenos"> 44</span><span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+<span class="linenos"> 45</span><span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Tet10'</span><span class="p">)</span>
+<span class="linenos"> 46</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="nc">material</span><span class="p">)</span>
+<span class="linenos"> 47</span><span class="n">M</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetMassMatrix</span><span class="p">()</span>
+<span class="linenos"> 48</span><span class="n">n</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">NumberOfCoordinates</span><span class="p">()</span>
+<span class="linenos"> 49</span><span class="n">root</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 50</span><span class="n">tip</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 51</span><span class="n">weights</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">tip</span><span class="p">)</span>
+<span class="linenos"> 52</span><span class="n">tipRows</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">tip</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="linenos"> 53</span><span class="n">free</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">root</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+<span class="linenos"> 54</span><span class="n">evaluator</span> <span class="o">=</span> <span class="nc">MeshEvaluator</span><span class="p">(</span><span class="n">fem</span><span class="p">,</span> <span class="nc">material</span><span class="p">)</span>
+<span class="linenos"> 55</span>
+<span class="linenos"> 56</span><span class="k">def</span><span class="w"> </span><span class="nf">TipLoad</span><span class="p">(</span><span class="n">force</span><span class="p">):</span>
+<span class="linenos"> 57</span><span class="w">    </span><span class="sd">"""the force (3 values) distributed to the tip nodes by their weights"""</span>
+<span class="linenos"> 58</span>    <span class="n">F</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos"> 59</span>    <span class="n">F</span><span class="p">[</span><span class="n">tipRows</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">force</span><span class="p">)</span>
+<span class="linenos"> 60</span>    <span class="k">return</span> <span class="n">F</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span><span class="k">def</span><span class="w"> </span><span class="nf">TipDisplacement</span><span class="p">(</span><span class="n">u</span><span class="p">):</span>
+<span class="linenos"> 63</span>    <span class="k">return</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">u</span><span class="p">[</span><span class="n">tipRows</span><span class="p">]</span>
+<span class="linenos"> 64</span>
+<span class="linenos"> 65</span><span class="k">def</span><span class="w"> </span><span class="nf">StaticFull</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<span class="linenos"> 66</span><span class="w">    </span><span class="sd">"""the static state of the full mesh, root clamped, by Newton's method in load steps"""</span>
+<span class="linenos"> 67</span>    <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="linenos"> 68</span>    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos"> 69</span>        <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+<span class="linenos"> 70</span>            <span class="n">r</span> <span class="o">=</span> <span class="n">evaluator</span><span class="o">.</span><span class="nf">InternalForces</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="n">s</span><span class="o">/</span><span class="n">steps</span><span class="o">*</span><span class="n">F</span>
+<span class="linenos"> 71</span>            <span class="k">if</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">free</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-11</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">F</span><span class="p">):</span>
+<span class="linenos"> 72</span>                <span class="k">break</span>
+<span class="linenos"> 73</span>            <span class="n">u</span><span class="p">[</span><span class="n">free</span><span class="p">]</span> <span class="o">-=</span> <span class="n">splu</span><span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="nf">TangentStiffness</span><span class="p">(</span><span class="n">u</span><span class="p">)[</span><span class="n">free</span><span class="p">][:,</span> <span class="n">free</span><span class="p">]</span><span class="o">.</span><span class="n">tocsc</span><span class="p">())</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">free</span><span class="p">])</span>
+<span class="linenos"> 74</span>    <span class="k">return</span> <span class="n">u</span>
+<span class="linenos"> 75</span>
+<span class="linenos"> 76</span><span class="k">def</span><span class="w"> </span><span class="nf">StaticReduced</span><span class="p">(</span><span class="n">Psi</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<span class="linenos"> 77</span><span class="w">    </span><span class="sd">"""the static state of the reduced body with the full nonlinear force projected on the basis Psi (Galerkin)"""</span>
+<span class="linenos"> 78</span>    <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">Psi</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="linenos"> 79</span>    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">steps</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<span class="linenos"> 80</span>        <span class="k">for</span> <span class="n">iteration</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+<span class="linenos"> 81</span>            <span class="n">r</span> <span class="o">=</span> <span class="n">Psi</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="nf">InternalForces</span><span class="p">(</span><span class="n">Psi</span> <span class="o">@</span> <span class="n">q</span><span class="p">)</span> <span class="o">-</span> <span class="n">s</span><span class="o">/</span><span class="n">steps</span><span class="o">*</span><span class="n">F</span><span class="p">)</span>
+<span class="linenos"> 82</span>            <span class="k">if</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-11</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">Psi</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">F</span><span class="p">):</span>
+<span class="linenos"> 83</span>                <span class="k">break</span>
+<span class="linenos"> 84</span>            <span class="n">q</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">Psi</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="nf">TangentStiffness</span><span class="p">(</span><span class="n">Psi</span> <span class="o">@</span> <span class="n">q</span><span class="p">)</span> <span class="o">@</span> <span class="n">Psi</span><span class="p">),</span> <span class="n">r</span><span class="p">)</span>
+<span class="linenos"> 85</span>    <span class="k">return</span> <span class="n">Psi</span> <span class="o">@</span> <span class="n">q</span>
+<span class="linenos"> 86</span>
+<span class="linenos"> 87</span><span class="c1">#the validation outside the training: the tip load at 30 degrees in the y-z plane, and along z with an axial load</span>
+<span class="linenos"> 88</span><span class="n">validation</span> <span class="o">=</span> <span class="p">[</span><span class="n">TipLoad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">6</span><span class="p">),</span> <span class="mi">100</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">6</span><span class="p">)]),</span> <span class="n">TipLoad</span><span class="p">([</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">])]</span>
+<span class="linenos"> 89</span><span class="n">fullTips</span> <span class="o">=</span> <span class="p">[</span><span class="n">TipDisplacement</span><span class="p">(</span><span class="n">StaticFull</span><span class="p">(</span><span class="n">F</span><span class="p">))</span> <span class="k">for</span> <span class="n">F</span> <span class="ow">in</span> <span class="n">validation</span><span class="p">]</span>
+<span class="linenos"> 90</span>
+<span class="linenos"> 91</span><span class="k">def</span><span class="w"> </span><span class="nf">Error</span><span class="p">(</span><span class="n">Psi</span><span class="p">):</span>
+<span class="linenos"> 92</span><span class="w">    </span><span class="sd">"""the largest error of the tip displacement of the reduced body, relative to the full mesh"""</span>
+<span class="linenos"> 93</span>    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">TipDisplacement</span><span class="p">(</span><span class="n">StaticReduced</span><span class="p">(</span><span class="n">Psi</span><span class="p">,</span> <span class="n">F</span><span class="p">))</span> <span class="o">-</span> <span class="n">tipFull</span><span class="p">)</span><span class="o">/</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">tipFull</span><span class="p">)</span>
+<span class="linenos"> 94</span>               <span class="k">for</span> <span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">tipFull</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">validation</span><span class="p">,</span> <span class="n">fullTips</span><span class="p">))</span>
+<span class="linenos"> 95</span>
+<span class="linenos"> 96</span><span class="c1">#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 97</span><span class="c1">#the linear basis: six eigenmodes with the root clamped, as Hurty-Craig-Bampton modes in the frame of the root</span>
+<span class="linenos"> 98</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">root</span><span class="p">],</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+<span class="linenos"> 99</span><span class="n">Psi0</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">modeBasis</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="linenos">100</span><span class="n">errorLinear</span> <span class="o">=</span> <span class="n">Error</span><span class="p">(</span><span class="n">Psi0</span><span class="p">)</span>
+<span class="linenos">101</span>
+<span class="linenos">102</span><span class="c1">#the modal derivatives of the lowest four modes, 10 pairs, the root clamped as in the basis</span>
+<span class="linenos">103</span><span class="n">Theta</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">(</span><span class="n">modeIndices</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">tolerance</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">104</span><span class="nf">Check</span><span class="p">(</span><span class="n">Theta</span><span class="o">.</span><span class="nf">shape</span> <span class="o">==</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">Theta</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">root</span><span class="p">)]))</span> <span class="o">==</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">'the 10 pairs, zero at the clamped root'</span><span class="p">)</span>
+<span class="linenos">105</span><span class="n">Theta10</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">(</span><span class="n">modeIndices</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">tolerance</span><span class="o">=</span><span class="mi">0</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="c1">#theta_10, the pair (0, 1) in the order 1, 0</span>
+<span class="linenos">106</span><span class="nf">Check</span><span class="p">(</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">Theta10</span> <span class="o">-</span> <span class="n">Theta</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">Theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]),</span> <span class="s1">'theta_01 = theta_10'</span><span class="p">)</span> <span class="c1">#round-off of the derivative of the tangent</span>
+<span class="linenos">107</span><span class="c1">#theta_00 is the second-order part of the static response to the load K_0 e psi_0: u(e) + u(-e) = e^2 theta_00 + O(e^4)</span>
+<span class="linenos">108</span><span class="n">e</span> <span class="o">=</span> <span class="mf">0.01</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">Psi0</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">109</span><span class="n">K0psi</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetStiffnessMatrix</span><span class="p">()</span> <span class="o">@</span> <span class="n">Psi0</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+<span class="linenos">110</span><span class="n">U</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">loadVectors</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">e</span><span class="o">*</span><span class="n">K0psi</span><span class="p">,</span> <span class="o">-</span><span class="n">e</span><span class="o">*</span><span class="n">K0psi</span><span class="p">]),</span> <span class="n">loadSteps</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">111</span><span class="n">secondOrder</span> <span class="o">=</span> <span class="p">(</span><span class="n">U</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">U</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span><span class="o">/</span><span class="n">e</span><span class="o">**</span><span class="mi">2</span>
+<span class="linenos">112</span><span class="nf">Check</span><span class="p">(</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">secondOrder</span> <span class="o">-</span> <span class="n">Theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">Theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]),</span>
+<span class="linenos">113</span>      <span class="s1">'theta_00 against the static solutions: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">secondOrder</span> <span class="o">-</span> <span class="n">Theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span><span class="o">/</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">Theta</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])))</span>
+<span class="linenos">114</span>
+<span class="linenos">115</span><span class="n">added</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">Theta</span><span class="p">)</span>
+<span class="linenos">116</span><span class="n">Psi1</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">modeBasis</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="linenos">117</span><span class="nf">Check</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">Psi1</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">6</span><span class="p">],</span> <span class="n">Psi0</span><span class="p">),</span> <span class="s1">'the existing columns unchanged'</span><span class="p">)</span>
+<span class="linenos">118</span><span class="nf">Check</span><span class="p">(</span><span class="n">added</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">10</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">added</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">added</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">10</span><span class="p">)))</span> <span class="o">&lt;</span> <span class="mf">1e-12</span>
+<span class="linenos">119</span>      <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">Psi0</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">added</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">Psi0</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">Psi0</span><span class="p">))),</span> <span class="s1">'the new columns mass-orthonormal'</span><span class="p">)</span>
+<span class="linenos">120</span><span class="n">errorDerivatives</span> <span class="o">=</span> <span class="n">Error</span><span class="p">(</span><span class="n">Psi1</span><span class="p">)</span>
+<span class="linenos">121</span>
+<span class="linenos">122</span><span class="c1">#and the nonlinear snapshots of tip loads along y, z and at 45 degrees, two load steps each, the root clamped as in the basis</span>
+<span class="linenos">123</span><span class="n">warned</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'FEM.snapshotsMoveClampedInterface'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="linenos">124</span><span class="n">U</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">loadVectors</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">TipLoad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">TipLoad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">]),</span> <span class="n">TipLoad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">50</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)])]))</span>
+<span class="linenos">125</span><span class="nf">Check</span><span class="p">(</span><span class="n">U</span><span class="o">.</span><span class="nf">shape</span> <span class="o">==</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span> <span class="ow">and</span> <span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'FEM.snapshotsMoveClampedInterface'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">warned</span><span class="p">,</span>
+<span class="linenos">126</span>      <span class="s1">'two snapshots of each load, no warning'</span><span class="p">)</span>
+<span class="linenos">127</span><span class="c1">#without interfaces the load is balanced by inertia relief, which moves the clamped root: a warning</span>
+<span class="linenos">128</span><span class="n">suppressWarnings</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">suppressWarnings</span>
+<span class="linenos">129</span><span class="n">exu</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">suppressWarnings</span> <span class="o">=</span> <span class="n">testIsActive</span>
+<span class="linenos">130</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">interfaces</span><span class="o">=</span><span class="p">[],</span> <span class="n">loadVectors</span><span class="o">=</span><span class="n">TipLoad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">loadSteps</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">131</span><span class="n">exu</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">suppressWarnings</span> <span class="o">=</span> <span class="n">suppressWarnings</span>
+<span class="linenos">132</span><span class="nf">Check</span><span class="p">(</span><span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'FEM.snapshotsMoveClampedInterface'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">warned</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+<span class="linenos">133</span>      <span class="s1">'the warning for snapshots that move the clamped root'</span><span class="p">)</span>
+<span class="linenos">134</span><span class="n">added</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
+<span class="linenos">135</span><span class="n">Psi2</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">modeBasis</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span>
+<span class="linenos">136</span><span class="nf">Check</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">Psi2</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">16</span><span class="p">],</span> <span class="n">Psi1</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">Psi2</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">Psi2</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">Psi2</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">Psi2</span><span class="p">))))</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span>
+<span class="linenos">137</span>      <span class="s1">'the snapshots appended, mass-orthogonal'</span><span class="p">)</span>
+<span class="linenos">138</span><span class="n">errorEnriched</span> <span class="o">=</span> <span class="n">Error</span><span class="p">(</span><span class="n">Psi2</span><span class="p">)</span>
+<span class="linenos">139</span><span class="nf">Check</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">Psi0</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="mf">0.5</span><span class="o">*</span><span class="n">Theta</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">fem</span><span class="o">.</span><span class="nf">modeBasis</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">Psi2</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="linenos">140</span>      <span class="s1">'shapes in the span of the basis not appended'</span><span class="p">)</span>
+<span class="linenos">141</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'femEnrichedBasisTest: the error of the tip displacement, linear basis'</span><span class="p">,</span> <span class="n">errorLinear</span><span class="p">,</span> <span class="s1">', with the modal derivatives'</span><span class="p">,</span>
+<span class="linenos">142</span>          <span class="n">errorDerivatives</span><span class="p">,</span> <span class="s1">', and the snapshots'</span><span class="p">,</span> <span class="n">errorEnriched</span><span class="p">)</span>
+<span class="linenos">143</span><span class="nf">Check</span><span class="p">(</span><span class="n">errorLinear</span> <span class="o">&gt;</span> <span class="mf">0.5</span> <span class="ow">and</span> <span class="n">errorDerivatives</span> <span class="o">&lt;</span> <span class="mf">1e-2</span> <span class="ow">and</span> <span class="n">errorEnriched</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="s1">'the error decreasing with the enriched basis'</span><span class="p">)</span>
+<span class="linenos">144</span>
+<span class="linenos">145</span><span class="c1">#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">146</span><span class="c1">#the snapshots of the tip interface turned: the tip nodes moved rigidly with the second-order rotation, the root clamped</span>
+<span class="linenos">147</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">root</span><span class="p">,</span> <span class="n">tip</span><span class="p">],</span> <span class="mi">4</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+<span class="linenos">148</span><span class="n">U</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeNonlinearSnapshots</span><span class="p">(</span><span class="n">amplitudes</span><span class="o">=</span><span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">],</span> <span class="n">pairs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loadSteps</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">149</span><span class="n">relative</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodePositionsAsArray</span><span class="p">()[</span><span class="n">tip</span><span class="p">]</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetNodePositionsAsArray</span><span class="p">()[</span><span class="n">tip</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">150</span><span class="n">rigid</span> <span class="o">=</span> <span class="n">relative</span> <span class="o">@</span> <span class="p">(</span><span class="nf">RotationVector2RotationMatrix</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">])</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="o">.</span><span class="nf">T</span> <span class="c1">#the path -theta_z</span>
+<span class="linenos">151</span><span class="n">inner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">free</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">free</span><span class="p">,</span> <span class="n">tipRows</span><span class="o">.</span><span class="n">ravel</span><span class="p">()))</span>
+<span class="linenos">152</span><span class="nf">Check</span><span class="p">(</span><span class="n">U</span><span class="o">.</span><span class="nf">shape</span> <span class="o">==</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="n">tipRows</span><span class="p">,</span> <span class="mi">11</span><span class="p">]</span> <span class="o">-</span> <span class="n">rigid</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-15</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="mi">11</span><span class="p">]))</span> <span class="o">==</span> <span class="mf">0.</span>
+<span class="linenos">153</span>      <span class="ow">and</span> <span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="nf">InternalForces</span><span class="p">(</span><span class="n">U</span><span class="p">[:,</span> <span class="mi">11</span><span class="p">])[</span><span class="n">inner</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="o">*</span><span class="n">cMath</span><span class="o">.</span><span class="nf">norm</span><span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="nf">InternalForces</span><span class="p">(</span><span class="n">U</span><span class="p">[:,</span> <span class="mi">11</span><span class="p">])),</span>
+<span class="linenos">154</span>      <span class="s1">'the tip turned by -0.3 rad about z in equilibrium'</span><span class="p">)</span>
+<span class="linenos">155</span>
+<span class="linenos">156</span><span class="c1">#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">157</span><span class="c1">#a free body: the free-free eigenmodes, the modal derivatives by inertia relief, the mean-axis conditions kept</span>
+<span class="linenos">158</span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeEigenmodes</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">excludeRigidBodyModes</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="linenos">159</span><span class="n">Theta</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeModalDerivatives</span><span class="p">()</span>
+<span class="linenos">160</span><span class="n">R</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetRigidBodyDirections</span><span class="p">()</span>
+<span class="linenos">161</span><span class="nf">Check</span><span class="p">(</span><span class="n">Theta</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="nf">T</span> <span class="o">@</span> <span class="n">M</span> <span class="o">@</span> <span class="n">Theta</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="nf">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="nf">abs</span><span class="p">(</span><span class="n">M</span> <span class="o">@</span> <span class="n">Theta</span><span class="p">)),</span> <span class="s1">'R^T M theta = 0 for the free body'</span><span class="p">)</span>
+<span class="linenos">162</span><span class="n">fem</span><span class="o">.</span><span class="nf">EnrichBasis</span><span class="p">(</span><span class="n">Theta</span><span class="p">)</span>
+<span class="linenos">163</span><span class="nf">Check</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">modeBasis</span><span class="p">[</span><span class="s1">'matrix'</span><span class="p">]</span><span class="o">.</span><span class="nf">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">5</span> <span class="ow">and</span> <span class="n">fem</span><span class="o">.</span><span class="nf">CheckMeanAxisConditions</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="s1">'the enriched free basis in the mean-axis frame'</span><span class="p">)</span>
+<span class="linenos">164</span>
+<span class="linenos">165</span><span class="n">result</span> <span class="o">=</span> <span class="n">failed</span> <span class="o">+</span> <span class="n">errorLinear</span> <span class="o">+</span> <span class="n">errorDerivatives</span> <span class="o">+</span> <span class="n">errorEnriched</span>
+<span class="linenos">166</span><span class="n">exu</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="s1">'solution of femEnrichedBasisTest='</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+<span class="linenos">167</span><span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+<span class="linenos">168</span><span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testTolerance'</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e-7</span> <span class="c1">#Newton's method of the static states and the eigensolver, which differ on arm64 beyond 1e-9</span>
+</pre></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

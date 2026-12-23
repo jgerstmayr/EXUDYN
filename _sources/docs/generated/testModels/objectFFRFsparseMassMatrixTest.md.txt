@@ -2,7 +2,7 @@
 (testmodels-objectffrfsparsemassmatrixtest)=
 # objectFFRFsparseMassMatrixTest.py
 
-You can view and download this file on Github: [objectFFRFsparseMassMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFsparseMassMatrixTest.py)
+You can view and download this file on Github: [objectFFRFsparseMassMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFsparseMassMatrixTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [objectFFRFsparseMassMatrixTest.p
 #           the motion with EigenDense and EigenSparse agree for both; the result is the sum of the displacements of
 #           the middle node.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -32,8 +33,8 @@ import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
-fem = FEMinterface()
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
+fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 fem.ReadMassMatrixFromAbaqus(inputFileName+'MASS1.mtx')
 fem.ReadStiffnessMatrixFromAbaqus(inputFileName+'STIF1.mtx')

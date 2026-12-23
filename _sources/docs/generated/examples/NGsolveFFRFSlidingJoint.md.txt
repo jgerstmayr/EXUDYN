@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveFFRFSlidingJoint.py](http
 #
 # Details:  Test for sliding joint and beam attached to FEM mesh
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-02-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -23,7 +24,7 @@ You can view and download this file on Github: [NGsolveFFRFSlidingJoint.py](http
 import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
-from exudyn.FEM import HCBstaticModeSelection, FEMinterface, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
+from exudyn.FEM import HCBstaticModeSelection, FEMmodel, ObjectFFRFreducedOrderInterface
 from exudyn.beams import GenerateBeamElementsAlongLine
 
 SC = exu.SystemContainer()
@@ -64,7 +65,7 @@ stepSize = 2e-3
 rho = 2800
 Emodulus = 8e11
 nu = 0.3
-materialAlu = KirchhoffMaterial(Emodulus, nu, rho)
+materialAlu = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
 
 interfaceNameList = ['ground']
 
@@ -112,7 +113,7 @@ if True:
     
     mesh = Mesh(geoMesh)
     
-    femInterface = FEMinterface()
+    femInterface = FEMmodel()
     [bfM, bfK, fes] = femInterface.ImportMeshFromNGsolve(mesh, 
                                                          density=rho, youngsModulus=Emodulus, poissonsRatio=nu,
                                                          boundaryNamesList=interfaceNameList,
@@ -121,14 +122,12 @@ if True:
     print('nNodes=', femInterface.NumberOfNodes())
 
     [boundaryNodesList, boundaryWeightsList] = femInterface.GetBoundaryNodeSetsAsLists()
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=[femInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
                                                nEigenModes=8,
-                                               excludeRigidBodyMotion=True,
-                                               boundaryNodesWeights=boundaryWeightsList,
                                                computationMode=HCBstaticModeSelection.RBE2)
     
     print('eigenfrequencies frame (Hz):\n',np.round(femInterface.GetEigenFrequenciesHz(),2),sep='')
-    femInterface.ComputePostProcessingModesNGsolve(fes, materialAlu)
+    femInterface.ComputePostProcessingModes(materialAlu, backend='ngsolve')
     
     
     createFFRFObjectDict0 = mbs.CreateFFRFReducedOrderObject(name='frame',
@@ -219,7 +218,7 @@ geoMeshC = geoC.GenerateMesh(maxh=maxhC,
 
 meshC = Mesh(geoMeshC)
 
-femInterfaceC = FEMinterface()
+femInterfaceC = FEMmodel()
 [bfM, bfK, fes] = femInterfaceC.ImportMeshFromNGsolve(meshC, 
                                                      density=rho, youngsModulus=Emodulus, poissonsRatio=nu,
                                                      boundaryNamesList=interfaceNameListC,
@@ -227,13 +226,11 @@ femInterfaceC = FEMinterface()
                                                      )
 print('nNodesC=', femInterfaceC.NumberOfNodes())
 [boundaryNodesListC, boundaryWeightsListC] = femInterfaceC.GetBoundaryNodeSetsAsLists()
-femInterfaceC.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesListC,
+femInterfaceC.ComputeHurtyCraigBamptonModes(interfaces=[femInterfaceC.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesListC, boundaryWeightsListC)],
                                             nEigenModes=8,
-                                            excludeRigidBodyMotion=True,
-                                            boundaryNodesWeights=boundaryWeightsListC,
                                             computationMode=HCBstaticModeSelection.RBE2)
 
-femInterfaceC.ComputePostProcessingModesNGsolve(fes, materialAlu)
+femInterfaceC.ComputePostProcessingModes(materialAlu, backend='ngsolve')
 
 print('eigenfrequencies carrier (Hz):\n',np.round(femInterfaceC.GetEigenFrequenciesHz(),2),sep='')
 

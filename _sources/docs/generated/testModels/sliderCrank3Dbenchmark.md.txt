@@ -2,7 +2,7 @@
 (testmodels-slidercrank3dbenchmark)=
 # sliderCrank3Dbenchmark.py
 
-You can view and download this file on Github: [sliderCrank3Dbenchmark.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sliderCrank3Dbenchmark.py)
+You can view and download this file on Github: [sliderCrank3Dbenchmark.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/sliderCrank3Dbenchmark.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [sliderCrank3Dbenchmark.py](https
 #           of the benchmark instead, the mean of 10 runs without graphics and sensors. As test model it runs 0.5 s.
 #           Ref.: https://www.iftomm-multibody.org/benchmark/problem/Spatial_rigid_slider-crank_mechanism/
 #
-# Author:   Johannes Gerstmayr, Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -103,12 +104,12 @@ oGround = mbs.CreateGround(graphicsDataList=gGround)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #joints, in the frames of the markers (the body frames)
-markerGroundA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pA))
-markerGroundD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+markerGroundA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pA)))
+markerGroundD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 markerCrankA = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank))
-markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localPosition=[0,0,lAB]))
-markerRodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localPosition=[-0.5*lBC,0,0]))
-markerRodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localPosition=[0.5*lBC,0,0]))
+markerCrankB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localHT=exu.HT(translation=[0,0,lAB])))
+markerRodB = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localHT=exu.HT(translation=[-0.5*lBC,0,0])))
+markerRodC = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bRod, localHT=exu.HT(translation=[0.5*lBC,0,0])))
 markerSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bSlider))
 
 jointVisualization = VObjectJointGeneric(axesRadius=0.005, axesLength=0.02)
@@ -137,9 +138,10 @@ if useSensors:
                                           outputVariableType=exu.OutputVariableType.Velocity))
 
     nGeneric = mbs.AddNode(NodeGenericData(initialCoordinates=[0], numberOfDataCoordinates=1)) #for infinite rotations
-    oTSD = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[markerGroundA, markerCrankA], nodeNumber=nGeneric,
-                                               rotationMarker0=RotationMatrixY(0.5*cMath.pi),
-                                               rotationMarker1=RotationMatrixY(0.5*cMath.pi),
+    #the frames of the spring-damper, its z-axis along the crank axis x
+    markerGroundTSD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(rotation=RotationMatrixY(0.5*cMath.pi), translation=pA)))
+    markerCrankTSD = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCrank, localHT=exu.HT(rotation=RotationMatrixY(0.5*cMath.pi))))
+    oTSD = mbs.AddObject(TorsionalSpringDamper(markerNumbers=[markerGroundTSD, markerCrankTSD], nodeNumber=nGeneric,
                                                visualization=VTorsionalSpringDamper(show=False)))
     sCrankAngle = mbs.AddSensor(SensorObject(objectNumber=oTSD, storeInternal=True,
                                              outputVariableType=exu.OutputVariableType.Rotation))
@@ -163,7 +165,7 @@ simulationSettings.show.computationTime = not (testIsActive or doTimings)
 SC.visualizationSettings.connectors.showJointAxes = True
 SC.visualizationSettings.connectors.jointAxesLength = 0.02
 SC.visualizationSettings.connectors.jointAxesRadius = 0.002
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.05
 

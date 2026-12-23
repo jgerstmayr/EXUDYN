@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Introduction to multibody systems &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Introduction to multibody systems &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,6 +62,8 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
@@ -71,7 +73,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#components-of-a-multibody-system">Components of a multibody system</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#kinematics-basics">Kinematics basics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#euler-s-and-chasles-s-theorems">Euler’s and Chasles’s theorems</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#degree-of-freedom-dof">Degree of freedom – <span class="xref std std-ref">DOF</span></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-dof">Degree of freedom – <span class="xref std std-ref">DOF</span></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#non-holonomic-constraints">Non-holonomic constraints</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dependent-and-independent-coordinates">Dependent and independent coordinates</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#chebychev-grubler-kutzbach-criterion">Chebychev-Grübler-Kutzbach criterion</a></li>
@@ -81,15 +83,12 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -125,7 +124,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -259,14 +258,14 @@ However, with advancements in the field of rigid and flexible multibody dynamics
 <p>A series of interconnected links forms a kinematic chain. In most mechanisms, except for those designed for flight, at least one link is stationary, serving as a reference point or frame for the system. This stationary link is typically referred to as the ground or frame. Mechanisms can be classified based on the motion of their links: if all links move within a single plane, the mechanism is called a planar mechanism; otherwise, it is known as a spatial mechanism.</p>
 <p>It is also crucial to differentiate between open-loop and closed-loop mechanisms. An open-loop mechanism is characterized by a configuration where traversing through the links in sequence does not lead back to the starting point. In the general case, such an open-loop system is represented by a kinematic tree, which has a root link, and every link can have arbitrary many joints – as long as it leads to no single closed loop.
 Conversely, a closed-loop mechanism features a configuration where at least one path forms a loop, including the ground link, allowing for the possibility of returning to the starting link through the sequence of connections.</p>
-<p><a class="reference internal" href="#fig-open-closed-loop"><span class="std std-numref">Fig. 15</span></a>a shows a double pendulum, which is an example of an open-loop mechanism.
-A closed-loop mechanism is shown in <a class="reference internal" href="#fig-open-closed-loop"><span class="std std-numref">Fig. 15</span></a>b, which is a four-bar linkage.
+<p><a class="reference internal" href="#fig-open-closed-loop"><span class="std std-numref">Fig. 20</span></a>a shows a double pendulum, which is an example of an open-loop mechanism.
+A closed-loop mechanism is shown in <a class="reference internal" href="#fig-open-closed-loop"><span class="std std-numref">Fig. 20</span></a>b, which is a four-bar linkage.
 As mentioned before, the fourth link is the ground link.</p>
 <figure class="align-default" id="id1">
 <span id="fig-open-closed-loop"></span><a class="reference internal image-reference" href="../../_images/open_closed_loop.png"><img alt="../../_images/open_closed_loop.png" src="../../_images/open_closed_loop.png" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 15 </span><span class="caption-text">a.) Open loop mechanism (double pendulum), b.) Closed loops mechanism (four-bar linkage).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 20 </span><span class="caption-text">a.) Open loop mechanism (double pendulum), b.) Closed loops mechanism (four-bar linkage).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -301,13 +300,13 @@ Here, the components of the transformation matrix are given as a function of tim
 </ul>
 <p>Therefore, the general motion of the rigid body follows from Euler’s theorem plus a translation of the point which was originally fixed.</p>
 </section>
-<section id="degree-of-freedom-dof">
-<span id="degree-of-freedom----"></span><h2>Degree of freedom – <a class="reference internal" href="../generated/abbreviations.html#dof"><span class="std std-ref">DOF</span></a><a class="headerlink" href="#degree-of-freedom-dof" title="Link to this heading"></a></h2>
+<section id="sec-theory-dof">
+<span id="degree-of-freedom-dof"></span><span id="degree-of-freedom----"></span><h2>Degree of freedom – <a class="reference internal" href="../generated/abbreviations.html#dof"><span class="std std-ref">DOF</span></a><a class="headerlink" href="#sec-theory-dof" title="Link to this heading"></a></h2>
 <p>According to Nikravesh, “The minimum number of coordinates required to fully describe the configuration of a system
 is called the number of degrees of freedom of the system”.
-We may consider two examples given in <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 16</span></a>, to understand the <a class="reference internal" href="../generated/abbreviations.html#dof"><span class="std std-ref">DOF</span></a>.
+We may consider two examples given in <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 21</span></a>, to understand the <a class="reference internal" href="../generated/abbreviations.html#dof"><span class="std std-ref">DOF</span></a>.
 A double pendulum is shown, which can be described with no less than two independent angles <span class="math notranslate nohighlight">\(\phi_1\)</span> and <span class="math notranslate nohighlight">\(\phi_2\)</span>, thus the system has two degrees of freedom.</p>
-<p>As a second example, a four-bar mechanism is shown, see <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 16</span></a>b.
+<p>As a second example, a four-bar mechanism is shown, see <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 21</span></a>b.
 There are three angles <span class="math notranslate nohighlight">\(\phi_a\)</span>, <span class="math notranslate nohighlight">\(\phi_b\)</span> and <span class="math notranslate nohighlight">\(\phi_c\)</span> related with the current configuration of the system.
 However, there are two algebraic relations (constraint conditions) between these three angles, given as</p>
 <div class="math notranslate nohighlight">
@@ -322,7 +321,7 @@ Regarding the four-bar mechanism, there exist some configurations, which can lea
 <span id="fig-degrees-of-freedom"></span><a class="reference internal image-reference" href="../../_images/degrees_of_freedom.png"><img alt="../../_images/degrees_of_freedom.png" src="../../_images/degrees_of_freedom.png" width="500" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 16 </span><span class="caption-text">Examples of mechanisms with different degrees of freedom.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 21 </span><span class="caption-text">Examples of mechanisms with different degrees of freedom.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -344,15 +343,15 @@ Assuming that there are a set of spheric, revolute, prismatic and other joints, 
 It is important, that the constraint equations are (linearly) independent, because in kinematics it is possible to restrict the motion with redundant constraints, see later.</p>
 <p>Finally, having <span class="math notranslate nohighlight">\(n_b\)</span> rigid bodies <span class="math notranslate nohighlight">\(n_c\)</span> scalar, independent constraint equations, the degrees of freedom are given as</p>
 <div class="math notranslate nohighlight" id="equation-eq-chebychev-grubler-kutzbach">
-<span class="eqno">(2)<a class="headerlink" href="#equation-eq-chebychev-grubler-kutzbach" title="Link to this equation"></a></span>\[  n_\mathrm{DOF} = 6 \cdot n_b - n_c\]</div>
+<span class="eqno">(12)<a class="headerlink" href="#equation-eq-chebychev-grubler-kutzbach" title="Link to this equation"></a></span>\[  n_\mathrm{DOF} = 6 \cdot n_b - n_c\]</div>
 <p>which is denoted sometimes as the <strong>Kutzbach</strong>, or <strong>Chebychev-Grübler-Kutzbach criterion</strong>.</p>
 <p>In the case of planar mechanisms, a body obtains only three degrees of freedom. Therefore the Chebychev-Grübler-Kutzbach criterion reads</p>
 <div class="math notranslate nohighlight">
 \[  DOF_\mathrm{planar} = 3 \cdot n_b - n_c\]</div>
-<p>As a spatial example, consider again the double pendulum <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 16</span></a>a as a spatial mechanism.
+<p>As a spatial example, consider again the double pendulum <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 21</span></a>a as a spatial mechanism.
 In this case, there are two bodies, <span class="math notranslate nohighlight">\(n_b=2\)</span> and two revolute joints with 5 constraints each, giving <span class="math notranslate nohighlight">\(n_c=10\)</span>. Thus, the Chebychev-Grübler-Kutzbach criterion gives <span class="math notranslate nohighlight">\(n_\mathrm{DOF} = 12 - 10 = 2\)</span>, which we expect.</p>
-<p>As another example, consider a spatial four-bar mechanism according to <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 16</span></a>b.
-In this case, there are four bodies, <span class="math notranslate nohighlight">\(n_b=4\)</span>, four revolute joints with 5 constraints each and a ground joints with 6 constraints, totalling at <span class="math notranslate nohighlight">\(n_c=4\cdot 5 + 6 = 26\)</span>. Thus, <a class="reference internal" href="#equation-eq-chebychev-grubler-kutzbach">(2)</a> gives</p>
+<p>As another example, consider a spatial four-bar mechanism according to <a class="reference internal" href="#fig-degrees-of-freedom"><span class="std std-numref">Fig. 21</span></a>b.
+In this case, there are four bodies, <span class="math notranslate nohighlight">\(n_b=4\)</span>, four revolute joints with 5 constraints each and a ground joints with 6 constraints, totalling at <span class="math notranslate nohighlight">\(n_c=4\cdot 5 + 6 = 26\)</span>. Thus, <a class="reference internal" href="#equation-eq-chebychev-grubler-kutzbach">(12)</a> gives</p>
 <div class="math notranslate nohighlight">
 \[  n_\mathrm{DOF} = 24 - 26 = -2.\]</div>
 <p>This is certainly not what we expect, as we know that the mechanism can move and has <span class="math notranslate nohighlight">\(n_\mathrm{DOF} = 1\)</span>. The reason for this number lies in redundant constraints, which may not be counted for the Chebychev-Grübler-Kutzbach criterion.
@@ -361,7 +360,7 @@ A solution to this problem is to replace one revolute joint by a planar revolute
 \[  n_c=3\cdot 5 + 2 + 6 = 23 \quad \mathrm{and} \quad n_\mathrm{DOF} = 1.\]</div>
 <p>Therefore, Exudyn uses an <strong>extended Chebychev-Grübler-Kutzbach criterion</strong> for redundant constraints,</p>
 <div class="math notranslate nohighlight" id="equation-eq-chebychev-grubler-kutzbach-ext">
-<span class="eqno">(3)<a class="headerlink" href="#equation-eq-chebychev-grubler-kutzbach-ext" title="Link to this equation"></a></span>\[  n_\mathrm{DOF}^* = n_\mathrm{ODE2} - (n_c - n_{ca} - n_r)\]</div>
+<span class="eqno">(13)<a class="headerlink" href="#equation-eq-chebychev-grubler-kutzbach-ext" title="Link to this equation"></a></span>\[  n_\mathrm{DOF}^* = n_\mathrm{ODE2} - (n_c - n_{ca} - n_r)\]</div>
 <p>where <span class="math notranslate nohighlight">\(n_r\)</span> is the number of redundant constraints and <span class="math notranslate nohighlight">\(n_\mathrm{ODE2}\)</span> is the number of <a class="reference internal" href="../generated/abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates, which may be <span class="math notranslate nohighlight">\(6 \cdot n_b\)</span> for purely spatial rigid bodies, <span class="math notranslate nohighlight">\(n_{ca}\)</span> are pure algebraic constraints and <span class="math notranslate nohighlight">\(n_r\)</span> are redundant constraints.</p>
 <p>In Exudyn, there is a function <code class="docutils literal notranslate"><span class="pre">ComputeSystemDegreeOfFreedom</span></code> in the <code class="docutils literal notranslate"><span class="pre">solver</span></code> module, available as</p>
 <ul class="simple">

@@ -2,7 +2,7 @@
 (testmodels-generalcontactcylindertrigstest)=
 # generalContactCylinderTrigsTest.py
 
-You can view and download this file on Github: [generalContactCylinderTrigsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalContactCylinderTrigsTest.py)
+You can view and download this file on Github: [generalContactCylinderTrigsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/generalContactCylinderTrigsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [generalContactCylinderTrigsTest.
 #
 # Details:  model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-03-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -91,7 +92,7 @@ bCyl=mbs.CreateRigidBody(referencePosition=[0,0,rCyl*1.0],
                     nodeType = exu.NodeType.RotationRotationVector,
                     graphicsDataList=[gCyl],
                     )
-mCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl, localPosition=[0,0,0]))
+mCyl = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bCyl))
 sPos = mbs.AddSensor(SensorBody(bodyNumber=bCyl, storeInternal=True, 
                                 outputVariableType=exu.OutputVariableType.Position))
 sRot = mbs.AddSensor(SensorBody(bodyNumber=bCyl, storeInternal=True, 
@@ -116,7 +117,7 @@ for ix in range(nPlane*xFact+1):
         y = (iy/nPlane-0.5)*planeL
         z = -rMarker
     
-        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[x,y,z]))
+        m = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[x,y,z])))
         gContact.AddSphereWithMarker(m, radius=rMarker, contactStiffness=k, contactDamping=d, 
                                      frictionMaterialIndex=0)
     
@@ -143,7 +144,7 @@ SC.visualizationSettings.bodies.show=True
 SC.visualizationSettings.markers.show=False
 
 SC.visualizationSettings.nodes.show=True
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
 SC.visualizationSettings.nodes.tiling = 4
 

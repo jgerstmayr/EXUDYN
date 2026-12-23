@@ -2,7 +2,7 @@
 (testmodels-objectffrftest2)=
 # objectFFRFTest2.py
 
-You can view and download this file on Github: [objectFFRFTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFTest2.py)
+You can view and download this file on Github: [objectFFRFTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFTest2.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [objectFFRFTest2.py](https://gith
 # Details:  Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion
 # NOTE: this is a development file, with lots of unstructured code; just kept for consistency!
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -36,9 +37,9 @@ mbs = SC.AddSystem()
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 #if not testIsActive:
 #    inputFileName = 'testData/rotorDiscTest'        #if executed in current directory
 
@@ -141,7 +142,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = True

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conda environments for Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Conda environments for Exudyn &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Building the documentation" href="sphinxDocs.html" />
-    <link rel="prev" title="The diagnostics of a run inside" href="../dev/internals/diagnostics.html" /> 
+    <link rel="prev" title="Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash" href="../dev/internals/jointAxisFeatures.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -110,7 +112,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -154,13 +156,13 @@ install requirements.</p>
 <td><p>required, always</p></td>
 </tr>
 <tr class="row-odd"><td><p>scipy</p></td>
-<td><p>FEM, eigenvalue computations, sparse solvers — <strong>pin to 1.15.2</strong>, see note below</p></td>
+<td><p>FEM, eigenvalue computations, sparse solvers</p></td>
 </tr>
 <tr class="row-even"><td><p>matplotlib</p></td>
 <td><p>plotting in examples and <code class="docutils literal notranslate"><span class="pre">exudyn.plot</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>ngsolve, h5py</p></td>
-<td><p>FEM mesh import and <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code></p></td>
+<td><p>FEM mesh import and <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>numpy-stl</p></td>
 <td><p>the optional second STL reader, <code class="docutils literal notranslate"><span class="pre">graphics.FromSTLfile(...,</span> <span class="pre">useNumpySTL=True)</span></code></p></td>
@@ -195,7 +197,7 @@ groups (PEP 735), so this recipe cannot fall behind:</p>
 conda<span class="w"> </span>activate<span class="w"> </span>venvExuP313
 <span class="nb">cd</span><span class="w"> </span>EXUDYN_git<span class="w">                                 </span><span class="c1">#the repository root, where pyproject.toml is</span>
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w">           </span><span class="c1">#dependency groups need pip &gt;= 25.1</span>
-pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>dev<span class="w">                       </span><span class="c1">#docs, lint, build, test and IDE tools, scipy pin, jinja2, griffe</span>
+pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>dev<span class="w">                       </span><span class="c1">#docs, lint, build, test and IDE tools, scipy, jinja2, griffe</span>
 pip<span class="w"> </span>wheel<span class="w"> </span>.<span class="w"> </span>-w<span class="w"> </span>dist<span class="w"> </span>--no-deps<span class="w">                 </span><span class="c1">#build Exudyn</span>
 pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> </span>--find-links<span class="o">=</span>dist<span class="w"> </span><span class="s2">"exudyn[tests]"</span><span class="w">   </span><span class="c1">#the local wheel plus what TestModels/ needs</span>
 </pre></div>
@@ -237,7 +239,7 @@ pip<span class="w"> </span>install<span class="w"> </span>--pre<span class="w"> 
 <td><p>the upload to PyPI, <a class="reference internal" href="../dev/RELEASE.html"><span class="std std-doc">RELEASE.md</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dev</span></code></p></td>
-<td><p>all of the above except <code class="docutils literal notranslate"><span class="pre">release</span></code>, plus <code class="docutils literal notranslate"><span class="pre">scipy==1.15.2</span></code> (any scipy on macOS and Python 3.14+), <code class="docutils literal notranslate"><span class="pre">jinja2</span></code>, <code class="docutils literal notranslate"><span class="pre">griffe</span></code></p></td>
+<td><p>all of the above except <code class="docutils literal notranslate"><span class="pre">release</span></code>, plus <code class="docutils literal notranslate"><span class="pre">scipy</span></code>, <code class="docutils literal notranslate"><span class="pre">jinja2</span></code>, <code class="docutils literal notranslate"><span class="pre">griffe</span></code></p></td>
 <td><p>the development environment</p></td>
 </tr>
 </tbody>
@@ -249,12 +251,6 @@ users see. A single group can be installed alone, e.g. <code class="docutils lit
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">build</span></code> install it themselves under build isolation. A direct
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">setup.py</span> <span class="pre">bdist_wheel</span></code> does <strong>not</strong> use build isolation, so there it has to be present in
 the environment.</p>
-</div></blockquote>
-<blockquote>
-<div><p><strong>Why scipy 1.15.2?</strong> scipy 1.18.0 slows the Exudyn test suite from ~22 s to over 10 minutes,
-apparently in the eigensolver path. The pin is in
-the <code class="docutils literal notranslate"><span class="pre">dev</span></code> group; <code class="docutils literal notranslate"><span class="pre">exudyn[tests]</span></code> itself does not pin scipy. It does not apply on macOS and on Python 3.14 and later,
-where scipy 1.15.2 has no wheel and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--group</span> <span class="pre">dev</span></code> would fail (#2886); there the suite may be slower.</p>
 </div></blockquote>
 <blockquote>
 <div><p><strong>Linux: jagged fonts in the dialogs?</strong> The <code class="docutils literal notranslate"><span class="pre">tk</span></code> package of the Anaconda channel is built without Xft, so tkinter
@@ -269,9 +265,14 @@ Xft build of conda-forge draws them smoothly:</p>
 <div><p><strong>spyder-kernels</strong> in the <code class="docutils literal notranslate"><span class="pre">ide</span></code> group is <code class="docutils literal notranslate"><span class="pre">3.*</span></code>, matching Spyder 6; for an older Spyder see the
 table below and install the matching version afterwards.</p>
 </div></blockquote>
-<p>Test environments per Python version are named <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> and carry an Exudyn build
-for that version. <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code> of <code class="docutils literal notranslate"><span class="pre">exudev</span></code> means these six; a newer Python is used when named, e.g.
-<code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">316</span></code> with <code class="docutils literal notranslate"><span class="pre">venvP316</span></code>, until wheels are built for it (#2891).</p>
+<p>Test environments per Python version are named <code class="docutils literal notranslate"><span class="pre">venvP311</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> and carry an Exudyn build
+for that version. <code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">all</span></code> of <code class="docutils literal notranslate"><span class="pre">exudev</span></code> means these five; a newer Python is used when named, e.g.
+<code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">316</span></code> with <code class="docutils literal notranslate"><span class="pre">venvP316</span></code>, until wheels are built for it (#2891). numpy and scipy come from pip, as in the CI and
+in <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code>: the numpy of conda (MKL) sums in another order, and the test models differ from their references in
+the last digits. <code class="docutils literal notranslate"><span class="pre">venvP314</span></code> has the current NGsolve, so that the matrix runs the comparisons of the test models with
+NGsolve with it; the results of the test models do not depend on the version of NGsolve.</p>
+<p><code class="docutils literal notranslate"><span class="pre">venvROS2</span></code>, outside the matrix, holds ROS 2 by RoboStack (conda-forge) with an Exudyn build, for the manual test of
+the ROS 2 interface and its examples; how to create it is in docs/dev/internals/ros2.md.</p>
 <section id="documentation-toolchain-only">
 <h3>Documentation toolchain only<a class="headerlink" href="#documentation-toolchain-only" title="Link to this heading"></a></h3>
 <p>If an existing environment only needs the docs tools, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--group</span> <span class="pre">docs</span></code> from the repository root adds them;
@@ -375,7 +376,7 @@ auditwheel<span class="w"> </span>repair<span class="w"> </span>/mnt/c/DATA/cpp/
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../dev/internals/diagnostics.html" class="btn btn-neutral float-left" title="The diagnostics of a run inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../dev/internals/jointAxisFeatures.html" class="btn btn-neutral float-left" title="Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="sphinxDocs.html" class="btn btn-neutral float-right" title="Building the documentation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

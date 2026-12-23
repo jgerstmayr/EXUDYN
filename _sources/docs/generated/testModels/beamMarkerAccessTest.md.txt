@@ -2,7 +2,7 @@
 (testmodels-beammarkeraccesstest)=
 # beamMarkerAccessTest.py
 
-You can view and download this file on Github: [beamMarkerAccessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamMarkerAccessTest.py)
+You can view and download this file on Github: [beamMarkerAccessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamMarkerAccessTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [beamMarkerAccessTest.py](https:/
 #           The pendulum swings under gravity for 1 s. The result is the number of checks that pass plus the y-position of
 #           the tip at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -52,8 +53,8 @@ beams = [mbs.AddObject(ObjectBeamGeometricallyExact2D(nodeNumbers=[nodes[i], nod
                                                       crossSectionInertia=1e-3, bendingStiffness=10., axialStiffness=1e4, shearStiffness=1e4,
                                                       visualization=VObjectBeamGeometricallyExact2D(drawHeight=0.05)))
          for i in range(nElements)]
-mBeam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beams[0], localPosition=[-0.5*lElement, 0, 0])) #at the first node
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 0, 0]))
+mBeam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=beams[0], localHT=exu.HT(translation=[-0.5*lElement, 0, 0]))) #at the first node
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 #stiff in x, y and in the rotation about z; the other directions are not those of a 2D beam
 mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, mBeam], stiffness=np.diag([1e5, 1e5, 0, 0, 0, 1e2]),
                                     damping=np.diag([1e2, 1e2, 0, 0, 0, 0.1])))

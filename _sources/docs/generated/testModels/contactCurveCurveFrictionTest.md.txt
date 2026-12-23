@@ -2,7 +2,7 @@
 (testmodels-contactcurvecurvefrictiontest)=
 # contactCurveCurveFrictionTest.py
 
-You can view and download this file on Github: [contactCurveCurveFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveCurveFrictionTest.py)
+You can view and download this file on Github: [contactCurveCurveFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveCurveFrictionTest.py)
 
 ```{code-block} python
 :linenos:
@@ -25,7 +25,8 @@ You can view and download this file on Github: [contactCurveCurveFrictionTest.py
 #               same motion as with the built-in law.
 #           The result is the number of passed checks plus the sliding distance of (a).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -72,7 +73,7 @@ def Rod(mbs, position, length, radius, mass, constrained, velocity=[0, 0, 0]):
                                                                   color=graphics.color.orange, nTiles=16)])
     mRod = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rod))
     mCurve = mbs.AddMarker(MarkerRigidCurve(markerNumber=mRod, segments=Line([-0.5*length, 0, 0], [0.5*length, 0, 0])))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=0, localPosition=position))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=0, localHT=exu.HT(translation=position)))
     mbs.AddObject(GenericJoint(markerNumbers=[mGround, mRod], constrainedAxes=constrained, visualization=VGenericJoint(show=False)))
     return rod, mCurve
 
@@ -182,7 +183,7 @@ checks += [cMath.norm(traces[0] - traces[1]) < 1e-10, traces[0][0] > -0.45]
 if not testIsActive:
     for (SCv, mbsv) in viewers:
         SCv.visualizationSettings.openGL.light0.shadow = 0.3
-        SCv.visualizationSettings.contact.showContactForces = True
+        SCv.visualizationSettings.contact.show.forces = True
         mbsv.SolutionViewer()
 
 exu.Print('checks', checks)

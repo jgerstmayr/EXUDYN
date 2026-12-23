@@ -12,7 +12,8 @@ You can view and download this file on Github: [contactCurvePolynomial.py](https
 #
 # Details:  Test for ObjectContactCurveCircles with polynomial enhancement; pin moving on smooth circular arc
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -52,7 +53,7 @@ oPin = mbs.CreateRigidBody(
                                               ]
                             )
 
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPin, localPosition=[0*0.5*L,0,0]))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oPin, localHT=exu.HT(translation=[0*0.5*L,0,0])))
 sVel = mbs.AddSensor(SensorBody(bodyNumber = oPin, storeInternal=True,
                                 outputVariableType=exu.OutputVariableType.Velocity))
 sAcc = mbs.AddSensor(SensorBody(bodyNumber = oPin, storeInternal=True,
@@ -93,7 +94,7 @@ polynomialData = exu.MatrixContainer(pData[1:,:]) #the slopes at the ends of the
 
 mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0,0,-b], size=3*L)])
 
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                            numberOfDataCoordinates=4*1))
@@ -136,7 +137,9 @@ SC.visualizationSettings.openGL.multiSampling=4
 #SC.visualizationSettings.view0.scene.facesTransparent=True
 SC.visualizationSettings.openGL.light0.shadow=0.3
 SC.visualizationSettings.loads.show = False
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 SC.visualizationSettings.contact.tilingCurves = 16
 
 SC.renderer.Start()              #start graphics visualization

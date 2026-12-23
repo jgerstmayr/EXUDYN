@@ -12,7 +12,7 @@ two modes are in [WORKFLOW.md](WORKFLOW.md) §3, the remotes in §4.
 | development | branch `v2-dev`, on the internal GitLab (`origin`) | every day |
 | releases | branch `master`, on GitHub (`github`) **and** GitLab (`origin`) | a release only; always a fast-forward to the release commit |
 | release tag | `vX.Y.Z` on the release commit, on both remotes | the maintainer, **after** GitHub CI is green |
-| GitHub CI `wheels.yml` | 24 jobs: Windows, Linux x86-64, Linux ARM, macOS (universal2), Python 3.10-3.15 each; cibuildwheel builds and runs the test suite with `--exit-code`; the artifact `merged-wheels` holds all wheels | a push to `master`, a pull request, or *Run workflow* - **not** a tag |
+| GitHub CI `wheels.yml` | 16 build jobs: Windows, Linux x86-64, Linux ARM, Python 3.11-3.15 each, and one macOS job for all five versions and the renderer images on macOS, as macOS runners are scarce; cibuildwheel builds and runs the test suite with `--exit-code`; the artifact `merged-wheels` holds all wheels | a push to `master`, a pull request, or *Run workflow* - **not** a tag |
 | GitHub Pages `documentation.yaml` | the HTML documentation on jgerstmayr.github.io | a push to `master`, or *Run workflow* |
 | GitHub CI `contribution.yml` | `tools/checkIssues.py --contribution` against the base branch: no numbered issue and no version file changed (#3084) | a pull request from a fork |
 | Read the Docs | `latest` from `master` | a push to `master`; other branches and tags only as configured in the Read the Docs project (*Versions*, *Automation rules*) |
@@ -32,7 +32,9 @@ From the repository root, in PowerShell with `venvExuP313` active. Only the line
 upload touch a remote; each push to GitHub needs the 2FA.
 
 ### 1. Prepare
-1. All issues of the release resolved, the working tree clean, `exudev build --complete` green.
+1. All issues of the release resolved, the working tree clean, `exudev build --complete` green, and `exudev minimal`
+   green: the minimal source list of `sources.json` links (a build in a scratch copy, about 1.5 minutes; `exudev
+   release` runs it as well).
 2. The release version - a decision of the maintainer ([CLAUDE.md](https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md), *Ask before*):
    ```powershell
    exudev issue mode --release
@@ -51,14 +53,15 @@ upload touch a remote; each push to GitHub needs the 2FA.
    python -c "import sys; sys.path[:0]=['tools/exudev','tools']; import commands; commands.WriteReleaseNotes()"
    ```
    `exudev release --tag` does this too, together with the local build of every Windows wheel, both test
-   suites per version, the performance tests, the examples and the Linux wheels in Docker. It is the local
+   suites per version (the C++ exports of the test models compiled, `--compile-exports`), the performance tests, the examples and the Linux wheels in Docker. It is the local
    check of a release; the published wheels are the ones of GitHub CI, which builds and tests all four
    platforms from the tagged commit.
 5. The tag, with the release notes as its message:
    ```powershell
-   git tag -a vX.Y.Z -F dist/RELEASE_NOTES.md
+   git tag -a vX.Y.Z --cleanup=verbatim -F dist/RELEASE_NOTES.md
    git show vX.Y.Z --no-patch
    ```
+   `--cleanup=verbatim` keeps the heading `# Exudyn X.Y.Z`; the default cleanup removes the lines starting with `#`.
    If `exudev release --tag` stops with "the working tree is dirty" because the build rewrote
    `python/exudyn/__init__.pyi` and `symbolic.pyi` (only their line endings; #2915), restore them with
    `git checkout -- python/exudyn/__init__.pyi python/exudyn/symbolic.pyi` and tag by hand.
@@ -110,6 +113,8 @@ upload touch a remote; each push to GitHub needs the 2FA.
 13. ```powershell
     exudev issue mode --dev
     ```
+    It records X.Y.Z as the published version of the release in `releases.json`, and the changelog lists the
+    current release alone from then on, the release before it on the tracker page.
     Regenerate, the gates, commit on `v2-dev`. The logs of the release go in with it
     (`python/logs/*/*X.Y.Z*`); the pre-commit hook refuses a personal path in them, written as `%USERPROFILE%`
     instead.
@@ -150,7 +155,7 @@ A rehearsal costs one manual run and no version number. Everything it finds woul
 |---|---|
 | GitHub shows `README.md` before `README.rst` | there is no `README.md` in the repository root; `README.rst` is the landing page of GitHub and Read the Docs |
 | the PyPI description is the inline text of `[project.readme]` in `pyproject.toml`, part of every wheel | check it, and its links, before the wheels are built - a wrong text needs a new version |
-| `exudynCPPfast` exists only on x86-64 Windows and Linux (no macOS, no Linux ARM) | its compiler options are x86-64 ones; setup.py decides where it is built |
+| `exudynCPPfast` is in the wheels of x86-64 Windows and Linux only (not macOS, not Linux ARM) | on Linux ARM its compiler options are x86-64 ones; on macOS setup.py builds it only when asked for by name, as it would double the build time on the scarce macOS runners - a fast macOS wheel for PyPI may be built on a local Mac |
 | the test suite in CI runs with `--exit-code`; the reference values are the Windows ones | known platform differences are in `UnresolvedOnLinux()` and `UnresolvedOnMacOS()`, the latter also for Linux ARM ([WORKFLOW.md](WORKFLOW.md) §5) |
 | the Python of the cibuildwheel tests on Windows has no tkinter | a test that needs the dialogs skips them where tkinter is missing |
 | the fast-module suite has a reference set of its own (`AVX2ReferenceSolutionUpdate()`) | renew it whenever the regular values move ([WORKFLOW.md](WORKFLOW.md) §8, *What is in a log*); the weekly `exudev build --complete --fast` and `exudev test --fast` show it |

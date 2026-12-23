@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectGenericODE1 &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectGenericODE1 &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectGenericDAE" href="ObjectGenericDAE.html" />
-    <link rel="prev" title="General info for all objects" href="objectObjectGeneral.html" /> 
+    <link rel="next" title="Object (FiniteElement)" href="objectFiniteElementIndex.html" />
+    <link rel="prev" title="ObjectGenericDAE" href="ObjectGenericDAE.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -76,8 +78,8 @@
 <li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectObjectGeneral.html">General info for all objects</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectGenericODE1</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectGenericDAE.html">ObjectGenericDAE</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectGenericODE1</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
@@ -122,7 +124,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -268,7 +270,7 @@
 <section id="equations-of-motion">
 <h3>Equations of motion<a class="headerlink" href="#equations-of-motion" title="Link to this heading"></a></h3>
 <div class="math notranslate nohighlight" id="equation-eq-objectgenericode1-eom">
-<span class="eqno">(65)<a class="headerlink" href="#equation-eq-objectgenericode1-eom" title="Link to this equation"></a></span>\[\dot \qv = \fv + \fv_{user}(mbs, t, i_N, \qv)\]</div>
+<span class="eqno">(69)<a class="headerlink" href="#equation-eq-objectgenericode1-eom" title="Link to this equation"></a></span>\[\dot \qv = \fv + \fv_{user}(mbs, t, i_N, \qv)\]</div>
 <p>Note that the user function <span class="math notranslate nohighlight">\(\fv_{user}(mbs, t, i_N, \qv)\)</span> may be empty (=0), and that <code class="docutils literal notranslate"><span class="pre">iN</span></code> represents the itemNumber (=objectNumber).</p>
 <p>CoordinateLoads are added for the respective <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> coordinate on the RHS of the latter equation.</p>
 <p>The implicit solvers take the Jacobian of the right-hand side from the object, its system matrix, if no
@@ -360,7 +362,7 @@ Note that itemNumber represents the index of the ObjectGenericODE1 object in mbs
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nODE1</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Coordinates</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicsUserFunction.py"><code class="docutils literal notranslate"><span class="pre">HydraulicsUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionODE1.py"><code class="docutils literal notranslate"><span class="pre">lugreFrictionODE1.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">lugreFrictionTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericODE1duplicateNodeTest.py"><code class="docutils literal notranslate"><span class="pre">genericODE1duplicateNodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericODE1JacobianTest.py"><code class="docutils literal notranslate"><span class="pre">genericODE1JacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ode1LoadsJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">ode1LoadsJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solutionStorageTest.py"><code class="docutils literal notranslate"><span class="pre">solutionStorageTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solverExplicitODE1ODE2test.py"><code class="docutils literal notranslate"><span class="pre">solverExplicitODE1ODE2test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemODE1AETest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemODE1AETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemODE1Test.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemODE1Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicUserFunctionSignaturesTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionSignaturesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/taskmanagerTest.py"><code class="docutils literal notranslate"><span class="pre">taskmanagerTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py"><code class="docutils literal notranslate"><span class="pre">frictionBeltChaos.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicsUserFunction.py"><code class="docutils literal notranslate"><span class="pre">HydraulicsUserFunction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionODE1.py"><code class="docutils literal notranslate"><span class="pre">lugreFrictionODE1.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lugreFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">lugreFrictionTest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py"><code class="docutils literal notranslate"><span class="pre">frictionBeltChaosTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAETest.py"><code class="docutils literal notranslate"><span class="pre">genericDAETest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py"><code class="docutils literal notranslate"><span class="pre">genericDAEUserFunctionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericODE1duplicateNodeTest.py"><code class="docutils literal notranslate"><span class="pre">genericODE1duplicateNodeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericODE1JacobianTest.py"><code class="docutils literal notranslate"><span class="pre">genericODE1JacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/lyapunovExponentTest.py"><code class="docutils literal notranslate"><span class="pre">lyapunovExponentTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/ode1LoadsJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">ode1LoadsJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/periodicSolutionsTest.py"><code class="docutils literal notranslate"><span class="pre">periodicSolutionsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/solutionStorageTest.py"><code class="docutils literal notranslate"><span class="pre">solutionStorageTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/solverExplicitODE1ODE2test.py"><code class="docutils literal notranslate"><span class="pre">solverExplicitODE1ODE2test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/staticSolverODE1Test.py"><code class="docutils literal notranslate"><span class="pre">staticSolverODE1Test.py</span></code></a> (TM), …</p>
 </section>
 </section>
 
@@ -368,8 +370,8 @@ Note that itemNumber represents the index of the ObjectGenericODE1 object in mbs
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="objectObjectGeneral.html" class="btn btn-neutral float-left" title="General info for all objects" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectGenericDAE.html" class="btn btn-neutral float-right" title="ObjectGenericDAE" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectGenericDAE.html" class="btn btn-neutral float-left" title="ObjectGenericDAE" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="objectFiniteElementIndex.html" class="btn btn-neutral float-right" title="Object (FiniteElement)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

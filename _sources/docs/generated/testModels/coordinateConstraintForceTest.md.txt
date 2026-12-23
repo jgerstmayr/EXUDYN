@@ -2,7 +2,7 @@
 (testmodels-coordinateconstraintforcetest)=
 # coordinateConstraintForceTest.py
 
-You can view and download this file on Github: [coordinateConstraintForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateConstraintForceTest.py)
+You can view and download this file on Github: [coordinateConstraintForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateConstraintForceTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [coordinateConstraintForceTest.py
 #           spring: the torque; (5) CoordinateVectorConstraint with X_m1 = diag(2, 1). The result is the number of
 #           failed checks plus the sum of the forces of (1).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -68,7 +69,7 @@ def SpringModel(factor1=1., swap=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0], initialCoordinates=[0.1, 0, 0]))
-    mbs.AddObject(MassPoint(physicsMass=1, nodeNumber=n))
+    mbs.AddObject(MassPoint(mass=1, nodeNumber=n))
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     mx = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=0))
     mbs.AddObject(CoordinateSpringDamper(markerNumbers=[g, mx], stiffness=k, damping=20))
@@ -114,7 +115,7 @@ for solver in ['static', DST.GeneralizedAlpha]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, 0, 0], initialCoordinates=[0, 0, 0.1]))
-    mbs.AddObject(ObjectRigidBody2D(physicsMass=1, physicsInertia=1, nodeNumber=n))
+    mbs.AddObject(ObjectRigidBody2D(mass=1, inertia=1, nodeNumber=n))
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for cc in [0, 1]:
         mbs.AddObject(CoordinateConstraint(markerNumbers=[g, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=n, coordinate=cc))]))
@@ -133,7 +134,7 @@ for solver in ['static', DST.GeneralizedAlpha]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n = mbs.AddNode(NodePoint2D(referenceCoordinates=[0, 0], initialCoordinates=[0.1, 0.2]))
-    mbs.AddObject(MassPoint2D(physicsMass=1, nodeNumber=n))
+    mbs.AddObject(MassPoint2D(mass=1, nodeNumber=n))
     nGround = mbs.AddNode(NodePointGround())
     g = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
     for cc in [0, 1]:

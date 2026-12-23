@@ -1,0 +1,306 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fourBarKinematicTreeJointControl.py &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">fourBarKinematicTreeJointControl.py</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/docs/generated/examples/FurtherExamples/fourBarKinematicTreeJointControl.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="examples-fourbarkinematictreejointcontrol">
+<span id="fourbarkinematictreejointcontrol-py"></span><span id="fourbarkinematictreejointcontrolpy"></span><h1>fourBarKinematicTreeJointControl.py<a class="headerlink" href="#examples-fourbarkinematictreejointcontrol" title="Link to this heading"></a></h1>
+<p>You can view and download this file on Github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/FurtherExamples/fourBarKinematicTreeJointControl.py">fourBarKinematicTreeJointControl.py</a></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">  2</span><span class="c1"># This is an EXUDYN example</span>
+<span class="linenos">  3</span><span class="c1">#</span>
+<span class="linenos">  4</span><span class="c1"># Details:  A four bar mechanism with kinematic tree with joint control in kinematic tree</span>
+<span class="linenos">  5</span><span class="c1">#</span>
+<span class="linenos">  6</span><span class="c1"># Author:   Felix Schmid</span>
+<span class="linenos">  7</span><span class="c1"># AI-use:   Modified by Anthropic Claude Code</span>
+<span class="linenos">  8</span><span class="c1"># Date:     2024-05-06</span>
+<span class="linenos">  9</span><span class="c1">#</span>
+<span class="linenos"> 10</span><span class="c1"># Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.</span>
+<span class="linenos"> 11</span><span class="c1">#</span>
+<span class="linenos"> 12</span><span class="c1">#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">exu</span>
+<span class="linenos"> 15</span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.utilities</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="linenos"> 16</span><span class="kn">import</span><span class="w"> </span><span class="nn">exudyn.graphics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">graphics</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="linenos"> 19</span>
+<span class="linenos"> 20</span><span class="n">useGraphics</span> <span class="o">=</span> <span class="kc">True</span> <span class="c1">#without test</span>
+<span class="linenos"> 21</span>
+<span class="linenos"> 22</span><span class="n">SC</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SystemContainer</span><span class="p">()</span>
+<span class="linenos"> 23</span><span class="n">mbs</span> <span class="o">=</span> <span class="n">SC</span><span class="o">.</span><span class="nf">AddSystem</span><span class="p">()</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span>
+<span class="linenos"> 26</span><span class="n">L1</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="c1">#length of links</span>
+<span class="linenos"> 27</span><span class="n">L2</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos"> 28</span><span class="n">L3</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos"> 29</span><span class="n">L</span> <span class="o">=</span> <span class="p">[</span><span class="n">L1</span><span class="p">,</span><span class="n">L2</span><span class="p">,</span><span class="n">L3</span><span class="p">]</span>
+<span class="linenos"> 30</span><span class="n">w</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="c1">#width of links</span>
+<span class="linenos"> 31</span><span class="n">ground</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateGround</span><span class="p">(</span><span class="n">referencePosition</span><span class="o">=</span><span class="p">[</span><span class="n">L2</span><span class="p">,</span><span class="n">L1</span><span class="o">-</span><span class="n">L3</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="n">gravity3D</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span>
+<span class="linenos"> 34</span>
+<span class="linenos"> 35</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span> <span class="c1">#3number of coordinates</span>
+<span class="linenos"> 36</span>
+<span class="linenos"> 37</span><span class="n">linkMasses</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos"> 38</span><span class="n">linkCOMs</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">Vector3DList</span><span class="p">()</span>
+<span class="linenos"> 39</span><span class="n">linkInertiasCOM</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Matrix3DList</span><span class="p">()</span>
+<span class="linenos"> 40</span>
+<span class="linenos"> 41</span><span class="n">jointTransformations</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Matrix3DList</span><span class="p">()</span>
+<span class="linenos"> 42</span><span class="n">jointOffsets</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">Vector3DList</span><span class="p">()</span>
+<span class="linenos"> 43</span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+<span class="linenos"> 44</span>    <span class="c1"># Erstellen von rotierten Achsen und Verschiebungen</span>
+<span class="linenos"> 45</span>    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos"> 46</span>        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 47</span>        <span class="n">A</span> <span class="o">=</span> <span class="nf">RotXYZ2RotationMatrix</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">pi</span><span class="p">])</span>
+<span class="linenos"> 48</span>
+<span class="linenos"> 49</span>
+<span class="linenos"> 50</span>    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+<span class="linenos"> 51</span>        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">L1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 52</span>        <span class="n">A</span> <span class="o">=</span> <span class="nf">RotXYZ2RotationMatrix</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">pi</span><span class="p">])</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+<span class="linenos"> 55</span>        <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">L2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 56</span>        <span class="n">A</span> <span class="o">=</span> <span class="nf">RotXYZ2RotationMatrix</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">pi</span><span class="p">])</span>
+<span class="linenos"> 57</span>        
+<span class="linenos"> 58</span>    <span class="n">J</span> <span class="o">=</span> <span class="nc">InertiaCuboid</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">sideLengths</span><span class="o">=</span><span class="p">[</span><span class="n">L</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">w</span><span class="p">,</span><span class="n">w</span><span class="p">])</span> <span class="c1">#w.r.t. reference center of mass</span>
+<span class="linenos"> 59</span>    <span class="n">J</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="nf">Translated</span><span class="p">([</span><span class="mf">0.5</span><span class="o">*</span><span class="n">L</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="linenos"> 60</span>    <span class="n">linkCOMs</span><span class="o">.</span><span class="nf">Append</span><span class="p">(</span><span class="n">J</span><span class="o">.</span><span class="nf">COM</span><span class="p">())</span>
+<span class="linenos"> 61</span>    <span class="n">Jcom</span> <span class="o">=</span> <span class="n">J</span>
+<span class="linenos"> 62</span>
+<span class="linenos"> 63</span>    <span class="c1">#now add joint/link to lists:</span>
+<span class="linenos"> 64</span>    <span class="n">jointTransformations</span><span class="o">.</span><span class="nf">Append</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="linenos"> 65</span>    <span class="n">jointOffsets</span><span class="o">.</span><span class="nf">Append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="linenos"> 66</span>
+<span class="linenos"> 67</span>    <span class="n">linkMasses</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Jcom</span><span class="o">.</span><span class="nf">Mass</span><span class="p">()]</span>
+<span class="linenos"> 68</span>    <span class="n">linkInertiasCOM</span><span class="o">.</span><span class="nf">Append</span><span class="p">(</span><span class="n">Jcom</span><span class="o">.</span><span class="nf">InertiaCOM</span><span class="p">())</span>
+<span class="linenos"> 69</span>    
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span><span class="c1">#create per-link graphics:</span>
+<span class="linenos"> 72</span><span class="n">gLink1</span> <span class="o">=</span>  <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">(</span><span class="n">centerPoint</span><span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="o">*</span><span class="n">L1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span> <span class="p">[</span><span class="n">L1</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">w</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">red</span><span class="p">)</span>
+<span class="linenos"> 73</span><span class="n">gLink2</span> <span class="o">=</span>  <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">(</span><span class="n">centerPoint</span><span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="o">*</span><span class="n">L2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span> <span class="p">[</span><span class="n">L2</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">w</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">dodgerblue</span><span class="p">)</span>
+<span class="linenos"> 74</span><span class="n">gLink3</span> <span class="o">=</span>  <span class="n">graphics</span><span class="o">.</span><span class="nf">Brick</span><span class="p">(</span><span class="n">centerPoint</span><span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="o">*</span><span class="n">L3</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span> <span class="p">[</span><span class="n">L3</span><span class="p">,</span><span class="n">w</span><span class="p">,</span><span class="n">w</span><span class="p">],</span> <span class="nc">color</span><span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">green</span><span class="p">)</span>
+<span class="linenos"> 75</span><span class="n">gJoint</span> <span class="o">=</span> <span class="n">graphics</span><span class="o">.</span><span class="nf">Cylinder</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">1.25</span><span class="o">*</span><span class="n">w</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">2.5</span><span class="o">*</span><span class="n">w</span><span class="p">],</span> <span class="mf">0.4</span><span class="o">*</span><span class="n">w</span><span class="p">,</span> <span class="nc">color</span><span class="o">=</span><span class="n">graphics</span><span class="o">.</span><span class="nc">color</span><span class="o">.</span><span class="n">grey</span><span class="p">)</span>
+<span class="linenos"> 76</span><span class="n">gList</span> <span class="o">=</span> <span class="p">[[</span><span class="n">gJoint</span><span class="p">,</span><span class="n">gLink1</span><span class="p">],[</span><span class="n">gJoint</span><span class="p">,</span><span class="n">gLink2</span><span class="p">],[</span><span class="n">gJoint</span><span class="p">,</span><span class="n">gLink3</span><span class="p">]]</span> <span class="c1">#one list per link; add joint first, then it will be visible with transparency setting</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span><span class="c1">#create node for unknowns of KinematicTree</span>
+<span class="linenos"> 79</span><span class="n">nGeneric</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodeGenericODE2</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">]</span><span class="o">*</span><span class="n">n</span><span class="p">,</span>
+<span class="linenos"> 80</span>                                       <span class="n">initialCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">]</span><span class="o">*</span><span class="n">n</span><span class="p">,</span>
+<span class="linenos"> 81</span>                                       <span class="n">initialCoordinates_t</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">]</span><span class="o">*</span><span class="n">n</span><span class="p">,</span>
+<span class="linenos"> 82</span>                                       <span class="n">numberOfODE2Coordinates</span><span class="o">=</span><span class="n">n</span><span class="p">))</span>
+<span class="linenos"> 83</span>
+<span class="linenos"> 84</span><span class="c1">#create KinematicTree</span>
+<span class="linenos"> 85</span><span class="n">tree</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectKinematicTree</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">nGeneric</span><span class="p">,</span> <span class="n">jointTypes</span><span class="o">=</span><span class="p">[</span><span class="n">exu</span><span class="o">.</span><span class="n">JointType</span><span class="o">.</span><span class="n">RevoluteZ</span><span class="p">]</span><span class="o">*</span><span class="n">n</span><span class="p">,</span> 
+<span class="linenos"> 86</span>                                         <span class="n">linkParents</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos"> 87</span>                                  <span class="n">jointTransformations</span><span class="o">=</span><span class="n">jointTransformations</span><span class="p">,</span> 
+<span class="linenos"> 88</span>                                  <span class="n">jointOffsets</span><span class="o">=</span><span class="n">jointOffsets</span><span class="p">,</span> 
+<span class="linenos"> 89</span>                                  <span class="n">linkInertiasCOM</span><span class="o">=</span><span class="n">linkInertiasCOM</span><span class="p">,</span> <span class="n">linkCOMs</span><span class="o">=</span><span class="n">linkCOMs</span><span class="p">,</span> 
+<span class="linenos"> 90</span>                                  <span class="n">linkMasses</span><span class="o">=</span><span class="n">linkMasses</span><span class="p">,</span> 
+<span class="linenos"> 91</span>                                  <span class="n">baseOffset</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">],</span> <span class="n">gravity</span><span class="o">=</span><span class="n">gravity3D</span><span class="p">,</span> 
+<span class="linenos"> 92</span>                                  <span class="n">jointVelocityOffsetVector</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
+<span class="linenos"> 93</span>                                  <span class="n">jointDControlVector</span><span class="o">=</span><span class="p">[</span><span class="mi">20</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
+<span class="linenos"> 94</span>                                  <span class="n">visualization</span><span class="o">=</span><span class="nc">VObjectKinematicTree</span><span class="p">(</span><span class="n">graphicsDataList</span> <span class="o">=</span> <span class="n">gList</span><span class="p">)))</span>
+<span class="linenos"> 95</span>
+<span class="linenos"> 96</span>
+<span class="linenos"> 97</span>
+<span class="linenos"> 98</span>
+<span class="linenos"> 99</span><span class="c1"># Federdämpfer hinzufügen</span>
+<span class="linenos">100</span><span class="n">mLink3</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerKinematicTreeRigid</span><span class="p">(</span><span class="n">objectNumber</span><span class="o">=</span><span class="n">tree</span><span class="p">,</span><span class="n">linkNumber</span><span class="o">=</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos">101</span>                                        <span class="nf">localHT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="n">L3</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])))</span> <span class="c1"># Marker am Ende des 3. Balkens</span>
+<span class="linenos">102</span>
+<span class="linenos">103</span>
+<span class="linenos">104</span>
+<span class="linenos">105</span><span class="n">mGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">ground</span><span class="p">))</span> <span class="c1"># Marker auf dem Boden</span>
+<span class="linenos">106</span>
+<span class="linenos">107</span><span class="c1">#+++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">108</span><span class="c1">#FederDämpfer auf den Boden 1. Versuch</span>
+<span class="linenos">109</span><span class="c1">#++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">110</span>
+<span class="linenos">111</span><span class="c1"># k=10e5</span>
+<span class="linenos">112</span><span class="c1"># mbs.AddObject(RigidBodySpringDamper(markerNumbers = [mGround, mLink3],</span>
+<span class="linenos">113</span><span class="c1">#                                     stiffness = np.diag([k,k,k, 0,0,0]),</span>
+<span class="linenos">114</span><span class="c1">#                                     damping = np.diag([0,k*0.01,0, 0,0,0]),</span>
+<span class="linenos">115</span><span class="c1">#                                     offset = [0,0,0, 0,0,0]))</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span><span class="c1">#+++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">118</span><span class="c1">#GenericJoint auf den Boden 2. Versuch</span>
+<span class="linenos">119</span><span class="c1">#+++++++++++++++++++++++++++++++++++++</span>
+<span class="linenos">120</span>
+<span class="linenos">121</span><span class="n">GroundJoint</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">GenericJoint</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mLink3</span><span class="p">,</span> <span class="n">mGround</span><span class="p">],</span>
+<span class="linenos">122</span>                                         <span class="n">constrainedAxes</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+<span class="linenos">123</span>
+<span class="linenos">124</span><span class="n">sOmega</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorKinematicTree</span><span class="p">(</span><span class="n">objectNumber</span><span class="o">=</span><span class="n">tree</span><span class="p">,</span> <span class="n">linkNumber</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">AngularVelocity</span><span class="p">,</span> <span class="n">storeInternal</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="linenos">125</span>
+<span class="linenos">126</span>
+<span class="linenos">127</span><span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="linenos">128</span>
+<span class="linenos">129</span><span class="n">tEnd</span><span class="o">=</span><span class="mi">10</span>
+<span class="linenos">130</span><span class="n">h</span><span class="o">=</span><span class="mf">0.005</span>
+<span class="linenos">131</span>
+<span class="linenos">132</span><span class="n">simulationSettings</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SimulationSettings</span><span class="p">()</span>
+<span class="linenos">133</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">numberOfSteps</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">tEnd</span><span class="o">/</span><span class="n">h</span><span class="p">)</span> <span class="c1">#must be integer</span>
+<span class="linenos">134</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">endTime</span> <span class="o">=</span> <span class="n">tEnd</span>
+<span class="linenos">135</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">verboseMode</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="linenos">136</span><span class="n">simulationSettings</span><span class="o">.</span><span class="n">timeIntegration</span><span class="o">.</span><span class="n">realtime</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span><span class="kc">False</span>
+<span class="linenos">137</span>
+<span class="linenos">138</span>
+<span class="linenos">139</span><span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">view0</span><span class="o">.</span><span class="n">scene</span><span class="o">.</span><span class="n">drawWorldBasis</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">140</span>
+<span class="linenos">141</span><span class="c1">#solve dynamic problem with default parameters</span>
+<span class="linenos">142</span>
+<span class="linenos">143</span><span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span> 
+<span class="linenos">144</span>
+<span class="linenos">145</span><span class="n">mbs</span><span class="o">.</span><span class="nf">SolutionViewer</span><span class="p">()</span>
+<span class="linenos">146</span>
+<span class="linenos">147</span><span class="n">mbs</span><span class="o">.</span><span class="nf">PlotSensor</span><span class="p">(</span><span class="n">sOmega</span><span class="p">,</span><span class="n">components</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="linenos">148</span>
+<span class="linenos">149</span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">DoIdleTasks</span><span class="p">()</span>
+<span class="linenos">150</span><span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Stop</span><span class="p">()</span> <span class="c1">#safely close rendering window!</span>
+</pre></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

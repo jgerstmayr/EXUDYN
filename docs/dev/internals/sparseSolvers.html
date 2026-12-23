@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The sparse linear solvers inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The sparse linear solvers inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -192,28 +202,31 @@ the Newton loop that calls the solver <a class="reference internal" href="solver
 <td><p><code class="docutils literal notranslate"><span class="pre">SparseLURows&lt;Ordering&gt;</span></code> (SparseLU with its factors copied into rows), <code class="docutils literal notranslate"><span class="pre">NestedDissection</span></code>, <code class="docutils literal notranslate"><span class="pre">NestedDissectionOrdering</span></code>, <code class="docutils literal notranslate"><span class="pre">SparseLUParallel</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Linalg/PardisoMKL.h/.cpp</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">PardisoLibrary</span></code> (loading <code class="docutils literal notranslate"><span class="pre">mkl_rt</span></code>, the MKL thread), <code class="docutils literal notranslate"><span class="pre">PardisoSolver</span></code> (one PARDISO handle)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PardisoLibrary</span></code> (loading <code class="docutils literal notranslate"><span class="pre">mkl_rt</span></code>, the MKL thread), <code class="docutils literal notranslate"><span class="pre">PardisoSolver</span></code> (one PARDISO handle; the matrix types 11, 2, -2)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolver.cpp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PyPardisoFactorization.h</span></code>, <code class="docutils literal notranslate"><span class="pre">python/exudyn/solver.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.solver.SparseFactorization</span></code> on the private <code class="docutils literal notranslate"><span class="pre">_PardisoFactorization</span></code>: one matrix factorized by PARDISO for Python, used by <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> (<code class="docutils literal notranslate"><span class="pre">backend='pardiso'</span></code>, <code class="docutils literal notranslate"><span class="pre">FEM/linearAlgebra.py</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolver.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SolverLocalData::SetLinearSolverType</span></code>: <code class="docutils literal notranslate"><span class="pre">UsePardiso</span></code> for the Jacobian, the mass matrix and the AE Jacobian</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverBase.cpp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverBase.cpp</span></code></p></td>
 <td><p>the structural groups for the parallel substitution, <code class="docutils literal notranslate"><span class="pre">AcquireWorkers</span></code> / <code class="docutils literal notranslate"><span class="pre">ReleaseWorkers</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Utilities/Threading.h/.cpp</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Utilities/Threading.h/.cpp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TaskManager::SuspendWorkers</span></code>, <code class="docutils literal notranslate"><span class="pre">ResumeWorkers</span></code>, the persistent workers</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/Experimental.h</span></code></p></td>
-<td><p>the settings of <code class="docutils literal notranslate"><span class="pre">exudyn.special.solver</span></code> (<code class="docutils literal notranslate"><span class="pre">multithreading</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenSparse</span></code>)</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/Experimental.h</span></code></p></td>
+<td><p>the settings of <code class="docutils literal notranslate"><span class="pre">exudyn.special.solver.multithreading</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">definitions/structureDefsSimulationSettings.py</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">linearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">linearSolver.pardiso</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel</span></code>; the sparse matrices read them through <code class="docutils literal notranslate"><span class="pre">SetSparseSolverSettings</span></code> at each factorization and solve, so a change during a simulation acts</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">definitions/structureDefsSimulationSettings.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">linearSolver</span></code>, <code class="docutils literal notranslate"><span class="pre">linearSolver.eigenSparse</span></code>, <code class="docutils literal notranslate"><span class="pre">linearSolver.pardiso</span></code>, <code class="docutils literal notranslate"><span class="pre">parallel</span></code>; the sparse matrices read them through <code class="docutils literal notranslate"><span class="pre">SetSparseSolverSettings</span></code> at each factorization and solve, so a change during a simulation acts</p></td>
 </tr>
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">FactorizeNew</span></code> of <code class="docutils literal notranslate"><span class="pre">GeneralMatrixEigenSparse</span></code> takes the first that applies:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PardisoActive</span><span class="p">()</span> <span class="p">(</span><span class="n">PardisoMKL</span><span class="p">,</span> <span class="ow">not</span> <span class="n">fallen</span> <span class="n">back</span><span class="p">,</span> <span class="ow">not</span> <span class="n">symmetric</span><span class="p">)</span>  <span class="o">-&gt;</span>  <span class="n">PardisoSolver</span><span class="p">::</span><span class="n">Factorize</span><span class="p">;</span> <span class="n">failed</span><span class="p">:</span> <span class="n">fallback</span><span class="p">,</span> <span class="n">SparseLU</span>
-<span class="n">special</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">eigenSparse</span><span class="o">.</span><span class="n">parallelSubstitution</span><span class="p">,</span> <span class="ow">not</span> <span class="n">symm</span><span class="o">.</span>    <span class="o">-&gt;</span>  <span class="n">SparseLUParallel</span><span class="p">;</span> <span class="n">failed</span><span class="p">:</span> <span class="n">SparseLU</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PardisoActive</span><span class="p">()</span> <span class="p">(</span><span class="n">PardisoMKL</span><span class="p">,</span> <span class="ow">not</span> <span class="n">fallen</span> <span class="n">back</span><span class="p">,</span> <span class="ow">not</span> <span class="n">symmetric</span><span class="p">)</span>  <span class="o">-&gt;</span>  <span class="n">PardisoSolver</span><span class="p">::</span><span class="nf">Factorize</span><span class="p">;</span> <span class="n">failed</span><span class="p">:</span> <span class="n">fallback</span><span class="p">,</span> <span class="n">SparseLU</span>
+<span class="n">linearSolver</span><span class="o">.</span><span class="n">eigenSparse</span><span class="o">.</span><span class="n">parallelSubstitution</span><span class="p">,</span> <span class="ow">not</span> <span class="n">symm</span><span class="o">.</span>      <span class="o">-&gt;</span>  <span class="n">SparseLUParallel</span><span class="p">;</span> <span class="n">failed</span><span class="p">:</span> <span class="n">SparseLU</span>
 <span class="ow">not</span> <span class="n">symmetric</span>                                                 <span class="o">-&gt;</span>  <span class="n">SparseLURows</span><span class="o">&lt;</span><span class="n">COLAMDOrdering</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">ExtractRows</span> <span class="k">if</span> <span class="n">solveByRows</span>
 <span class="n">symmetric</span> <span class="p">(</span><span class="n">EigenSparseSymmetric</span><span class="p">)</span>                              <span class="o">-&gt;</span>  <span class="n">SimplicialLDLT</span>
 </pre></div>
@@ -231,23 +244,23 @@ the Newton loop that calls the solver <a class="reference internal" href="solver
 <td><p><code class="docutils literal notranslate"><span class="pre">EigenSparse</span></code>, <code class="docutils literal notranslate"><span class="pre">PardisoMKL</span></code> (experimental), <code class="docutils literal notranslate"><span class="pre">EigenSparseSymmetric</span></code>; <code class="docutils literal notranslate"><span class="pre">PardisoMKL</span></code> assembles as <code class="docutils literal notranslate"><span class="pre">EigenSparse</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.reuseAnalyzedPattern</span></code></p></td>
-<td><p>False</p></td>
-<td><p>SparseLU keeps its analysis while the number of nonzeros is the same</p></td>
+<td><p>True</p></td>
+<td><p>SparseLU keeps its analysis (COLAMD ordering, elimination tree) while the index arrays of the matrix are the same; the factors are those of a new analysis</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.dropThreshold</span></code></p></td>
 <td><p>0</p></td>
 <td><p>entries left out relative to the largest of their row and column (#3448)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">special.solver.eigenSparse.solveByRows</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.eigenSparse.solveByRows</span></code></p></td>
 <td><p>True</p></td>
 <td><p>the substitution by rows (section 4.1)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">special.solver.eigenSparse.parallelSubstitution</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.eigenSparse.parallelSubstitution</span></code></p></td>
 <td><p>False</p></td>
 <td><p>experimental: nested dissection and the substitution on the threads (section 4.2)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">special.solver.eigenSparse.parallelSubstitutionPivotThreshold</span></code></p></td>
-<td><p>1e-3</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.eigenSparse.parallelSubstitutionPivotThreshold</span></code></p></td>
+<td><p>1e-6</p></td>
 <td><p>diagonal pivot threshold of that factorization</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearSolver.numberOfThreads</span></code></p></td>
@@ -396,10 +409,20 @@ PARDISO again; a warning names the cause at the first fallback, and after <code 
 simulation stays with SparseLU until the solver is initialized again.</p></li>
 <li><p><strong>Perturbed pivots</strong> (#3538): the Newton Jacobians of a TET10 mesh with time steps where mass and stiffness are of
 similar size (solidFEMCantilever.py, 61347 coordinates, <span class="math notranslate nohighlight">\(h\)</span> = 2 ms) get 1-2 perturbed pivots and a residual of 7e-5,
-the matrices with smaller or larger steps none. MKL refines twice by default and stays at 7e-5; one step of the
+the matrices with smaller or larger steps none. Two steps of MKL’s refinement leave it at 7e-5; one step of the
 refinement above gives a factor of about 50 (1.4e-6, 2.7e-8, 5.3e-10), a matrix with 2 perturbed pivots stays at
 2.5e-5 and falls back. <code class="docutils literal notranslate"><span class="pre">iparm[7]</span> <span class="pre">=</span> <span class="pre">10</span></code> refines every solve and reaches 1e-11 on the first, but not the second. The
 hand-over as compressed rows gives the same residuals (as below).</p></li>
+<li><p><strong>The refinement of PARDISO, <code class="docutils literal notranslate"><span class="pre">iparm[7]</span></code></strong> (#4003): 2 after a factorization with perturbed pivots (<code class="docutils literal notranslate"><span class="pre">iparm[13]</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>),
+0 otherwise, set after each factorization unless <code class="docutils literal notranslate"><span class="pre">pardiso.parameters</span></code> gives it. <code class="docutils literal notranslate"><span class="pre">pardisoinit</span></code> sets 2, with which MKL
+refines every solve twice, perturbed pivots or not; with 0, MKL 2025.1 refines no solve, also not after perturbed
+pivots (<code class="docutils literal notranslate"><span class="pre">iparm[6]</span></code> = 0), against its documentation. Two steps cost two solves and a product with the matrix: a
+solve took 2-4 times as long (8 threads; per solve 147 / 73 us on a revolute chain of 100 bodies, 1.4 / 0.57 ms on
+one of 1000 bodies, 21 / 7.9 ms on the static Tet10 cantilever of 19,926 coordinates, 97-130 / 40-53 ms on the
+dynamic one of 61,854, 130-145 / 32-36 ms with <span class="math notranslate nohighlight">\(h\)</span> = 0.5 ms); the results changed by round-off (1e-13), the
+Newton iterations not at all, as no Jacobian of these models had perturbed pivots. Where they appear - the revolute
+chain without the scaling and matching, <code class="docutils literal notranslate"><span class="pre">iparm[10]</span> <span class="pre">=</span> <span class="pre">iparm[12]</span> <span class="pre">=</span> <span class="pre">0</span></code>, 30 perturbed pivots - the two steps keep the
+residual of the checks at 2e-5; without them it is 8e-3, and modified Newton needs a few more iterations.</p></li>
 <li><p><strong>The defaults <code class="docutils literal notranslate"><span class="pre">iparm[1]</span> <span class="pre">=</span> <span class="pre">0</span></code> (minimum degree) and <code class="docutils literal notranslate"><span class="pre">iparm[23]</span> <span class="pre">=</span> <span class="pre">0</span></code> (one-level factorization)</strong>, from a study of 18
 exported Jacobians (ODE models, index-3 and index-2 chains of 10-1000 bodies, pendulums, four-bar loops), each solved
 in its own process, tolerance 1e-8 (#3430):</p></li>
@@ -433,7 +456,48 @@ in its own process, tolerance 1e-8 (#3430):</p></li>
 </table>
 <p>METIS with the two-level factorization would be another 3-5 times faster where it works; <code class="docutils literal notranslate"><span class="pre">pardiso.parameters</span></code> keeps
 it reachable, guarded by the check. Hence the default tolerance 1e-6: the wrong solves had 1e-2 and more.</p>
-<ul class="simple">
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">exudyn.solver.SparseFactorization</span></code></strong> (#3998) factorizes one matrix for Python, for the static modes and the
+shift-invert eigensolves of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> - symmetric matrices of meshes, not Jacobians: type 2 (Cholesky) for
+<code class="docutils literal notranslate"><span class="pre">Kii</span></code>, <span class="math notranslate nohighlight">\(K + U U^T\)</span> of the saddle-point solve and <span class="math notranslate nohighlight">\(K - \sigma M\)</span> with <span class="math notranslate nohighlight">\(\sigma &lt; 0\)</span>, the shift of the free mesh;
+type -2 (Bunch-Kaufman) for a shift between eigenvalues, which gives the inertia in <code class="docutils literal notranslate"><span class="pre">iparm[21]</span></code>, <code class="docutils literal notranslate"><span class="pre">iparm[22]</span></code>;
+type 11 for unsymmetric matrices. On top of the defaults above, which include the refinement only after perturbed
+pivots (0.015 instead of 0.045 s per solve at 53k coordinates; residual 1e-12 instead of 3e-13): the ordering of
+METIS (<code class="docutils literal notranslate"><span class="pre">iparm[1]</span> <span class="pre">=</span> <span class="pre">2</span></code>). <code class="docutils literal notranslate"><span class="pre">Solve</span></code> takes many right-hand sides in one call of phase 33. Python
+passes the lower triangle in compressed columns, which are the rows of the upper triangle that PARDISO takes, so
+<code class="docutils literal notranslate"><span class="pre">iparm[11]</span></code> is 0 for the symmetric types; no residual check, as these matrices are factorized without perturbed
+pivots. The solvers of Exudyn keep type 11 and minimum degree. Tet10 block 2 x 1 x 1 clamped at one end
+(<code class="docutils literal notranslate"><span class="pre">tools/benchmarks/femFactorizationTiming.py</span></code>, the machine of FEMredesign.md L8, 16 cores), seconds for 52,920 /
+209,088 / 465,948 free coordinates:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>solver</p></th>
+<th class="head"><p>factorization</p></th>
+<th class="head"><p>12 solves</p></th>
+<th class="head"><p>eigensolve (20 modes, 100 solves)</p></th>
+<th class="head"><p>peak memory</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SuperLU, minimum degree of <span class="math notranslate nohighlight">\(A^T + A\)</span> (<code class="docutils literal notranslate"><span class="pre">backend='native'</span></code>)</p></td>
+<td><p>21.7 / 360 / -</p></td>
+<td><p>1.5 / 7.5 / -</p></td>
+<td><p>37.5 / 410 / -</p></td>
+<td><p>1.6 / 10.4 GB / -</p></td>
+</tr>
+<tr class="row-odd"><td><p>PARDISO, <code class="docutils literal notranslate"><span class="pre">SparseFactorization</span></code>, type 2, METIS (<code class="docutils literal notranslate"><span class="pre">'pardiso'</span></code>)</p></td>
+<td><p>0.67 / 6.4 / 28.4</p></td>
+<td><p>0.035 / 0.36 / 1.8</p></td>
+<td><p>2.6 / 18.1 / 61.2</p></td>
+<td><p>1.4 / 5.3 / 11.1 GB</p></td>
+</tr>
+</tbody>
+</table>
+<p>The SuperLU case of 209k ran beside a build of Exudyn. With the free mesh of 53k, <code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code> (10 modes) takes
+22.8 / 2.5 s with scipy / PARDISO, <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code> with two RBE2 interfaces 16.2 / 2.0 s, with two
+RBE3 interfaces 50.8 / 3.2 s; with PARDISO at 212k 19.9, 15.9 and 21.2 s. The eigensolve is then the larger part:
+100 single solves, which ARPACK asks one after the other.</p>
+</li>
 <li><p><strong>What it gains</strong> (Exudyn 1.13.563, 100 steps, wall time, CPU time on 8 threads in brackets):</p></li>
 </ul>
 <table class="docutils align-default">
@@ -507,7 +571,11 @@ of one depth in a <code class="docutils literal notranslate"><span class="pre">P
 <li><p><strong>Row pivoting couples subtrees</strong>: unknowns with a zero diagonal (the multipliers, the first Euler parameters at the
 reference rotation) are <strong>lifted into the highest tree node of their neighbours with a nonzero diagonal</strong> and ordered
 last in it - only the nodes of the dissection decide, lifting along lifted neighbours carried a whole chain into the
-root -, and the pivot threshold is lowered to <code class="docutils literal notranslate"><span class="pre">parallelSubstitutionPivotThreshold</span></code>.</p></li>
+root -, and the pivot threshold is lowered to <code class="docutils literal notranslate"><span class="pre">parallelSubstitutionPivotThreshold</span></code> (1e-6). The threshold compares
+unscaled entries: with 1e-3 the slopes of an ANCF cable of 1500 elements, whose diagonal is about the element length
+times the entries of the positions, pivoted off the diagonal in 455 of 464 factorizations, each then solved serially
+and ordered anew (4.3 instead of 1.4 s); a symmetric scaling <span class="math notranslate nohighlight">\(S A S\)</span>, <span class="math notranslate nohighlight">\(S = \mathrm{diag}(1/\sqrt{|a_{ii}|})\)</span>, removed
+that, but made the factors of chains of rigid bodies with Euler parameters 20 % slower.</p></li>
 <li><p><strong>The pattern changes</strong> (section 2): an ordering of the pattern seen was crossed by new entries in 77 of 80
 factorizations. The solver passes the coordinates of each object (<code class="docutils literal notranslate"><span class="pre">GeneralMatrix::SetStructuralGroups</span></code>, from the
 local-to-global indices of ODE2, ODE1 and AE), and the ordering works on the union pattern joined with their cliques;
@@ -599,6 +667,12 @@ solver whose <code class="docutils literal notranslate"><span class="pre">parall
 <tr class="row-odd"><td><p>minimum degree, one-level factorization</p></td>
 <td><p>the only setting reliable on all 18 Jacobians (#3430)</p></td>
 </tr>
+<tr class="row-even"><td><p>METIS and the symmetric types in <code class="docutils literal notranslate"><span class="pre">SparseFactorization</span></code></p></td>
+<td><p>the matrices of meshes are symmetric and positive definite or shifted; METIS factorized the Tet10 meshes 2-4 times faster than minimum degree, the symmetric type 2 another 4 times (#3998)</p></td>
+</tr>
+<tr class="row-odd"><td><p>PARDISO’s refinement (<code class="docutils literal notranslate"><span class="pre">iparm[7]</span></code>) only after perturbed pivots</p></td>
+<td><p>two steps in every solve made a solve 2-4 times slower and changed the results by round-off only (#3998, #4003)</p></td>
+</tr>
 <tr class="row-even"><td><p>residual check with a fallback to SparseLU</p></td>
 <td><p>a wrong solve must not reach Newton unnoticed</p></td>
 </tr>
@@ -608,8 +682,8 @@ solver whose <code class="docutils literal notranslate"><span class="pre">parall
 <tr class="row-even"><td><p>substitution by rows on by default</p></td>
 <td><p>faster for every model measured (#3441)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reuseAnalyzedPattern</span></code> off by default</p></td>
-<td><p>the performance models gain nothing, the sparse test models 1.6 % (at most 13 %) (#3434)</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reuseAnalyzedPattern</span></code> on by default, kept while the pattern is identical</p></td>
+<td><p>the analysis depends on the pattern only, so the results are the same to the bit; the factorization timer of the sparse test models 16 % shorter, the total 2 % (at most 13 %); a changed pattern costs one compare of the index arrays (#3855)</p></td>
 </tr>
 <tr class="row-even"><td><p>no factorization of independent subsystems in the linear solver</p></td>
 <td><p>realistic models are coupled; independent systems are systems of one SystemContainer, solved in parallel (#3433)</p></td>

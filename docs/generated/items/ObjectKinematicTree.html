@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectKinematicTree &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectKinematicTree &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectFFRF" href="ObjectFFRF.html" />
+    <link rel="next" title="ObjectReducedSolidForces" href="ObjectReducedSolidForces.html" />
     <link rel="prev" title="ObjectGenericODE2" href="ObjectGenericODE2.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -75,10 +77,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectSuperElementGeneral.html">General info for all super elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectKinematicTree</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRF.html">ObjectFFRF</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRFreducedOrder.html">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectReducedSolidForces.html">ObjectReducedSolidForces</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectSolidFEM.html">ObjectSolidFEM</a></li>
 </ul>
 </li>
@@ -125,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -409,7 +412,7 @@
 <span id="sensorkinematictree-output-variables"></span><h3>SensorKinematicTree output variables<a class="headerlink" href="#sec-kinematictree-additionaloutput" title="Link to this heading"></a></h3>
 <p>The following output variables are available with <code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code> for a specific link.
 Within the link <span class="math notranslate nohighlight">\(n_i\)</span>, a local position <span class="math notranslate nohighlight">\(\LU{n_i}{\pv_{n_i}}\)</span> is required. All output variables are available for different
-configurations. Furthermore, <span class="math notranslate nohighlight">\(\LU{0,n_i}{\Tm}\)</span> is the homogeneous transformation from link <span class="math notranslate nohighlight">\(n_i\)</span> coordinates to global coordinates.</p>
+configurations, the forces for the current configuration only. Furthermore, <span class="math notranslate nohighlight">\(\LU{0,n_i}{\Tm}\)</span> is the homogeneous transformation from link <span class="math notranslate nohighlight">\(n_i\)</span> coordinates to global coordinates.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Kinematic tree output variables</p></th>
@@ -469,6 +472,22 @@ configurations. Furthermore, <span class="math notranslate nohighlight">\(\LU{0,
 <tr class="row-even"><td><p>AngularAccelerationLocal</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{n_i}{\talpha_{n_i}}\)</span></p></td>
 <td><p>local angular acceleration of local position at link <span class="math notranslate nohighlight">\(n_i\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Force</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\fv_{n_i}}\)</span></p></td>
+<td><p>global force on link <span class="math notranslate nohighlight">\(n_i\)</span>: through its joint (<code class="docutils literal notranslate"><span class="pre">jointReaction=True</span></code>) or the external force (<code class="docutils literal notranslate"><span class="pre">jointReaction=False</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>ForceLocal</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{n_i}{\fv_{n_i}}\)</span></p></td>
+<td><p>the force on link <span class="math notranslate nohighlight">\(n_i\)</span> in its frame</p></td>
+</tr>
+<tr class="row-odd"><td><p>Torque</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\tau_{n_i}}\)</span></p></td>
+<td><p>global torque on link <span class="math notranslate nohighlight">\(n_i\)</span> about the local position, of the same force</p></td>
+</tr>
+<tr class="row-even"><td><p>TorqueLocal</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{n_i}{\tau_{n_i}}\)</span></p></td>
+<td><p>the torque on link <span class="math notranslate nohighlight">\(n_i\)</span> about the local position, in its frame</p></td>
 </tr>
 </tbody>
 </table>
@@ -582,7 +601,7 @@ if <span class="math notranslate nohighlight">\(p(i) \neq \mathrm{-1}\)</span>.<
 This algorithm does not show the highest performance, but creates the mass matrix <span class="math notranslate nohighlight">\(\Mm_{CRB}\)</span> and forces <span class="math notranslate nohighlight">\(\fv_{CRB}\)</span>
 in a conventional form. The equations read</p>
 <div class="math notranslate nohighlight" id="equation-eq-kinematictree-eom">
-<span class="eqno">(59)<a class="headerlink" href="#equation-eq-kinematictree-eom" title="Link to this equation"></a></span>\[\Mm_{CRB}(\qv) \ddot \qv = \fv_{CRB}(\qv,\dot \qv) + \fv + \fv_{PD} + \fv_{user}(mbs, t, i_N,\qv,\dot \qv)\]</div>
+<span class="eqno">(64)<a class="headerlink" href="#equation-eq-kinematictree-eom" title="Link to this equation"></a></span>\[\Mm_{CRB}(\qv) \ddot \qv = \fv_{CRB}(\qv,\dot \qv) + \fv + \fv_{PD} + \fv_{user}(mbs, t, i_N,\qv,\dot \qv)\]</div>
 <p>The term <span class="math notranslate nohighlight">\(\fv_{CRB}(\qv,\dot \qv)\)</span> represents inertial terms, which are due to accelerations and
 quadratic velocities and is computed by <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHS</span></code>.
 Note that the user function <span class="math notranslate nohighlight">\(\fv_{user}(mbs, t, i_N,\qv,\dot \qv)\)</span> may be empty (=0),
@@ -631,7 +650,7 @@ its Euler parameters, see <a class="reference internal" href="../../manual/solve
 integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
 node, and not with NodeRigidBodyEP.
 Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
-the derivatives of their Jacobians by the coordinates of the base (#1549).</p>
+the derivatives of their Jacobians by the coordinates of the base.</p>
 </section>
 <section id="marker-interfaces">
 <h3>Marker interfaces<a class="headerlink" href="#marker-interfaces" title="Link to this heading"></a></h3>
@@ -717,7 +736,7 @@ Note that itemNumber represents the index of the ObjectKinematicTree object in m
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="nf">q0</span> <span class="c1">#-3.134018551808591; RigidBody2D with 2e6 time steps gives: -3.134018551809384</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernorKT.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py"><code class="docutils literal notranslate"><span class="pre">robotics/reinforcementLearningRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeFloatingBaseTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeFloatingBaseTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeMarkerCacheTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeMarkerCacheTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreePrismaticJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePrismaticJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/preStageUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">preStageUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeLinkForcesTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeLinkForcesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modelLibrary.py"><code class="docutils literal notranslate"><span class="pre">modelLibrary.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stiffFlyballGovernorKT.py"><code class="docutils literal notranslate"><span class="pre">stiffFlyballGovernorKT.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/reinforcementLearningRobot.py"><code class="docutils literal notranslate"><span class="pre">robotics/reinforcementLearningRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/energiesFlexibleBodiesTest.py"><code class="docutils literal notranslate"><span class="pre">energiesFlexibleBodiesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitEulerParametersTest.py"><code class="docutils literal notranslate"><span class="pre">explicitEulerParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/itemDictionaryRoundTripTest.py"><code class="docutils literal notranslate"><span class="pre">itemDictionaryRoundTripTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py"><code class="docutils literal notranslate"><span class="pre">jointAxisFeaturesMarkersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeFloatingBaseTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeFloatingBaseTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeMarkerCacheTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeMarkerCacheTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreePrismaticJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePrismaticJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/markerRigidCurveTest.py"><code class="docutils literal notranslate"><span class="pre">markerRigidCurveTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/preStageUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">preStageUserFunctionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/createKinematicTreeTest.py"><code class="docutils literal notranslate"><span class="pre">createKinematicTreeTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 
@@ -726,7 +745,7 @@ Note that itemNumber represents the index of the ObjectKinematicTree object in m
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectGenericODE2.html" class="btn btn-neutral float-left" title="ObjectGenericODE2" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectFFRF.html" class="btn btn-neutral float-right" title="ObjectFFRF" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectReducedSolidForces.html" class="btn btn-neutral float-right" title="ObjectReducedSolidForces" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

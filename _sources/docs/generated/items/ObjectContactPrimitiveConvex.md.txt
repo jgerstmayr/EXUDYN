@@ -59,9 +59,9 @@ The parameters of `VObjectContactPrimitiveConvex`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
+Drawn as [all contacts](#sec-drawing-objectscontact); the primitive with `contact.show.cylinders` and the triangles of the polytope with `contact.show.triangles`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.triangles`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.triangles`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -158,7 +158,7 @@ def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impact
     fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
     vt = tangentialVelocity
     vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
-    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    fT = mu*max(fN, 0.)/max(vtNorm, vReg)       #regularized Coulomb friction of the pressing force
     return [-fN*normal[i] + fT*vt[i] for i in range(3)]
 
 mbs.AddObject(ObjectContactPrimitiveConvex(markerNumbers=[mBody, mGround], nodeNumber=nData, primitiveType=exu.ContactPrimitiveType.Sphere,
@@ -179,8 +179,8 @@ inertia = InertiaCylinder(density=1000, length=0.2, outerRadius=0.1, axis=2)
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0.31]+eulerParameters0))
 body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)), loadVector=[0,0,-9.81]))
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0]))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
 points1, triangles1 = Box([1,1,0.4])
 mbs.AddObject(ObjectContactPrimitiveConvex(markerNumbers=[mBody, mGround], nodeNumber=nData, primitiveType=exu.ContactPrimitiveType.Cylinder,

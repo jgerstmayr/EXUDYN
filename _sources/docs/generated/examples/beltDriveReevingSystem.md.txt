@@ -12,7 +12,8 @@ You can view and download this file on Github: [beltDriveReevingSystem.py](https
 #
 # Details:  Model for belt drive; According to thread deliverable D2.2 Test case
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-02-27
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -317,7 +318,7 @@ if useContact:
                                                 nodeNumber=nMass, visualization=
                                                 VObjectRigidBody2D(graphicsData=gList)))
         mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p, visualization = VMarkerBodyRigid(show = False)))
+        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p), visualization = VMarkerBodyRigid(show = False)))
     
         #mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGroundWheel, mNode], visualization=VRevoluteJoint2D(show=False)))
 
@@ -497,10 +498,12 @@ SC.visualizationSettings.openGL.multiSampling = 4
 SC.visualizationSettings.openGL.lineWidth = 2
 SC.visualizationSettings.view0.window.renderWindowSize = [1920,1080]
 
-SC.visualizationSettings.connectors.showContact = True
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.0002
-SC.visualizationSettings.contact.showContactForces = True
-SC.visualizationSettings.contact.contactForcesFactor = 0.005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
+SC.visualizationSettings.contact.pointsSize = 0.0002
+SC.visualizationSettings.contact.show.forces = True
+SC.visualizationSettings.contact.forcesFactor = 0.005
 
 if makeAnimation == True:
     simulationSettings.solution.recordImagesInterval = 0.02
@@ -529,9 +532,9 @@ if True:
 
 #visualize contact:
 if False:
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if useGraphics: 
     SC.renderer.Start()

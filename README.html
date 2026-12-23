@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Exudyn &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="_static/documentation_options.js?v=e355dad6"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docs/manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docs/generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -99,7 +101,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">Exudyn1.14.6</a>
+          <a href="index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -128,31 +130,33 @@ workflows, documentation, tests and examples. <strong>Users and developers worki
 assistant</strong> start it in the root of the repository: <code class="docutils literal notranslate"><span class="pre">CLAUDE.md</span></code> there leads a user to the manual,
 the reference pages and the examples, and a developer to the plan and the rules.</p>
 <ul class="simple">
-<li><p>Exudyn version = 1.14.6 (Parker)</p></li>
+<li><p>Exudyn version = 1.15.2 (Pastorius)</p></li>
 <li><p><strong>University of Innsbruck</strong>, Department of Mechatronics, Innsbruck, Austria</p></li>
 </ul>
 <p><strong>Reproducible results</strong>: Exudyn computes <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">exp</span></code>, … with its own portable functions, so a model gives the same results on every platform; <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code> gives them to Python, see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/generated/cInterface/Exudyn.html#why-own-math-in-exudyn">why own math in Exudyn</a>.</p>
-<p><strong>New in Exudyn V1.14</strong> - the full list, and what can break a script, is in the <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html#sec-revisions-1-14">revisions chapter</a>:</p>
+<p><strong>New in Exudyn V1.15</strong> - the full list, and what can break a script, is in the <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html#sec-revisions-after-1-14">revisions chapter</a>:</p>
 <ul class="simple">
-<li><p><strong>Nonlinear solids and materials as items</strong>: <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> (Tet4, Tet10) on material items - St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin, user laws -, with plasticity, viscoelasticity, thermal expansion, initial stress and surface pressure; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theorySolids.html">solid elements</a></p></li>
-<li><p><strong>The package exudyn.FEM</strong>: mass and stiffness matrices without NGsolve, and the interface elements FlexibleIE and PolynomialIE, which join reduced bodies - and a reduced body to a nonlinear one - by a joint or an elastic layer; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryModal.html">component mode synthesis</a></p></li>
-<li><p><strong>Curves and surfaces</strong>: curve markers on rigid bodies, beams and superelements with <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code> (sliders, roller coasters, bodies on flexible rails), surface markers on rigid bodies, plates and meshes, and the contacts of spheres, circles and tubes with them; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryCurves.html">curves</a> and <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theorySurfaces.html">surfaces</a></p></li>
-<li><p><strong>3D beams</strong>: <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code> with 3 nodes and a precurved reference, beams along curves, sections from a material, tubes in contact</p></li>
-<li><p><strong>Contact between primitive shapes</strong> - spheres, cylinders, cones, capsules, convex polytopes, triangles - with rolling and drilling resistance, bristle friction, plastic contact with adhesion, and a lubricated journal bearing; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theoryContact.html">contact</a></p></li>
-<li><p><strong>Robotics, revised</strong>: kinematics, inverse kinematics and inverse dynamics in C++, Cartesian paths, the URDF import with collision shapes, path planning and navigation, more robot models; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/robotics.html">robotics</a></p></li>
-<li><p><strong>Solvers</strong>: the implicit Runge-Kutta solvers <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>, <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> with automatic step size, MKL PARDISO, the solution kept in memory, and <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics</span></code> for what happened in a run; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/solver.html">solvers</a></p></li>
-<li><p><strong>User items and the symbolic system</strong>: user bodies, nodes, connectors, joints and markers, and <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics</span></code> with <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code>, its solvers and the export of the equations to C++; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/symbolicSystem.html">the symbolic system</a></p></li>
-<li><p><strong>The renderer</strong>: an icon bar, scopes, buttons and sliders, textures, a ruler, and a faster raytracer with soft shadows</p></li>
+<li><p><strong>Item handles</strong>: the index returned by <code class="docutils literal notranslate"><span class="pre">mbs.Add...</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.Create...</span></code> gives access to its item, <code class="docutils literal notranslate"><span class="pre">oMass.mass</span> <span class="pre">=</span> <span class="pre">2</span></code>, <code class="docutils literal notranslate"><span class="pre">sensor.GetValues()</span></code>, materials as <code class="docutils literal notranslate"><span class="pre">mSteel.youngsModulus</span></code>, and <code class="docutils literal notranslate"><span class="pre">createInfo</span></code> for the items a Create function added; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/generated/cInterface/ItemIndices.html#sec-itemindex">item handles</a></p></li>
+<li><p><strong>Nonlinear reduced bodies</strong>: geometric and parametric stiffening of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, bases enriched by modal derivatives, and the hyper-reduced elastic force <code class="docutils literal notranslate"><span class="pre">ObjectReducedSolidForces</span></code> for large deformations; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/FEMmodes.html#sec-theory-cms-stiffening">stiffening</a> and <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/FEMmodes.html#sec-theory-cms-hyperreduction">hyper-reduction</a></p></li>
+<li><p><strong>Solids and meshes</strong>: hexahedra, wedges and pyramids next to the tetrahedra in <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, mixed meshes, the heat equation, surface pressure; <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> imports Abaqus, gmsh, Ansys and Matrix Market, creates, checks, merges and ties meshes; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/FEM.html#sec-fem-femmodel">the FEMmodel</a> and <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/FEMsolids.html">solid elements</a></p></li>
+<li><p><strong>Analysis of a model</strong>: <code class="docutils literal notranslate"><span class="pre">mbs.SolveKinematic</span></code> for prescribed motion with joint and actuator loads; <code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code> with linear state-space models, frequency responses, Campbell diagrams, steady motion and unbalance response of rotors, ride comfort by ISO 2631; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/solver.html#sec-solver-kinematic">kinematic solver</a> and <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/solver.html#sec-solver-analysis">analysis</a></p></li>
+<li><p><strong>Forces by sensors</strong>: the forces and torques on bodies from selected sources, and the reactions in the joints of a kinematic tree; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/introduction.html#sec-overview-sensors-forces">force sensors</a></p></li>
+<li><p><strong>Joint axes</strong>: drives, limits, backlash with impact models and friction of a joint axis, by <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> of <code class="docutils literal notranslate"><span class="pre">CreateRevoluteJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrismaticJoint</span></code> and <code class="docutils literal notranslate"><span class="pre">CreateGenericJoint</span></code>; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/generated/examples/jointAxisFeatures.html">the example</a></p></li>
+<li><p><strong>The journal bearing</strong> <code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code> with mixed friction, temperature, its pressure and film drawn in 3D, and <code class="docutils literal notranslate"><span class="pre">exudyn.machines</span></code> for the closed forms; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectJournalBearing.html">the item</a></p></li>
+<li><p><strong>Line and area contacts with surfaces</strong>: a rope over a sheave or a body resting on a surface, with <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveSurface</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectContactSurfaceSurface</span></code>; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/theorySurfaces.html">surfaces</a></p></li>
+<li><p><strong>ROS 2</strong>: a robot publishes its joint states, poses, laser scans and camera images and takes trajectories and commands, or follows a real robot as a digital twin; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/robotics.html#sec-robotics-ros">ROS 2</a></p></li>
+<li><p><strong>The renderer</strong>: labels and logarithmic sliders in the window, logarithmic axes of the scopes, buttons and sliders in raytracing, render windows that are never shown; see <a class="reference external" href="https://exudyn.readthedocs.io/en/latest/docs/manual/GUI.html#sec-gui-controls">controls</a></p></li>
+<li><p><strong>Demos</strong> in <a class="reference external" href="python/Examples/demos">python/Examples/demos</a>: larger models that combine the new features - a hydraulic tipper, marbles on a spiral, two robots drawing, a ball on a rubber mat, a flexible crane boom, a journal bearing with sliders and scopes</p></li>
 <li><p><strong>Exudyn</strong> is <em>free, open source</em> and with plenty of <em>documentation</em>, <em>examples</em>, and <em>test models</em></p></li>
-<li><p><strong>pre-built</strong> for Python 3.10 - 3.15 under <strong>Windows</strong> , <strong>Linux</strong> and <strong>MacOS</strong> available ( older versions available for Python &gt;= 3.6); to build wheels yourself, see <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/dev/BUILD.md">docs/dev/BUILD.md</a></p></li>
+<li><p><strong>pre-built</strong> for Python 3.11 - 3.15 under <strong>Windows</strong> , <strong>Linux</strong> and <strong>MacOS</strong> available ( older versions available for Python &gt;= 3.6); to build wheels yourself, see <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/docs/dev/BUILD.md">docs/dev/BUILD.md</a></p></li>
 <li><p>Exudyn can be linked to any other Python package, but we explicitly mention: <a class="reference external" href="https://github.com/NGSolve/ngsolve">NGsolve</a>, <a class="reference external" href="https://github.com/openai">OpenAI</a>, <a class="reference external" href="https://github.com/openai/gym">OpenAI gym</a>, <a class="reference external" href="https://github.com/petercorke/robotics-toolbox-python">Robotics Toolbox (Peter Corke)</a>, <a class="reference external" href="https://github.com/pybind/pybind11">Pybind11</a></p></li>
 </ul>
 <div class="line-block">
-<div class="line"><a class="reference internal" href="_images/flexBodyDemoPlasticCantilever.gif"><img alt="pic8" src="_images/flexBodyDemoPlasticCantilever.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/flexBodyDemoSlidingRails.gif"><img alt="pic9" src="_images/flexBodyDemoSlidingRails.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/flexBodyDemoTiedBodies.gif"><img alt="pic10" src="_images/flexBodyDemoTiedBodies.gif" style="width: 200px;" /></a></div>
+<div class="line"><a class="reference internal" href="_images/flexBodyDemoPlasticCantilever.gif"><img alt="pic8" src="_images/flexBodyDemoPlasticCantilever.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/flexBodyDemoSlidingRails.gif"><img alt="pic9" src="_images/flexBodyDemoSlidingRails.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/excavatorFromCAD.gif"><img alt="pic10" src="_images/excavatorFromCAD.gif" style="width: 200px;" /></a></div>
 <div class="line"><a class="reference internal" href="_images/pistonEngine.gif"><img alt="pic1" src="_images/pistonEngine.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/hydraulic2arm.gif"><img alt="pic2" src="_images/hydraulic2arm.gif" style="width: 200px;" /></a> <a class="reference internal" href="_images/particles2M.gif"><img alt="pic3" src="_images/particles2M.gif" style="width: 120px;" /></a></div>
 <div class="line"><a class="reference internal" href="_images/shaftGear.png"><img alt="pic4" src="_images/shaftGear.png" style="width: 130px;" /></a> <a class="reference internal" href="_images/rotor_runup_plot3.png"><img alt="pic5" src="_images/rotor_runup_plot3.png" style="width: 150px;" /></a> <a class="reference internal" href="_images/DrawSystemGraphExample.png"><img alt="pic6" src="_images/DrawSystemGraphExample.png" style="width: 200px;" /></a></div>
 </div>
-<p>The first row is new in 1.14 (<code class="docutils literal notranslate"><span class="pre">python/Examples/flexBodyDemo*.py</span></code>): an elasto-plastic <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> bar hit by a ball, a carriage on flexible reduced rails, a pendulum of reduced pieces tied by interface elements with a rubber end.</p>
+<p>The first row (<code class="docutils literal notranslate"><span class="pre">python/Examples/demos</span></code>): an elasto-plastic <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> bar hit by a ball, a carriage on flexible reduced rails, an excavator built from a STEP assembly with <code class="docutils literal notranslate"><span class="pre">exudyn.geometry</span></code>, with reduced flexible parts and their stresses drawn.</p>
 <p>How to cite:</p>
 <ul class="simple">
 <li><p>Johannes Gerstmayr. Exudyn – A C++ based Python package for flexible multibody systems. Multibody System Dynamics, Vol. 60, pp. 533-561, 2024. <a class="reference external" href="https://doi.org/10.1007/s11044-023-09937-1">https://doi.org/10.1007/s11044-023-09937-1</a></p></li>

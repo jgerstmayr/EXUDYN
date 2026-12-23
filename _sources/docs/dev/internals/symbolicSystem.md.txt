@@ -192,6 +192,35 @@ per operation, as 2 MB of code leave the instruction cache -, which is why the c
 less than its explicit step; the dense elimination of $[\Mm\; \Cm\tp; \Cm\; \Null]$ per stage costs most of ANYmal's
 explicit step. An export compiles in about 2 s.
 
+**Open, and possible but not planned.**
+- **The form per kind** (#3524): one function per kind, of the coordinates and parameters of one object, with the LTG
+  table, the parameter table and a loop that scatters into the global vectors and matrices - the loop a GPU kernel
+  does, its size growing with the number of kinds, not of objects; a connector kind contains the marker kinematics of
+  the body kinds it connects. `SymbolicSystem.Export(form='kinds')` with the same scalar writer, the CPU reference of
+  the GPU stages of the uniform evaluation. For a robot as user kinematic tree both forms are the same.
+- **Missing in the composed form**: the conversion of `SensorNode` and of the other sensors; the implicit step with
+  algebraic equations other than those of the Euler parameters, and the explicit step with joints.
+- **The directory**: a fixed `OutputFilePath('solution/<name>')` instead of `tempfile.mkdtemp()` (which leaves a
+  directory per run) needs `CompileExport` to skip an unchanged source (a hash in `name.json`), so that a second run in
+  one Python session does not meet its own loaded library, and `CompiledSystem.Close()` (`FreeLibrary`/`dlclose`) with a
+  message instead of the linker's exit code 1104 for a changed source.
+- **A workspace instead of the allocations of the steps**: the generated steps allocate `std::vector`s per call (RK44
+  24 blocks per step, generalized-alpha about 12); local arrays of the sizes of the header made the TX2-90L steps 34 %
+  faster (RK44 1.44 to 0.95 us, generalized-alpha 2.46 to 1.61 us), bitwise equal. Every size is known at export
+  time, so a struct `name_Workspace` of plain arrays in the header (scratch and the kept factorization; the state stays
+  in the arguments; no static or `thread_local` buffers; one workspace per thread), with `name_WorkspaceSize` and
+  `name_InitWorkspace`, on the stack in `Simulate` up to about 64 KB. It also allows the modified Newton method to keep
+  the Jacobian over steps (now only within a step), as an option so that the comparison with `SolveGeneralizedAlpha`
+  stays exact.
+- **The mass matrix by blocks and along the tree**: the connected components of the pattern of $\Mm$ are independent
+  blocks (a shared node simply joins two bodies, unlike `computeMassMatrixInversePerBody` of the explicit solver);
+  within a block an elimination order of least fill found at export time - from the leaves to the root of a tree gives
+  no fill-in; an unrolled LDLᵀ over the nonzeros, factorized once for a constant block; the Euler parameters by the
+  Schur complement $\mathbf{S} = \Cm\Mm^{-1}\Cm\tp$, one row per node. Estimated: ANYmal from about 5700 to 1100
+  flops, a chain of 10 rigid bodies from 340 000 to 4000, 100 mass points from 1.8e7 to 300 divisions; nothing beyond
+  LDLᵀ for a 6-joint chain. An articulated-body algorithm cannot come from $\Mm$ and $\fv$ after `Scalarize`: it would
+  be recorded by the user kinematic tree as a function of the accelerations.
+
 ## 8. Decisions
 
 - The residual for the implicit solvers and the sparse mass matrix, both available; exudyn.symbolic first, other

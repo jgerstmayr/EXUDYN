@@ -62,9 +62,9 @@ The parameters of `VObjectContactCylinderCylinder`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); both cylinders with `contact.show.cylinders`; with `contact.showContactForces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
+Drawn as [all contacts](#sec-drawing-objectscontact); both cylinders with `contact.show.cylinders`; with `contact.show.forces`, the force of each contact point on marker 0 as a red and on marker 1 as a green arrow, meeting at the point.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -133,7 +133,8 @@ With `isHollowCylinder1 = True`, cylinder 1 is hollow - a bore or a seat, open a
 cylinder 1 - and cylinder 0 is inside it. On each rim of cylinder 0 - where cylinder 0 leaves the hollow
 cylinder, the rim at its end plane - the point farthest from the axis of cylinder 1, in the direction of the
 eccentricity of the rim, and the points at $\pm 120$ degrees on the rim are contact points, so that a centered
-cylinder rests on all sides; for a centered rim the direction goes over into the local x axis of marker 0. The gap
+cylinder rests on all sides; for a rim centered to within about $10^{-3}$ of its clearance - the difference of the
+radii there - the direction goes over into the local x axis of marker 0. The gap
 of a point at the distance $\rho$ from the axis and the radius $R$ of the wall at its axial position is
 $g = (R - \rho)/\sqrt{1 + R'^2}$, normal to the wall with the slope $R'$ of the radius; the normal is that of the
 wall, outwards. The outer side of a rim within the hollow shape carries the contact, as the distance of a point of
@@ -218,7 +219,7 @@ def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impact
     fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
     vt = tangentialVelocity
     vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
-    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    fT = mu*max(fN, 0.)/max(vtNorm, vReg)       #regularized Coulomb friction of the pressing force
     return [-fN*normal[i] + fT*vt[i] for i in range(3)]
 
 mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mDisc, mGround], nodeNumber=nData, cylindersRadii=[0.1,0.2],
@@ -235,8 +236,8 @@ inertia = InertiaCylinder(density=1000, length=0.1, outerRadius=0.1, axis=2)
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0.2,0,0.5]+eulerParameters0))
 disc = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(), inertia=inertia.GetInertia6D()))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=disc)), loadVector=[0,0,-9.81]))
-mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,0], localHT=HTrotateY(0.5*pi)))
-mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc, localPosition=[0,0,0]))
+mCylinder = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=HTrotateY(0.5*pi)))
+mDisc = mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))
 nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=12, initialCoordinates=[0]*12))
 mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mDisc, mCylinder], nodeNumber=nData, cylindersRadii=[0.1,0.2],
                                             cylindersLengths=[0.1,1], contactStiffness=1e5, contactDamping=1e3))
@@ -251,4 +252,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactPrimitivesShowcase.py) (Ex), [`contactCylinderCylinderRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCylinderCylinderRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`contactCylinderCylinderRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCylinderCylinderRollingTest.py) (TM), [`cylinderContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/cylinderContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/hollowContactTest.py) (TM)

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectSolidFEM &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectSolidFEM &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Object (Object)" href="objectObjectIndex.html" />
-    <link rel="prev" title="ObjectFFRFreducedOrder" href="ObjectFFRFreducedOrder.html" /> 
+    <link rel="prev" title="ObjectReducedSolidForces" href="ObjectReducedSolidForces.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -75,10 +77,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectSuperElementGeneral.html">General info for all super elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRF.html">ObjectFFRF</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRFreducedOrder.html">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectReducedSolidForces.html">ObjectReducedSolidForces</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectSolidFEM</a></li>
 </ul>
 </li>
@@ -125,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,7 +151,7 @@
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectsolidfem">
 <span id="objectsolidfem"></span><h1>ObjectSolidFEM<a class="headerlink" href="#sec-item-objectsolidfem" title="Link to this heading"></a></h1>
-<p>A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.</p>
+<p>A mesh of solid finite elements on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) and pyramids with 5 nodes (Pyramid5), of one type or of several -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.</p>
 <section id="interface">
 <h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -185,19 +188,31 @@
 <td><p>NumpyMatrixI</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)</p></td>
+<td><p>one element per row, its mesh node numbers in the node order of Abaqus, followed by -1 up to the columns of the matrix in a mesh of several types; the number of its nodes gives the type of an element: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>materialNumber</strong></p></td>
-<td><p>MaterialIndex</p></td>
+<tr class="row-odd"><td><p><strong>materialNumbers</strong></p></td>
+<td><p>ArrayMaterialIndex</p></td>
 <td><p></p></td>
-<td><p>invalid (-1)</p></td>
-<td><p>the material item, with a solid law; its density, solid law and damping are used</p></td>
+<td><p>[]</p></td>
+<td><p>the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>numberOfIntegrationPoints</strong></p></td>
+<tr class="row-even"><td><p><strong>elementMaterials</strong></p></td>
+<td><p>ArrayIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>numberOfIntegrationPoints</strong></p></td>
 <td><p>UInt</p></td>
 <td><p></p></td>
 <td><p>0</p></td>
-<td><p>the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5</p></td>
+<td><p>the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 (<span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span>) or 27 (<span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span>) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>enforceFullIntegration</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>False: the forces with the default rule of the type, the reduced rule <span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span> of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, <span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span> points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>lumpedMass</strong></p></td>
 <td><p>Bool</p></td>
@@ -209,7 +224,7 @@
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
-<td><p>True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh</p></td>
+<td><p>True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for materials all without history and user law the element matrices are computed once, but not with thermal expansion and temperatureNodeNumber</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>meanDilatation</strong></p></td>
 <td><p>Bool</p></td>
@@ -221,13 +236,13 @@
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
-<td><p>True: the Jacobian of each element by central differences of its forces, a check of the analytic one</p></td>
+<td><p>True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>temperature</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain</p></td>
+<td><p>[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>initialStress</strong></p></td>
 <td><p>NumpyMatrix</p></td>
@@ -235,35 +250,47 @@
 <td><p>[]</p></td>
 <td><p>[SI:Pa] the initial stress <span class="math notranslate nohighlight">\(\Sm_0\)</span> at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>pressureFaces</strong></p></td>
-<td><p>NumpyMatrixI</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>pressures</strong></p></td>
-<td><p>NumpyVector</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>followerPressure</strong></p></td>
-<td><p>Bool</p></td>
-<td><p></p></td>
-<td><p>True</p></td>
-<td><p>True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>elementsPerTask</strong></p></td>
+<tr class="row-odd"><td><p><strong>elementsPerTask</strong></p></td>
 <td><p>UInt</p></td>
 <td><p></p></td>
 <td><p>64</p></td>
-<td><p>the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task</p></td>
+<td><p>the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>temperatureNodeNumber</strong></p></td>
+<td><p>NodeIndex</p></td>
+<td><p></p></td>
+<td><p>invalid (-1)</p></td>
+<td><p>a NodeGenericODE1 with one coordinate per mesh node, the temperatures <span class="math notranslate nohighlight">\(T_k\)</span> [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; needs materials with a density and the group thermalCapacity; invalid: no heat equation, the temperatures are those of temperature</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>heatSource</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>[SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>convectionFaces</strong></p></td>
+<td><p>NumpyMatrixI</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>convectionCoefficients</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>[SI:W/(m^2 K)] the heat transfer coefficients <span class="math notranslate nohighlight">\(h\)</span> of convectionFaces, one per face or one for all faces</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>ambientTemperatures</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>[SI:K] the ambient temperatures <span class="math notranslate nohighlight">\(T_a\)</span> of convectionFaces, one per face or one for all faces</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>dataNodeNumbers</strong></p></td>
 <td><p>ArrayNodeIndex</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law</p></td>
+<td><p>one NodeGenericData per element, aligned with the rows of elementNodes, each with the history of the material of the element per integration point of the element (as dataNodeNumber of ObjectSolidTetrahedron), no coordinates for an element of a material without history; empty without such a material; a material with a history for the tetrahedra only</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectSolidFEM</p></td>
@@ -303,9 +330,15 @@
 <td><p>NumpyMatrixI</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it</p></td>
+<td><p>the surface of the mesh to draw: a matrix of mesh node numbers, one face per row of 3, 4, 6 or 8 nodes, as for ObjectGenericODE2; FEMmodel.GetSurfaceFaceNodes gives it</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>showNodes</strong></p></td>
+<tr class="row-odd"><td><p><strong>faceColors</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>showNodes</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
@@ -316,8 +349,8 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectSuperElementGeneral.html#sec-drawing-objectssuperelement"><span class="std std-ref">all super elements</span></a>; its <code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> on the mesh nodes, deformed with <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, with the contour colors of <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> at the mesh nodes, and with <code class="docutils literal notranslate"><span class="pre">showNodes</span></code> its nodes.</p>
-<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawNodesAsPoint</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
+<p>Drawn as <a class="reference internal" href="objectSuperElementGeneral.html#sec-drawing-objectssuperelement"><span class="std std-ref">all super elements</span></a>; its <code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> on the mesh nodes - the faces of the surface of the mesh, of the elements of all types -, deformed with <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, with the contour colors of <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> at the mesh nodes, and with <code class="docutils literal notranslate"><span class="pre">showNodes</span></code> its nodes.</p>
+<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawSimplified</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -356,49 +389,164 @@
 <section id="description-objectsolidfem">
 <span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectsolidfem" title="Link to this heading"></a></h2>
 <p>The elements, their strains, equations, integration, materials, history, loads and outputs:
-<a class="reference internal" href="../../manual/theorySolids.html#sec-theory-solids"><span class="std std-ref">Nonlinear solid elements</span></a>. This page gives what is particular to the mesh; the elements are those of
-<code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code>, and a mesh and the same mesh of single elements agree to round-off.</p>
+<a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids"><span class="std std-ref">Solid finite elements</span></a>. This page gives what is particular to the mesh; the elements are those of
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>, and a mesh and the same mesh of single elements agree to round-off.</p>
 <section id="mesh-nodes-and-elements">
 <h3>Mesh, nodes and elements<a class="headerlink" href="#mesh-nodes-and-elements" title="Link to this heading"></a></h3>
 <p>The mesh nodes are the <code class="docutils literal notranslate"><span class="pre">NodePoint</span></code> nodes of <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code>; mesh node <span class="math notranslate nohighlight">\(k\)</span> is node <code class="docutils literal notranslate"><span class="pre">nodeNumbers[k]</span></code>. Each row of
-<code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
-columns, TET10). <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code> adds the nodes, the data nodes and the object from a mesh of the
-<code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code>. Several meshes - several materials or element sets - are several objects on shared nodes.</p>
+<code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> is an element, its mesh node numbers in the node order of Abaqus, and the number of its nodes gives
+its type. A mesh of one type has as many columns as its elements have nodes; in a mesh of several types the
+matrix has the columns of the largest element, and the row of a smaller element is padded with -1 after its nodes,
+e.g. <code class="docutils literal notranslate"><span class="pre">np.full((nElements,</span> <span class="pre">20),</span> <span class="pre">-1)</span></code> filled row by row. The elements of the types share the nodes of their common
+faces, so that a face of the same nodes conforms, e.g. a quadrilateral face of a Hex8 and of a Pyramid5:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>nodes</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>Abaqus</p></th>
+<th class="head"><p>points of the forces: the default</p></th>
+<th class="head"><p>full</p></th>
+<th class="head"><p>other</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>Tet4</p></td>
+<td><p>C3D4</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>4, 5</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>Tet10</p></td>
+<td><p>C3D10</p></td>
+<td><p>4</p></td>
+<td><p>4</p></td>
+<td><p>1, 5</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>Hex8</p></td>
+<td><p>C3D8</p></td>
+<td><p>8</p></td>
+<td><p>8</p></td>
+<td><p>27</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>Hex20</p></td>
+<td><p>C3D20R, C3D20</p></td>
+<td><p>8 (the reduced rule)</p></td>
+<td><p>27</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>Wedge6</p></td>
+<td><p>C3D6</p></td>
+<td><p>6</p></td>
+<td><p>6</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>15</p></td>
+<td><p>Wedge15</p></td>
+<td><p>C3D15</p></td>
+<td><p>9</p></td>
+<td><p>9</p></td>
+<td><p>6, 18</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>Pyramid5</p></td>
+<td><p>C3D5</p></td>
+<td><p>8</p></td>
+<td><p>8</p></td>
+<td><p>27</p></td>
+</tr>
+</tbody>
+</table>
+<p>The node orders, shape functions, integration rules and faces of the types are given on the pages of
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>. The forces are integrated with the default rule of the type of
+each element, with <code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code> with its full rule, or with <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> with the rule
+of that number of points, which must then be a rule of every type of the mesh; a number that is no rule of a type,
+and the two together, are refused. A mesh of Hex20 with the reduced rule needs two elements or more in at least
+two of the directions, as on the page of <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code> adds the nodes, the data nodes and the object from a mesh of the
+<code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>: one object for the mesh or an element set, of one element type or of several, its <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> those
+of <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSolidElements(padded=True)</span></code>, one row per element number of the mesh.
+The elements of the object are always active; <code class="docutils literal notranslate"><span class="pre">activeElement</span> <span class="pre">=</span> <span class="pre">False</span></code>, an element that contributes nothing to
+the equations, is a parameter of the single elements, and <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> refuses it for an <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>.</p>
+<p>The material of element <span class="math notranslate nohighlight">\(e\)</span> is <code class="docutils literal notranslate"><span class="pre">materialNumbers[elementMaterials[e]]</span></code>, or <code class="docutils literal notranslate"><span class="pre">materialNumbers[0]</span></code> for all elements
+if <code class="docutils literal notranslate"><span class="pre">elementMaterials</span></code> is empty, so that a mesh of several materials is one object, whose markers, loads and
+outputs span all of them; <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> gives the elements of each element set of a material of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>
+(<code class="docutils literal notranslate"><span class="pre">SetMaterial</span></code>) their index.</p>
 <p>The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
 <code class="docutils literal notranslate"><span class="pre">computeMassMatrixInversePerBody</span></code> of the explicit solvers needs <code class="docutils literal notranslate"><span class="pre">lumpedMass</span> <span class="pre">=</span> <span class="pre">True</span></code> and inverts the nodal masses
-summed over the elements.</p>
+summed over the elements, of all element types of the mesh; it is refused if another body shares a node of the
+mesh, e.g. a second <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of another element set or an active single element on the mesh nodes.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">linearKinematics</span> <span class="pre">=</span> <span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span> <span class="pre">=</span> <span class="pre">False</span></code> and all materials of <code class="docutils literal notranslate"><span class="pre">materialNumbers</span></code> without history
+and without a user law - the solid laws of <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialSolidNeoHooke</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MaterialSolidMooneyRivlin</span></code> in their small-strain limit, with Rayleigh damping, and with thermal expansion at the
+prescribed <code class="docutils literal notranslate"><span class="pre">temperature</span></code> - the forces of an element are linear,
+<span class="math notranslate nohighlight">\(\fv_e = \fv_{0,e} + \Km_e \uv_e + \Dm_e \dot \uv_e\)</span>: the stiffness and damping matrices <span class="math notranslate nohighlight">\(\Km_e\)</span> and <span class="math notranslate nohighlight">\(\Dm_e\)</span> and the
+forces <span class="math notranslate nohighlight">\(\fv_{0,e}\)</span> of the initial stress and the thermal strain are computed once per element, at the first
+evaluation and again after a change of the parameters or of the material, and they are the Jacobian of the element.
+They take <span class="math notranslate nohighlight">\((3 n)^2\)</span> values per element of <span class="math notranslate nohighlight">\(n\)</span> nodes, <span class="math notranslate nohighlight">\(\Dm_e\)</span> only with damping. Plasticity, viscoelasticity or
+<code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code> in any material of the mesh, <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span> <span class="pre">=</span> <span class="pre">True</span></code>, and thermal expansion with
+<code class="docutils literal notranslate"><span class="pre">temperatureNodeNumber</span></code> evaluate all elements at their integration points in every iteration.</p>
 </section>
 <section id="its-data">
 <h3>Its data<a class="headerlink" href="#its-data" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">temperature</span></code>: one temperature per mesh node, or empty.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">temperature</span></code>: one prescribed temperature per mesh node, or empty; not with <code class="docutils literal notranslate"><span class="pre">temperatureNodeNumber</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dataNodeNumbers</span></code>: for a material with a history, one <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> per element in the order of the rows of
-<code class="docutils literal notranslate"><span class="pre">elementNodes</span></code>, each with <code class="docutils literal notranslate"><span class="pre">mbs.GetMaterialHistorySize(materialNumber)</span></code> values per integration point (section
-<a class="reference internal" href="../../manual/theorySolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>). The data nodes are nodes of the object after the mesh nodes; the mesh node
-numbers of the markers, the outputs and <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> count only the mesh nodes.</p></li>
+<code class="docutils literal notranslate"><span class="pre">elementNodes</span></code>, each with <code class="docutils literal notranslate"><span class="pre">mbs.GetMaterialHistorySize(material)</span></code> values of the
+material of its element per integration point of the element, none for a material without (section
+<a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>). The data nodes are nodes of the object after the mesh nodes; the mesh node
+numbers of the markers, the outputs and <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> count only the mesh nodes. A material with a history is
+available for the tetrahedra only, and refused for an element of another type.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">initialStress</span></code>: a matrix of one row per integration point of the elements - the points of element 0, then those
-of element 1, … -, with 6 columns in Voigt form; empty: none. <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputIntegrationPoints</span></code> gives the
-points and their stresses in this order.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pressureFaces</span></code>: one row <code class="docutils literal notranslate"><span class="pre">[element,</span> <span class="pre">face]</span></code> per face, the row of <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> and the local face 0..3 of Abaqus
-C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; <code class="docutils literal notranslate"><span class="pre">FEMinterface.GetSolidElementFaces</span></code> gives
-the faces whose corners are in a list of nodes, e.g. of <code class="docutils literal notranslate"><span class="pre">GetNodesInPlane</span></code>. <code class="docutils literal notranslate"><span class="pre">pressures</span></code> one pressure per face or
-one for all.</p></li>
+of element 1, …, each element with the points of its type -, with 6 columns in Voigt form; empty: none.
+<code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputIntegrationPoints</span></code> gives the points and their stresses in this order.</p></li>
+<li><p>A pressure on faces of the mesh is <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> on a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code> of the object, its
+faces the rows of <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSolidElementFaceNodes</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">elementsPerTask</span></code>: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
-matrix, so that one mesh is computed on all threads.</p></li>
+matrix, so that one mesh is computed on all threads. In a mesh of several types a task has the cost of
+<code class="docutils literal notranslate"><span class="pre">elementsPerTask</span></code> elements of the mean cost, the cost of an element being its integration points times the
+square of its nodes, so that the tasks take about equal time.</p></li>
+</ul>
+</section>
+<section id="the-heat-equation">
+<h3>The heat equation<a class="headerlink" href="#the-heat-equation" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">temperatureNodeNumber</span></code>, a <code class="docutils literal notranslate"><span class="pre">NodeGenericODE1</span></code> with one coordinate per mesh node, the temperatures of the mesh
+nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
+system. They follow the heat equation in the reference configuration, section <a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids-heat"><span class="std std-ref">The heat equation</span></a>, of the
+groups <code class="docutils literal notranslate"><span class="pre">thermalConduction</span></code> and <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code> of the material - the material of every element needs a density
+and the group <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code>, every mesh node must belong to an element, and without <code class="docutils literal notranslate"><span class="pre">thermalConduction</span></code> an
+element conducts no heat -, with the heat source <code class="docutils literal notranslate"><span class="pre">heatSource</span></code> and the
+convection on the faces <code class="docutils literal notranslate"><span class="pre">convectionFaces</span></code>, rows <code class="docutils literal notranslate"><span class="pre">[element,</span> <span class="pre">face]</span></code> of <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSolidElementFaces</span></code>, the face
+a local face of the type of its element; the remaining surface is insulated. It holds for every element type and
+across the types of a mesh; the conduction of an element is integrated with the rule of its forces. The heat
+capacity is lumped to the nodes as the mass is with <code class="docutils literal notranslate"><span class="pre">lumpedMass</span></code>, so that the temperatures are
+first order equations <span class="math notranslate nohighlight">\(\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))\)</span>, and the thermal expansion of the
+material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces</p>
+<ul class="simple">
+<li><p>are analytic. <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">initialTemperature</span></code> adds the node; the steady state is the static solution
+with <code class="docutils literal notranslate"><span class="pre">staticSolver.constrainODE1Coordinates</span> <span class="pre">=</span> <span class="pre">False</span></code>. A single <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> or <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>
+does not take the temperature node.</p></li>
 </ul>
 </section>
 <section id="markers-loads-and-outputs">
 <h3>Markers, loads and outputs<a class="headerlink" href="#markers-loads-and-outputs" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> act on the mesh nodes, <code class="docutils literal notranslate"><span class="pre">MarkerNodePosition</span></code> on a single
 node, <code class="docutils literal notranslate"><span class="pre">MarkerBodyMass</span></code> - and so <code class="docutils literal notranslate"><span class="pre">LoadMassProportional</span></code> and <code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> - on the whole mesh. <code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>
-and <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> are refused; a point inside an element is reached by an inactive <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> on
-the nodes of that element, see <code class="docutils literal notranslate"><span class="pre">CreateSolidTetrahedraFromFEM</span></code> in <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code>.</p>
+and <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> are refused; a point inside an element is reached by an inactive <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code>, for
+the other types <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>, on the nodes of that element, see <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code> in
+<code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code>.</p>
 <p>As a body, the mesh has the position and velocity of its center of mass, plus <code class="docutils literal notranslate"><span class="pre">localPosition</span></code> in global axes; its
 energies are those of all elements. At the mesh nodes (<code class="docutils literal notranslate"><span class="pre">GetObjectOutputSuperElement</span></code>, <code class="docutils literal notranslate"><span class="pre">SensorSuperElement</span></code>, the
 contour colors) the output variables of the node, and <code class="docutils literal notranslate"><span class="pre">StrainLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">StrainPlasticLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">StressLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">Strain</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Stress</span></code> and <code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code> averaged over the elements of the node; with the contour component -1 the von Mises
-stress or the equivalent strain. <code class="docutils literal notranslate"><span class="pre">Temperature</span></code> is the prescribed temperature of the mesh node, without
-<code class="docutils literal notranslate"><span class="pre">temperature</span></code> the reference temperature of the material.</p>
+<code class="docutils literal notranslate"><span class="pre">Stress</span></code> and <code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code> averaged over the elements of the node of one material, as the stresses jump between
+materials: at a node of several materials over those of the material first in <code class="docutils literal notranslate"><span class="pre">materialNumbers</span></code>; with the contour
+component -1 the von Mises stress or the equivalent strain. <code class="docutils literal notranslate"><span class="pre">Temperature</span></code> is the temperature of the mesh node: of
+the temperature node, else the prescribed one, without both the reference temperature of the material of the
+node, the one first in <code class="docutils literal notranslate"><span class="pre">materialNumbers</span></code> among the materials of its elements.</p>
 </section>
 </section>
 <section id="miniexample-objectsolidfem">
@@ -408,7 +556,7 @@ stress or the equivalent strain. <code class="docutils literal notranslate"><spa
 <span class="n">corners</span> <span class="o">=</span> <span class="p">[[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="n">i</span><span class="o">//</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">)]</span>
 <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">]</span>
 <span class="n">elements</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">7</span><span class="p">]]</span>
-<span class="n">oMesh</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectSolidFEM</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span> <span class="n">elementNodes</span><span class="o">=</span><span class="n">elements</span><span class="p">,</span> <span class="n">materialNumber</span><span class="o">=</span><span class="nc">material</span><span class="p">))</span>
+<span class="n">oMesh</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectSolidFEM</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span> <span class="n">elementNodes</span><span class="o">=</span><span class="n">elements</span><span class="p">,</span> <span class="n">materialNumbers</span><span class="o">=</span><span class="p">[</span><span class="nc">material</span><span class="p">]))</span>
 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span> <span class="c1">#the corners at z = 0 on spherical joints</span>
     <span class="n">mNode</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">nodes</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
     <span class="n">mGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyPosition</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="n">corners</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
@@ -424,7 +572,7 @@ stress or the equivalent strain. <code class="docutils literal notranslate"><spa
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMPressureTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMPressureTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMElementTypesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshDataTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMMixedMeshDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMMixedMeshTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -432,7 +580,7 @@ stress or the equivalent strain. <code class="docutils literal notranslate"><spa
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectFFRFreducedOrder.html" class="btn btn-neutral float-left" title="ObjectFFRFreducedOrder" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectReducedSolidForces.html" class="btn btn-neutral float-left" title="ObjectReducedSolidForces" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="objectObjectIndex.html" class="btn btn-neutral float-right" title="Object (Object)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

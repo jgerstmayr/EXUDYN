@@ -2,7 +2,7 @@
 (testmodels-cutilitiestest)=
 # cUtilitiesTest.py
 
-You can view and download this file on Github: [cUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/cUtilitiesTest.py)
+You can view and download this file on Github: [cUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/cUtilitiesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [cUtilitiesTest.py](https://githu
 #           (a ValueError). The result sums the values of all functions for fixed inputs, which are the same bits on
 #           every platform.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

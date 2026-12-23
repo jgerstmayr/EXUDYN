@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Internals &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Internals &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -102,23 +104,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -147,7 +157,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -180,7 +190,7 @@
 <td><p>exudyn.symbolic inside: the recording, symbolic user functions, the flat program, the copies for the threads, Optimize, the export, exudyn.symbolics.kinematics</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="symbolicSystem.html"><span class="std std-doc">symbolicSystem.md</span></a></p></td>
-<td><p>the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem)</p></td>
+<td><p>the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem) and what is open of it</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="userFunctions.html"><span class="std std-doc">userFunctions.md</span></a></p></td>
 <td><p>the C++/Python boundary of the user functions: the stored function, the path of a call, the threads, the cost</p></td>
@@ -198,46 +208,52 @@
 <td><p>the system Jacobians: the local Jacobians of the items, the connector interface, the parallel assembly, the checks, the arrays of the connector interface (FlatArray)</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="solvers.html"><span class="std std-doc">solvers.md</span></a></p></td>
-<td><p>the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system</p></td>
+<td><p>the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system, the kinematic solver (velocities, accelerations, transmission ratios, actuator loads, marker accelerations)</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="contactPrimitives.html"><span class="std std-doc">contactPrimitives.md</span></a></p></td>
-<td><p>the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing</p></td>
+<td><p>the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing (with the advanced bearing, not planned)</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="robotics.html"><span class="std std-doc">robotics.md</span></a></p></td>
 <td><p>exudyn.robotics inside: the files, Robot and its two models, the control, the kinematic chain in C++ and Python, the inverse kinematics, the trajectories, the URDF import and the inertias, the models and their data</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="robotPlanning.html"><span class="std std-doc">robotPlanning.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="ros2.html"><span class="std std-doc">ros2.md</span></a></p></td>
+<td><p>the ROS 2 interface exudyn.robotics.rosInterface: the decisions, the node and the commanded robots, the three levels of tests (the emulation of rclpy, the message definitions of rosbags, ROS 2 by RoboStack with the manual test of the examples)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="robotPlanning.html"><span class="std std-doc">robotPlanning.md</span></a></p></td>
 <td><p>path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="helicalJoint.html"><span class="std std-doc">helicalJoint.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="helicalJoint.html"><span class="std std-doc">helicalJoint.md</span></a></p></td>
 <td><p>ObjectJointHelicalZ: the coupling on the turn of the axial position, the rows, the locking, the tests; the point on a helix, not built</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="linearAlgebra.html"><span class="std std-doc">linearAlgebra.md</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="linearAlgebra.html"><span class="std std-doc">linearAlgebra.md</span></a></p></td>
 <td><p>the linear algebra of src/Linalg: the vectors and matrices, SlimMatrix, the EXUmath kernels and the order of their sums, the transposed view instead of expression templates, the benchmark RunLinalgBenchmark with its results, the decisions</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="sparseSolvers.html"><span class="std std-doc">sparseSolvers.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="sparseSolvers.html"><span class="std std-doc">sparseSolvers.md</span></a></p></td>
 <td><p>the sparse linear solvers: SparseLU with the substitution by rows, MKL PARDISO loaded at run time, the parallel substitution by nested dissection, the threads during a factorization, the decisions</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="parallelRegions.html"><span class="std std-doc">parallelRegions.md</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="parallelRegions.html"><span class="std std-doc">parallelRegions.md</span></a></p></td>
 <td><p>the parallel regions of the solvers: the task manager, the cost of a region, the residual in one region, M q_tt per body, the placement and waiting of the threads, the serial threshold, the trace</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="superElements.html"><span class="std std-doc">superElements.md</span></a></p></td>
 <td><p>the superelements: their matrices as sparse triplets, the mass matrix and analytic Jacobian of ObjectFFRF, the interface of the superelement markers with the precomputed modes, the rotation of MarkerSuperElementRigid (its modes, the tangent operator, the best fit)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="solidTetrahedra.html"><span class="std std-doc">solidTetrahedra.md</span></a></p></td>
-<td><p>the solid tetrahedra ObjectSolidFEM and ObjectSolidTetrahedron: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the surface pressure, the tasks, the measurements, the tests</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="solidElements.html"><span class="std std-doc">solidElements.md</span></a></p></td>
+<td><p>the solid elements ObjectSolidFEM, ObjectSolidTetrahedron and ObjectSolidElement: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the faces and their pressure forces, the tasks, the element types and meshes of several types, the measurements, the tests</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="contactCurveCircles.html"><span class="std std-doc">contactCurveCircles.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="contactCurveCircles.html"><span class="std std-doc">contactCurveCircles.md</span></a></p></td>
 <td><p>ObjectContactCurveCircles and the roller chains: the polynomial segments, the contact regions as the state of the discontinuous iteration, the integral and the point model, the analytic Jacobian and the bounding circles, RollerChain, RollerChainSprocket after DIN 8196, the initialization of RollerChainDrive, the tests</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="beamCurves.html"><span class="std std-doc">beamCurves.md</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="beamCurves.html"><span class="std std-doc">beamCurves.md</span></a></p></td>
 <td><p>curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: the state of the builder, its pieces and their continuity, the orientation, the nodes of each beam type, the stress-free reference, the limits, the decisions, the tests</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="contactFriction.html"><span class="std std-doc">contactFriction.md</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="contactFriction.html"><span class="std std-doc">contactFriction.md</span></a></p></td>
 <td><p>rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="constraintForces.html"><span class="std std-doc">constraintForces.md</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="constraintForces.html"><span class="std std-doc">constraintForces.md</span></a></p></td>
 <td><p>the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="renderer.html"><span class="std std-doc">renderer.md</span></a></p></td>
+<td><p>the renderer inside: the graphics data with its meshes, instances and unit meshes, the double buffer, the service with the platform and the views, the input, the overlays, the OpenGL and raytracer backends, the rules of the threads, the tests, the measurements, the decisions</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="raytracer.html"><span class="std std-doc">raytracer.md</span></a></p></td>
 <td><p>the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions</p></td>
@@ -246,7 +262,7 @@
 <td><p>the curve markers inside: EGeometry::Curve and its segments, the marker interface with the coordinates of a segment, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, the segment as a state of the user, ObjectJointCurve, the closest points, the tube contacts, the decisions, the tests</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="surfaces.html"><span class="std std-doc">surfaces.md</span></a></p></td>
-<td><p>the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerPlateSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the decisions, the tests</p></td>
+<td><p>the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the pressure on a surface marker (LoadSurfacePressure, MarkerNodesSurface), the decisions, the tests, the options not planned</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="interfaceElements.html"><span class="std std-doc">interfaceElements.md</span></a></p></td>
 <td><p>the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests</p></td>
@@ -254,8 +270,20 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="materials.html"><span class="std std-doc">materials.md</span></a></p></td>
 <td><p>the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="analysisPackage.html"><span class="std std-doc">analysisPackage.md</span></a></p></td>
+<td><p>the package exudyn.analysis inside: the scope against solver.py, processing and signalProcessing, the files and the lazy scipy imports, the conventions of the inputs, outputs, results and units, what it reuses, how the modules work, the decisions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="netgenOCC.html"><span class="std std-doc">netgenOCC.md</span></a></p></td>
+<td><p>netgen.occ, the first backend of exudyn.geometry, by feature: the conventions and pitfalls, the shapes and the WorkPlane, extrusion to lofts, booleans, fillets, selections and names, the surface types, mass properties, STEP and assemblies, tessellation, meshing, the failures, the index of the API</p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="femPackage.html"><span class="std std-doc">femPackage.md</span></a></p></td>
-<td><p>the package exudyn.FEM inside: the modules, FEMinterface of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions</p></td>
+<td><p>the package exudyn.FEM inside: the modules, FEMmodel of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="reducedStiffening.html"><span class="std std-doc">reducedStiffening.md</span></a></p></td>
+<td><p>the stiffening of reduced bodies by a centrifugal prestress: the files, what the FFRF has and what is added, the geometric stiffening matrices, the parametric stiffening fitted over the speed, the force and Jacobian of ObjectFFRFreducedOrder, the reduced Campbell diagram, the decisions, the tests</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="reducedNonlinear.html"><span class="std std-doc">reducedNonlinear.md</span></a></p></td>
+<td><p>the geometrically nonlinear reduced body: the files, what stays exact, the enriched basis (modal derivatives, nonlinear snapshots, EnrichBasis), the hyper-reduced force (ECSW training, the NNLS, the SVK tensors), ObjectReducedSolidForces and the interface markers, the measurements, the decisions, the tests</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="ancfBeam.html"><span class="std std-doc">ancfBeam.md</span></a></p></td>
 <td><p>ObjectANCFBeam inside: the kernel for 2 or 3 nodes, the deformations of the slopes, the Jacobian by nested AD, the integration rules, the stress-free reference, the tests</p></td>
@@ -265,6 +293,12 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="scope.html"><span class="std std-doc">scope.md</span></a></p></td>
 <td><p>the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="itemHandles.html"><span class="std std-doc">itemHandles.md</span></a></p></td>
+<td><p>the item handles and parameter IDs inside: the ID tables and switches, the index classes with their system and token, the attributes of a handle, the material handles and their groups, createInfo of the Create functions, the decisions, the open points</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="jointAxisFeatures.html"><span class="std std-doc">jointAxisFeatures.md</span></a></p></td>
+<td><p>the joint axes inside: ObjectConnectorCoordinateSpringDamperExt with its data coordinates, stops, backlash and impact models, the relative coordinate markers, JointAxisFeatures and AddJointAxisFeatures, the robots, the sensor output RotationVector over many turns, the decisions, the tests</p></td>
 </tr>
 </tbody>
 </table>

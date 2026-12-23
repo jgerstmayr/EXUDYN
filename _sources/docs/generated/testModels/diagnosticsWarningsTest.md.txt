@@ -2,7 +2,7 @@
 (testmodels-diagnosticswarningstest)=
 # diagnosticsWarningsTest.py
 
-You can view and download this file on Github: [diagnosticsWarningsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/diagnosticsWarningsTest.py)
+You can view and download this file on Github: [diagnosticsWarningsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/diagnosticsWarningsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -15,7 +15,8 @@ You can view and download this file on Github: [diagnosticsWarningsTest.py](http
 #           the script, printed for the first maxPrintedEvents of each class, counted but not printed with
 #           exudyn.config.suppressWarnings, and stored up to maxReportedRecords.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -36,6 +37,7 @@ def Check(condition, text):
         errors += 1
         exu.Print('diagnosticsWarningsTest: FAILED:', text)
 
+printedText = [''] #the text printed by the last call of Printed
 def Printed(function):
     """the number of warnings that function prints"""
     printToConsole = exu.config.printToConsole
@@ -44,6 +46,7 @@ def Printed(function):
     with contextlib.redirect_stdout(output):
         function()
     exu.config.printToConsole = printToConsole
+    printedText[0] = output.getvalue()
     return output.getvalue().count('Python WARNING')
 
 diag.Reset()
@@ -58,6 +61,9 @@ def Repeated():
         diag.Warn('test.repeated', 'warning ' + str(i))
 nPrinted = Printed(Repeated)
 Check(nPrinted == 10, 'the first 10 printed: ' + str(nPrinted))
+#the header has the file and line, the key only the note after the last printed warning
+Check('(test.repeated)' not in printedText[0] and ('line ' + str(warnLine[0]) + ']: ' + chr(10) + 'warning 0') in printedText[0]
+      and "(further 'test.repeated' warnings are only counted" in printedText[0], 'the printed text: ' + printedText[0][:200])
 nRepeated = warnings.counts.get('test.repeated', 0)
 Check(nRepeated == 12, 'counted: ' + str(warnings.counts))
 records = warnings.GetRecords()

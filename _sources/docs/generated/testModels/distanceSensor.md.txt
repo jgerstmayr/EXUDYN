@@ -2,7 +2,7 @@
 (testmodels-distancesensor)=
 # distanceSensor.py
 
-You can view and download this file on Github: [distanceSensor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/distanceSensor.py)
+You can view and download this file on Github: [distanceSensor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/distanceSensor.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [distanceSensor.py](https://githu
 #
 # Details:  test distance sensor with sphere and ANCFCable2D
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -82,7 +83,7 @@ nTable = mbs.AddNode(Node1D(referenceCoordinates=[0], initialVelocities=[4*pi]))
 oTable = mbs.AddObject(ObjectRotationalMass1D(inertia=1, nodeNumber=nTable, referencePosition=[0,rRot,rRot], 
                                               referenceRotation=np.eye(3), 
                                               visualization=VRotor1D(graphicsData=gTable)))
-mTable = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localPosition=[0,-rRot,0]))
+mTable = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTable, localHT=exu.HT(translation=[0,-rRot,0])))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #add sphere:
@@ -219,9 +220,9 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
 simulationSettings.timeIntegration.endTime = tEnd
 
 if False: #show bounding boxes
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if not testIsActive:
     SC.visualizationSettings.general.autoFitScene = False

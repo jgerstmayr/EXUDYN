@@ -2,7 +2,7 @@
 (testmodels-connectorrigidbodyspringdampertest)=
 # connectorRigidBodySpringDamperTest.py
 
-You can view and download this file on Github: [connectorRigidBodySpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorRigidBodySpringDamperTest.py)
+You can view and download this file on Github: [connectorRigidBodySpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorRigidBodySpringDamperTest.py)
 
 ```{code-block} python
 :linenos:
@@ -14,15 +14,14 @@ You can view and download this file on Github: [connectorRigidBodySpringDamperTe
 #           the RigidBodySpringDamper can be used to model complicance effects in joints where 
 #           one axis undergoes large rotations, and the other rotations are small
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-01-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-import sys
-sys.path.append('../TestModels')            #for modelUnitTest as this example may be used also as a unit test
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
@@ -44,8 +43,7 @@ oBody = mbs.AddObject(RigidBody(mass=1, inertia=[1,1,1,0,0,0], nodeNumber=nBody,
                                 visualization=VRigidBody(graphicsData=[graphicsBody])))
 
 mBody = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nBody))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, 
-                                        localPosition = [0,0,0]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
 
 def UFforce(mbs, t, itemIndex, displacement, rotation, velocity, angularVelocity, stiffness, damping, rotJ0, rotJ1, offset): 
     k = stiffness

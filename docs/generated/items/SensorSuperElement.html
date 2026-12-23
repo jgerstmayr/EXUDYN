@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SensorSuperElement &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>SensorSuperElement &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,8 +26,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="SensorKinematicTree" href="SensorKinematicTree.html" />
-    <link rel="prev" title="SensorBody" href="SensorBody.html" /> 
+    <link rel="next" title="SensorUserFunction" href="SensorUserFunction.html" />
+    <link rel="prev" title="SensorObject" href="SensorObject.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,13 +84,13 @@
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="sensorIndex.html">Sensor</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="sensorGeneral.html">General info for all sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorNode.html">SensorNode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorObject.html">SensorObject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">SensorSuperElement</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorKinematicTree.html">SensorKinematicTree</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorUserFunction.html">SensorUserFunction</a></li>
 </ul>
 </li>
@@ -126,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -205,7 +207,13 @@
 <td><p>False</p></td>
 <td><p>true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<tr class="row-odd"><td><p><strong>componentNames</strong></p></td>
+<td><p>StringList</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>names of the sensor values, one per value, as the legends of the scopes and <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code> show them, e.g. <code class="docutils literal notranslate"><span class="pre">['mu','h0','eps']</span></code>; empty: the names follow from the output variable, as X, Y, Z or [0], [1], …; a number of names different from the number of values is an error at the start of a simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VSensorSuperElement</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -254,6 +262,8 @@ coordinates (<code class="docutils literal notranslate"><span class="pre">Object
 <p><code class="docutils literal notranslate"><span class="pre">outputVariableType</span></code> is one of the output variables the superelement provides for its mesh nodes, as
 its page lists them - the section on superelement output variables of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, e.g.
 the displacement or position of the mesh node in the local or global frame.</p>
+<p>The forces on a superelement are measured by <code class="docutils literal notranslate"><span class="pre">SensorBody</span></code>: <code class="docutils literal notranslate"><span class="pre">ForceCoordinates</span></code>, the generalized forces on all its
+coordinates, and of an FFRF body the force and the torque on its reference frame.</p>
 </section>
 </section>
 <section id="miniexample-sensorsuperelement">
@@ -261,7 +271,7 @@ the displacement or position of the mesh node in the local or global frame.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#a mesh node of a super element, here of a ObjectGenericODE2 of two free mass points</span>
 <span class="n">n0</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">n1</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
-<span class="n">oSuper</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGenericODE2</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">n0</span><span class="p">,</span><span class="n">n1</span><span class="p">],</span> <span class="n">massMatrix</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">6</span><span class="p">)))</span>
+<span class="n">oSuper</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectGenericODE2</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">n0</span><span class="p">,</span><span class="n">n1</span><span class="p">],</span> <span class="nf">massMatrix</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">6</span><span class="p">)))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadForceVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">n1</span><span class="p">)),</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">sMesh</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorSuperElement</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oSuper</span><span class="p">,</span> <span class="n">meshNodeNumber</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
                                          <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">,</span>
@@ -274,7 +284,7 @@ the displacement or position of the mesh node in the local or global frame.</p>
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sMesh</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#0.5</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePostProcessingStresses.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePostProcessingStresses.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestBeam.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderNetgen.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py"><code class="docutils literal notranslate"><span class="pre">pendulumVerify.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusImportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createFFRFReducedOrderObjectTest.py"><code class="docutils literal notranslate"><span class="pre">createFFRFReducedOrderObjectTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/NGsolveCMStest.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFanalyticJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFanalyticJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderAccelerations.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderAccelerations.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderStressModesTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderStressModesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFsparseMassMatrixTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFsparseMassMatrixTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourseNative.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ffrfRotorWithDisks.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorWithDisks.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCraigBampton.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePostProcessingStresses.py"><code class="docutils literal notranslate"><span class="pre">NGsolvePostProcessingStresses.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ObjectFFRFconvergenceTestBeam.py"><code class="docutils literal notranslate"><span class="pre">ObjectFFRFconvergenceTestBeam.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFreducedOrderNetgen.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulumVerify.py"><code class="docutils literal notranslate"><span class="pre">pendulumVerify.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexBodyDemoSlidingRails.py"><code class="docutils literal notranslate"><span class="pre">demos/flexBodyDemoSlidingRails.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleBoomNGsolve.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py"><code class="docutils literal notranslate"><span class="pre">demos/windTurbineFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusImportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusImportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/createFFRFReducedOrderObjectTest.py"><code class="docutils literal notranslate"><span class="pre">createFFRFReducedOrderObjectTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfRotorTwoDisksTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorTwoDisksTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/NGsolveCMStest.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 
@@ -282,8 +292,8 @@ the displacement or position of the mesh node in the local or global frame.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="SensorBody.html" class="btn btn-neutral float-left" title="SensorBody" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="SensorKinematicTree.html" class="btn btn-neutral float-right" title="SensorKinematicTree" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="SensorObject.html" class="btn btn-neutral float-left" title="SensorObject" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SensorUserFunction.html" class="btn btn-neutral float-right" title="SensorUserFunction" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

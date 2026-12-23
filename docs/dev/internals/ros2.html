@@ -1,0 +1,350 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The ROS 2 interface &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Linear algebra" href="linearAlgebra.html" />
+    <link rel="prev" title="Path planning and navigation of robots" href="robotPlanning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The ROS 2 interface</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/ros2.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-ros-2-interface">
+<h1>The ROS 2 interface<a class="headerlink" href="#the-ros-2-interface" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">exudyn.robotics.rosInterface</span></code> and its examples are built and tested. What a user does with it is the section ROS
+of the chapter Robotics of the manual (<code class="docutils literal notranslate"><span class="pre">docs/manual/robotics.md</span></code>); the files of <code class="docutils literal notranslate"><span class="pre">exudyn.robotics</span></code> are in
+<a class="reference internal" href="robotics.html"><span class="std std-doc">robotics.md</span></a>.</p>
+<section id="the-decisions">
+<span id="1-the-decisions"></span><h2>1. The decisions<a class="headerlink" href="#the-decisions" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p><strong>ROS 2 only.</strong> The interface is written for rclpy; the earlier ROS 1 version (rospy, 2023, by Martin Sereinig and
+Peter Manzl) is named in the header of <code class="docutils literal notranslate"><span class="pre">rosInterface.py</span></code> and stays in the history of git. ROS 1 noetic reached its
+end of life in May 2025.</p></li>
+<li><p><strong>The standard topics and messages of ROS 2</strong> (ros2_control, mobile bases, sensors), each with an optional
+namespace, so that the same nodes talk to the simulated robot and to a real one.</p></li>
+<li><p><strong>Three cases</strong>: A, a robot in Exudyn - joints, tool pose and gripper published and commanded, a raytraced camera
+as <code class="docutils literal notranslate"><span class="pre">sensor_msgs/Image</span></code>, a laser scanner as <code class="docutils literal notranslate"><span class="pre">LaserScan</span></code>; B, Exudyn as planner or digital twin commanding a robot
+reached by ROS 2; C, a real robot with the same interface - possible, as the nodes use only standard topics, but
+not tested. Each for a simple case (differential drive) and an advanced one (mobile manipulator).</p></li>
+<li><p><strong>Running</strong>: <code class="docutils literal notranslate"><span class="pre">AddToSystem(mbs)</span></code>, and <code class="docutils literal notranslate"><span class="pre">SpinOnce(mbs,</span> <span class="pre">t)</span></code> for a model with a PreStepUserFunction of its own; the
+stamps from the simulation time, <code class="docutils literal notranslate"><span class="pre">/clock</span></code> optional; rclpy imported at the first use, with an ImportError that says
+how to get it; <code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code>.</p></li>
+<li><p><strong>No C++ node</strong>: rclcpp would be a heavy dependency (CLAUDE.md rule 6).</p></li>
+</ol>
+</section>
+<section id="inside">
+<span id="2-inside"></span><h2>2. Inside<a class="headerlink" href="#inside" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ROSInterface(nodeName,</span> <span class="pre">namespace,</span> <span class="pre">publishClock,</span> <span class="pre">clockPeriod,</span> <span class="pre">qosDepth)</span></code> is one node with a <code class="docutils literal notranslate"><span class="pre">SingleThreadedExecutor</span></code>;
+<code class="docutils literal notranslate"><span class="pre">SpinOnce</span></code> runs the pending callbacks (<code class="docutils literal notranslate"><span class="pre">spin_once(timeout_sec=0)</span></code> until none is left), writes the commanded robots and
+publishes what is due at the simulation time. All topics are <code class="docutils literal notranslate"><span class="pre">ROSTopic</span></code>s with a period; generic ones by <code class="docutils literal notranslate"><span class="pre">AddPublisher</span></code>
+and <code class="docutils literal notranslate"><span class="pre">AddSubscriber</span></code>.</p>
+<ul class="simple">
+<li><p><strong>Case A</strong>: <code class="docutils literal notranslate"><span class="pre">AddJointStatePublisher</span></code>, <code class="docutils literal notranslate"><span class="pre">AddPosePublisher</span></code> (with <code class="docutils literal notranslate"><span class="pre">/tf</span></code>), <code class="docutils literal notranslate"><span class="pre">AddJointTrajectorySubscriber</span></code>,
+<code class="docutils literal notranslate"><span class="pre">AddJointCommandSubscriber</span></code>, <code class="docutils literal notranslate"><span class="pre">AddToolPoseSubscriber</span></code> (by <code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumerical</span></code> of the kinematic chain),
+<code class="docutils literal notranslate"><span class="pre">AddMobileBase</span></code> (<code class="docutils literal notranslate"><span class="pre">cmd_vel</span></code> in, <code class="docutils literal notranslate"><span class="pre">odom</span></code> and <code class="docutils literal notranslate"><span class="pre">/tf</span></code> out, a differential or holonomic base of the joints x, y, heading,
+wheels turning, a stop after a timeout), <code class="docutils literal notranslate"><span class="pre">AddLaserScanPublisher</span></code> (<code class="docutils literal notranslate"><span class="pre">ShortestDistanceAlongLine</span></code> of the general
+contact), <code class="docutils literal notranslate"><span class="pre">AddCameraPublisher</span></code> (a view of the renderer without a window, camera-centric at a marker, raytraced,
+<code class="docutils literal notranslate"><span class="pre">rgb8</span></code>).</p></li>
+<li><p><strong>Case B</strong>: <code class="docutils literal notranslate"><span class="pre">AddJointTrajectoryPublisher</span></code> (<code class="docutils literal notranslate"><span class="pre">Send</span></code>, <code class="docutils literal notranslate"><span class="pre">SendTrajectory</span></code> of a <code class="docutils literal notranslate"><span class="pre">motion.Trajectory</span></code>),
+<code class="docutils literal notranslate"><span class="pre">AddJointStateSubscriber</span></code> (with <code class="docutils literal notranslate"><span class="pre">robot</span></code>, a digital twin), <code class="docutils literal notranslate"><span class="pre">AddVelocityPublisher</span></code>, <code class="docutils literal notranslate"><span class="pre">AddOdometrySubscriber</span></code>.</p></li>
+<li><p><strong>The robot</strong>: a <code class="docutils literal notranslate"><span class="pre">Robot</span></code> created by <code class="docutils literal notranslate"><span class="pre">CreateKinematicTree</span></code> with <code class="docutils literal notranslate"><span class="pre">PDcontrol</span></code> at each link. The commands of all
+subscriptions of a robot are collected in one model of it (<code class="docutils literal notranslate"><span class="pre">_RobotModel</span></code>) and written as <code class="docutils literal notranslate"><span class="pre">jointPositionOffsetVector</span></code>
+and <code class="docutils literal notranslate"><span class="pre">jointVelocityOffsetVector</span></code>; a trajectory starts at the stamp of its header, linear between its points or cubic
+with velocities. The joint names are given once per robot.</p></li>
+</ul>
+<p>The examples (python/Examples/robotics/ROS2*.py, the control nodes as plain rclpy scripts in
+python/Examples/testData/ROS2) each run alone without windows, with a second node in the same process, and in two
+terminals with ROS 2.</p>
+</section>
+<section id="the-tests">
+<span id="3-the-tests"></span><h2>3. The tests<a class="headerlink" href="#the-tests" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>level</p></th>
+<th class="head"><p>what it tests</p></th>
+<th class="head"><p>needs</p></th>
+<th class="head"><p>where it runs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A. an emulation of rclpy</p></td>
+<td><p>the interface: topics, message contents, intervals, stamps, callbacks, <code class="docutils literal notranslate"><span class="pre">SpinOnce</span></code>, the commanded robots, the scan and the camera</p></td>
+<td><p>nothing</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python/testing/test_rosInterface.py</span></code>, every pytest</p></td>
+</tr>
+<tr class="row-odd"><td><p>B. the message definitions of ROS 2</p></td>
+<td><p>the field names and types of the emulated messages, against those of Jazzy and Lyrical</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rosbags</span></code> (PyPI, pure Python) in the dev environment</p></td>
+<td><p>the same pytest, skipped without rosbags</p></td>
+</tr>
+<tr class="row-even"><td><p>C. real ROS 2</p></td>
+<td><p>DDS between processes, rclpy’s type checks, <code class="docutils literal notranslate"><span class="pre">/clock</span></code> and <code class="docutils literal notranslate"><span class="pre">use_sim_time</span></code>, the examples with their nodes</p></td>
+<td><p>the conda environment venvROS2 by RoboStack</p></td>
+<td><p>by hand, before a release and after a change of the interface</p></td>
+</tr>
+</tbody>
+</table>
+<section id="level-a-rclpyemulation-py">
+<span id="level-a-rclpyemulationpy"></span><h3>Level A: rclpyEmulation.py<a class="headerlink" href="#level-a-rclpyemulation-py" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">python/testing/rclpyEmulation.py</span></code> is a small rclpy: <code class="docutils literal notranslate"><span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">ok</span></code>, <code class="docutils literal notranslate"><span class="pre">shutdown</span></code>, <code class="docutils literal notranslate"><span class="pre">create_node</span></code>, <code class="docutils literal notranslate"><span class="pre">spin_once</span></code>, a <code class="docutils literal notranslate"><span class="pre">Node</span></code>
+with publishers and subscriptions, a <code class="docutils literal notranslate"><span class="pre">SingleThreadedExecutor</span></code>, and one in-process bus that keeps every published
+message per topic. Its messages are those the interface and the example nodes use (builtin_interfaces, std_msgs,
+geometry_msgs, sensor_msgs, nav_msgs, trajectory_msgs, tf2_msgs, rosgraph_msgs), with the field types of ROS 2: a
+float field takes a float only, a sequence a list or <code class="docutils literal notranslate"><span class="pre">array.array</span></code>, as rclpy checks them. <code class="docutils literal notranslate"><span class="pre">Install()</span></code> puts the modules
+into <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> and returns the bus; <code class="docutils literal notranslate"><span class="pre">Uninstall()</span></code> removes them.</p>
+</section>
+<section id="level-b-rosbags">
+<h3>Level B: rosbags<a class="headerlink" href="#level-b-rosbags" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">rosbags</span></code> holds the message definitions of the ROS 2 distributions as typestores. The test compares each emulated
+message, field by field with its type, with <code class="docutils literal notranslate"><span class="pre">Stores.ROS2_LYRICAL</span></code> and <code class="docutils literal notranslate"><span class="pre">Stores.ROS2_JAZZY</span></code>.</p>
+</section>
+<section id="level-c-ros-2-by-robostack">
+<h3>Level C: ROS 2 by RoboStack<a class="headerlink" href="#level-c-ros-2-by-robostack" title="Link to this heading"></a></h3>
+<p>Every installation needs the network and is announced first. RoboStack builds ROS 2 for conda-forge, so ROS 2 lives in
+one conda environment, without a system installation, also on Windows. ROS 2 Lyrical Luth is built for Python 3.14:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">conda</span> <span class="n">create</span> <span class="o">-</span><span class="n">n</span> <span class="n">venvROS2</span> <span class="o">--</span><span class="n">override</span><span class="o">-</span><span class="n">channels</span> <span class="o">-</span><span class="n">c</span> <span class="n">robostack</span><span class="o">-</span><span class="n">lyrical</span> <span class="o">-</span><span class="n">c</span> <span class="n">conda</span><span class="o">-</span><span class="n">forge</span> <span class="n">python</span><span class="o">=</span><span class="mf">3.14</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">ros</span><span class="o">-</span><span class="n">base</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">turtlesim</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">sensor</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">nav</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">trajectory</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">tf2</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">rosgraph</span><span class="o">-</span><span class="n">msgs</span> <span class="n">numpy</span> <span class="n">pip</span>
+</pre></div>
+</div>
+<p>Exudyn from the repository into it, by its Python (exudev sets up the compiler; a plain <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span></code> in this
+environment fails at linking, LNK1181 gdi32.lib):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">USERPROFILE</span><span class="o">%</span>\<span class="n">Anaconda</span>\<span class="n">envs</span>\<span class="n">venvROS2</span>\<span class="n">python</span><span class="o">.</span><span class="n">exe</span> <span class="n">tools</span><span class="o">/</span><span class="n">exudev</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">conda</span> <span class="n">build</span>
+<span class="o">%</span><span class="n">USERPROFILE</span><span class="o">%</span>\<span class="n">Anaconda</span>\<span class="n">envs</span>\<span class="n">venvROS2</span>\<span class="n">python</span><span class="o">.</span><span class="n">exe</span> <span class="o">-</span><span class="n">m</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">deps</span> <span class="o">--</span><span class="n">force</span><span class="o">-</span><span class="n">reinstall</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">index</span> <span class="n">dist</span><span class="o">/</span><span class="n">exudyn</span><span class="o">-&lt;</span><span class="n">version</span><span class="o">&gt;-</span><span class="n">cp314</span><span class="o">-</span><span class="n">cp314</span><span class="o">-</span><span class="n">win_amd64</span><span class="o">.</span><span class="n">whl</span>
+</pre></div>
+</div>
+<p>The commands of ROS 2 run in the activated environment (<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">activate</span> <span class="pre">venvROS2</span></code>) or by
+<code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">run</span> <span class="pre">--no-capture-output</span> <span class="pre">-n</span> <span class="pre">venvROS2</span> <span class="pre">...</span></code>; in Git Bash with <code class="docutils literal notranslate"><span class="pre">MSYS_NO_PATHCONV=1</span></code>, else a topic <code class="docutils literal notranslate"><span class="pre">/odom</span></code> becomes a
+path. In every terminal <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</span></code>, so that DDS stays on the computer.</p>
+<p><strong>The manual test</strong>, in python/Examples, two terminals each:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>first terminal</p></th>
+<th class="head"><p>second terminal</p></th>
+<th class="head"><p>expected</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robotics/ROS2DifferentialDrive.py</span> <span class="pre">-noautopilot</span> <span class="pre">-realtime</span> <span class="pre">-endTime</span> <span class="pre">25</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">testData/ROS2/ROS2ControlDifferentialDrive.py</span></code></p></td>
+<td><p>the robot drives through the room without touching an obstacle; <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">topic</span> <span class="pre">list</span></code> shows /clock /cmd_vel /joint_states /odom /scan /tf; <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">topic</span> <span class="pre">hz</span> <span class="pre">/scan</span></code> 10 Hz</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robotics/ROS2MobileManipulator.py</span> <span class="pre">-noautopilot</span> <span class="pre">-realtime</span> <span class="pre">-endTime</span> <span class="pre">16</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">testData/ROS2/ROS2ControlMobileManipulator.py</span></code> (started first)</p></td>
+<td><p>the node logs the received joint states, tool pose, scan and image of 320x240 every 2 s of simulation time; at the end the tool is at about (2.25, 1.21, 0.61)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robotics/ROS2CommandRobot.py</span> <span class="pre">-robot</span> <span class="pre">-endTime</span> <span class="pre">20</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">robotics/ROS2CommandRobot.py</span> <span class="pre">-planner</span> <span class="pre">-endTime</span> <span class="pre">15</span></code></p></td>
+<td><p>the planner sends its trajectory once the joint states arrive; the twin ends upright, the deviation of the robot from the plan is a few hundredths of a radian (the two processes start at different times)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Each example also runs alone, without windows, with a second node in the same process; it gives the same result with
+rclpy as with the emulation.</p>
+</section>
+</section>
+<section id="not-done">
+<span id="4-not-done"></span><h2>4. Not done<a class="headerlink" href="#not-done" title="Link to this heading"></a></h2>
+<p>A C++ node, ros2_control hardware interfaces, Gazebo bridges, launch files; ROS 2 in Docker for a CI job (it touches
+.github/workflows, the maintainer’s decision); a real robot (case C) is not tested.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="robotPlanning.html" class="btn btn-neutral float-left" title="Path planning and navigation of robots" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="linearAlgebra.html" class="btn btn-neutral float-right" title="Linear algebra" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

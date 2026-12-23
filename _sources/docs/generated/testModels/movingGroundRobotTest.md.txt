@@ -2,7 +2,7 @@
 (testmodels-movinggroundrobottest)=
 # movingGroundRobotTest.py
 
-You can view and download this file on Github: [movingGroundRobotTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/movingGroundRobotTest.py)
+You can view and download this file on Github: [movingGroundRobotTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/movingGroundRobotTest.py)
 
 ```{code-block} python
 :linenos:
@@ -13,7 +13,8 @@ You can view and download this file on Github: [movingGroundRobotTest.py](https:
 # Details:  Test Example of a serial robot with redundant coordinates
 #           NOTE: more efficient version in serialRobotTSD.py and serialRobotKinematicTree.py using TorsionalSpringDamper
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 # Revised:  2021-07-09
 #
@@ -111,7 +112,7 @@ objectGround = mbs.AddObject(ObjectGround(referencePosition=newRobot.GetBaseHT()
                                      visualization=VObjectGround(graphicsData=graphicsBaseList)))
 
 #baseMarker; could also be a moving base!
-baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround, localPosition=[0,0,0]))
+baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGround))
 
 
 

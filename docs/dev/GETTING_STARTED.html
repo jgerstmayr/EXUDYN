@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Getting started as a developer &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Getting started as a developer &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -125,7 +127,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -187,7 +189,7 @@ project and no Python packaging experience; it does assume you can use a termina
 <ul class="simple">
 <li><p><strong>git</strong>. On Windows, <a class="reference external" href="https://git-scm.com/download/win">Git for Windows</a> brings both the <code class="docutils literal notranslate"><span class="pre">git</span></code>
 command and the <em>Git Bash</em> shell.</p></li>
-<li><p><strong>A Python of a supported version</strong>, 3.10 – 3.15, 64 bit. Anaconda or Miniconda is what the
+<li><p><strong>A Python of a supported version</strong>, 3.11 – 3.15, 64 bit. Anaconda or Miniconda is what the
 project uses, because the per-version test matrix is conda environments; any other Python of the
 right version works for a single build.</p></li>
 <li><p><strong>A C++17 compiler</strong>: Visual Studio 2022 on Windows, GCC on Linux, the Xcode command line tools
@@ -238,7 +240,7 @@ pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"
 active: on Windows the <em>Anaconda Prompt</em> (or a shell after <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">init</span></code>), elsewhere any shell after
 <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">init</span></code>.</p>
 <p>That one environment covers the generators, the documentation build, the checking tools and the
-test suite. The per-version environments <code class="docutils literal notranslate"><span class="pre">venvP310</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> exist only for the release test
+test suite. The per-version environments <code class="docutils literal notranslate"><span class="pre">venvP311</span></code> … <code class="docutils literal notranslate"><span class="pre">venvP315</span></code> exist only for the release test
 matrix and are not needed to start.</p>
 <p>The recipe in full — what each package is for, the package→feature map and the scipy pin — is in
 <a class="reference internal" href="../howTo/condaEnvironments.html"><span class="std std-doc">condaEnvironments.md</span></a>.</p>

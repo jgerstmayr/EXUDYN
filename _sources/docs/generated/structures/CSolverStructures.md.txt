@@ -41,7 +41,7 @@ CSolverTimer has the following items:
 | `StopTimer(...)` | void | value | stop timer function for a given variable; adds current CPU time to value |
 | `Sum()` | Real |  | compute sum of all timers (except for those counted multiple, e.g., jacobians |
 | `ToString()` | String |  | converts the current timings to a string |
-| `total` | Real | 0. | total time measured between start and end of computation (static/dynamics) |
+| `total` | Real | 0. | total time measured between start and end of computation (static/dynamics), with the computations of the initialization such as the factorization of the initial accelerations; without opening the files and allocating the data |
 | `totalJacobian` | Real | 0. | time for all jacobian computations |
 | `userFunctions` | Real | 0. | time spent in user functions of items and of the system (e.g. preStep), called in the computation thread; within the other timers (not counted in sum) |
 | `useTimer` | bool | True | flag to decide, whether the timer is used (true) or not |

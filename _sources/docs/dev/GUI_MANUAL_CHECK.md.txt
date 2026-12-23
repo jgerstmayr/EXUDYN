@@ -47,7 +47,8 @@ Report each check as **OK / FAIL / n.a.** with the ID; for a FAIL, one line on w
 | R2 | left mouse: press, drag, release | model moves with the mouse in the screen plane |
 | R3 | right mouse: press, drag, release | model rotates about the screen axes; release stops it |
 | R4 | mouse wheel up/down; with CTRL | zoom in/out; CTRL gives small steps |
-| R5 | left **click** (no drag) on the red mass; then on empty space | status line *Selected item: ...*; item highlighted for ~2 s; empty space: *no item selected* |
+| R5 | left **click** (no drag) on the red mass; then a left **double click** on it; then a double click on empty space | the single click selects nothing; the double click: status line *Selected item: ...*, item highlighted for ~2 s; empty space: *no item selected* |
+| R5b | `SC.visualizationSettings.interactive.advanced.selectionDoubleClick = False`; a single left click on the red mass, then on another item | each single click selects: status line *Selected item: ...*, the item highlighted |
 | R6 | right **click** (no drag) on a pendulum link | read-only dialog *properties of <...>* opens with the item dictionary; ESCAPE closes it; render window still reacts afterwards |
 | R7 | keys `A`, `.` / `,` (and keypad `+` / `-` if present) | zoom all, zoom in, zoom out |
 | R8 | cursor keys; CTRL+cursor; SHIFT+cursor; ALT+LEFT/RIGHT | move; small move; rotate about screen x/y; rotate about screen z |
@@ -56,7 +57,7 @@ Report each check as **OK / FAIL / n.a.** with the ID; for a FAIL, one line on w
 | R11 | pan with left mouse so that the pendulum joint is at the window center, press `O`, then rotate with right mouse | message *Set rotationCenterPoint ...*; the model now rotates about the new center |
 | R12 | `R`, wait 3 s, `R` again | automatic rotation of the view starts and stops |
 | R13 | F3, then left-click twice at two points (after CTRL+1) | mouse coordinates in the status line; second click shows `lastPos` and `dist`; F3 again switches off |
-| R14 | CTRL+F3 (macOS: n.a. if the system shortcut *Move focus to the Dock* is on; then V, **store model view**) | status line shows zoom / rotation / center; the console prints a `SC.renderer.SetModelView(...)` line |
+| R14 | CTRL+F3 (macOS: n.a. if the system shortcut *Move focus to the Dock* is on; then V, **store view**) | status line shows zoom / rotation / center; the console prints a `SC.renderer.SetModelView(...)` line |
 
 ## 2. Render window: item keys, simulation keys, raytracer, views (10 min)
 
@@ -98,28 +99,28 @@ Still in phase 3 of the model (after K11), or start the model again.
 | V9 | hover over a row and over a folder (wait 0.5 s) | tooltip with the description (folder: its class description); tooltip is **in front** of the dialog |
 | V10 | CTRL+F, type `trace`; RETURN; F3 | hits drop-down enabled; RETURN jumps to the first hit, F3 to the next |
 | V11 | select a row, press **copy line**, paste into an editor | e.g. `SC.visualizationSettings.nodes.defaultSize = 0.2` |
-| V12 | **diff to default**, **changes since start** | each opens a window **in front of** the dialog, listing exactly the changes made so far as code lines |
+| V12 | **diff & store...**; in its window switch between *differences to the defaults*, *changes since opened*, *window positions* | the window opens **in front of** the dialog; each view lists exactly its changes as code lines (positions: one line per open window); *store in config.json* and **→ CFG0** ... only in the first and the last view |
 | V13 | **undo** (twice), **revert**, **reset** | undo steps back whole states; revert returns to the state when the dialog opened; reset to defaults - render window follows each |
-| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **store settings**; in the window that lists what will be written, press **store in config.json** (the buttons **→ CFG0** ... store a configuration instead, see I9) | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
-| V15 | move/resize the dialog, press **store positions**, then **store in config.json** in the list; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
+| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **diff & store...**; in the view *differences to the defaults* press **store in config.json** (the buttons **→ CFG0** ... store a configuration instead, see I9) | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
+| V15 | move/resize the dialog, press **diff & store...**, view *window positions*, then **store in config.json**; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
 | V16 | CTRL+mouse wheel over the tree | font size changes, row height and columns follow |
-| V17 | close the dialog with **close**, then `Q` / ESCAPE to leave phase 3 | render window closes; SolutionViewer (next section) starts |
+| V17 | close the dialog with ESCAPE (or the close button of the window), then `Q` / ESCAPE to leave phase 3 | the bottom row has only *diff & store...*, *store view*, *reset*, *revert*, *undo*, *?*; render window closes; SolutionViewer (next section) starts |
 
 (After V14: the next start of any model uses the stored background color - confirmed at S1. Delete
 the file again at the end.)
 
-## 4. SolutionViewer and PlotSensor (7 min)
+## 4. SolutionViewer and PlotSensor (10 min)
 
 The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 (the previous view is not kept yet, #3774); dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
-| S2 | let it run; then **Static**; drag the *Solution steps* slider | animation plays; in static mode the model follows the slider |
-| S3 | *Increment* to 10; *update period* to max | animation faster (skips frames) / slower |
-| S4 | **One cycle**, **Run** | plays once and stops |
-| S5 | **Run**; keys in the render window (`B`, `V`); close the settings dialog, **Stop**, `V` again; SPACE in the dialog, twice | the keys work while the viewer runs and while it is stopped; `V` opens the settings dialog; SPACE in the dialog starts and stops the viewer (in the render window SPACE does nothing here) |
-| S6 | *Record frames*, run one cycle, *No recording* | images `frame00000.png`, ... appear in the subfolder `images` of the working directory, whose absolute path the first frame prints, and they show the scene (not black); a failed write is reported in the console and in the render window; (*Make mp4* only if ffmpeg is installed - optional, see the section *Generating animations* of the GUI chapter) |
+| S1 | look at the renderer and the dialog; click into *t =* and into *from* and *to*, type, RETURN | renderer reopens with the background color stored in V14 and with the view, window size and window position the simulation left (resize and move the window before the simulation ends, #3774); dialog paused at step 0: play bar (\|◀ ◀ large ▶ ▶ ▶\|), *t =*, the field *0 / n*, *?*; the step slider; *Increment* 1, *Period* 0.04 s; *Loop* / *Once* / *Back and forth*; folders *Range* and *Create animations*; readable fonts, the sliders about as high as a text line; the step and the folder names in a smaller font, the folders tinted; the fields take what is typed (also SPACE and q), RETURN, or a click into another field, goes to the time or sets the range; ESCAPE gives the value back; in the folder *Create animations* the three buttons are of one height |
+| S2 | ▶; then **Pause**; drag the step slider; click beside its knob; ◀ and ▶ of the play bar; LEFT and RIGHT | the model plays, the button shows *Pause*, the window keeps its width; paused, the model follows the slider; each click, button and key moves one step, also beyond the range |
+| S3 | *Increment*: click beside the knob a few times, then drag it to 10; *Period*: drag to 1 s, then + and - | the values go 1, 2, 3, ..., 10, 12, 15, 20, 50, ... and 0.005, 0.01, 0.02, ..., 0.09, 0.1, 0.15, ..., 60 s; animation faster (skips steps) / slower; + makes the period shorter, - longer |
+| S4 | type 1 into *t =*, RETURN; folder *Range*: **from here**; type 2 into *to*, RETURN; **Once**, ▶; then **Back and forth**, ▶, **Pause**; **all** | the model jumps to t = 1; plays from 1 to 2 once and stops at 2; back and forth turns at 1 and 2; *all* gives 0 and the end time; HOME and END go to the start and the end of the range |
+| S5 | ▶; keys in the render window (`B`, `V`); close the settings dialog, **Pause**, `V` again; SPACE in the dialog, twice | the keys work while the viewer plays and while it is paused; `V` opens the settings dialog; SPACE in the dialog plays and pauses (in the render window SPACE does nothing here) |
+| S6 | folder *Create animations*: **Record frames**, **Once**, ▶; **Record frames** off; **Make mp4** (only if ffmpeg is installed); **Delete images** | images `frame00000.png`, ... appear in the subfolder `images` of the working directory, whose absolute path the first frame prints, one per step shown, and they show the scene (not black); a failed write is reported in the console and in the render window; after the video is written, the viewer offers to delete the images; *Delete images* asks with their number and folder and deletes them; a new recording starts at `frame00000.png` |
 | S7 | close the dialog (window close button, or `q` / ESCAPE in the dialog) | dialog and renderer close, script continues |
 | P1 | PlotSensor windows | two matplotlib figures: tip position x/y/z with legend and axis labels, and the spring force; windows can be zoomed, panned and closed; the script ends after closing them |
 
@@ -150,10 +151,10 @@ What the render window can do since 1.14 ({ref}`sec-gui-sec-iconbar`, {ref}`sec-
 |---|---|---|
 | I1 | move the mouse slowly to the right border of the window, no button pressed; then away | the icon bar folds in; it folds out shortly after the mouse left it; over an icon a tooltip says what it does and its key, readable |
 | I2 | click **zoom all**; then the icon of **zoom to a region** and two clicks into the window; then SHIFT + drag a rectangle with the left mouse button | zoom all; the region of the two clicks fills the window; the same for the rectangle |
-| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; rotate the model with the right mouse button, then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view, XZ, again; SHIFT: the plane from behind |
+| I3 | rest 0.3 s on **views**; in the row that opens to its left, take XZ; rotate the model with the right mouse button, then click the icon itself; SHIFT + a view of the row | the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the click on the icon changes nothing; SHIFT: the plane from behind |
 | I4 | the **ruler** icon (F5); CTRL+1, then CTRL+7; the icon again | a ruler along the bottom and the left border, in model units: in the XY view with the coordinates of the view, in the 3D view with the distance from its end; off again |
-| I5 | rest on **display**: switch the faces, then the edges, then the **shadow** | each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes |
-| I6 | rest on **contour plot**: take Displacement $u$; then the **contour component** icon a few times; then click the contour plot icon twice | the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the contour plot off and on again with Displacement |
+| I5 | rest on **display**: switch the faces, then the edges, then the **shadow**; then click the icon itself and close the dialog | each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes; the click opens the dialog of the visualization settings with only view0, its camera, scene and window expanded |
+| I6 | rest on **contour plot**: take Displacement $u$; then the **contour component** icon a few times; then click the contour plot icon itself and close the dialog | the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the click opens the dialog with only the group contour expanded and scrolled into view |
 | I7 | the **graphics update interval** icon a few times; the **show** icons of nodes and bodies, then SHIFT + the icon of bodies | the icon shows the number of the interval, the tooltip the list; nodes and bodies go and come; SHIFT: the body numbers, the icon marked with # |
 | I8 | the **scopes** icon; SPACE, wait 5 s, SPACE | two scopes on the right of the window, one for each sensor of the model that stores its values (the spring force, the tip of the pendulum), with a legend; the plots grow with the simulation and stop with the pause |
 | I9 | CTRL + **CFG1**; change the view and switch the nodes off; then **CFG1** | the settings and the model view are stored in configuration 1 and come back with the click (the file was backed up in step 0) |

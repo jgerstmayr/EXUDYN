@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>exudev — the Exudyn maintainer driver &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>exudev — the Exudyn maintainer driver &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../docs/manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../docs/manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../docs/manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../docs/manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../docs/generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -123,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -178,49 +180,52 @@ three from any platform.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">figures</span> <span class="pre">[--all]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">tools/buildFigures.py</span></code>: the TikZ flow charts of <code class="docutils literal notranslate"><span class="pre">docs/figures/tikz/</span></code> that changed, compiled into <code class="docutils literal notranslate"><span class="pre">docs/figures/&lt;name&gt;.pdf</span></code> (the PDF documentation) and <code class="docutils literal notranslate"><span class="pre">.svg</span></code> (html); needs pdflatex and pdftocairo. <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">generate</span> <span class="pre">--all-checks</span></code> fails for a chart changed and not compiled</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">[--py</span> <span class="pre">P313]</span> <span class="pre">[--fast]</span> <span class="pre">[--complete]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">[--py</span> <span class="pre">P313]</span> <span class="pre">[--fast]</span> <span class="pre">[--fastmath]</span> <span class="pre">[--complete]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span> <span class="pre">-w</span> <span class="pre">dist</span> <span class="pre">--no-deps</span></code>, then installs exactly that wheel. <strong>No clean, no regeneration, no docs, no tests</strong> unless <code class="docutils literal notranslate"><span class="pre">--complete</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span> <span class="pre">[--py]</span> <span class="pre">[--fast]</span> <span class="pre">[--parallel</span> <span class="pre">[N]]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">minimal</span> <span class="pre">[--env]</span></code></p></td>
+<td><p>the link check of the minimal build: the wheel of the <code class="docutils literal notranslate"><span class="pre">minimal</span></code> list of <code class="docutils literal notranslate"><span class="pre">sources.json</span></code> (<code class="docutils literal notranslate"><span class="pre">setup.py</span> <span class="pre">--minimal</span></code>) built in a copy of the sources in <code class="docutils literal notranslate"><span class="pre">tmp/minimalBuild</span></code>, nothing installed, <code class="docutils literal notranslate"><span class="pre">build/</span></code> and <code class="docutils literal notranslate"><span class="pre">dist/</span></code> untouched; about 90 s, run by <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span></code> (#4140)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span> <span class="pre">[--py]</span> <span class="pre">[--fast]</span> <span class="pre">[--parallel</span> <span class="pre">[N]]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runTestSuite.py</span></code>, always with <code class="docutils literal notranslate"><span class="pre">--exit-code</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">examples</span> <span class="pre">[--py]</span> <span class="pre">[--timeout</span> <span class="pre">S]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">examples</span> <span class="pre">[--py]</span> <span class="pre">[--timeout</span> <span class="pre">S]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runTestExamples.py</span></code> (slow; default <code class="docutils literal notranslate"><span class="pre">venvP312</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">[--py]</span> <span class="pre">[--fast]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">[--py]</span> <span class="pre">[--fast]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runPerformanceTests.py</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--history-add</span> <span class="pre">LOG</span> <span class="pre">...</span></code>, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--history-report</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--history-add</span> <span class="pre">LOG</span> <span class="pre">...</span></code>, <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--history-report</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">performanceHistory.py</span></code>: adds performance logs to <code class="docutils literal notranslate"><span class="pre">python/logs/performance/performanceHistory.json</span></code> and writes <code class="docutils literal notranslate"><span class="pre">performanceHistory.md</span></code> with its plots (#3079)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--mini</span> <span class="pre">[--full]</span> <span class="pre">[--processes</span> <span class="pre">N]</span> <span class="pre">[--only</span> <span class="pre">A,B]</span> <span class="pre">[--compare</span> <span class="pre">LOG1</span> <span class="pre">LOG2]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">perf</span> <span class="pre">--mini</span> <span class="pre">[--full]</span> <span class="pre">[--processes</span> <span class="pre">N]</span> <span class="pre">[--only</span> <span class="pre">A,B]</span> <span class="pre">[--compare</span> <span class="pre">LOG1</span> <span class="pre">LOG2]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">runMiniExamplePerformance.py</span></code>: every MiniExample solved once more with a small step, the solver timers recorded; the regular module only</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">pytest</span> <span class="pre">[--graphics]</span> <span class="pre">[--gate]</span> <span class="pre">[--record]</span> <span class="pre">[-k</span> <span class="pre">EXPR]</span> <span class="pre">[--processes</span> <span class="pre">N]</span></code></p></td>
-<td><p>pytest over <code class="docutils literal notranslate"><span class="pre">python/testing/</span></code> in <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code> (the environment with pytest), 8 processes; <code class="docutils literal notranslate"><span class="pre">--graphics</span></code> the graphics tests only, <code class="docutils literal notranslate"><span class="pre">--gate</span></code> the commit-gate subset, <code class="docutils literal notranslate"><span class="pre">--record</span></code> writes the graphics references anew and lists what changed</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">pytest</span> <span class="pre">[--graphics]</span> <span class="pre">[--gate]</span> <span class="pre">[--record]</span> <span class="pre">[--models]</span> <span class="pre">[-k</span> <span class="pre">EXPR]</span> <span class="pre">[--processes</span> <span class="pre">N]</span></code></p></td>
+<td><p>pytest over <code class="docutils literal notranslate"><span class="pre">python/testing/</span></code> in <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code> (the environment with pytest), 8 processes, without <code class="docutils literal notranslate"><span class="pre">test_testModels.py</span></code> (the models of <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">test</span></code>) unless <code class="docutils literal notranslate"><span class="pre">--models</span></code> or <code class="docutils literal notranslate"><span class="pre">-k</span></code>; <code class="docutils literal notranslate"><span class="pre">--graphics</span></code> the graphics tests only, <code class="docutils literal notranslate"><span class="pre">--gate</span></code> the commit-gate subset, <code class="docutils literal notranslate"><span class="pre">--record</span></code> writes the graphics references anew and lists what changed</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">[--keep-cache]</span> <span class="pre">[--open]</span> <span class="pre">[--pdf]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">docs</span> <span class="pre">[--keep-cache]</span> <span class="pre">[--open]</span> <span class="pre">[--pdf]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sphinx-build</span> <span class="pre">-b</span> <span class="pre">html</span> <span class="pre">.</span> <span class="pre">_build</span> <span class="pre">-E</span></code>; <code class="docutils literal notranslate"><span class="pre">--pdf</span></code> adds the printable documentation in <code class="docutils literal notranslate"><span class="pre">dist/</span></code> (LaTeX needed, release only)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">linux</span> <span class="pre">[--manylinux</span> <span class="pre">|</span> <span class="pre">--wsl-conda]</span></code></p></td>
-<td><p>the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">linux</span> <span class="pre">[--py]</span> <span class="pre">[--manylinux</span> <span class="pre">|</span> <span class="pre">--wsl-conda]</span></code></p></td>
+<td><p>the linux wheels: through WSL on Windows, in this shell on linux; refused on macOS; <code class="docutils literal notranslate"><span class="pre">--py</span></code> builds and tests only these versions (default all)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">[--dev]</span> <span class="pre">[--no-linux]</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">build</span> <span class="pre">--complete</span></code> over every version, with the guards a release needs</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">release</span> <span class="pre">[--dev]</span> <span class="pre">[--no-linux]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">build</span> <span class="pre">--complete</span></code> over every version, with the guards a release needs and <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">minimal</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">clean</span> <span class="pre">[--dist]</span> <span class="pre">[--linux]</span> <span class="pre">[--vs]</span> <span class="pre">[--all]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">clean</span> <span class="pre">[--dist]</span> <span class="pre">[--linux]</span> <span class="pre">[--vs]</span> <span class="pre">[--all]</span></code></p></td>
 <td><p>the build directories and eggs, the caches of pytest, ruff and mypy, pytest’s <code class="docutils literal notranslate"><span class="pre">build/pytestOutput</span></code>, <code class="docutils literal notranslate"><span class="pre">_buildpdf</span></code>, a <code class="docutils literal notranslate"><span class="pre">solution/</span></code> in the root; <code class="docutils literal notranslate"><span class="pre">--vs</span></code> also <code class="docutils literal notranslate"><span class="pre">bin/</span></code> and <code class="docutils literal notranslate"><span class="pre">msvc/x64/</span></code>; never <code class="docutils literal notranslate"><span class="pre">_build</span></code>, <code class="docutils literal notranslate"><span class="pre">build/</span></code> itself or <code class="docutils literal notranslate"><span class="pre">tmp/</span></code> (#3122)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">env</span> <span class="pre">[--py]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">env</span> <span class="pre">[--py]</span></code></p></td>
 <td><p>python, exudyn, numpy, scipy and matplotlib per environment</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">&lt;verb&gt;</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">&lt;verb&gt;</span></code></p></td>
 <td><p>the issue tracker: <code class="docutils literal notranslate"><span class="pre">raise</span></code> (the proposed issues first), <code class="docutils literal notranslate"><span class="pre">propose</span></code>, <code class="docutils literal notranslate"><span class="pre">propose-resolution</span></code>, <code class="docutils literal notranslate"><span class="pre">add-proposed</span></code> and <code class="docutils literal notranslate"><span class="pre">apply-proposed</span></code> (issues and resolutions of contributors, applied by the maintainer, #3083), <code class="docutils literal notranslate"><span class="pre">extend</span></code>, <code class="docutils literal notranslate"><span class="pre">remark</span></code>, <code class="docutils literal notranslate"><span class="pre">defer</span></code> (an open issue that waits on purpose until a date, #3024), <code class="docutils literal notranslate"><span class="pre">resolve</span></code>, <code class="docutils literal notranslate"><span class="pre">close</span></code>, <code class="docutils literal notranslate"><span class="pre">show</span></code>, <code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">modify</span></code>, <code class="docutils literal notranslate"><span class="pre">triage</span></code>, <code class="docutils literal notranslate"><span class="pre">plot</span></code>, <code class="docutils literal notranslate"><span class="pre">html</span></code>, <code class="docutils literal notranslate"><span class="pre">serve</span></code>, <code class="docutils literal notranslate"><span class="pre">mode</span></code>. Runs in the current interpreter, without conda; <code class="docutils literal notranslate"><span class="pre">resolve</span></code> and <code class="docutils literal notranslate"><span class="pre">abandon</span></code> rewrite the version files</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">bump</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">bump</span></code></p></td>
 <td><p>start a new release: <code class="docutils literal notranslate"><span class="pre">--minor</span></code> (1.11 → 1.12), <code class="docutils literal notranslate"><span class="pre">--major</span></code> (1.11 → 2.0) or <code class="docutils literal notranslate"><span class="pre">--to</span> <span class="pre">&lt;version&gt;</span></code>; appends it to <code class="docutils literal notranslate"><span class="pre">releases.json</span></code> and restarts the micro version</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">serve</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">issue</span> <span class="pre">serve</span></code></p></td>
 <td><p>the same tracker as a local web page, for a backlog pass: list, search, filter, and raise/extend/remark/resolve through the same API</p></td>
 </tr>
 </tbody>
@@ -236,7 +241,8 @@ the printed line and the executed line are built by the same code.</p>
 <code class="docutils literal notranslate"><span class="pre">compileExudynFast</span> <span class="pre">=</span> <span class="pre">true</span></code>, so a plain <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">wheel</span> <span class="pre">.</span></code> builds <code class="docutils literal notranslate"><span class="pre">exudynCPPfast</span></code> as well; <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span></code>
 sets <code class="docutils literal notranslate"><span class="pre">EXUDYN_COMPILE_EXUDYN_FAST=0</span></code> unless you ask for <code class="docutils literal notranslate"><span class="pre">--fast</span></code>. Two silent gates remain, and the
 driver warns about both: on a <code class="docutils literal notranslate"><span class="pre">.dev</span></code> version <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> builds the fast module for <strong>Python 3.13
-only</strong>, and on macOS not at all.</p>
+only</strong>, and on macOS only when asked for by name - <code class="docutils literal notranslate"><span class="pre">--fast</span></code> does, so the CI wheels have none. <code class="docutils literal notranslate"><span class="pre">--fastmath</span></code> adds <code class="docutils literal notranslate"><span class="pre">exudynCPPfastmath</span></code> for any Python version and
+platform: the fast module with fast floating point, whose results differ (<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODULE=fastmath</span></code>).</p>
 <p><strong><code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">env</span></code> is the first thing to run when a test fails “only here”.</strong> A stale exudyn install or
 a different numpy changes results — the two failing models of issues #2501 and #2502 differ between
 <code class="docutils literal notranslate"><span class="pre">venvP313</span></code> (numpy 2.2.4) and <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code> (numpy 2.4.6) with a byte-identical binary.</p>
@@ -247,13 +253,14 @@ the incomplete SDK in the Visual Studio Installer makes the default work again.<
 </section>
 <section id="how-the-environment-is-chosen">
 <h2>How the environment is chosen<a class="headerlink" href="#how-the-environment-is-chosen" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">313</span></code> / <code class="docutils literal notranslate"><span class="pre">P313</span></code> / <code class="docutils literal notranslate"><span class="pre">3.13</span></code> / <code class="docutils literal notranslate"><span class="pre">all</span></code> / <code class="docutils literal notranslate"><span class="pre">310,313</span></code> selects the <code class="docutils literal notranslate"><span class="pre">venvP3xx</span></code> environments;
-<code class="docutils literal notranslate"><span class="pre">--env</span> <span class="pre">NAME</span></code> names one directly (not for <code class="docutils literal notranslate"><span class="pre">build</span></code>, which needs to know which <code class="docutils literal notranslate"><span class="pre">cp3xx</span></code> wheel belongs
-to it). Generation and documentation default to <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--py</span> <span class="pre">313</span></code> / <code class="docutils literal notranslate"><span class="pre">P313</span></code> / <code class="docutils literal notranslate"><span class="pre">3.13</span></code> / <code class="docutils literal notranslate"><span class="pre">all</span></code> / <code class="docutils literal notranslate"><span class="pre">311,313</span></code> selects the <code class="docutils literal notranslate"><span class="pre">venvP3xx</span></code> environments;
+<code class="docutils literal notranslate"><span class="pre">--env</span> <span class="pre">NAME</span></code> names one directly (<code class="docutils literal notranslate"><span class="pre">build</span></code> asks its interpreter which <code class="docutils literal notranslate"><span class="pre">cp3xx</span></code> wheel belongs to it). Generation and documentation default to <code class="docutils literal notranslate"><span class="pre">venvExuP313</span></code>; <code class="docutils literal notranslate"><span class="pre">generate</span></code>, <code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">scripts</span></code>, <code class="docutils literal notranslate"><span class="pre">notebooks</span></code> and
+<code class="docutils literal notranslate"><span class="pre">figures</span></code> run one tool in one environment and take <code class="docutils literal notranslate"><span class="pre">--env</span></code> only - a <code class="docutils literal notranslate"><span class="pre">--py</span></code> there is an error.</p>
 <p>Dispatch is <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">run</span> <span class="pre">-n</span> <span class="pre">&lt;env&gt;</span> <span class="pre">--no-capture-output</span> <span class="pre">…</span></code> — one process, the exit code propagated, no
 activate/deactivate dance and no way to leave the shell in the wrong environment. The conda base is
-found through <code class="docutils literal notranslate"><span class="pre">EXUDYN_CONDA_ROOT</span></code>, then <code class="docutils literal notranslate"><span class="pre">CONDA_EXE</span></code>, then <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">--no-conda</span></code> runs everything in the
-current environment instead, which is what you want inside WSL.</p>
+found through <code class="docutils literal notranslate"><span class="pre">EXUDYN_CONDA_ROOT</span></code>, then <code class="docutils literal notranslate"><span class="pre">CONDA_EXE</span></code>, then <code class="docutils literal notranslate"><span class="pre">PATH</span></code>; <code class="docutils literal notranslate"><span class="pre">--no-conda</span></code> runs everything with the
+interpreter running the driver instead, which is what you want inside WSL: the commands then work on its Python
+version and environment (<code class="docutils literal notranslate"><span class="pre">build</span></code> labels, builds and installs for it), and a <code class="docutils literal notranslate"><span class="pre">--py</span></code> of another version is an error.</p>
 </section>
 <section id="passing-something-through">
 <h2>Passing something through<a class="headerlink" href="#passing-something-through" title="Link to this heading"></a></h2>

@@ -12,7 +12,8 @@ You can view and download this file on Github: [gyroStability.py](https://github
 #
 # Details:  Example showing stable and unstable rotation axes of gyros
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -117,7 +118,7 @@ SC.visualizationSettings.general.showSolverInformation = 0
 SC.visualizationSettings.general.renderWindowString = 'gyro stability for rotation about axis with \nsmallest (red), middle (green), largest (blue) moment of inertia\ninitial angular velocity = '+str(angVel)+' rad/s, disturbed by '+str(eps*angVel)+' rad/s'
 SC.visualizationSettings.view0.window.globalFontSize = 16
 
-SC.visualizationSettings.nodes.drawNodesAsPoint=False
+SC.visualizationSettings.nodes.drawSimplified=False
 SC.visualizationSettings.nodes.showBasis=False
 
 #h=5e-4:

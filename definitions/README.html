@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>definitions/ — the item and structure definitions as Python &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>definitions/ — the item and structure definitions as Python &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docs/manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docs/manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../docs/manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docs/manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../docs/generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -125,7 +127,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">Exudyn1.14.6</a>
+          <a href="../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -211,7 +213,7 @@ and structures written into one C++ header (<code class="docutils literal notran
 <td><p>hand</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PybindInterface</span></code>, the recorder of the hand-written Python interface declarations, with its call vocabulary and the shared stub type names</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pybindModule.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSystemContainer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindRenderer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindMainSystem.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSystemData.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSymbolic.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindGeneralContact.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindDataStructures.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindStructuralElements.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindEnums.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindGeneralInformation.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindEnvironment.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindCMath.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindCUtilities.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pybindModule.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSystemContainer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindRenderer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindMainSystem.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSystemData.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindSymbolic.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindGeneralContact.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindDataStructures.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindStructuralElements.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindEnums.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindGeneralInformation.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindItemIndices.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindEnvironment.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindCMath.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pybindCUtilities.py</span></code></p></td>
 <td><p>hand</p></td>
 <td><p>the hand-written Python interface (functions and classes whose C++ binding is not generated from an item or structure), in declaration calls on <code class="docutils literal notranslate"><span class="pre">pb</span></code>; order matters, as the calls are replayed in order</p></td>
 </tr>
@@ -257,14 +259,19 @@ a <code class="docutils literal notranslate"><span class="pre">DeprecationWarnin
 definition and adds <code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated('&lt;version&gt;',</span> <span class="pre">&lt;year&gt;,</span> <span class="pre">advice='&lt;what</span> <span class="pre">to</span> <span class="pre">do</span> <span class="pre">instead&gt;')</span></code>: it is stored and
 works as before, setting it other than its default warns, the page lists it below the table with the advice, and
 <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">scripts</span></code> reports it (#2804, #2805).</p></li>
-<li><p><strong>A deprecated item</strong> - one that is removed after its expiry, as <code class="docutils literal notranslate"><span class="pre">MarkerBodyBeamShape</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectJointSliding</span></code> -
+<li><p><strong>A deprecated item</strong> - one that is removed after its expiry -
 gets <code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated('&lt;version&gt;',</span> <span class="pre">&lt;year&gt;,</span> <span class="pre">advice='&lt;what</span> <span class="pre">to</span> <span class="pre">use</span> <span class="pre">instead&gt;')</span></code> in its <code class="docutils literal notranslate"><span class="pre">ItemDefinition(...)</span></code>;
-<code class="docutils literal notranslate"><span class="pre">advice</span></code> is required. Its description starts with <code class="docutils literal notranslate"><span class="pre">DEPRECATED</span> <span class="pre">since</span> <span class="pre">&lt;version&gt;:</span> <span class="pre">&lt;advice&gt;</span></code>, creating or changing the
+<code class="docutils literal notranslate"><span class="pre">advice</span></code> is required. Its description starts with the note below, creating or changing the
 item warns (<code class="docutils literal notranslate"><span class="pre">PyDeprecated</span></code>, source <code class="docutils literal notranslate"><span class="pre">items</span></code>), and the item is listed in <code class="docutils literal notranslate"><span class="pre">docs/generated/deprecations.md</span></code> (#3693).</p></li>
 <li><p><strong>A deprecated value of a parameter</strong> - a parameter that stays, but one of its values goes, as <code class="docutils literal notranslate"><span class="pre">contactModel</span> <span class="pre">=</span> <span class="pre">0</span></code> of
 <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCircles</span></code> - is declared by <code class="docutils literal notranslate"><span class="pre">deprecatedValues={'&lt;parameter&gt;':</span> <span class="pre">{&lt;value&gt;:</span> <span class="pre">Deprecated('&lt;version&gt;',</span> <span class="pre">&lt;year&gt;,</span> <span class="pre">advice='&lt;what</span> <span class="pre">to</span> <span class="pre">use</span> <span class="pre">instead&gt;')}}</span></code> in its <code class="docutils literal notranslate"><span class="pre">ItemDefinition(...)</span></code>; the C++ warns with <code class="docutils literal notranslate"><span class="pre">PyDeprecated(&quot;items&quot;,</span> <span class="pre">&quot;&lt;Item&gt;.&lt;parameter&gt;&lt;value&gt;&quot;,</span> <span class="pre">...)</span></code>. A deprecated setting of the module (<code class="docutils literal notranslate"><span class="pre">exudyn.special.*</span></code>) is declared by
-<code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated(...)</span></code> of its <code class="docutils literal notranslate"><span class="pre">DefDataAccess</span></code> in <code class="docutils literal notranslate"><span class="pre">pybindModule.py</span></code>. <code class="docutils literal notranslate"><span class="pre">tools/checkDeprecations.py</span></code> fails for a
-warning in C++ that is not declared (#3763).</p></li>
+<code class="docutils literal notranslate"><span class="pre">deprecated=Deprecated(...)</span></code> of its <code class="docutils literal notranslate"><span class="pre">DefDataAccess</span></code> in <code class="docutils literal notranslate"><span class="pre">pybindModule.py</span></code>. A deprecated value of an enumeration
+(<code class="docutils literal notranslate"><span class="pre">MarkerRotationMode.Standard</span></code>) is declared by <code class="docutils literal notranslate"><span class="pre">EnumValue(...,</span> <span class="pre">deprecated=Deprecated(...))</span></code> in <code class="docutils literal notranslate"><span class="pre">enumTypes.py</span></code>, and as a
+deprecated value of each item parameter of that type, which warns. <code class="docutils literal notranslate"><span class="pre">tools/checkDeprecations.py</span></code> fails for a warning in
+C++ that is not declared (#3763), and for a declaration that does not warn at its use.</p></li>
+<li><p><strong>Where the reader meets a deprecated name</strong> - the row of its table, the list below the table, the reference of a
+function or a setting, the docstring - the generators put the note <code class="docutils literal notranslate"><span class="pre">DEPRECATED</span> <span class="pre">(since</span> <span class="pre">&lt;version&gt;,</span> <span class="pre">removed</span> <span class="pre">in</span> <span class="pre">&lt;year&gt;):</span> <span class="pre">&lt;advice&gt;</span></code> first, from the declaration (<code class="docutils literal notranslate"><span class="pre">DeprecationNote</span></code> of <code class="docutils literal notranslate"><span class="pre">definitionTypes.py</span></code>); the description itself does not
+say that the name is deprecated, nor when it goes (#3860).</p></li>
 <li><p>A function with <code class="docutils literal notranslate"><span class="pre">implementation=None</span></code> is a declaration whose body is in the hand-written <code class="docutils literal notranslate"><span class="pre">.cpp</span></code>;
 <code class="docutils literal notranslate"><span class="pre">''</span></code> is an empty body. <code class="docutils literal notranslate"><span class="pre">isVirtual</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
 </ul>
@@ -384,7 +391,11 @@ Use the recurring title where it fits - the list is <code class="docutils litera
 <code class="docutils literal notranslate"><span class="pre">tools/checkDefinitions.py</span></code>, which rejects both a wrong level and a recurring title spelled
 differently.</p></li>
 <li><p><strong>Inline code</strong> - a parameter name, a Python call, a type - is a backtick span, <code class="docutils literal notranslate"><span class="pre">mbs.Assemble()</span></code>. <code class="docutils literal notranslate"><span class="pre">tools/checkDefinitions.py</span></code> rejects a <code class="docutils literal notranslate"><span class="pre">\texttt{...}</span></code> outside mathematics.</p></li>
-<li><p><strong>A list</strong> is <code class="docutils literal notranslate"><span class="pre">\bi</span> <span class="pre">...</span> <span class="pre">\item</span> <span class="pre">...</span> <span class="pre">\ei</span></code> (bulleted) or <code class="docutils literal notranslate"><span class="pre">\ben</span> <span class="pre">...</span> <span class="pre">\item</span> <span class="pre">...</span> <span class="pre">\een</span></code> (numbered).</p></li>
+<li><p><strong>A list</strong> is a Markdown list, one item per line starting with <code class="docutils literal notranslate"><span class="pre">-</span> </code> (bulleted) or <code class="docutils literal notranslate"><span class="pre">1.</span> </code>, <code class="docutils literal notranslate"><span class="pre">2.</span> </code>, …
+(numbered). The converter removes the indentation of every line outside a code block, so a list is
+flat: an indented line continues the item above it, a sub-list becomes items of the same list, and
+a display formula or a code block ends the list. The LaTeX lists <code class="docutils literal notranslate"><span class="pre">\bi</span></code>, <code class="docutils literal notranslate"><span class="pre">\ben</span></code> and <code class="docutils literal notranslate"><span class="pre">\item</span></code> are
+LaTeX commands outside mathematics, which <code class="docutils literal notranslate"><span class="pre">tools/checkDefinitions.py</span></code> rejects.</p></li>
 <li><p><strong>An abbreviation</strong> is <code class="docutils literal notranslate"><span class="pre">ABRV:ODE2</span></code> - no backslash, no braces - which links to the list of
 abbreviations. The key ends where the word ends. The keys are the <code class="docutils literal notranslate"><span class="pre">abbreviations</span></code> dict in
 <code class="docutils literal notranslate"><span class="pre">tools/generators/examplesDocsEmitter.py</span></code>, which also writes the list; add one there before using

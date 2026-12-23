@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectSolidTetrahedron &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectSolidTetrahedron &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Object (Connector)" href="objectConnectorIndex.html" />
-    <link rel="prev" title="ObjectANCFThinPlate" href="ObjectANCFThinPlate.html" /> 
+    <link rel="prev" title="ObjectSolidElement" href="ObjectSolidElement.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -77,13 +79,14 @@
 <li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectFiniteElementGeneral.html">General info for all finite elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable2D.html">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectALEANCFCable2D.html">ObjectALEANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFBeam.html">ObjectANCFBeam</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable2D.html">ObjectANCFCable2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidElement.html">ObjectSolidElement</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectSolidTetrahedron</a></li>
 </ul>
 </li>
@@ -128,7 +131,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -236,7 +239,7 @@
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>True</p></td>
-<td><p>flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh</p></td>
+<td><p>flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>dataNodeNumber</strong></p></td>
 <td><p>NodeIndex</p></td>
@@ -244,25 +247,7 @@
 <td><p>invalid (-1)</p></td>
 <td><p>a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>pressureFaces</strong></p></td>
-<td><p>ArrayIndex</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>pressures</strong></p></td>
-<td><p>NumpyVector</p></td>
-<td><p></p></td>
-<td><p>[]</p></td>
-<td><p>[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>followerPressure</strong></p></td>
-<td><p>Bool</p></td>
-<td><p></p></td>
-<td><p>True</p></td>
-<td><p>True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces</p></td>
-</tr>
-<tr class="row-odd"><td><p><strong>visualization</strong></p></td>
+<tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectSolidTetrahedron</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -301,8 +286,8 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectFiniteElementGeneral.html#sec-drawing-objectsfiniteelement"><span class="std std-ref">all finite elements</span></a>; its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> at the corners.</p>
-<p>Settings beyond those of all finite elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariableComponent</span></code></span></a>.</p>
+<p>Drawn as <a class="reference internal" href="objectFiniteElementGeneral.html#sec-drawing-objectsfiniteelement"><span class="std std-ref">all finite elements</span></a>; its four faces as the faces of a mesh, with <code class="docutils literal notranslate"><span class="pre">view0.scene.showMeshFaces</span></code> and <code class="docutils literal notranslate"><span class="pre">view0.scene.showMeshEdges</span></code>: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration with the displacements scaled by <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, with the contour colors of <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> at the nodes.</p>
+<p>Settings beyond those of all finite elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbodies"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariableComponent</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -337,7 +322,7 @@
 </tr>
 <tr class="row-odd"><td><p>StrainPlasticLocal</p></td>
 <td><p><span class="math notranslate nohighlight">\(\Em_p\)</span></p></td>
-<td><p>the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain</p></td>
+<td><p>the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the value of the one point, else the linear field fitted to the integration points by least squares, through the 4 points of the 4-point rule -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain</p></td>
 </tr>
 <tr class="row-even"><td><p>Temperature</p></td>
 <td><p><span class="math notranslate nohighlight">\(T(\xi,\eta,\zeta) = \sum_i N_i T_i\)</span></p></td>
@@ -372,7 +357,7 @@
 </section>
 <section id="description-objectsolidtetrahedron">
 <span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectsolidtetrahedron" title="Link to this heading"></a></h2>
-<p>The element, its strains, equations, integration, materials, history, loads and outputs: <a class="reference internal" href="../../manual/theorySolids.html#sec-theory-solids"><span class="std std-ref">Nonlinear solid elements</span></a>.
+<p>The element, its strains, equations, integration, materials, history, loads and outputs: <a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids"><span class="std std-ref">Solid finite elements</span></a>.
 This page gives what is particular to the single element; <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> is a mesh of these elements in one
 object.</p>
 <section id="nodes">
@@ -388,11 +373,9 @@ the corners positively oriented. The local position of the outputs and markers i
 <li><p><code class="docutils literal notranslate"><span class="pre">temperature</span></code>: one temperature per node, or empty.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dataNodeNumber</span></code>: for a material with a history, a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> with <code class="docutils literal notranslate"><span class="pre">mbs.GetMaterialHistorySize(materialNumber)</span></code>
 values per integration point, all zero for a virgin material (section
-<a class="reference internal" href="../../manual/theorySolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>).</p></li>
+<a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids-history"><span class="std std-ref">The history at the integration points</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">initialStress</span></code>: 6 values per integration point in Voigt form <span class="math notranslate nohighlight">\([S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\)</span>,
 point after point; empty: none.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pressureFaces</span></code>: the local faces 0..3 with a pressure, in the numbering of Abaqus C3D4 and C3D10; <code class="docutils literal notranslate"><span class="pre">pressures</span></code> one
-pressure per face or one for all.</p></li>
 </ul>
 </section>
 <section id="a-body-of-one-element">
@@ -400,7 +383,8 @@ pressure per face or one for all.</p></li>
 <p>As a body, the element takes <code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerBodyMass</span></code> and <code class="docutils literal notranslate"><span class="pre">SensorBody</span></code> at any local
 position. With <code class="docutils literal notranslate"><span class="pre">activeElement</span> <span class="pre">=</span> <span class="pre">False</span></code> it contributes nothing to the equations - no mass, no elastic forces, no
 distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an
-element of a mesh, for a point inside an <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>; its surface pressure still acts.</p>
+element of a mesh, for a point inside an <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>. A pressure on the faces of its nodes is
+<code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> on a <code class="docutils literal notranslate"><span class="pre">MarkerNodesSurface</span></code>.</p>
 </section>
 </section>
 <section id="miniexample-objectsolidtetrahedron">
@@ -423,7 +407,7 @@ element of a mesh, for a point inside an <code class="docutils literal notransla
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py"><code class="docutils literal notranslate"><span class="pre">loadDistributedTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialItemsTest.py"><code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserHistoryTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserPostNewtonTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserPostNewtonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py"><code class="docutils literal notranslate"><span class="pre">solidMeanDilatationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py"><code class="docutils literal notranslate"><span class="pre">solidPlasticityJ2Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py"><code class="docutils literal notranslate"><span class="pre">solidPressureTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py"><code class="docutils literal notranslate"><span class="pre">solidTetrahedronTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py"><code class="docutils literal notranslate"><span class="pre">solidThermalExpansionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py"><code class="docutils literal notranslate"><span class="pre">solidViscoelasticMaxwellTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py"><code class="docutils literal notranslate"><span class="pre">loadDistributedTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialItemsTest.py"><code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserHistoryTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserPostNewtonTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserPostNewtonTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserTest.py"><code class="docutils literal notranslate"><span class="pre">materialSolidUserTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">solidDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex8Test.py"><code class="docutils literal notranslate"><span class="pre">solidElementHex8Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMLinearStiffnessTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMLinearStiffnessTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidMeanDilatationTest.py"><code class="docutils literal notranslate"><span class="pre">solidMeanDilatationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPlasticityJ2Test.py"><code class="docutils literal notranslate"><span class="pre">solidPlasticityJ2Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPressureTest.py"><code class="docutils literal notranslate"><span class="pre">solidPressureTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidTetrahedronTest.py"><code class="docutils literal notranslate"><span class="pre">solidTetrahedronTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidThermalExpansionTest.py"><code class="docutils literal notranslate"><span class="pre">solidThermalExpansionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidViscoelasticMaxwellTest.py"><code class="docutils literal notranslate"><span class="pre">solidViscoelasticMaxwellTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -431,7 +415,7 @@ element of a mesh, for a point inside an <code class="docutils literal notransla
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectANCFThinPlate.html" class="btn btn-neutral float-left" title="ObjectANCFThinPlate" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectSolidElement.html" class="btn btn-neutral float-left" title="ObjectSolidElement" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="objectConnectorIndex.html" class="btn btn-neutral float-right" title="Object (Connector)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

@@ -2,7 +2,7 @@
 (testmodels-scissorprismaticrevolute2d)=
 # scissorPrismaticRevolute2D.py
 
-You can view and download this file on Github: [scissorPrismaticRevolute2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/scissorPrismaticRevolute2D.py)
+You can view and download this file on Github: [scissorPrismaticRevolute2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/scissorPrismaticRevolute2D.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [scissorPrismaticRevolute2D.py](h
 #
 # Details:  Create scissor-like chain of bodies and prismatic joints to test functionality
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-01-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -131,7 +132,7 @@ for case in range(2):
         
         mBodyV0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyV, localPosition=[-L,0,0]))
         mBodyV1 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyV, localPosition=[ L,0,0]))
-        mBodyVCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyV, localPosition=[ 0,0,0]))
+        mBodyVCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyV))
     
         #diagonal body:
         if i==0 and addPrismaticJoint:
@@ -140,13 +141,13 @@ for case in range(2):
     
             #mBodyD0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyD, localPosition=[-L,0,0]))
             #mBodyD1 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBodyD, localPosition=[ L,0,0]))
-            mBodyDCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localPosition=[ 0,0,0]))
+            mBodyDCOM = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD))
             mbs.AddLoad(Force(markerNumber = mBodyDCOM, loadVector = [0, -mass*g, 0])) 
             #keep this as Cartesian spring damper, as revolute joint may overconstrain system?
             mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mBodyDCOM, mGround], stiffness = [k, k, k], damping=[d,d,d]))
     
         if addPrismaticJoint and i>0:
-            mBodyDact = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localPosition=[ i*L*cMath.sqrt(2),0,0]))
+            mBodyDact = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBodyD, localHT=exu.HT(translation=[ i*L*cMath.sqrt(2),0,0])))
             mbs.AddObject(PrismaticJoint2D(markerNumbers=[mBodyVCOM, mBodyDact], axisMarker0=[1,0,0], normalMarker1=[0,1,0], constrainRotation=False))
     
         

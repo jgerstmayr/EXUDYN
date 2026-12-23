@@ -13,7 +13,8 @@ You can view and download this file on Github: [camFollowerExample.py](https://g
 # Details:  Test for ObjectContactCurveCircles as Cam-follower
 #           We can either Cam with a curve (here; more smooth) and follower with circles, or Cam with circles and follower with the curve
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -64,7 +65,7 @@ oCam = mbs.CreateRigidBody(
                             create2D=True, #not possible here, as COM must be 0 with 2D
                             )
 
-mCam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localPosition=[0,0,0]))
+mCam = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam))
 mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,0], show=False)
 mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,1], show=False)
 oCCtorqueCam = mbs.CreateCoordinateConstraint(itemNumbers=[None, oCam], coordinates=[None,2], 
@@ -76,7 +77,7 @@ pLocalList = [[0,0,0],[deltaCam,0,0]]
 circlesRadii = [rDisc, rCam]
 circleMarkers = []
 for p in pLocalList:
-    circleMarkers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localPosition=p)))
+    circleMarkers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=oCam, localHT=exu.HT(translation=p))))
 
 #++++++++++++++++++++++++++++++++
 #follower:
@@ -108,7 +109,7 @@ oFollower = mbs.CreateRigidBody(referencePosition=pCam+vFollower,
                                               ],
                             create2D=True, #not possible here, as COM must be 0 with 2D
                             )
-mFollower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oFollower, localPosition=[0,0,0]))
+mFollower = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oFollower))
 sPosFollower = mbs.AddSensor(SensorBody(bodyNumber=oFollower, storeInternal=True,
                                         outputVariableType=exu.OutputVariableType.Position))
 
@@ -158,8 +159,10 @@ simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 
 simulationSettings.timeIntegration.verboseMode = 1
-SC.visualizationSettings.connectors.contactPointsDefaultSize = 0.0005
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.pointsSize = 0.0005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 SC.visualizationSettings.general.graphicsUpdateInterval = 0.02
 # SC.visualizationSettings.view0.scene.drawWorldBasis = True

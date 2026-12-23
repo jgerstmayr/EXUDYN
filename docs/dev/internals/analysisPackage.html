@@ -1,0 +1,593 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>exudyn.analysis inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The package exudyn.FEM inside" href="femPackage.html" />
+    <link rel="prev" title="Materials and sections inside" href="materials.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">exudyn.analysis inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/analysisPackage.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="exudyn-analysis-inside">
+<span id="exudynanalysis-inside"></span><h1>exudyn.analysis inside<a class="headerlink" href="#exudyn-analysis-inside" title="Link to this heading"></a></h1>
+<p>The package of the analysis methods of a model: its scope against its neighbours, its files and imports, the
+conventions of its functions, what it reuses from the solvers, and the decisions behind them. What each function
+does and returns is in its docstring (the generated pages <code class="docutils literal notranslate"><span class="pre">analysis.*.md</span></code>) and in the chapter <em>System, Solvers and
+Analysis</em> of the manual (<a class="reference internal" href="../../manual/solver.html"><span class="std std-doc">solver.md</span></a>). What is not built, and what was not proposed, is in
+section 7.</p>
+<section id="scope">
+<span id="1-scope"></span><h2>1. Scope<a class="headerlink" href="#scope" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code> holds the procedures that analyse what a model does in general, rather than compute one motion:
+sweeps over a frequency, a speed or a parameter, continuation, periodic solutions, measures derived from the
+matrices. Its neighbours:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>place</p></th>
+<th class="head"><p>holds</p></th>
+<th class="head"><p>examples</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mbs.Compute...</span></code> in solver.py</p></td>
+<td><p>the matrices and numbers of <strong>one</strong> system at <strong>one</strong> state</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedMotion</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeSystemDegreeOfFreedom</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code></p></td>
+<td><p>procedures with many evaluations of a model, the measures on matrices, the state space of a model, the comfort measures</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HarmonicBalance</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeLinearStateSpace</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeMAC</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.processing</span></code></p></td>
+<td><p>repeated runs of a model over parameters, optimization, sensitivities</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ParameterVariation</span></code>, <code class="docutils literal notranslate"><span class="pre">GeneticOptimization</span></code>, <code class="docutils literal notranslate"><span class="pre">Minimize</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeSensitivities</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.signalProcessing</span></code></p></td>
+<td><p>a measured or simulated signal, processed in general</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeFFT</span></code>, <code class="docutils literal notranslate"><span class="pre">FilterSignal</span></code>, <code class="docutils literal notranslate"><span class="pre">ZeroOneTestForChaos</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code></p></td>
+<td><p>the matrices of a mesh and their reduction</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code>, <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeCampbellDiagram</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.plot</span></code></p></td>
+<td><p>the plots of all of these</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PlotFrequencyResponse</span></code>, <code class="docutils literal notranslate"><span class="pre">PlotCampbellDiagram</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">mbs.Compute...</span></code> functions stay where they are; there is no <code class="docutils literal notranslate"><span class="pre">mbs.compute</span></code> substructure, the prefix groups them.</p></li>
+<li><p>A new function goes into <code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code>, also when it returns the matrices of one state
+(<code class="docutils literal notranslate"><span class="pre">ComputeLinearStateSpace</span></code>). A new function on <code class="docutils literal notranslate"><span class="pre">mbs</span></code> is discussed with the maintainer first: whether it belongs to
+<code class="docutils literal notranslate"><span class="pre">mbs</span></code> at all, and its name.</p></li>
+<li><p>A function that takes only matrices goes into <code class="docutils literal notranslate"><span class="pre">analysis.modal</span></code>, so that <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> calls it
+(<code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeCampbellDiagram</span></code> calls <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagramFromMatrices</span></code>, the modal tools of <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> call
+<code class="docutils literal notranslate"><span class="pre">analysis.modal</span></code>).</p></li>
+<li><p>The evaluation of a signal by a standard goes into the package (<code class="docutils literal notranslate"><span class="pre">analysis.comfort</span></code>); general signal processing stays
+in <code class="docutils literal notranslate"><span class="pre">signalProcessing</span></code>.</p></li>
+</ul>
+</section>
+<section id="files-and-imports">
+<span id="2-files-and-imports"></span><h2>2. Files and imports<a class="headerlink" href="#files-and-imports" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span><span class="o">/</span><span class="n">exudyn</span><span class="o">/</span><span class="n">analysis</span><span class="o">/</span>
+    <span class="fm">__init__</span><span class="o">.</span><span class="n">py</span>         <span class="n">imports</span> <span class="n">the</span> <span class="n">modules</span> <span class="ow">and</span> <span class="n">re</span><span class="o">-</span><span class="n">exports</span> <span class="n">their</span> <span class="n">__all__</span><span class="p">;</span> <span class="n">the</span> <span class="n">scipy</span> <span class="n">modules</span> <span class="n">lazily</span>
+    <span class="n">nonlinear</span><span class="o">.</span><span class="n">py</span>        <span class="n">bifurcations</span><span class="p">,</span> <span class="n">Lyapunov</span> <span class="n">exponents</span><span class="p">,</span> <span class="n">continuation</span><span class="p">,</span> <span class="n">periodic</span> <span class="n">solutions</span><span class="p">,</span> <span class="n">harmonic</span> <span class="n">balance</span>
+    <span class="n">modal</span><span class="o">.</span><span class="n">py</span>            <span class="n">MAC</span><span class="p">,</span> <span class="n">modal</span> <span class="n">masses</span><span class="p">,</span> <span class="n">mass</span> <span class="n">orthogonality</span><span class="p">,</span> <span class="n">modal</span> <span class="n">damping</span><span class="p">,</span> <span class="n">mode</span> <span class="n">tracking</span><span class="p">,</span> <span class="n">pairing</span> <span class="k">with</span> <span class="n">measurements</span>
+    <span class="n">linear</span><span class="o">.</span><span class="n">py</span>           <span class="n">state</span> <span class="n">space</span><span class="p">,</span> <span class="n">frequency</span> <span class="n">response</span><span class="p">,</span> <span class="n">PSD</span> <span class="n">response</span>
+    <span class="n">comfort</span><span class="o">.</span><span class="n">py</span>          <span class="n">ride</span> <span class="n">comfort</span> <span class="n">by</span> <span class="n">ISO</span> <span class="mi">2631</span><span class="o">-</span><span class="mi">1</span>
+    <span class="n">rotordynamics</span><span class="o">.</span><span class="n">py</span>    <span class="n">Campbell</span> <span class="n">diagram</span><span class="p">,</span> <span class="n">critical</span> <span class="n">speeds</span><span class="p">,</span> <span class="n">stability</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">unbalance</span> <span class="n">response</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">exudyn.analysis</span> <span class="pre">import</span> <span class="pre">HarmonicBalance</span></code> and <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn.analysis.nonlinear</span> <span class="pre">as</span> <span class="pre">nl</span></code> both work;
+<code class="docutils literal notranslate"><span class="pre">exudyn.utilities</span></code> does not import the package.</p></li>
+<li><p><strong>scipy</strong>: <code class="docutils literal notranslate"><span class="pre">modal.py</span></code>, <code class="docutils literal notranslate"><span class="pre">linear.py</span></code> and <code class="docutils literal notranslate"><span class="pre">rotordynamics.py</span></code> import scipy at the top, with an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> that names the
+module; <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> and <code class="docutils literal notranslate"><span class="pre">comfort.py</span></code> are numpy only. <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> imports the scipy modules through a module
+<code class="docutils literal notranslate"><span class="pre">__getattr__</span></code>, so that the package imports without scipy and stays cheap.</p></li>
+<li><p><strong>Dense and sparse paths</strong>: a function on matrices has a dense path (<code class="docutils literal notranslate"><span class="pre">numpy.linalg</span></code>, <code class="docutils literal notranslate"><span class="pre">scipy.linalg</span></code>), the default
+for small systems and the path of the tests, whose results repeat to the last digits; the sparse path
+(<code class="docutils literal notranslate"><span class="pre">scipy.sparse.linalg</span></code>) is for large systems, tested against the dense one within a tolerance.</p></li>
+<li><p>One generated documentation page per module, through the file list of <code class="docutils literal notranslate"><span class="pre">tools/generators/utilityDocsModel.py</span></code>.</p></li>
+</ul>
+</section>
+<section id="conventions">
+<span id="3-conventions"></span><h2>3. Conventions<a class="headerlink" href="#conventions" title="Link to this heading"></a></h2>
+<ul>
+<li><p><strong>Arguments.</strong> <code class="docutils literal notranslate"><span class="pre">mbs</span></code> first. A parameter of a sweep is set by a function <code class="docutils literal notranslate"><span class="pre">SetParameter(mbs,</span> <span class="pre">value)</span></code> that changes the
+model and its initial state (the speed of a rotor by <code class="docutils literal notranslate"><span class="pre">SetSpeed(mbs,</span> <span class="pre">speed)</span></code>). <code class="docutils literal notranslate"><span class="pre">simulationSettings=None</span></code> uses
+<code class="docutils literal notranslate"><span class="pre">exu.SimulationSettings()</span></code>. The initial state of <code class="docutils literal notranslate"><span class="pre">mbs</span></code> is restored at the end.</p></li>
+<li><p><strong>Inputs and outputs of a linear model</strong> (<code class="docutils literal notranslate"><span class="pre">analysis.linear</span></code>, <code class="docutils literal notranslate"><span class="pre">analysis.rotordynamics</span></code>): each input is a <strong>load</strong>,
+whose load vector at the call gives the direction and unit of the input (usually a unit load); each output is a
+<strong>sensor</strong> or a <strong>marker with an output variable type</strong>. An entry is a dict or a bare item number:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>key</p></th>
+<th class="head"><p>meaning</p></th>
+<th class="head"><p>default</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'load'</span></code></p></td>
+<td><p>load number (inputs)</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'sensor'</span></code></p></td>
+<td><p>sensor number (outputs); or:</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'marker'</span></code>, <code class="docutils literal notranslate"><span class="pre">'variableType'</span></code></p></td>
+<td><p>marker number and <code class="docutils literal notranslate"><span class="pre">exu.OutputVariableType</span></code> (outputs)</p></td>
+<td><p>-</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'components'</span></code></p></td>
+<td><p>list of the components of the output vector</p></td>
+<td><p>all</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'derivative'</span></code></p></td>
+<td><p>0 the value, 1 its first and 2 its second time derivative (outputs)</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'name'</span></code></p></td>
+<td><p>the name of the channel</p></td>
+<td><p>item name and component (<code class="docutils literal notranslate"><span class="pre">'sensorTip.y'</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The same output list works in <code class="docutils literal notranslate"><span class="pre">mbs.SolveKinematic(outputs=...)</span></code>: both use the parser <code class="docutils literal notranslate"><span class="pre">_KinematicOutputChannels</span></code> of
+solver.py. <code class="docutils literal notranslate"><span class="pre">'derivative'</span></code> is exact in the linear model (<span class="math notranslate nohighlight">\(\dot{\mathbf{y}} = \mathbf{C}_p \dot{\mathbf{z}}\)</span>), so it
+gives velocities and accelerations that sensors cannot give in general.</p>
+</li>
+<li><p><strong>Results</strong>: a dict of numpy arrays with fixed keys, documented in the docstring. The two tuples of
+<code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> (<code class="docutils literal notranslate"><span class="pre">BifurcationDiagram</span></code>, <code class="docutils literal notranslate"><span class="pre">LargestLyapunovExponent</span></code>) stay, unpacked in two names.</p></li>
+<li><p><strong>Units</strong>: frequencies of spectra, frequency responses and Campbell diagrams in <strong>Hz</strong>, with the unit in the name
+(<code class="docutils literal notranslate"><span class="pre">frequenciesHz</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenFrequenciesHz</span></code>), for arguments and keys; the speed of a rotor in <strong>rad/s</strong>, as set in the
+model; <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> keeps its angular frequency <code class="docutils literal notranslate"><span class="pre">frequency</span></code> (rad/s), the <span class="math notranslate nohighlight">\(\omega\)</span> of its equations.</p></li>
+<li><p><strong>Names</strong>: <code class="docutils literal notranslate"><span class="pre">Compute...</span></code> for the functions, <code class="docutils literal notranslate"><span class="pre">Plot...</span></code> in <code class="docutils literal notranslate"><span class="pre">exudyn.plot</span></code>; the functions of <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> name what
+they find (<code class="docutils literal notranslate"><span class="pre">BifurcationDiagram</span></code>, <code class="docutils literal notranslate"><span class="pre">PeriodicSolution</span></code>) and keep their names.</p></li>
+<li><p><strong>Errors</strong>: <code class="docutils literal notranslate"><span class="pre">ValueError('FunctionName:</span> <span class="pre">...')</span></code> for wrong arguments.</p></li>
+</ul>
+</section>
+<section id="what-the-modules-reuse">
+<span id="4-what-the-modules-reuse"></span><h2>4. What the modules reuse<a class="headerlink" href="#what-the-modules-reuse" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>what</p></th>
+<th class="head"><p>where</p></th>
+<th class="head"><p>used by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code> (null space, static equilibrium, sparse)</p></td>
+<td><p>solver.py</p></td>
+<td><p>linear, modal</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeLinearizedMotion</span></code> (steady motion, velocity-level constraints, gyroscopic terms; <code class="docutils literal notranslate"><span class="pre">computeEigenvectors</span></code>)</p></td>
+<td><p>solver.py</p></td>
+<td><p>rotordynamics, also in its <code class="docutils literal notranslate"><span class="pre">ComputeSteadyMotion</span></code> (Newton on these matrices without the cyclic coordinates)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HarmonicBalance</span></code>, <code class="docutils literal notranslate"><span class="pre">ContinuationOfHarmonicBalance</span></code></p></td>
+<td><p>analysis.nonlinear</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeUnbalanceResponse</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_KinematicOutputChannels</span></code>: the output channels of <code class="docutils literal notranslate"><span class="pre">SolveKinematic</span></code></p></td>
+<td><p>solver.py</p></td>
+<td><p>linear, rotordynamics</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">_ActuatorLoads</span></code>: the generalized force of each load as the difference of <code class="docutils literal notranslate"><span class="pre">ComputeODE2RHS</span></code> with its load vector and with zero</p></td>
+<td><p>solver.py</p></td>
+<td><p>linear</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_EvaluationSolver</span></code>: a static solver initialized only to evaluate, state, time and accelerations restored, no files</p></td>
+<td><p>solver.py</p></td>
+<td><p>linear</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-the-modules-work-where-it-is-not-evident-from-the-docstrings">
+<span id="5-how-the-modules-work-where-it-is-not-evident-from-the-docstrings"></span><h2>5. How the modules work, where it is not evident from the docstrings<a class="headerlink" href="#how-the-modules-work-where-it-is-not-evident-from-the-docstrings" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>linear</strong>: the inputs are set to zero for the linearization (also for the static equilibrium, which their unit
+loads would shift) and restored; the state space is built in the coordinates of the null space of the
+position-level constraints; ODE2 coordinates only, dense matrices.</p></li>
+<li><p><strong>modal</strong>: <code class="docutils literal notranslate"><span class="pre">ComputeModalDampingMatrix</span></code> gives Rayleigh damping corrected in the given modes,
+<span class="math notranslate nohighlight">\(\mathbf{D} = \alpha \mathbf{M} + \beta \mathbf{K} + \sum_i (2\zeta_i\omega_i - \alpha - \beta\omega_i^2)/\mu_i\,
+\mathbf{M}\boldsymbol{\phi}_i\boldsymbol{\phi}_i^T\mathbf{M}\)</span>, rigid-body modes not corrected; <code class="docutils literal notranslate"><span class="pre">PairModes</span></code> pairs
+computed with measured modes by <code class="docutils literal notranslate"><span class="pre">TrackModes</span></code> on the measured coordinates (rows with nan left out), or greedily by
+the smallest relative frequency deviation.</p></li>
+<li><p><strong>comfort</strong>: <code class="docutils literal notranslate"><span class="pre">frequencyRange=None</span></code> applies the weighting filters only, whose band-limiting high-pass and low-pass
+are the band of the standard; a given range sets the weighting to zero outside in addition.</p></li>
+<li><p><strong>rotordynamics</strong>: the whirl is +1 when the orbit of <code class="docutils literal notranslate"><span class="pre">whirlOutput</span></code> turns positively about <code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>; double
+modes (speed 0) give 0. <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagramFromMatrices</span></code> solves <span class="math notranslate nohighlight">\(\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D} +
+\Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q} = 0\)</span> dense (the standard eigenproblem) or sparse
+(shift-invert on the negative real axis by the sparse LU of the n x n pencil
+<span class="math notranslate nohighlight">\(\mathbf{K} + \sigma(\mathbf{D} + \Omega\mathbf{G}) + \sigma^2\mathbf{M}\)</span>, which solves the first-order shift-invert
+of size 2n, and an ARPACK basis of 2k + 20 vectors for the Jordan blocks of free motions at standstill), each
+eigenvalue refined by the quadratic Rayleigh quotient of its vector
+so that the zeros of rigid-body motions are left out. The circumferential harmonics of the modes of a mesh of
+revolution (<code class="docutils literal notranslate"><span class="pre">_CircumferentialHarmonics</span></code>) and the mapping from the turning to the fixed frame (<code class="docutils literal notranslate"><span class="pre">_FixedFrameModes</span></code>)
+are shared by <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(rotatingFrameBody=...)</span></code> and <code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeCampbellDiagram</span></code>, whose
+<code class="docutils literal notranslate"><span class="pre">GetCircumferentialHarmonics</span></code> calls the first. <code class="docutils literal notranslate"><span class="pre">ComputeUnbalanceResponse</span></code> uses harmonic balance: the
+coordinates must be periodic over a turn, so the rotor is modelled without its angle of rotation and the unbalance
+is a force turning with the speed.</p></li>
+<li><p><strong>nonlinear</strong>, all in Python on the solver functions of <code class="docutils literal notranslate"><span class="pre">MainSolverStatic</span></code> (<code class="docutils literal notranslate"><span class="pre">ComputeNewtonResidual</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ComputeNewtonJacobian</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2RHS</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix</span></code>); <code class="docutils literal notranslate"><span class="pre">cos</span></code>, <code class="docutils literal notranslate"><span class="pre">sin</span></code>, <code class="docutils literal notranslate"><span class="pre">norm</span></code>
+and <code class="docutils literal notranslate"><span class="pre">log</span></code> come from <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code>, so that the results have the same bits on every platform:</p>
+<ul>
+<li><p><em>One continuation for three systems.</em> <code class="docutils literal notranslate"><span class="pre">_ArcLength</span></code> follows the solutions of <span class="math notranslate nohighlight">\(\mathbf{R}(\mathbf{x}, p) = 0\)</span> of a
+system object: <code class="docutils literal notranslate"><span class="pre">_StaticSystem</span></code> (equilibria, <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> = ODE2, ODE1 and algebraic coordinates),
+<code class="docutils literal notranslate"><span class="pre">_ShootingSystem</span></code> (the state at <span class="math notranslate nohighlight">\(t = 0\)</span>, and the period if autonomous) and <code class="docutils literal notranslate"><span class="pre">_HarmonicSystem</span></code> (the Fourier
+coefficients, and <span class="math notranslate nohighlight">\(\omega\)</span> if autonomous). Each provides <code class="docutils literal notranslate"><span class="pre">InitialGuess</span></code>, <code class="docutils literal notranslate"><span class="pre">Residual</span></code>, <code class="docutils literal notranslate"><span class="pre">Jacobian</span></code> (returning
+<span class="math notranslate nohighlight">\(\mathbf{R}_x\)</span> and <span class="math notranslate nohighlight">\(\mathbf{R}_p\)</span>, the latter by a difference), <code class="docutils literal notranslate"><span class="pre">Stability</span></code> (the number of unstable directions and
+a sorted indicator that changes sign with it), <code class="docutils literal notranslate"><span class="pre">SpecialType</span></code>, <code class="docutils literal notranslate"><span class="pre">PointAccepted</span></code> and a <code class="docutils literal notranslate"><span class="pre">metric</span></code>, the unknowns that
+count in the arc length (not the Lagrange multipliers); the metric is scaled by <code class="docutils literal notranslate"><span class="pre">coordinateScale</span></code>, by default the
+norm of <span class="math notranslate nohighlight">\(\mathrm{d}\mathbf{x}/\mathrm{d}p\)</span> at the start. The predictor is the tangent, the corrector Newton on the
+residual and the arc-length condition; a failed corrector halves the step down to <code class="docutils literal notranslate"><span class="pre">minStepSize</span></code>, an accepted
+one scales it to aim at 4 iterations. A special point lies between two points whose count differs (or whose
+<span class="math notranslate nohighlight">\(\mathrm{d}p/\mathrm{d}s\)</span> changes sign, a limit point); it is located by the Illinois regula falsi on the arc
+length on <span class="math notranslate nohighlight">\(\mathrm{d}p/\mathrm{d}s\)</span> (limit) or on the indicator that changes (branch), and classified by
+<code class="docutils literal notranslate"><span class="pre">SpecialType</span></code>: a Hopf point where a complex pair of the linearized motion crosses the axis; for periodic
+solutions by the angle of the multiplier on the unit circle: +1 branch, -1 period doubling, else Neimark-Sacker.</p></li>
+<li><p><em>Equilibria.</em> <code class="docutils literal notranslate"><span class="pre">_StaticSettings</span></code> switches off the load factor and the stabilizer, does not scale the constraints
+(the algebraic rows of the Jacobian as those of the residual) and includes the derivative of the reaction forces,
+and sets them back. The static stability counts the negative eigenvalues of the stiffness matrix in the null space
+of the constraint Jacobian (by SVD); <code class="docutils literal notranslate"><span class="pre">dynamicStability</span></code> uses the eigenvalues of the first-order system with
+<span class="math notranslate nohighlight">\(\mathbf{M}\)</span> and <span class="math notranslate nohighlight">\(\mathbf{D} = -\partial\mathbf{f}/\partial\dot{\mathbf{q}}\)</span> in the same null space. At a Hopf
+point the first Lyapunov coefficient (formula of Kuznetsov) needs the second and third derivatives, which
+<code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code> gives exactly: the forces are written as expressions of <span class="math notranslate nohighlight">\(\mathbf{q}_0 + \sum_i s_i\mathbf{U}_i\)</span>,
+differentiated by <span class="math notranslate nohighlight">\(s_0, s_1, s_2\)</span> with <code class="docutils literal notranslate"><span class="pre">esym.Jacobian</span></code>, the complex multilinear forms assembled from real and
+imaginary parts; a model that <code class="docutils literal notranslate"><span class="pre">SymbolicSystem</span></code> cannot write gives a warning and no coefficient. The amplitude of
+the cycle near the point is <span class="math notranslate nohighlight">\(2\sqrt{|\mu'/(l_1\omega)|}\,|\mathbf{q}|\)</span>, with <span class="math notranslate nohighlight">\(\mu'\)</span> the slope of the real part of
+the pair over the parameter, taken from two points near the Hopf point.</p></li>
+<li><p><em>Lyapunov exponent.</em> The two trajectories are two <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code>s of one <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code>, built by <code class="docutils literal notranslate"><span class="pre">CreateModel</span></code>;
+the first direction is random with a fixed seed, for repeatable results. The constraint Jacobians for the
+consistent neighbour come from <code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE</span></code> with the factors of the coordinates and of the velocities;
+a constraint row with a velocity part counts as a velocity-level constraint.</p></li>
+<li><p><em>Shooting.</em> <span class="math notranslate nohighlight">\(\Phi_T\)</span> is a simulation with constant steps (<code class="docutils literal notranslate"><span class="pre">automaticStepSize</span></code> off, so that <span class="math notranslate nohighlight">\(\Phi_T\)</span> is a smooth
+map) and the sensors at every step; the monodromy matrix by central differences, two simulations per state; for
+an autonomous system one state component is held (the phase condition), the column of <span class="math notranslate nohighlight">\(T\)</span> by a difference, and
+the multiplier at 1 of the shift along the orbit is removed before the stability is judged. Models with
+constraints are not supported.</p></li>
+<li><p><em>Harmonic balance (AFT).</em> The matrices <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}'\)</span>, <span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}''\)</span>
+(<span class="math notranslate nohighlight">\(N \times (2H+1)\)</span>) give the values and the derivatives by <span class="math notranslate nohighlight">\(\theta = \omega t\)</span> of the series at the <span class="math notranslate nohighlight">\(N\)</span> samples,
+so <span class="math notranslate nohighlight">\(\mathbf{Q} = \boldsymbol{\Gamma}\mathbf{Y}\)</span>, <span class="math notranslate nohighlight">\(\mathbf{V} = \omega\boldsymbol{\Gamma}'\mathbf{Y}\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{A} = \omega^2\boldsymbol{\Gamma}''\mathbf{Y}\)</span>, with <span class="math notranslate nohighlight">\(\mathbf{Y}\)</span> the coefficients of the ODE2 and
+algebraic coordinates. At each sample the coordinates, velocities and the time <span class="math notranslate nohighlight">\(\theta_j/\omega\)</span> are set, and the
+residual is the static residual plus <span class="math notranslate nohighlight">\(\mathbf{M}\mathbf{A}_j\)</span>; the projection is
+<span class="math notranslate nohighlight">\(\boldsymbol{\Gamma}^T\mathbf{R}/N\)</span>. The Jacobian by the coefficients is
+<span class="math notranslate nohighlight">\(\frac{1}{N}\sum_j \boldsymbol{\Gamma}_j^T(\mathbf{K}_j\boldsymbol{\Gamma}_j + \omega\mathbf{D}_j\boldsymbol{\Gamma}'_j +
+\omega^2\mathbf{M}_j\boldsymbol{\Gamma}''_j)\)</span>, dense, with <span class="math notranslate nohighlight">\(\mathbf{K}_j\)</span> the Newton Jacobian,
+<span class="math notranslate nohighlight">\(\mathbf{D}_j\)</span> from <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2RHS</span></code> and the velocity-level rows of <code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE</span></code>, without the
+derivative of the mass matrix; the columns of <span class="math notranslate nohighlight">\(\omega\)</span> and <span class="math notranslate nohighlight">\(p\)</span> by central differences. An autonomous system adds
+the row <span class="math notranslate nohighlight">\(b_1 = 0\)</span> of <code class="docutils literal notranslate"><span class="pre">phaseCoordinate</span></code>. The stability uses a <code class="docutils literal notranslate"><span class="pre">_ShootingSystem</span></code> over one period from the state of
+the series at <span class="math notranslate nohighlight">\(t = 0\)</span>, so it is not available with constraints.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="decisions">
+<span id="6-decisions"></span><h2>6. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<p>Decided by the maintainer.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>question</p></th>
+<th class="head"><p>decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>names</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Compute...</span></code>, as solver.py and signalProcessing; the nonlinear names stay</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>results</p></td>
+<td><p>dicts with fixed keys; the two tuples of <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code> stay</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>units</p></td>
+<td><p>Hz with the unit in the name (<code class="docutils literal notranslate"><span class="pre">frequenciesHz</span></code>); rad/s for speeds and the <span class="math notranslate nohighlight">\(\omega\)</span> of <code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>inputs and outputs</p></td>
+<td><p>lists of dicts with a bare item number as shortcut (section 3)</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>place of <code class="docutils literal notranslate"><span class="pre">ComputeLinearStateSpace</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">analysis.linear</span></code>, for now</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>arguments of <code class="docutils literal notranslate"><span class="pre">ComputeFrequencyResponse</span></code></p></td>
+<td><p>the state space only</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>the modal tools</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">analysis.modal</span></code>, numpy and scipy where useful; <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> calls them</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>rotordynamics and <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">analysis.rotordynamics</span></code> for any <code class="docutils literal notranslate"><span class="pre">mbs</span></code>, the Campbell diagram of a <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> there too (<code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeCampbellDiagram</span></code> calls it); <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code> keeps the gyroscopic matrix</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p>place of the comfort functions</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">analysis.comfort</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RoadPSD_ISO8608</span></code></p></td>
+<td><p>not planned; <code class="docutils literal notranslate"><span class="pre">ComputePSDResponse</span></code> takes any PSD</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>scipy</p></td>
+<td><p>required right away for the methods of larger systems, imported lazily by the package</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p>the methods of <code class="docutils literal notranslate"><span class="pre">analysis.nonlinear</span></code></p></td>
+<td><p>in Python on the static solver functions; an arc-length option of <code class="docutils literal notranslate"><span class="pre">SolveStatic</span></code> in C++ only if large models need it; the AFT evaluation in Python</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p>the neighbour of the Lyapunov exponent</p></td>
+<td><p>a second <code class="docutils literal notranslate"><span class="pre">mbs</span></code> in the same <code class="docutils literal notranslate"><span class="pre">SystemContainer</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p>shooting or harmonic balance</p></td>
+<td><p>shooting first, as the simpler method; harmonic balance takes its stability from the Floquet multipliers of shooting</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>the 0-1 test for chaos</p></td>
+<td><p>in <code class="docutils literal notranslate"><span class="pre">exudyn.signalProcessing</span></code>: it needs only a signal</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>the symbolic system in <code class="docutils literal notranslate"><span class="pre">analysis.nonlinear</span></code></p></td>
+<td><p>only where it goes beyond finite differences: the first Lyapunov coefficient at Hopf points; the first derivatives come from the solver (exact static Jacobian; the monodromy matrix by central differences to about 1e-9)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="not-built">
+<span id="7-not-built"></span><h2>7. Not built<a class="headerlink" href="#not-built" title="Link to this heading"></a></h2>
+<p><strong>The second version of the linear state space.</strong> <code class="docutils literal notranslate"><span class="pre">ComputeLinearStateSpace</span></code> linearizes ODE2 coordinates with
+position-level constraints, dense. A second version adds ODE1 coordinates (hydraulics, controllers); prescribed
+motions as inputs (base excitation), whose column follows from the constraint; and the linearization about a steady
+motion by <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedMotion</span></code>, with velocity-level constraints and gyroscopic terms. With the latter comes
+<code class="docutils literal notranslate"><span class="pre">method='linear'</span></code> of <code class="docutils literal notranslate"><span class="pre">ComputeUnbalanceResponse</span></code>: the state space at each speed, evaluated at <span class="math notranslate nohighlight">\(\omega = \Omega\)</span>, with
+the unbalance as a <code class="docutils literal notranslate"><span class="pre">LoadForceVector</span></code> with <code class="docutils literal notranslate"><span class="pre">bodyFixed=True</span></code> and the magnitude <span class="math notranslate nohighlight">\(m e \Omega^2\)</span> (the unbalance response is
+by harmonic balance only). Sparse frequency responses of large models are served by a modal option, not by a sparse
+path. Its test: the slider-crank linearized with two bases of the null space, the frequency responses equal.</p>
+<p><strong>Ride comfort.</strong> The parameters of the frequency weightings are checked against the table of the standard as
+reproduced in the literature (f5, f6 of Wk 2.37 and 3.35 Hz, of Wj 3.75 and 5.32 Hz; the tables round them to 3.3 and
+5.3 Hz), and <code class="docutils literal notranslate"><span class="pre">iso2631ComfortTest.py</span></code> compares the factors of Wk and Wd with those tabulated at third-octave
+frequencies. Open: the quarter-car under a road PSD (<code class="docutils literal notranslate"><span class="pre">ISO2631Weighting</span></code> applied to <code class="docutils literal notranslate"><span class="pre">ComputePSDResponse</span></code>, against
+<code class="docutils literal notranslate"><span class="pre">ComputeISO2631Comfort</span></code> of a simulated random road); Wb of BS 6841 and Wm of ISO 2631-2 (buildings) are not included.</p>
+<p><strong>Nonlinear dynamics.</strong> Not built, each for when a case asks for it:</p>
+<ul class="simple">
+<li><p>the stability of harmonic balance by Hill’s method (the eigenvalues of the harmonic Jacobian, without a simulation;
+the physical ones must be sorted out of <span class="math notranslate nohighlight">\(n(2H+1)\)</span>), for large models; a block-sparse harmonic Jacobian;</p></li>
+<li><p>harmonic balance of rotating coordinates, expanded as <span class="math notranslate nohighlight">\(\Omega t\)</span> plus harmonics; of ODE1 coordinates; shooting
+and the Floquet multipliers with constraints;</p></li>
+<li><p>with the second derivatives of the symbolic system: the switch to the branch that starts at a branch point or a
+period doubling; the continuation of folds and Hopf points in two parameters (the stability boundary); normal forms
+and the backbone curves of nonlinear modes; polynomial nonlinearities balanced analytically;</p></li>
+<li><p>the periodic solution written as a solution file for the sensors and the solution viewer (the results give
+<code class="docutils literal notranslate"><span class="pre">TimeHistory</span></code>).</p></li>
+</ul>
+<p><strong>Not proposed.</strong></p>
+<ul class="simple">
+<li><p>A second way to treat constraints in the linear state space, such as removing only fixed coordinates in the style
+of <code class="docutils literal notranslate"><span class="pre">constrainedCoordinates</span></code>: the null space covers it.</p></li>
+<li><p>Estimating transfer functions from simulated time signals: that is signal processing.</p></li>
+<li><p>A symbolic linearization: the differences of the residuals serve every item.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RoadPSD_ISO8608(roadClass,</span> <span class="pre">velocity,</span> <span class="pre">frequencies,</span> <span class="pre">waviness=2.)</span></code>, the temporal PSD of the road height
+<span class="math notranslate nohighlight">\(G(f) = G_d(n_0)\,(n/n_0)^{-w} / v\)</span> with <span class="math notranslate nohighlight">\(n = f/v\)</span>, <span class="math notranslate nohighlight">\(n_0 = 0.1\)</span> cycles/m: with the road models of the vehicle
+features, if they come; <code class="docutils literal notranslate"><span class="pre">ComputePSDResponse</span></code> takes any PSD.</p></li>
+<li><p>An interface to external continuation packages (AUTO, MatCont, COCO): they need the vector field as a function of
+their own, which a multibody system with constraints and switching items is not.</p></li>
+<li><p>Quasi-periodic solutions by harmonic balance with several base frequencies: a torus of unknowns; the bifurcation
+diagram shows such motions.</p></li>
+<li><p>The full Lyapunov spectrum: it needs the variational equations or <span class="math notranslate nohighlight">\(n\)</span> neighbours, and the largest exponent answers
+whether a motion is chaotic.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="materials.html" class="btn btn-neutral float-left" title="Materials and sections inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="femPackage.html" class="btn btn-neutral float-right" title="The package exudyn.FEM inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

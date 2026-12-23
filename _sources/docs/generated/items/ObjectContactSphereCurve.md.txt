@@ -6,7 +6,7 @@
 (sec-item-objectcontactspherecurve)=
 # ObjectContactSphereCurve
 
-A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder.
+A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder. With the markers of planar bodies - ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D - it is the contact of a disc in the plane z = 0, with a signed gap.
 
 Author: Gerstmayr Johannes
 
@@ -46,13 +46,13 @@ The parameters of `VObjectContactSphereCurve`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **pointsPerSegment** | PInt |  | 8 | the number of cylinders per segment of the drawn tube |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the sphere and the tube; if R==-1, the colors of contact.color are used |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the sphere, the tube and the curve; if R==-1, the colors of contact.color are used |
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` (the curve marker draws the curve itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
+Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres`, the tube along the curve with `contact.show.cylinders` and the curve as lines in `contact.color.curves` with `contact.show.curves`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
 
-Settings beyond those of all contacts: [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.curves`](#sec-vsettingscontactcolor), [`contact.color.cylinders`](#sec-vsettingscontactcolor), [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.curves`](#sec-vsettingscontactshow), [`contact.show.cylinders`](#sec-vsettingscontactshow), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.tilingCurves`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
 
 ## Output variables
 
@@ -158,7 +158,7 @@ def UFcontact(mbs, t, itemNumber, gap, gap_t, normal, tangentialVelocity, impact
     fN = -k*gap - d*gap_t                       #normal force, > 0 in compression
     vt = tangentialVelocity
     vtNorm = (vt[0]**2 + vt[1]**2 + vt[2]**2)**0.5
-    fT = mu*fN/max(vtNorm, vReg)                #regularized Coulomb friction
+    fT = mu*max(fN, 0.)/max(vtNorm, vReg)       #regularized Coulomb friction of the pressing force
     return [-fN*normal[i] + fT*vt[i] for i in range(3)]
 
 mbs.AddObject(ObjectContactSphereCurve(markerNumbers=[mBall, mCurve], nodeNumber=nData, sphereRadius=0.1, curveRadius=0.05,
@@ -191,4 +191,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/curveMarkersDemo.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveCurveFrictionTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/curveMarkersDemo.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveCurveFrictionTest.py) (TM), [`contactCurvePlanarBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurvePlanarBodiesTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereCurveTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-implicitrungekuttaliegrouptest)=
 # implicitRungeKuttaLieGroupTest.py
 
-You can view and download this file on Github: [implicitRungeKuttaLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/implicitRungeKuttaLieGroupTest.py)
+You can view and download this file on Github: [implicitRungeKuttaLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/implicitRungeKuttaLieGroupTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [implicitRungeKuttaLieGroupTest.p
 #           five methods (Radau5, #3318) against the same model with Euler parameters; the composition keeps a rotation of 1e-12 rad.
 #           The result is the number of checks that pass plus the Newton iterations per step of the five methods.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -27,7 +28,7 @@ import exudyn as exu
 from exudyn.lieGroupBasics import CompositionRuleForRotationVectors
 import numpy as np
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import modelLibrary
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -47,6 +48,7 @@ def Solve(nodeType, solverType, h=6.25e-5, endTime=0.005):
     settings = modelLibrary.SimulationSettings(mbs, stepSize=h, endTime=endTime)
     settings.timeIntegration.automaticStepSize = False
     settings.timeIntegration.adaptiveStep = False
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #a stage Jacobian per step: a stalled iteration shows in its iterations
     mbs.SolveDynamic(settings, solverType=solverType)
     it = mbs.sys['dynamicSolver'].it
     values = []

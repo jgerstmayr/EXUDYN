@@ -17,7 +17,7 @@ refraction, emission and fog. What a user sets and what each setting costs is {r
 ## 2. One image
 
 `SoftwareRenderer(viewID, ...)` runs from the renderer thread or, for `RedrawAndGetImage(useRaytracer=True)`, from the
-Python thread; one image at a time (a global `Raytracer`).
+Python thread; one image at a time per `Raytracer` (section 6: one per render window, one for the Python thread).
 
 1. **Settings**: `CopyVisSettings2RTS` copies and clamps the settings (section 7); the image has
    `A·W/f × A·H/f` pixels, W, H the window, A = `multiSampling`, f = `imageSizeFactor`.
@@ -28,10 +28,12 @@ Python thread; one image at a time (a global `Raytracer`).
 3. **The grid** over the bounding box of all of it (section 3), rebuilt for every image.
 4. **The shadow map**, if a light casts soft shadows (section 5.2), at reduced resolution.
 5. **The final pass**: one primary ray per pixel through `ComputePixelColor`, in tiles on the threads (section 6).
-6. **Overlays** by rasterization into the image with its depths: lines and edges (`RasterizeLine`), texts
-   (`DrawString`), scopes (`DrawScopes`).
-7. **Down-sampling** by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is drawn into the window or
-   stored for `RedrawAndGetImage`.
+6. **Overlays** by rasterization into the image with its depths: lines and edges (`RasterizeLine`, in steps of at
+   most one pixel, a line shorter than a pixel as its two end points), texts (`DrawString`), scopes and the buttons,
+   sliders and labels (`DrawPixelGraphics`).
+7. **Down-sampling** by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is kept as `LastImage`,
+   which the window shows as a texture (`RaytraceBackend`, `ViewWindow::PresentImage`), or stored for
+   `RedrawAndGetImage`; the raytracer itself makes no OpenGL call.
 
 ## 3. The grid
 
@@ -44,12 +46,14 @@ intersects (`AddItemTriangle`), a sphere in those of its box; spheres have the i
 triangles as `compactTriangles` (v0 and the two edges, 36 bytes), the input of the intersection test; the
 `GLTriangle` (128 bytes) is read only to shade a hit (#3474).
 
-`TraverseGrid(origin, direction, cutOff, visit)` walks the cells along the ray (3D-DDA) and calls `visit(item)` for
+`TraverseGrid(origin, direction, cutOff, visit, tStart)` walks the cells along the ray (3D-DDA) and calls `visit(item)` for
 each item until it returns true. It is the one traversal of closest-hit and shadow rays:
 
 - **Mailbox**: the last 32 items by index modulo 32; an item that lies in several cells is tested once per ray.
 - **Cut-off**: it stops when the next cell begins beyond `cutOff` (the closest hit so far, or the distance of the
   light), with a relative margin of 1e-4 for the round-off of t.
+- **Start**: a camera ray begins at the near plane (`tStart` from `minDistanceZ`), so that the cells before it are not
+  visited: a camera next to a dense mesh before its near plane tests none of its triangles (#4225).
 - The **triangle test** (`IntersectRayWithTriangleGeometry`, Moeller-Trumbore) gives t, u, v only; `ShadeTriangleHit`
   (interpolated normal and colour, material, side) and the texture follow only for a hit closer than the closest one
   (#3468). A texture of type mask cuts the hit out where its alpha is < 0.5. Spheres have a closed form
@@ -69,6 +73,9 @@ each item until it returns true. It is the one traversal of closest-hit and shad
   averaged; a ray into the surface takes the mirror direction (#3473).
 - **Refraction**: with alpha < 1, up to `maxTransparencyDepth`, by `ior`; total internal reflection gives the
   background. The colour is `(local·(1-r) + reflected·r)·alpha + refracted·(1-alpha)`, then fog by the distance.
+- A reflected or refracted ray starts 1e-4 along its direction from the hit and `secondaryRayOffset`, 1e-5 of the
+  scene size, off the surface on the side it leaves to: at a grazing angle the offset along the ray alone lies within
+  the round-off of the hit, and the ray hit the same surface again (#4026).
 - `weight` is the share of the ray in the pixel: the product of the reflectivities and of 1 - alpha passed, divided
   by the rays of a blurred reflection.
 
@@ -128,6 +135,12 @@ occluder cache, at most `maxNThreads` = 256. The shadow pass and the final pass 
 of rows; an exception of a thread is passed on after all threads ended. The rasterized overlays and the down-sampling
 run on the calling thread.
 
+Two raytracers exist: the backend of a render window owns one (`RaytraceBackend`), and the global `raytracer` serves
+the Python thread (`RedrawAndGetImage`, the images without a window), so that each is called from one thread only.
+`SoftwareRenderer` is given the settings it reads - the snapshot of the render thread, or the live settings of the
+main thread - and copies the view (`RenderState`) under the lock of the view, which the render thread holds while it
+draws a frame.
+
 ## 7. The settings it reads
 
 - `raytracer`: `maxReflectionDepth` (2), `maxTransparencyDepth` (2), `reflectionSamples` (8), `lightRadiusVariations`
@@ -183,6 +196,8 @@ well, not an effect of the map.
 ## 10. Tests
 
 `raytracerNOGLFWtest.py` (checksum of the benchmark scene, soft shadows, reflections, transparency),
-`raytracerGlossyReflectionTest.py` (#3473, #3486), `raytracerBackFaceTest.py`, `raytracerDuringSolveTest.py` (the own
+`raytracerGlossyReflectionTest.py` (#3473, #3486), `raytracerBackFaceTest.py`, `raytracerTransparentPlaneTest.py`
+(the transparent plane at a grazing angle, #4026), `raytracerShortLinesTest.py` (polylines without gaps, also of
+segments shorter than a pixel, #4091), `raytracerDuringSolveTest.py` (the own
 threads while a solver runs), `rendererMaterialsTest.py`, `scopeTest.py`; the low-resolution images of
 `python/testing/test_graphicsRegression.py` compare with reference PNGs within a tolerance (#2704).

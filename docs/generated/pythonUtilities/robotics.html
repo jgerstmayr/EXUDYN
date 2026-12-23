@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: robotics &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -73,6 +75,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -80,6 +87,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -161,7 +188,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -188,27 +215,28 @@ the library is built on standard Denavit-Hartenberg Parameters and
 Homogeneous Transformations (HT) to describe transformations and coordinate systems;
 import this library e.g. with import exudyn.robotics as robotics</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2020-04-14</p></li>
 </ul>
 <section id="sec-roboticscore-stddh2ht">
 <span id="function-stddh2ht"></span><h2>Function: StdDH2HT<a class="headerlink" href="#sec-roboticscore-stddh2ht" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1962"><code class="docutils literal notranslate"><span class="pre">StdDH2HT(DHparameters)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1936"><code class="docutils literal notranslate"><span class="pre">StdDH2HT(DHparameters)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute the homogeneous transformation HT, an exudyn.HT, from standard DHparameters=[theta, d, a, alpha]</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/serialRobotTest.py"><code class="docutils literal notranslate"><span class="pre">serialRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemContainerComputeOnlyTest.py"><code class="docutils literal notranslate"><span class="pre">systemContainerComputeOnlyTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py"><code class="docutils literal notranslate"><span class="pre">roboticsManipulabilityTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/serialRobotTest.py"><code class="docutils literal notranslate"><span class="pre">serialRobotTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/systemContainerComputeOnlyTest.py"><code class="docutils literal notranslate"><span class="pre">systemContainerComputeOnlyTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-roboticscore-moddhkk2ht">
 <span id="function-moddhkk2ht"></span><h2>Function: ModDHKK2HT<a class="headerlink" href="#sec-roboticscore-moddhkk2ht" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1980"><code class="docutils literal notranslate"><span class="pre">ModDHKK2HT(DHparameters)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1954"><code class="docutils literal notranslate"><span class="pre">ModDHKK2HT(DHparameters)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: compute pre- and post- homogeneous transformations (exudyn.HT) from modified Denavit-Hartenberg DHparameters=[alpha, d, theta, r]; returns [HTpre, HTpost]; HTpre is transformation before axis rotation, HTpost includes axis rotation and everything hereafter; modified DH-Parameters according to Khalil and Kleinfinger, 1986</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-projectangletopmpi">
 <span id="function-projectangletopmpi"></span><h2>Function: projectAngleToPMPi<a class="headerlink" href="#sec-roboticscore-projectangletopmpi" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1990"><code class="docutils literal notranslate"><span class="pre">projectAngleToPMPi(q0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1964"><code class="docutils literal notranslate"><span class="pre">projectAngleToPMPi(q0)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: This function projects an angle in the range <span class="math notranslate nohighlight">\([-min_{float}, +max_{float}]\)</span> fo the range <span class="math notranslate nohighlight">\([-\pi, +\pi]\)</span></p></li>
 <li><p><strong>input</strong>:</p>
@@ -225,7 +253,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: class to define visualization of RobotLink</p>
 <section id="sec-roboticscore-vrobotlink-init">
 <span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-vrobotlink-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L218"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">jointRadius</span> <span class="pre">=</span> <span class="pre">0.06,</span> <span class="pre">jointWidth</span> <span class="pre">=</span> <span class="pre">0.12,</span> <span class="pre">linkWidth</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">showMBSjoint</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showCOM</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">linkColor</span> <span class="pre">=</span> <span class="pre">[0.4,0.4,0.4,1],</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L219"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">jointRadius</span> <span class="pre">=</span> <span class="pre">0.06,</span> <span class="pre">jointWidth</span> <span class="pre">=</span> <span class="pre">0.12,</span> <span class="pre">linkWidth</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">showMBSjoint</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showCOM</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">linkColor</span> <span class="pre">=</span> <span class="pre">[0.4,0.4,0.4,1],</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot link with parameters, being self-explaining</p></li>
 <li><p><strong>input</strong>:</p>
@@ -240,7 +268,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </ul>
 </li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py"><code class="docutils literal notranslate"><span class="pre">robotics/mobileRobotsNavigation.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py"><code class="docutils literal notranslate"><span class="pre">robotics/pathPlanningUR5.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-robotlink">
@@ -248,7 +276,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: class to define one link of a robot</p>
 <section id="sec-roboticscore-robotlink-init">
 <span id="id1"></span><span id="class-function-init-1"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-robotlink-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L281"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">mass,</span> <span class="pre">COM,</span> <span class="pre">inertia,</span> <span class="pre">localHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">jointType</span> <span class="pre">=</span> <span class="pre">'Rz',</span> <span class="pre">parent</span> <span class="pre">=</span> <span class="pre">-2,</span> <span class="pre">preHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">PDcontrol</span> <span class="pre">=</span> <span class="pre">(None,None),</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">VRobotLink(),</span> <span class="pre">jointLimits</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">viscousFriction</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">coulombFriction</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">endStopStiffness</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">endStopDamping</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">collisionShapes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L282"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">mass,</span> <span class="pre">COM,</span> <span class="pre">inertia,</span> <span class="pre">localHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">jointType</span> <span class="pre">=</span> <span class="pre">'Rz',</span> <span class="pre">parent</span> <span class="pre">=</span> <span class="pre">-2,</span> <span class="pre">preHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">PDcontrol</span> <span class="pre">=</span> <span class="pre">(None,None),</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">VRobotLink(),</span> <span class="pre">jointLimits</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">viscousFriction</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">coulombFriction</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">endStopStiffness</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">endStopDamping</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">collisionShapes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot link</p></li>
 <li><p><strong>input</strong>:</p>
@@ -267,46 +295,46 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">coulombFriction</span></code>: the Coulomb friction torque (force) of the joint, in Nm or N, regularized below Robot.frictionRegularization</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">endStopStiffness</span></code>: the stiffness of the end stops at the jointLimits, in Nm/rad or N/m</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">endStopDamping</span></code>: the damping of the end stops, in Nm/(rad/s) or N/(m/s)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">collisionShapes</span></code>: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT) (#3380)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">collisionShapes</span></code>: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT)</p></li>
 </ul>
 </li>
 </ul>
 </section>
 <section id="sec-roboticscore-robotlink-localht">
 <span id="class-function-localht"></span><h3>Class function: localHT<a class="headerlink" href="#sec-roboticscore-robotlink-localht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L321"><code class="docutils literal notranslate"><span class="pre">localHT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L322"><code class="docutils literal notranslate"><span class="pre">localHT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: transformation from local joint to link coordinates, an exudyn.HT</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robotlink-preht">
 <span id="class-function-preht"></span><h3>Class function: preHT<a class="headerlink" href="#sec-roboticscore-robotlink-preht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L330"><code class="docutils literal notranslate"><span class="pre">preHT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L331"><code class="docutils literal notranslate"><span class="pre">preHT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: transformation from previous link to this joint, an exudyn.HT</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robotlink-setpdcontrol">
 <span id="class-function-setpdcontrol"></span><h3>Class function: SetPDcontrol<a class="headerlink" href="#sec-roboticscore-robotlink-setpdcontrol" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L338"><code class="docutils literal notranslate"><span class="pre">SetPDcontrol(self,</span> <span class="pre">Pvalue,</span> <span class="pre">Dvalue)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L339"><code class="docutils literal notranslate"><span class="pre">SetPDcontrol(self,</span> <span class="pre">Pvalue,</span> <span class="pre">Dvalue)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: set PD control values for drive of joint related to link using position-proportional value P and differential value (velocity proportional) D</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robotlink-haspdcontrol">
 <span id="class-function-haspdcontrol"></span><h3>Class function: HasPDcontrol<a class="headerlink" href="#sec-roboticscore-robotlink-haspdcontrol" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L343"><code class="docutils literal notranslate"><span class="pre">HasPDcontrol(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L344"><code class="docutils literal notranslate"><span class="pre">HasPDcontrol(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: check if contrl is available</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robotlink-getpdcontrol">
 <span id="class-function-getpdcontrol"></span><h3>Class function: GetPDcontrol<a class="headerlink" href="#sec-roboticscore-robotlink-getpdcontrol" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L348"><code class="docutils literal notranslate"><span class="pre">GetPDcontrol(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L349"><code class="docutils literal notranslate"><span class="pre">GetPDcontrol(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: get PD control values</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleRobotArmFlanges.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-vrobottool">
@@ -314,11 +342,11 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: class to define visualization of RobotTool</p>
 <section id="sec-roboticscore-vrobottool-init">
 <span id="id2"></span><span id="class-function-init-2"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-vrobottool-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L377"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L378"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot tool with parameters; currently only graphicsData, which is a list of GraphicsData same as in mbs Objects</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-robottool">
@@ -326,7 +354,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: define tool of robot: containing graphics and HT (may add features in future)</p>
 <section id="sec-roboticscore-robottool-init">
 <span id="id3"></span><span id="class-function-init-3"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-robottool-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L385"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L386"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot tool</p></li>
 <li><p><strong>input</strong>:</p>
@@ -339,11 +367,11 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robottool-ht">
 <span id="class-function-ht"></span><h3>Class function: HT<a class="headerlink" href="#sec-roboticscore-robottool-ht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L396"><code class="docutils literal notranslate"><span class="pre">HT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L397"><code class="docutils literal notranslate"><span class="pre">HT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the homogeneous transformation, an exudyn.HT</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleRobotArmFlanges.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-vrobotbase">
@@ -351,11 +379,11 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: class to define visualization of RobotBase</p>
 <section id="sec-roboticscore-vrobotbase-init">
 <span id="id4"></span><span id="class-function-init-4"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-vrobotbase-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L413"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L414"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">graphicsData</span> <span class="pre">=</span> <span class="pre">[])</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot base with parameters; currently only graphicsData, which is a list of GraphicsData same as in mbs Objects</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeAndMBStest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBStest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-robotbase">
@@ -363,7 +391,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: define base of robot: containing graphics and HT (may add features in future)</p>
 <section id="sec-roboticscore-robotbase-init">
 <span id="id5"></span><span id="class-function-init-5"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-robotbase-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L422"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">collisionShapes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L423"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">visualization</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">collisionShapes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot base</p></li>
 <li><p><strong>input</strong>:</p>
@@ -377,11 +405,11 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robotbase-ht">
 <span id="id6"></span><span id="class-function-ht-1"></span><h3>Class function: HT<a class="headerlink" href="#sec-roboticscore-robotbase-ht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L435"><code class="docutils literal notranslate"><span class="pre">HT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L436"><code class="docutils literal notranslate"><span class="pre">HT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the homogeneous transformation, an exudyn.HT</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/analyticInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">analyticInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationParameterTest.py"><code class="docutils literal notranslate"><span class="pre">homogeneousTransformationParameterTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicChainTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicChainTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-robot">
@@ -389,7 +417,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <p><strong>class description</strong>: class to define a robot</p>
 <section id="sec-roboticscore-robot-init">
 <span id="id7"></span><span id="class-function-init-6"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-robot-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L461"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">[0,0,-9.81],</span> <span class="pre">base</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tool</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">referenceConfiguration</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">enableEndStops</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">frictionRegularization</span> <span class="pre">=</span> <span class="pre">0.01)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L462"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">[0,0,-9.81],</span> <span class="pre">base</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tool</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">referenceConfiguration</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">enableEndStops</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">frictionRegularization</span> <span class="pre">=</span> <span class="pre">0.01)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: initialize robot class</p></li>
 <li><p><strong>input</strong>:</p>
@@ -407,14 +435,14 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-q0">
 <span id="class-function-q0"></span><h3>Class function: q0<a class="headerlink" href="#sec-roboticscore-robot-q0" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L492"><code class="docutils literal notranslate"><span class="pre">q0(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L493"><code class="docutils literal notranslate"><span class="pre">q0(self)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set (#3270)</p></li>
+<li><p><strong>class function description</strong>: the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-setjointfriction">
 <span id="class-function-setjointfriction"></span><h3>Class function: SetJointFriction<a class="headerlink" href="#sec-roboticscore-robot-setjointfriction" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L502"><code class="docutils literal notranslate"><span class="pre">SetJointFriction(self,</span> <span class="pre">viscous</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">coulomb</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L503"><code class="docutils literal notranslate"><span class="pre">SetJointFriction(self,</span> <span class="pre">viscous</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">coulomb</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: set the same viscous and Coulomb friction in every link (RobotLink viscousFriction, coulombFriction)</p></li>
 <li><p><strong>input</strong>:</p>
@@ -427,7 +455,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-setendstops">
 <span id="class-function-setendstops"></span><h3>Class function: SetEndStops<a class="headerlink" href="#sec-roboticscore-robot-setendstops" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L513"><code class="docutils literal notranslate"><span class="pre">SetEndStops(self,</span> <span class="pre">stiffness,</span> <span class="pre">damping,</span> <span class="pre">enable</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L514"><code class="docutils literal notranslate"><span class="pre">SetEndStops(self,</span> <span class="pre">stiffness,</span> <span class="pre">damping,</span> <span class="pre">enable</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: set the same end stop stiffness and damping in every link that has jointLimits, and enableEndStops</p></li>
 <li><p><strong>input</strong>:</p>
@@ -441,17 +469,17 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-getdictionary">
 <span id="class-function-getdictionary"></span><h3>Class function: GetDictionary<a class="headerlink" href="#sec-roboticscore-robot-getdictionary" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L539"><code class="docutils literal notranslate"><span class="pre">GetDictionary(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L540"><code class="docutils literal notranslate"><span class="pre">GetDictionary(self)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the robot as a dict of its parameters, links, base and tool with their graphics data (#3267) and the textures that the graphics data name, as renderer.GetTexture gives them (#3268), for SetDictionary; save and load it, e.g., with exudyn.advancedUtilities.SaveDictToHDF5 and LoadDictFromHDF5; the data of a created model (SetControl, the item numbers) are not included</p></li>
-<li><p><strong>output</strong>: a dict of numbers, strings, lists and numpy arrays; ‘dictionaryVersion’ is the version of its format, which SetDictionary uses to read dicts of earlier versions (#3273)</p></li>
+<li><p><strong>class function description</strong>: the robot as a dict of its parameters, links, base and tool with their graphics data and the textures that the graphics data name, as renderer.GetTexture gives them, for SetDictionary; save and load it, e.g., with exudyn.advancedUtilities.SaveDictToHDF5 and LoadDictFromHDF5; the data of a created model (SetControl, the item numbers) are not included</p></li>
+<li><p><strong>output</strong>: a dict of numbers, strings, lists and numpy arrays; ‘dictionaryVersion’ is the version of its format, which SetDictionary uses to read dicts of earlier versions</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-setdictionary">
 <span id="class-function-setdictionary"></span><h3>Class function: SetDictionary<a class="headerlink" href="#sec-roboticscore-robot-setdictionary" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L581"><code class="docutils literal notranslate"><span class="pre">SetDictionary(self,</span> <span class="pre">robotDict)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L582"><code class="docutils literal notranslate"><span class="pre">SetDictionary(self,</span> <span class="pre">robotDict)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: set the robot from a dict of GetDictionary (#3267), replacing its links, base and tool; the textures of the dict are added as renderer.AddTexture adds them, replacing the images of their names (#3268)</p></li>
+<li><p><strong>class function description</strong>: set the robot from a dict of GetDictionary, replacing its links, base and tool; the textures of the dict are added as renderer.AddTexture adds them, replacing the images of their names</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">robotDict</span></code>: the dict, e.g. loaded with exudyn.advancedUtilities.LoadDictFromHDF5</p></li>
@@ -468,13 +496,13 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-savetohdf5">
 <span id="class-function-savetohdf5"></span><h3>Class function: SaveToHDF5<a class="headerlink" href="#sec-roboticscore-robot-savetohdf5" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L622"><code class="docutils literal notranslate"><span class="pre">SaveToHDF5(self,</span> <span class="pre">fileName,</span> <span class="pre">compression</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L623"><code class="docutils literal notranslate"><span class="pre">SaveToHDF5(self,</span> <span class="pre">fileName,</span> <span class="pre">compression</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary (#3356)</p></li>
+<li><p><strong>class function description</strong>: save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name, including its ending, usually .h5</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">compression</span></code>: None, or ‘gzip’ for smaller files, as graphics data compress well (#3387)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compression</span></code>: None, or ‘gzip’ for smaller files, as graphics data compress well</p></li>
 </ul>
 </li>
 <li><p><strong>notes</strong>: requires h5py and scipy</p></li>
@@ -482,9 +510,9 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-loadfromhdf5">
 <span id="class-function-loadfromhdf5"></span><h3>Class function: LoadFromHDF5<a class="headerlink" href="#sec-roboticscore-robot-loadfromhdf5" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L635"><code class="docutils literal notranslate"><span class="pre">LoadFromHDF5(self,</span> <span class="pre">fileName)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L636"><code class="docutils literal notranslate"><span class="pre">LoadFromHDF5(self,</span> <span class="pre">fileName)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does (#3356)</p></li>
+<li><p><strong>class function description</strong>: set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: the file name, including its ending, usually .h5</p></li>
@@ -495,65 +523,65 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-addlink">
 <span id="class-function-addlink"></span><h3>Class function: AddLink<a class="headerlink" href="#sec-roboticscore-robot-addlink" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L647"><code class="docutils literal notranslate"><span class="pre">AddLink(self,</span> <span class="pre">robotLink)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L648"><code class="docutils literal notranslate"><span class="pre">AddLink(self,</span> <span class="pre">robotLink)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: add a link to serial robot</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-isserialrobot">
 <span id="class-function-isserialrobot"></span><h3>Class function: IsSerialRobot<a class="headerlink" href="#sec-roboticscore-robot-isserialrobot" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L669"><code class="docutils literal notranslate"><span class="pre">IsSerialRobot(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L670"><code class="docutils literal notranslate"><span class="pre">IsSerialRobot(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return True, if robot is a serial robot</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getlink">
 <span id="class-function-getlink"></span><h3>Class function: GetLink<a class="headerlink" href="#sec-roboticscore-robot-getlink" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L674"><code class="docutils literal notranslate"><span class="pre">GetLink(self,</span> <span class="pre">i)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L675"><code class="docutils literal notranslate"><span class="pre">GetLink(self,</span> <span class="pre">i)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return Link object of link i</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-hasparent">
 <span id="class-function-hasparent"></span><h3>Class function: HasParent<a class="headerlink" href="#sec-roboticscore-robot-hasparent" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L679"><code class="docutils literal notranslate"><span class="pre">HasParent(self,</span> <span class="pre">i)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L680"><code class="docutils literal notranslate"><span class="pre">HasParent(self,</span> <span class="pre">i)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: True if link has parent, False if not</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getparentindex">
 <span id="class-function-getparentindex"></span><h3>Class function: GetParentIndex<a class="headerlink" href="#sec-roboticscore-robot-getparentindex" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L684"><code class="docutils literal notranslate"><span class="pre">GetParentIndex(self,</span> <span class="pre">i)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L685"><code class="docutils literal notranslate"><span class="pre">GetParentIndex(self,</span> <span class="pre">i)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: Get index of parent link; for serial robot this is simple, but for general trees, there is a index list</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-numberoflinks">
 <span id="class-function-numberoflinks"></span><h3>Class function: NumberOfLinks<a class="headerlink" href="#sec-roboticscore-robot-numberoflinks" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L690"><code class="docutils literal notranslate"><span class="pre">NumberOfLinks(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L691"><code class="docutils literal notranslate"><span class="pre">NumberOfLinks(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return number of links</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getbaseht">
 <span id="class-function-getbaseht"></span><h3>Class function: GetBaseHT<a class="headerlink" href="#sec-roboticscore-robot-getbaseht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L695"><code class="docutils literal notranslate"><span class="pre">GetBaseHT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L696"><code class="docutils literal notranslate"><span class="pre">GetBaseHT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return base as homogeneous transformation</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-gettoolht">
 <span id="class-function-gettoolht"></span><h3>Class function: GetToolHT<a class="headerlink" href="#sec-roboticscore-robot-gettoolht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L700"><code class="docutils literal notranslate"><span class="pre">GetToolHT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L701"><code class="docutils literal notranslate"><span class="pre">GetToolHT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: return the tool frame relative to the frame of the last link, as homogeneous transformation; GetGlobalToolHT gives it in global coordinates</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getglobaltoolht">
 <span id="class-function-getglobaltoolht"></span><h3>Class function: GetGlobalToolHT<a class="headerlink" href="#sec-roboticscore-robot-getglobaltoolht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L706"><code class="docutils literal notranslate"><span class="pre">GetGlobalToolHT(self,</span> <span class="pre">q)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L707"><code class="docutils literal notranslate"><span class="pre">GetGlobalToolHT(self,</span> <span class="pre">q)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT (#3273), computed in Python by LinkHT; for many q, e.g. along a trajectory, create the C++ chain once, chain = robot.GetKinematicChain(), and call chain.ToolHT(q), about 100 times faster (some 100000 evaluations per second)</p></li>
+<li><p><strong>class function description</strong>: the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT, computed in Python by LinkHT; for many q, e.g. along a trajectory, create the C++ chain once, chain = robot.GetKinematicChain(), and call chain.ToolHT(q), about 100 times faster (some 100000 evaluations per second)</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the joint coordinates</p></li>
@@ -564,22 +592,22 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-setcontrol">
 <span id="class-function-setcontrol"></span><h3>Class function: SetControl<a class="headerlink" href="#sec-roboticscore-robot-setcontrol" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L719"><code class="docutils literal notranslate"><span class="pre">SetControl(self,</span> <span class="pre">trajectory,</span> <span class="pre">compensation</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L720"><code class="docutils literal notranslate"><span class="pre">SetControl(self,</span> <span class="pre">trajectory,</span> <span class="pre">compensation</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl (#3262, #3270): the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of trajectory</p></li>
+<li><p><strong>class function description</strong>: the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl: the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of trajectory; the model, created before or after SetControl, starts with the control of the trajectory at time 0, also when its initial joint coordinates are set at the node rather than by q0</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">trajectory</span></code>: an exudyn.robotics.motion.Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt])</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">compensation</span></code>: None; ‘static’: the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); ‘dynamic’: the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics, #3276), a feed-forward that leaves the PD control the errors only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">compensation</span></code>: None; ‘static’: the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); ‘dynamic’: the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics), a feed-forward that leaves the PD control the errors only</p></li>
 </ul>
 </li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-prestepcontrol">
 <span id="class-function-prestepcontrol"></span><h3>Class function: PreStepControl<a class="headerlink" href="#sec-roboticscore-robot-prestepcontrol" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L741"><code class="docutils literal notranslate"><span class="pre">PreStepControl(self,</span> <span class="pre">mbs,</span> <span class="pre">t)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L751"><code class="docutils literal notranslate"><span class="pre">PreStepControl(self,</span> <span class="pre">mbs,</span> <span class="pre">t)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the PreStepUserFunction of the joint control of SetControl (#3262, #3270), for the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS: the joint position and velocity offsets of the PD control from the trajectory at time t, and the joint forces of the compensation; pass it directly, mbs.SetPreStepUserFunction(robot.PreStepControl), or call it in the PreStepUserFunction of the script for several robots</p></li>
+<li><p><strong>class function description</strong>: the PreStepUserFunction of the joint control of SetControl, for the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS: the joint position and velocity offsets of the PD control from the trajectory at time t, and the joint forces of the compensation; pass it directly, mbs.SetPreStepUserFunction(robot.PreStepControl), or call it in the PreStepUserFunction of the script for several robots</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem of the model</p></li>
@@ -591,9 +619,9 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-addsensors">
 <span id="class-function-addsensors"></span><h3>Class function: AddSensors<a class="headerlink" href="#sec-roboticscore-robot-addsensors" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L784"><code class="docutils literal notranslate"><span class="pre">AddSensors(self,</span> <span class="pre">mbs,</span> <span class="pre">outputVariables</span> <span class="pre">=</span> <span class="pre">[exudyn.OutputVariableType.Coordinates,</span> <span class="pre">exudyn.OutputVariableType.Coordinates_t],</span> <span class="pre">storeInternal</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">writeToFile</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L794"><code class="docutils literal notranslate"><span class="pre">AddSensors(self,</span> <span class="pre">mbs,</span> <span class="pre">outputVariables</span> <span class="pre">=</span> <span class="pre">[exudyn.OutputVariableType.Coordinates,</span> <span class="pre">exudyn.OutputVariableType.Coordinates_t],</span> <span class="pre">storeInternal</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">writeToFile</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS (#3270); each sensor gives the vector of one quantity over all joints, the same in both models</p></li>
+<li><p><strong>class function description</strong>: add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS; each sensor gives the vector of one quantity over all joints, the same in both models</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem of the model</p></li>
@@ -608,16 +636,16 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-getkinematicchain">
 <span id="class-function-getkinematicchain"></span><h3>Class function: GetKinematicChain<a class="headerlink" href="#sec-roboticscore-robot-getkinematicchain" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L894"><code class="docutils literal notranslate"><span class="pre">GetKinematicChain(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L902"><code class="docutils literal notranslate"><span class="pre">GetKinematicChain(self)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity (#3259): JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the same names of Robot compute in Python, some hundred times faster; create it again after the robot is changed</p></li>
+<li><p><strong>class function description</strong>: the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity: JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the same names of Robot compute in Python, some hundred times faster; create it again after the robot is changed</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getcollisionmodel">
 <span id="class-function-getcollisionmodel"></span><h3>Class function: GetCollisionModel<a class="headerlink" href="#sec-roboticscore-robot-getcollisionmodel" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L908"><code class="docutils literal notranslate"><span class="pre">GetCollisionModel(self,</span> <span class="pre">obstacles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">baseShapes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">excludeCollidingAt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">excludeMargin</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L916"><code class="docutils literal notranslate"><span class="pre">GetCollisionModel(self,</span> <span class="pre">obstacles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">baseShapes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">excludeCollidingAt</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">excludeMargin</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the collision check of the robot and its environment in C++, an exudyn.cUtilities.CollisionModel, from the collisionShapes of its links (#3380); create it again after the robot is changed</p></li>
+<li><p><strong>class function description</strong>: the collision check of the robot and its environment in C++, an exudyn.cUtilities.CollisionModel, from the collisionShapes of its links; create it again after the robot is changed</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">obstacles</span></code>: None or a list of shapes in the global frame</p></li>
@@ -632,37 +660,37 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-linkht">
 <span id="class-function-linkht"></span><h3>Class function: LinkHT<a class="headerlink" href="#sec-roboticscore-robot-linkht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L937"><code class="docutils literal notranslate"><span class="pre">LinkHT(self,</span> <span class="pre">q)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L945"><code class="docutils literal notranslate"><span class="pre">LinkHT(self,</span> <span class="pre">q)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: compute list of homogeneous transformations (exudyn.HT) for every link, using current joint coordinates q; leads to different results for standard and modified DH parameters because link coordinates are different! The C++ version is KinematicChain.LinkHT of GetKinematicChain()</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-jointht">
 <span id="class-function-jointht"></span><h3>Class function: JointHT<a class="headerlink" href="#sec-roboticscore-robot-jointht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L956"><code class="docutils literal notranslate"><span class="pre">JointHT(self,</span> <span class="pre">q)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L964"><code class="docutils literal notranslate"><span class="pre">JointHT(self,</span> <span class="pre">q)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: compute list of homogeneous transformations (exudyn.HT) for every joint (after rotation), using current joint coordinates q; the C++ version is KinematicChain.JointHT of GetKinematicChain()</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-comht">
 <span id="class-function-comht"></span><h3>Class function: COMHT<a class="headerlink" href="#sec-roboticscore-robot-comht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L973"><code class="docutils literal notranslate"><span class="pre">COMHT(self,</span> <span class="pre">HT)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L981"><code class="docutils literal notranslate"><span class="pre">COMHT(self,</span> <span class="pre">HT)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: compute list of  homogeneous transformations HT (exudyn.HT) from base to every COM using HT list from Robot.JointHT(…)</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-statictorques">
 <span id="class-function-statictorques"></span><h3>Class function: StaticTorques<a class="headerlink" href="#sec-roboticscore-robot-statictorques" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L983"><code class="docutils literal notranslate"><span class="pre">StaticTorques(self,</span> <span class="pre">HT)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L991"><code class="docutils literal notranslate"><span class="pre">StaticTorques(self,</span> <span class="pre">HT)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass (#3259): the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()</p></li>
+<li><p><strong>class function description</strong>: compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass: the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-inversedynamics">
 <span id="class-function-inversedynamics"></span><h3>Class function: InverseDynamics<a class="headerlink" href="#sec-roboticscore-robot-inversedynamics" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1005"><code class="docutils literal notranslate"><span class="pre">InverseDynamics(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1013"><code class="docutils literal notranslate"><span class="pre">InverseDynamics(self,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">q_tt)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the joint torques and forces that move the robot with the joint accelerations q_tt at the joint coordinates q and velocities q_t against gravity (#3276), M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at q_t = q_tt = 0 the negative of StaticTorques; the recursive Newton-Euler algorithm in global vectors: forward the angular velocity and acceleration of each link and the acceleration of its joint origin (the base accelerated by -g, which gives the weights), the force m a_c at the COM and the moment I alpha + omega x I omega; backward the force and the moment about the joint origin, summed over the subtree, projected on the joint axis; the C++ version is KinematicChain.InverseDynamics of GetKinematicChain(), about 100 times faster</p></li>
+<li><p><strong>class function description</strong>: the joint torques and forces that move the robot with the joint accelerations q_tt at the joint coordinates q and velocities q_t against gravity, M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at q_t = q_tt = 0 the negative of StaticTorques; the recursive Newton-Euler algorithm in global vectors: forward the angular velocity and acceleration of each link and the acceleration of its joint origin (the base accelerated by -g, which gives the weights), the force m a_c at the COM and the moment I alpha + omega x I omega; backward the force and the moment about the joint origin, summed over the subtree, projected on the joint axis; the C++ version is KinematicChain.InverseDynamics of GetKinematicChain(), about 100 times faster</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the joint coordinates</p></li>
@@ -675,7 +703,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-jacobian">
 <span id="class-function-jacobian"></span><h3>Class function: Jacobian<a class="headerlink" href="#sec-roboticscore-robot-jacobian" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1058"><code class="docutils literal notranslate"><span class="pre">Jacobian(self,</span> <span class="pre">HT,</span> <span class="pre">toolPosition</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">mode</span> <span class="pre">=</span> <span class="pre">'all',</span> <span class="pre">linkIndex</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1066"><code class="docutils literal notranslate"><span class="pre">Jacobian(self,</span> <span class="pre">HT,</span> <span class="pre">toolPosition</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">mode</span> <span class="pre">=</span> <span class="pre">'all',</span> <span class="pre">linkIndex</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: compute jacobian for translation and rotation at toolPosition using joint HT; this is using the Robot functions, but is inefficient for simulation purposes; the C++ version is KinematicChain.Jacobian of GetKinematicChain(), which takes q and a position in the link frame</p></li>
 <li><p><strong>input</strong>:</p>
@@ -691,9 +719,9 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-inversekinematicsnumerical">
 <span id="class-function-inversekinematicsnumerical"></span><h3>Class function: InverseKinematicsNumerical<a class="headerlink" href="#sec-roboticscore-robot-inversekinematicsnumerical" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1125"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumerical(self,</span> <span class="pre">HT,</span> <span class="pre">qInitial,</span> <span class="pre">weights</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-10,</span> <span class="pre">maxIterations</span> <span class="pre">=</span> <span class="pre">100,</span> <span class="pre">restarts</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1133"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsNumerical(self,</span> <span class="pre">HT,</span> <span class="pre">qInitial,</span> <span class="pre">weights</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-10,</span> <span class="pre">maxIterations</span> <span class="pre">=</span> <span class="pre">100,</span> <span class="pre">restarts</span> <span class="pre">=</span> <span class="pre">0)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the numerical inverse kinematics by Levenberg-Marquardt (#3269): joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial robot (also with fewer or more than 6 joints). The error e is the position difference and the rotation vector of R_HT R(q)^T, multiplied by weights; the step solves (J^T J + lambda I) dq = J^T e, which lowers E = e.e/2; lambda divided by 10 after a step that lowers E and multiplied by 10 until one does</p></li>
+<li><p><strong>class function description</strong>: the numerical inverse kinematics by Levenberg-Marquardt: joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial robot (also with fewer or more than 6 joints). The error e is the position difference and the rotation vector of R_HT R(q)^T, multiplied by weights; the step solves (J^T J + lambda I) dq = J^T e, which lowers E = e.e/2; lambda divided by 10 after a step that lowers E and multiplied by 10 until one does</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">HT</span></code>: the desired tool frame, exu.HT or 4x4 matrix</p></li>
@@ -710,9 +738,9 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-armconfiguration">
 <span id="class-function-armconfiguration"></span><h3>Class function: ArmConfiguration<a class="headerlink" href="#sec-roboticscore-robot-armconfiguration" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1196"><code class="docutils literal notranslate"><span class="pre">ArmConfiguration(self,</span> <span class="pre">q)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1204"><code class="docutils literal notranslate"><span class="pre">ArmConfiguration(self,</span> <span class="pre">q)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the configuration of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart (#3265): [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention and the zero angles of the joints, for the robots of InverseKinematicsAnalytic. The wrist center W is the point of the axes 5 and 6 (of 4, 5, 6 for a spherical wrist), or the tool position (3 links); a, b are the vectors from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR), normal to omega_2: shoulder = sign((W - p_1) . (omega_1 x omega_2)), W in front of (+1) or behind axis 1, 0 for W on axis 1; elbow = sign(omega_3 . (a x b)), the bend of the elbow about axis 3, 0 for the arm stretched; wrist = sign(omega_5 . (omega_4 x omega_6)), 0 for axis 6 parallel to axis 4 (always 0 for 3 links). The signs follow the directions of the axes; which sign is called up or down, left or right is that of the robot.</p></li>
+<li><p><strong>class function description</strong>: the configuration of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart: [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention and the zero angles of the joints, for the robots of InverseKinematicsAnalytic. The wrist center W is the point of the axes 5 and 6 (of 4, 5, 6 for a spherical wrist), or the tool position (3 links); a, b are the vectors from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR), normal to omega_2: shoulder = sign((W - p_1) . (omega_1 x omega_2)), W in front of (+1) or behind axis 1, 0 for W on axis 1; elbow = sign(omega_3 . (a x b)), the bend of the elbow about axis 3, 0 for the arm stretched; wrist = sign(omega_5 . (omega_4 x omega_6)), 0 for axis 6 parallel to axis 4 (always 0 for 3 links). The signs follow the directions of the axes; which sign is called up or down, left or right is that of the robot.</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">q</span></code>: the joint coordinates</p></li>
@@ -724,9 +752,9 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-inversekinematicsanalytic">
 <span id="class-function-inversekinematicsanalytic"></span><h3>Class function: InverseKinematicsAnalytic<a class="headerlink" href="#sec-roboticscore-robot-inversekinematicsanalytic" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1243"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsAnalytic(self,</span> <span class="pre">HT,</span> <span class="pre">qReference</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">configuration</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1251"><code class="docutils literal notranslate"><span class="pre">InverseKinematicsAnalytic(self,</span> <span class="pre">HT,</span> <span class="pre">qReference</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">configuration</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: the analytic inverse kinematics: all joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (an exu.HT or 4x4 matrix in global coordinates), for three geometries of revolute joints in series: 3 links with the axes 2 and 3 parallel (the position of the tool only, up to 4 solutions); 6 links with the axes 2 and 3 parallel and the axes 4, 5, 6 through one point, a spherical wrist (the Puma560, KUKA, Staeubli; up to 8); 6 links with the axes 2, 3 and 4 parallel and the axes 5 and 6 crossing (the UR robots; up to 8); a ValueError for other robots. The robot is a product of exponentials, T(q) = E_1(q_1) … E_n(q_n) T(0), solved by the subproblems of Paden and Kahan (#3260); every solution is checked by the forward kinematics. In a singular configuration, where a joint angle is free, it takes the value of qReference (or 0).</p></li>
+<li><p><strong>class function description</strong>: the analytic inverse kinematics: all joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (an exu.HT or 4x4 matrix in global coordinates), for three geometries of revolute joints in series: 3 links with the axes 2 and 3 parallel (the position of the tool only, up to 4 solutions); 6 links with the axes 2 and 3 parallel and the axes 4, 5, 6 through one point, a spherical wrist (the Puma560, KUKA, Staeubli; up to 8); 6 links with the axes 2, 3 and 4 parallel and the axes 5 and 6 crossing (the UR robots; up to 8); a ValueError for other robots. The robot is a product of exponentials, T(q) = E_1(q_1) … E_n(q_n) T(0), solved by the subproblems of Paden and Kahan; every solution is checked by the forward kinematics. In a singular configuration, where a joint angle is free, it takes the value of qReference (or 0).</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">HT</span></code>: the desired tool frame, exu.HT or 4x4 matrix</p></li>
@@ -740,25 +768,25 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-robot-createkinematictree">
 <span id="class-function-createkinematictree"></span><h3>Class function: CreateKinematicTree<a class="headerlink" href="#sec-roboticscore-robot-createkinematictree" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1352"><code class="docutils literal notranslate"><span class="pre">CreateKinematicTree(self,</span> <span class="pre">mbs,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">forceUserFunction</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">floatingBase</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">userItemCreator</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1360"><code class="docutils literal notranslate"><span class="pre">CreateKinematicTree(self,</span> <span class="pre">mbs,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">forceUserFunction</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">floatingBase</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">userItemCreator</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: Add a ObjectKinematicTree to existing mbs from the robot structure inside this robot class; Joints defined by the kinematics as well as links (and inertia) are transferred to the kinematic tree object; Current implementation only works for serial robots; Control can be realized simply by adding PDcontrol to RobotLink structures, then modifying jointPositionOffsetVector and jointVelocityOffsetVector in ObjectKinematicTree; force offsets (e.g., static or dynamic torque compensation) can be added to KinematicTree jointForceVector; more general control can be added by using KinematicTree forceUserFunction; The coordinates in KinematicTree (as well as jointPositionOffsetVector, etc.) are sorted in the order as the RobotLinks are added to the Robot class; Note that the ObjectKinematicTree is still under development and interfaces may change.</p></li>
+<li><p><strong>class function description</strong>: Add a ObjectKinematicTree to existing mbs from the robot structure inside this robot class; Joints defined by the kinematics as well as links (and inertia) are transferred to the kinematic tree object; Current implementation only works for serial robots; Control can be realized simply by adding PDcontrol to RobotLink structures, then modifying jointPositionOffsetVector and jointVelocityOffsetVector in ObjectKinematicTree; force offsets (e.g., static or dynamic torque compensation) can be added to KinematicTree jointForceVector; more general control can be added by using KinematicTree forceUserFunction; The coordinates in KinematicTree (as well as jointPositionOffsetVector, etc.) are sorted in the order as the RobotLinks are added to the Robot class.</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the multibody system, which will be extended</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: object name in KinematicTree; transferred to KinematicTree, default = ‘’</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>: defines the user function for computation of joint forces in KinematicTree; transferred to KinematicTree, default = 0</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">floatingBase</span></code>: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node at base.HT, with the graphics of the base, on which the tree moves (#3359); the initial velocity of the base is zero</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">userItemCreator</span></code>: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which creates the tree as its user kinematic tree (#3519) - recorded by its Record() and taken by SymbolicSystem -, with a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl and AddSensors act on it as on ObjectKinematicTree</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">floatingBase</span></code>: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node at base.HT, with the graphics of the base, on which the tree moves; the initial velocity of the base is zero</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">userItemCreator</span></code>: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which creates the tree as its user kinematic tree - recorded by its Record() and taken by SymbolicSystem -, with a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl and AddSensors act on it as on ObjectKinematicTree</p></li>
 </ul>
 </li>
-<li><p><strong>output</strong>: the function returns a dictionary containing ‘nodeBase’ and ‘objectBase’ with a floating base (else None), ‘nodeGeneric’: generic ODE2 node number ,’objectKinematicTree’: the kinematic tree object, ‘baseObject’: the base object if created, otherwise None, ‘jointFrictionList’ and ‘jointEndStopList’: per link the CoordinateSpringDamperExt of its friction and of its end stops, or None</p></li>
-<li><p><strong>notes</strong>: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate (#3270); PreStepControl and AddSensors act on this model until another one is created</p></li>
+<li><p><strong>output</strong>: the function returns a dictionary containing ‘nodeBase’ and ‘objectBase’ with a floating base (else None), ‘nodeGeneric’: generic ODE2 node number ,’objectKinematicTree’: the kinematic tree object, ‘baseObject’: the base object if created, otherwise None, ‘jointConnectorList’: per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None</p></li>
+<li><p><strong>notes</strong>: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate; PreStepControl and AddSensors act on this model until another one is created</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-createredundantcoordinatembs">
 <span id="class-function-createredundantcoordinatembs"></span><h3>Class function: CreateRedundantCoordinateMBS<a class="headerlink" href="#sec-roboticscore-robot-createredundantcoordinatembs" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1573"><code class="docutils literal notranslate"><span class="pre">CreateRedundantCoordinateMBS(self,</span> <span class="pre">mbs,</span> <span class="pre">baseMarker,</span> <span class="pre">jointSpringDamperUserFunctionList</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">jointLoadUserFunctionList</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">createJointTorqueLoads</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rotationMarkerBase</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rigidBodyNodeType</span> <span class="pre">=</span> <span class="pre">exudyn.NodeType.RotationEulerParameters)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1580"><code class="docutils literal notranslate"><span class="pre">CreateRedundantCoordinateMBS(self,</span> <span class="pre">mbs,</span> <span class="pre">baseMarker,</span> <span class="pre">jointSpringDamperUserFunctionList</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">rotationMarkerBase</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rigidBodyNodeType</span> <span class="pre">=</span> <span class="pre">exudyn.NodeType.RotationEulerParameters)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: Add items to existing mbs from the robot structure inside this robot class; robot is attached to baseMarker (can be ground object or moving/deformable body); The (serial) robot is built as rigid bodies (containing rigid body nodes), where bodies represent the links which are connected by joints; Add optional jointSpringDamperUserFunctionList for individual control of joints; otherwise use PDcontrol in RobotLink structure; additional joint torques/forces can be added via spring damper, using mbs.SetObjectParameter(…) function; See several Python examples, e.g., <code class="docutils literal notranslate"><span class="pre">serialRobotTestTSD.py</span></code>, in Examples or TestModels; For more efficient models, use CreateKinematicTree(…) function!</p></li>
 <li><p><strong>input</strong>:</p>
@@ -766,43 +794,42 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the multibody system, which will be extended</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">baseMarker</span></code>: a rigid body marker, at which the robot will be placed (usually ground); note that the local coordinate system of the base must be in accordance with the DH-parameters, i.e., the z-axis must be the first rotation axis. For correction of the base coordinate system, use rotationMarkerBase</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">jointSpringDamperUserFunctionList</span></code>: NOT IMPLEMENTED yet: jointSpringDamperUserFunctionLista list of user functions for actuation of joints with more efficient spring-damper based connector (spring-damper directly emulates PD-controller); uses torsional spring damper for revolute joints and linear spring damper for prismatic joints; can be empty list (no spring dampers); if entry of list is 0, no user function is created, just pure spring damper; parameters are taken from RobotLink PDcontrol structure, which MUST be defined using SetPDcontrol(…) in RobotLink</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">jointLoadUserFunctionList</span></code>: DEPRECATED, removed on 2027-01-01, use Robot.SetControl: a list of user functions for actuation of joints according to a LoadTorqueVector userFunction; can be empty list</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">createJointTorqueLoads</span></code>: DEPRECATED, removed on 2027-01-01, use Robot.SetControl: None creates no loads; if True, joint loads with zero torques are created, stored in jointTorque0List and jointTorque1List, which need to be updated in every step</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rotationMarkerBase</span></code>: add a numpy 3x3 matrix for rotation of the base, in order that the robot can be attached to any rotated base marker; the rotationMarkerBase is according to the definition in GenericJoint; note, that for moving base, the static compensation does not work (base rotation must be updated)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rigidBodyNodeType</span></code>: specify node type of rigid body node, e.g., exudyn.NodeType.RotationEulerParameters, etc.</p></li>
 </ul>
 </li>
-<li><p><strong>output</strong>: the function returns a dictionary containing per link nodes and object (body) numbers, ‘nodeList’, ‘bodyList’, the object numbers for joints, ‘jointList’, list of load numbers for joint torques (jointTorque0List, jointTorque1List); unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; ‘jointCoordinateMarkerList’: per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), ‘jointFrictionList’ and ‘jointEndStopList’: per link the CoordinateSpringDamperExt of its friction and of its end stops, or None</p></li>
-<li><p><strong>notes</strong>: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created</p></li>
+<li><p><strong>output</strong>: the function returns a dictionary containing per link nodes and object (body) numbers, ‘nodeList’, ‘bodyList’, the object numbers for joints, ‘jointList’; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; ‘jointCoordinateMarkerList’: per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), ‘jointConnectorList’: per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None</p></li>
+<li><p><strong>notes</strong>: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker, which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getkinematictree66">
 <span id="class-function-getkinematictree66"></span><h3>Class function: GetKinematicTree66<a class="headerlink" href="#sec-roboticscore-robot-getkinematictree66" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1887"><code class="docutils literal notranslate"><span class="pre">GetKinematicTree66(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1861"><code class="docutils literal notranslate"><span class="pre">GetKinematicTree66(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: export kinematicTree</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-robot-getlinkgraphicsdata">
 <span id="class-function-getlinkgraphicsdata"></span><h3>Class function: GetLinkGraphicsData<a class="headerlink" href="#sec-roboticscore-robot-getlinkgraphicsdata" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1917"><code class="docutils literal notranslate"><span class="pre">GetLinkGraphicsData(self,</span> <span class="pre">i,</span> <span class="pre">p0,</span> <span class="pre">p1,</span> <span class="pre">axis0,</span> <span class="pre">axis1,</span> <span class="pre">linkVisualization)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1891"><code class="docutils literal notranslate"><span class="pre">GetLinkGraphicsData(self,</span> <span class="pre">i,</span> <span class="pre">p0,</span> <span class="pre">p1,</span> <span class="pre">axis0,</span> <span class="pre">axis1,</span> <span class="pre">linkVisualization)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: create link GraphicsData (list) for link i; internally used in CreateRedundantCoordinateMBS(…); linkVisualization contains visualization dict of link</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py"><code class="docutils literal notranslate"><span class="pre">robotics/humanRobotInteraction.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryErrorsTest.py"><code class="docutils literal notranslate"><span class="pre">libraryErrorsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py"><code class="docutils literal notranslate"><span class="pre">movingGroundRobotTest.py</span></code></a> (TM), …</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeAndMBS.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreePendulum.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreePendulum.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkAdvanced.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkAdvanced.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/openAIgymNLinkContinuous.py"><code class="docutils literal notranslate"><span class="pre">openAIgymNLinkContinuous.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleRobotArmFlanges.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/implicitRungeKuttaLocalFrameTest.py"><code class="docutils literal notranslate"><span class="pre">implicitRungeKuttaLocalFrameTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/libraryErrorsTest.py"><code class="docutils literal notranslate"><span class="pre">libraryErrorsTest.py</span></code></a> (TM), …</p>
 </section>
 </section>
 <section id="sec-module-robotics-class-inversekinematicsnumerical">
 <span id="class-inversekinematicsnumerical-in-module-robotics"></span><h2>CLASS InverseKinematicsNumerical() (in module robotics)<a class="headerlink" href="#sec-module-robotics-class-inversekinematicsnumerical" title="Link to this heading"></a></h2>
-<p><strong>class description</strong>: DEPRECATED: the numerical inverse kinematics of a serial robot, by the Levenberg-Marquardt iteration of KinematicChain.InverseKinematicsNumerical (#3269); it solved a static problem of a kinematic tree before; use Robot.InverseKinematicsNumerical or robot.GetKinematicChain().InverseKinematicsNumerical instead</p>
+<p><strong>class description</strong>: DEPRECATED: the numerical inverse kinematics of a serial robot, by the Levenberg-Marquardt iteration of KinematicChain.InverseKinematicsNumerical; it solved a static problem of a kinematic tree before; use Robot.InverseKinematicsNumerical or robot.GetKinematicChain().InverseKinematicsNumerical instead</p>
 <ul class="simple">
 <li><p><strong>author</strong>: Peter Manzl, Johannes Gerstmayr</p></li>
 </ul>
 <section id="sec-roboticscore-inversekinematicsnumerical-init">
 <span id="id8"></span><span id="class-function-init-7"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-roboticscore-inversekinematicsnumerical-init" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2016"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">robot,</span> <span class="pre">jointStiffness</span> <span class="pre">=</span> <span class="pre">1e0,</span> <span class="pre">useRenderer</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">flagDebug</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useAlternativeConstraints</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1990"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">robot,</span> <span class="pre">jointStiffness</span> <span class="pre">=</span> <span class="pre">1e0,</span> <span class="pre">useRenderer</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">flagDebug</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useAlternativeConstraints</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: DEPRECATED: the inverse kinematics of robot</p></li>
+<li><p><strong>DEPRECATED</strong> (since 1.13.0, removed in 2029): use Robot.InverseKinematicsNumerical</p></li>
+<li><p><strong>class function description</strong>: the inverse kinematics of robot</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: robot class</p></li>
@@ -816,14 +843,14 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-inversekinematicsnumerical-getcurrentrobotht">
 <span id="class-function-getcurrentrobotht"></span><h3>Class function: GetCurrentRobotHT<a class="headerlink" href="#sec-roboticscore-inversekinematicsnumerical-getcurrentrobotht" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2032"><code class="docutils literal notranslate"><span class="pre">GetCurrentRobotHT(self)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2006"><code class="docutils literal notranslate"><span class="pre">GetCurrentRobotHT(self)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the HT of the tool at the last solution (or the reference configuration), an exudyn.HT</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-inversekinematicsnumerical-interpolatehts">
 <span id="class-function-interpolatehts"></span><h3>Class function: InterpolateHTs<a class="headerlink" href="#sec-roboticscore-inversekinematicsnumerical-interpolatehts" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2037"><code class="docutils literal notranslate"><span class="pre">InterpolateHTs(self,</span> <span class="pre">T1,</span> <span class="pre">T2,</span> <span class="pre">rotStep</span> <span class="pre">=</span> <span class="pre">np.pi/16,</span> <span class="pre">minSteps</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2011"><code class="docutils literal notranslate"><span class="pre">InterpolateHTs(self,</span> <span class="pre">T1,</span> <span class="pre">T2,</span> <span class="pre">rotStep</span> <span class="pre">=</span> <span class="pre">np.pi/16,</span> <span class="pre">minSteps</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>:</p></li>
 <li><p><strong>input</strong>:</p>
@@ -836,12 +863,12 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </li>
 <li><p><strong>output</strong>: T: a List of homogeneous transformations (exudyn.HT) for each step between</p></li>
 <li><p><strong>author</strong>: Peter Manzl</p></li>
-<li><p><strong>notes</strong>: still under development; interpolation may be changed to using logSE3</p></li>
+<li><p><strong>notes</strong>: the translation is interpolated linearly, the rotation linearly in the rotation vector of the relative rotation from T1 to T2 (not along the screw motion of logSE3); the number of steps is max(minSteps, 1+int(angle/rotStep)), the last pose is T2</p></li>
 </ul>
 </section>
 <section id="sec-roboticscore-inversekinematicsnumerical-solvesafe">
 <span id="class-function-solvesafe"></span><h3>Class function: SolveSafe<a class="headerlink" href="#sec-roboticscore-inversekinematicsnumerical-solvesafe" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2072"><code class="docutils literal notranslate"><span class="pre">SolveSafe(self,</span> <span class="pre">T,</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2048"><code class="docutils literal notranslate"><span class="pre">SolveSafe(self,</span> <span class="pre">T,</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the inverse kinematics of Solve with 10 restarts</p></li>
 <li><p><strong>input</strong>:</p>
@@ -855,7 +882,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </section>
 <section id="sec-roboticscore-inversekinematicsnumerical-solve">
 <span id="class-function-solve"></span><h3>Class function: Solve<a class="headerlink" href="#sec-roboticscore-inversekinematicsnumerical-solve" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2084"><code class="docutils literal notranslate"><span class="pre">Solve(self,</span> <span class="pre">T,</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L2060"><code class="docutils literal notranslate"><span class="pre">Solve(self,</span> <span class="pre">T,</span> <span class="pre">q0</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>class function description</strong>: the inverse kinematics by KinematicChain.InverseKinematicsNumerical from q0</p></li>
 <li><p><strong>input</strong>:</p>
@@ -866,7 +893,7 @@ import this library e.g. with import exudyn.robotics as robotics</p>
 </li>
 <li><p><strong>output</strong>: [q, success]; q is None if no solution was found</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">robotics/InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/numericalInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">numericalInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemContainerComputeOnlyTest.py"><code class="docutils literal notranslate"><span class="pre">systemContainerComputeOnlyTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py"><code class="docutils literal notranslate"><span class="pre">demos/robotsDrawing.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/InverseKinematicsNumericalExample.py"><code class="docutils literal notranslate"><span class="pre">robotics/InverseKinematicsNumericalExample.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotInverseKinematics.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/numericalInverseKinematicsTest.py"><code class="docutils literal notranslate"><span class="pre">numericalInverseKinematicsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/systemContainerComputeOnlyTest.py"><code class="docutils literal notranslate"><span class="pre">systemContainerComputeOnlyTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 </section>

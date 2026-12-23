@@ -13,7 +13,8 @@ You can view and download this file on Github: [TCPIPexudynMatlab.py](https://gi
 # Details:  Example for connecting MATLAB with Exudyn/Python via TCP/IP
 #           See file TCPIPmatlab.slx for the according Simulink model
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -74,7 +75,7 @@ oRigid0 = mbs.AddObject(RigidBody2D(mass=massRigid, inertia=inertiaRigid,nodeNum
                                    visualization=VObjectRigidBody2D(graphicsData= [graphicsCube])))
 
 mR0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[-0.5*L,0.,0.])) #support point
-mR0com = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0, localPosition=[ 0.,0.,0.])) #mid point
+mR0com = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid0)) #mid point
 mR0end = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid0, localPosition=[ 0.5*L,0.,0.])) #end point
 
 mG0 = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=[0.,0.,0.]))

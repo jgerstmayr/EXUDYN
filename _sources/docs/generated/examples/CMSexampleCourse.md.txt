@@ -10,9 +10,11 @@ You can view and download this file on Github: [CMSexampleCourse.py](https://git
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Create flexible multibody system
+# Details:  Create flexible multibody system, meshed with Netgen; CMSexampleCourseNative.py is the same model without
+#           NGsolve
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-09-10
 # Python version: Python 3.7, 64bits, Anaconda3  + ngsolve + webgui_jupyter_widgets
 # Jupyter:  requires upgrade of scipy and uninstall and install tk (tkinter)
@@ -40,7 +42,7 @@ fileName = OutputFilePath('solution/FMBStest1', 'CMSexampleCourse') #generated o
 # ![example geometry](exampleBody.png "Geometry")
 
 #flexible body dimensions:
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 #geometrical parameters
 ri = 0.010 #radius of hole/bolt
 ra = 0.016 #outer radius
@@ -195,7 +197,7 @@ print("compute modes... ")
 start_time = time.time()
 
 if useHCBmodes:
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
@@ -217,7 +219,7 @@ if useHCBmodes:
 varType = exu.OutputVariableType.StressLocal
 
 if computeStresses:
-    mat = KirchhoffMaterial(Emodulus, nu, rho)
+    mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
     #varType = exu.OutputVariableType.StrainLocal
     print("ComputePostProcessingModes ... (may take a while)")
     start_time = time.time()
@@ -282,7 +284,7 @@ mbs.AddLoad(LoadMassProportional(markerNumber=mBody, loadVector= [0,-9.81,0]))
 #mRB = mbs.AddMarker(MarkerNodeRigid(nodeNumber=objFFRF['nRigidBody']))
 oGround = mbs.AddObject(ObjectGround(referencePosition = [0,0,0]))
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, 
-                                        localPosition = pLeft))
+                                        localHT=exu.HT(translation=pLeft)))
 
 #add marker
 #NOTE: offset is added in order to compensate for small errors in average node position
@@ -331,7 +333,7 @@ if addSensors:
 # (not needed)
 nodeDrawSize = 0.0025 #for joint drawing
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = nodeDrawSize
 
 SC.visualizationSettings.nodes.show = False

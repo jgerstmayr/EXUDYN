@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeammarkertest)=
 # geometricallyExactBeamMarkerTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamMarkerTest.py)
+You can view and download this file on Github: [geometricallyExactBeamMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamMarkerTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [geometricallyExactBeamMarkerTest
 #           at the middle of an element, against half of it on each of its nodes. Run directly, the
 #           SolutionViewer shows the pendulum (1) with gravity through LoadMassProportional.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -90,7 +91,7 @@ def Cantilever(case, throughElements):
     F = [0, -0.5*E*Izz/L**2, 0]; M = [0, 0, 0.3*E*Izz/L]
     if case == 'tip':
         if throughElements:
-            mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*lElement, 0, 0]))
+            mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*lElement, 0, 0])))
         else:
             mTip = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1]))
         mbs.AddLoad(LoadForceVector(markerNumber=mTip, loadVector=F))

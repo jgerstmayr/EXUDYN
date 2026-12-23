@@ -2,7 +2,7 @@
 (testmodels-symbolicuseritemscreateexamplestest)=
 # symbolicUserItemsCreateExamplesTest.py
 
-You can view and download this file on Github: [symbolicUserItemsCreateExamplesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserItemsCreateExamplesTest.py)
+You can view and download this file on Github: [symbolicUserItemsCreateExamplesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserItemsCreateExamplesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [symbolicUserItemsCreateExamplesT
 #           NodeRigidBodyRxyz, the node of the user rigid body. The positions and velocities of the nodes at the end
 #           of the simulation are compared, and the CPU times of both solvers printed.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -57,7 +58,10 @@ def UserItemsCode(code):
 def Run(code):
     """run an example; its nodes' positions and velocities at the end, and the CPU time of the solver"""
     space = {'UserItemCreator': UserItemCreator}
+    #the built-in joints turn their equations with the local frame of the modified Newton, the user items do not:
+    #both with the Jacobian in the global frame, so that they compare at the round-off of the solver
     source = code.replace('mbs.SolveDynamic(', 'simulationSettings.solution.file.write = False\n'
+                          'simulationSettings.timeIntegration.newton.modifiedNewtonInLocalFrame = False\n'
                           'startTime = time.perf_counter()\nmbs.SolveDynamic(')
     exec(source + '\nsolverTime = time.perf_counter() - startTime\n', {'time': time, **space}, space)
     mbs = space['mbs']

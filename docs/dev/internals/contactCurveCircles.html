@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectContactCurveCircles and roller chain drives &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectContactCurveCircles and roller chain drives &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Curves for beams" href="beamCurves.html" />
-    <link rel="prev" title="The solid tetrahedra inside" href="solidTetrahedra.html" /> 
+    <link rel="prev" title="The solid elements inside" href="solidElements.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -104,23 +106,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -149,7 +159,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -462,13 +472,13 @@ velocities.</p>
 <section id="tests-and-examples">
 <span id="8-tests-and-examples"></span><h2>8. Tests and examples<a class="headerlink" href="#tests-and-examples" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesModelsTest.py</span></code>: the integral model on a line against <span class="math notranslate nohighlight">\(mg = k(aR - h^2\ln((R+a)/h))\)</span>, <span class="math notranslate nohighlight">\(a = \sqrt{R^2 - h^2}\)</span>; the point model <span class="math notranslate nohighlight">\(h = R - mg/k\)</span> with <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> on the curve body; a circle across a joint and across the closing joint of a closed curve; two regions in a V-groove of 30 degrees; rolling with friction at <span class="math notranslate nohighlight">\(v = 2v_0/3\)</span>; a disc in a bowl of quintic segments without friction and damping, energy conserved</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesMarkersTest.py</span></code>: circle markers off the reference point of a bar, and on a 2D and a 3D rigid body</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveCirclesFrictionTest.py</span></code>: a sliding circle decelerated by <span class="math notranslate nohighlight">\(\mu g\)</span>, turned by the friction torque until it rolls; the outputs per circle</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contactCurveExample.py</span></code>: a pin in a curve of 64 points, a pin in a bucket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contact/contactCurveCirclesModelsTest.py</span></code>: the integral model on a line against <span class="math notranslate nohighlight">\(mg = k(aR - h^2\ln((R+a)/h))\)</span>, <span class="math notranslate nohighlight">\(a = \sqrt{R^2 - h^2}\)</span>; the point model <span class="math notranslate nohighlight">\(h = R - mg/k\)</span> with <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> on the curve body; a circle across a joint and across the closing joint of a closed curve; two regions in a V-groove of 30 degrees; rolling with friction at <span class="math notranslate nohighlight">\(v = 2v_0/3\)</span>; a disc in a bowl of quintic segments without friction and damping, energy conserved</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contact/contactCurveCirclesMarkersTest.py</span></code>: circle markers off the reference point of a bar, and on a 2D and a 3D rigid body</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contact/contactCurveCirclesFrictionTest.py</span></code>: a sliding circle decelerated by <span class="math notranslate nohighlight">\(\mu g\)</span>, turned by the friction torque until it rolls; the outputs per circle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/contact/contactCurveExample.py</span></code>: a pin in a curve of 64 points, a pin in a bucket</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">testing/test_systemJacobians.py</span></code>: models <code class="docutils literal notranslate"><span class="pre">ContactCurveCircles</span></code>, <code class="docutils literal notranslate"><span class="pre">ContactCurveCirclesPoint</span></code>: the local Jacobian against the system-wide numerical one, with offset markers, a cubic segment, damping and friction</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/rollerChainDriveTest.py</span></code>: the DIN 8196 values of 08B, <span class="math notranslate nohighlight">\(z = 17\)</span>; a drive of three sprockets with every link one pitch long, the rollers in the seats; a drive of 12 and 18 teeth turning at the ratio <span class="math notranslate nohighlight">\(z_1/z_2\)</span></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/rollerChainPolygonEffectTest.py</span></code>: the polygon effect: the speed of a strand paid out by a sprocket at constant speed between <span class="math notranslate nohighlight">\(\omega r\cos(\pi/z)\)</span> and <span class="math notranslate nohighlight">\(\omega r\)</span>, against the exact speed from the angle of the sprocket</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/connectors/rollerChainDriveTest.py</span></code>: the DIN 8196 values of 08B, <span class="math notranslate nohighlight">\(z = 17\)</span>; a drive of three sprockets with every link one pitch long, the rollers in the seats; a drive of 12 and 18 teeth turning at the ratio <span class="math notranslate nohighlight">\(z_1/z_2\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestModels/connectors/rollerChainPolygonEffectTest.py</span></code>: the polygon effect: the speed of a strand paid out by a sprocket at constant speed between <span class="math notranslate nohighlight">\(\omega r\cos(\pi/z)\)</span> and <span class="math notranslate nohighlight">\(\omega r\)</span>, against the exact speed from the angle of the sprocket</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MiniExamples/ObjectContactCurveCircles.py</span></code>: a circle at rest on a segment</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Examples/chainDriveExample.py</span></code>, <code class="docutils literal notranslate"><span class="pre">camFollowerExample.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurveWithLongCurve.py</span></code>, <code class="docutils literal notranslate"><span class="pre">contactCurvePolynomial.py</span></code>: a chain drive with a tensioner, a cam follower, a long curve from the reeving functions, a pin on a polynomial arc</p></li>
 </ul>
@@ -491,7 +501,7 @@ link - more than the effect of 3.4 % for <span class="math notranslate nohighlig
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="solidTetrahedra.html" class="btn btn-neutral float-left" title="The solid tetrahedra inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="solidElements.html" class="btn btn-neutral float-left" title="The solid elements inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="beamCurves.html" class="btn btn-neutral float-right" title="Curves for beams" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

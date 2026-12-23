@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveCraigBampton.py](https://
 #
 # Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 # Update:   2022-07-11: runs now with pip installed ngsolve on Python 3.10
 #
@@ -41,7 +42,7 @@ fileName = OutputFilePath('solution/netgenBrick', 'NGsolveCraigBampton') #genera
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.025 #height/width of beam
 b = a
@@ -129,14 +130,14 @@ if True:
 
     print("compute HCB modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
     print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 
     #alternatives:
-    #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+    #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
     #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
     #print("eigen freq.=", fem.GetEigenFrequenciesHz())
         
@@ -144,14 +145,14 @@ if True:
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
     if False:
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        if True: #faster with ngsolve; requires fes
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                           outputVariableType=varType)
+        if True: #with NGsolve, which needs the mesh of ImportMeshFromNGsolve; backend='native' (the default) is faster
+            fem.ComputePostProcessingModes(material=mat,
+                                           outputVariableType=varType, backend='ngsolve')
         else:
             fem.ComputePostProcessingModes(material=mat, 
                                             outputVariableType=varType)
@@ -208,7 +209,7 @@ if True:
     if True:
         leftMidPoint = [0,0,0]
         
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=leftMidPoint))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=leftMidPoint)))
 
         mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(nodesLeftPlane), #these are the meshNodeNumbers
@@ -228,7 +229,7 @@ if True:
     simulationSettings = exu.SimulationSettings()
     
     SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
     
     SC.visualizationSettings.nodes.show = False

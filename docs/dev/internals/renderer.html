@@ -1,0 +1,850 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The renderer inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="The raytracer inside" href="raytracer.html" />
+    <link rel="prev" title="The reaction forces of the constraints inside" href="constraintForces.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The renderer inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/renderer.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-renderer-inside">
+<h1>The renderer inside<a class="headerlink" href="#the-renderer-inside" title="Link to this heading"></a></h1>
+<p>The render window of Exudyn is a GLFW client in C++ that draws the graphics data of the systems with the modern
+renderer (sokol_gfx, section 12), the OpenGL 1.x renderer (its fallback) or the raytracer, takes the keys and the
+mouse, and shows the overlays - the status text, the icon bar, the scopes and the controls. What a user sees and sets
+is <a class="reference internal" href="../../manual/GUI.html#sec-graphics-rendererwindow"><span class="std std-ref">The renderer window</span></a> and the visualization settings; the raytracer is <a class="reference internal" href="raytracer.html"><span class="std std-doc">raytracer.md</span></a>,
+the scopes are <a class="reference internal" href="scope.html"><span class="std std-doc">scope.md</span></a>. This page is how the graphics data is built and shared, how the client is put
+together, and which thread may touch what. The design of the modern renderer and its remaining steps (Direct3D 11,
+Metal) are <code class="docutils literal notranslate"><span class="pre">docs/dev/design/modernRenderer.md</span></code>.</p>
+<section id="the-files">
+<span id="1-the-files"></span><h2>1. The files<a class="headerlink" href="#the-files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/GraphicsData.h</span></code></p></td>
+<td><p>the primitives (<code class="docutils literal notranslate"><span class="pre">GLLine</span></code>, <code class="docutils literal notranslate"><span class="pre">GLLine3</span></code>, <code class="docutils literal notranslate"><span class="pre">GLSphere</span></code>, <code class="docutils literal notranslate"><span class="pre">GLCircleXY</span></code>, <code class="docutils literal notranslate"><span class="pre">GLText</span></code>, <code class="docutils literal notranslate"><span class="pre">GLTriangle</span></code>, <code class="docutils literal notranslate"><span class="pre">GLTexturedTriangle</span></code>, <code class="docutils literal notranslate"><span class="pre">GLTriangle6</span></code>), the character arena <code class="docutils literal notranslate"><span class="pre">GLTextArena</span></code>, the immutable <code class="docutils literal notranslate"><span class="pre">GraphicsMesh</span></code>, <code class="docutils literal notranslate"><span class="pre">GLInstance</span></code>, <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> with its lock, swap and read guard (<code class="docutils literal notranslate"><span class="pre">GraphicsDataListReadGuard</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/VisualizationPrimitives.h/.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EXUvis</span></code>: the drawing primitives the items call (cylinders, cones, cubes, spheres, arrows, bases, texts), the body graphics (<code class="docutils literal notranslate"><span class="pre">AddBodyGraphicsData</span></code>, <code class="docutils literal notranslate"><span class="pre">AddBodyGraphicsDataInstance</span></code>, the colored and mapped variants), the unit meshes of the small shapes, the flattening <code class="docutils literal notranslate"><span class="pre">FlattenInstancesIfNeeded</span></code>, the ordered visitor <code class="docutils literal notranslate"><span class="pre">ForEachTriangleInOrder</span></code>, the split of the curved primitives <code class="docutils literal notranslate"><span class="pre">SplitCurvedIfChanged</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/VisualizationSystem.h/.cpp</span></code></p></td>
+<td><p>one per <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code>: the visualization items, the two <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> (building, shown), <code class="docutils literal notranslate"><span class="pre">UpdateGraphicsData</span></code>, the contour colors, the graphics user functions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/VisualizationSystemContainer.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">VisualizationSystemContainerBase.h</span></code></p></td>
+<td><p>the container of the systems: the settings, the <code class="docutils literal notranslate"><span class="pre">RenderState</span></code> of each view (the camera) with its lock, <code class="docutils literal notranslate"><span class="pre">BodyGraphicsData</span></code> (the handle of a mesh) and its Python conversion, the materials, the controls, the image requests</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/PostProcessData.h/.cpp</span></code></p></td>
+<td><p>the flags and counters between the solver and the renderer (atomic), the user-function handshake, <code class="docutils literal notranslate"><span class="pre">SystemAccessGuard</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/GlfwClient.h</span></code>, <code class="docutils literal notranslate"><span class="pre">GlfwClient.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RendererService</span></code> (the one renderer object, <code class="docutils literal notranslate"><span class="pre">rendererService</span></code>), <code class="docutils literal notranslate"><span class="pre">GlfwPlatform</span></code>, <code class="docutils literal notranslate"><span class="pre">ViewWindow</span></code> and <code class="docutils literal notranslate"><span class="pre">ViewWindowList</span></code>, <code class="docutils literal notranslate"><span class="pre">RendererThread</span></code>, the frame (<code class="docutils literal notranslate"><span class="pre">Render</span></code>), the zooms, the image read-back and saving, the window geometry</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/GlfwClientInput.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">InputController</span></code> with the key table, the key, mouse and joystick callbacks and the <code class="docutils literal notranslate"><span class="pre">Key*</span></code> actions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/GlfwClientExtended.cpp</span></code></p></td>
+<td><p>the icon bar (its state, layout, mouse and build into the overlay), the mouse of the controls and the scopes, the settings dialogs queued to Python</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/GlfwClientBase.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ViewInput</span></code> (the mouse state of a view), <code class="docutils literal notranslate"><span class="pre">SelectionState</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/RenderBackend.h</span></code></p></td>
+<td><p>the interface <code class="docutils literal notranslate"><span class="pre">RenderBackend</span></code>: <code class="docutils literal notranslate"><span class="pre">Initialize</span></code>, <code class="docutils literal notranslate"><span class="pre">RenderView</span></code>, <code class="docutils literal notranslate"><span class="pre">Shutdown</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/LegacyGLBackend.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LegacyGLBackend</span></code> (declared in <code class="docutils literal notranslate"><span class="pre">GlfwClient.h</span></code>): the OpenGL 1.x drawing of the scene and the static overlay, the shadows, the fonts, the display lists of spheres and meshes, the scene textures, the selection buffer, <code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/RaytraceBackend.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RaytraceBackend</span></code>: its <code class="docutils literal notranslate"><span class="pre">Raytracer</span></code>, the image shown through <code class="docutils literal notranslate"><span class="pre">ViewWindow::PresentImage</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/OverlayGraphics.h</span></code>, <code class="docutils literal notranslate"><span class="pre">OverlayBuilder.h/.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OverlayGraphics</span></code> (rectangles, lines, texts, images in pixels of the window); the namespace <code class="docutils literal notranslate"><span class="pre">OverlayBuilder</span></code>: the static overlay in modelview coordinates (<code class="docutils literal notranslate"><span class="pre">GetGraphicsDataStatic</span></code>, <code class="docutils literal notranslate"><span class="pre">AddRuler</span></code>, <code class="docutils literal notranslate"><span class="pre">ItemColorBarData</span></code>), <code class="docutils literal notranslate"><span class="pre">SensorTraceLines</span></code>, the renderer diagnosis (<code class="docutils literal notranslate"><span class="pre">CountScenePrimitives</span></code>, <code class="docutils literal notranslate"><span class="pre">RendererDiagnosisText</span></code>, 6)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/ScopePlot.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">RendererControls.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">IconBar.cpp</span></code></p></td>
+<td><p>the scopes, the controls and the icons, built on the CPU</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/TextureStore.h</span></code>, <code class="docutils literal notranslate"><span class="pre">GlfwClientBitmapText.h</span></code>, <code class="docutils literal notranslate"><span class="pre">characterBitmap.cpp</span></code></p></td>
+<td><p>the process-wide textures with versions; the bitmap font</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/rendererPythonInterface.cpp</span></code></p></td>
+<td><p>the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/MainSystemContainer.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MainRenderer</span></code>, the Python side <code class="docutils literal notranslate"><span class="pre">SC.renderer</span></code>: start, stop, the state functions, <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>, <code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code>, the zooms without a window</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Main/Experimental.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer</span></code>: the counts <code class="docutils literal notranslate"><span class="pre">numberOfMeshes</span></code>, <code class="docutils literal notranslate"><span class="pre">numberOfMeshDisplayLists</span></code> and <code class="docutils literal notranslate"><span class="pre">numberOfModernMeshes</span></code> that tests read; <code class="docutils literal notranslate"><span class="pre">hasModernRenderer</span></code>, <code class="docutils literal notranslate"><span class="pre">useModern</span></code>, <code class="docutils literal notranslate"><span class="pre">ModernRendererSelfTest</span></code>, <code class="docutils literal notranslate"><span class="pre">SelectAt</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Graphics/ModernBackend.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">ModernPlatform.h</span></code>, <code class="docutils literal notranslate"><span class="pre">ModernD3D11.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">ModernGL.h/.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">ModernSelfTest.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">SokolImpl.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">shaders/modern.glsl</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Autogenerated/modernShaders.h</span></code>, <code class="docutils literal notranslate"><span class="pre">include/sokol/</span></code></p></td>
+<td><p>the modern renderer (section 12), compiled with <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_RENDERER</span></code> (the default build on Windows and Linux): the backend on sokol_gfx, the platform layer (Direct3D 11 on Windows, OpenGL elsewhere and with <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--modern-gl</span></code>), the shaders and their generated header; <code class="docutils literal notranslate"><span class="pre">useModern</span> <span class="pre">=</span> <span class="pre">False</span></code> at <code class="docutils literal notranslate"><span class="pre">Start()</span></code> brings back the OpenGL 1.x renderer</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-structure">
+<span id="2-the-structure"></span><h2>2. The structure<a class="headerlink" href="#the-structure" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nc">SystemContainer</span>
+  <span class="n">VisualizationSystemContainer</span>                <span class="n">settings</span><span class="p">,</span> <span class="n">the</span> <span class="n">RenderState</span> <span class="n">of</span> <span class="n">each</span> <span class="n">view</span> <span class="k">with</span> <span class="n">its</span> <span class="n">lock</span><span class="p">,</span> <span class="n">materials</span><span class="p">,</span> <span class="n">controls</span><span class="p">,</span> <span class="n">scopes</span>
+    <span class="n">VisualizationSystem</span>  <span class="p">(</span><span class="n">one</span> <span class="n">per</span> <span class="nc">MainSystem</span><span class="p">)</span>
+      <span class="nf">GraphicsData</span>  <span class="n">shown</span> <span class="o">/</span> <span class="n">building</span>          <span class="n">double</span> <span class="n">buffer</span> <span class="p">(</span><span class="mf">3.4</span><span class="p">)</span>
+        <span class="n">primitive</span> <span class="n">arrays</span>                      <span class="n">lines</span><span class="p">,</span> <span class="n">lines3</span><span class="p">,</span> <span class="n">spheres</span><span class="p">,</span> <span class="n">circles</span><span class="p">,</span> <span class="n">texts</span><span class="p">,</span> <span class="n">triangles</span><span class="p">,</span> <span class="n">triangles6</span><span class="p">,</span> <span class="n">textured</span>
+        <span class="n">instances</span>                             <span class="n">mesh</span><span class="p">,</span> <span class="n">position</span><span class="p">,</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="nc">color</span><span class="p">,</span> <span class="n">itemID</span> <span class="p">(</span><span class="mf">3.1</span><span class="p">)</span>
+        <span class="n">split</span> <span class="n">cache</span><span class="p">,</span> <span class="n">instance</span> <span class="n">triangles</span>       <span class="n">made</span> <span class="n">by</span> <span class="n">the</span> <span class="n">first</span> <span class="n">reader</span> <span class="n">that</span> <span class="n">needs</span> <span class="n">them</span> <span class="p">(</span><span class="mf">3.3</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">)</span>
+      <span class="n">the</span> <span class="nf">items</span> <span class="n">hold</span> <span class="n">BodyGraphicsData</span>         <span class="n">the</span> <span class="n">handle</span> <span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">const</span> <span class="n">GraphicsMesh</span><span class="o">&gt;</span> <span class="n">of</span> <span class="n">their</span> <span class="n">graphics</span> <span class="p">(</span><span class="mf">3.2</span><span class="p">)</span>
+
+<span class="n">RendererService</span>  <span class="p">(</span><span class="n">one</span> <span class="nb">object</span><span class="p">)</span>
+  <span class="n">GlfwPlatform</span>          <span class="n">glfwInit</span><span class="o">/</span><span class="n">Terminate</span><span class="p">,</span> <span class="n">the</span> <span class="n">event</span> <span class="n">pump</span><span class="p">,</span> <span class="n">the</span> <span class="nf">render</span> <span class="n">thread</span><span class="p">,</span> <span class="n">the</span> <span class="n">single</span><span class="o">-</span><span class="n">thread</span> <span class="n">rule</span> <span class="n">of</span> <span class="n">macOS</span>
+  <span class="n">ViewWindow</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span>         <span class="n">per</span> <span class="n">view</span><span class="p">:</span> <span class="n">the</span> <span class="n">GLFW</span> <span class="n">window</span><span class="p">,</span> <span class="n">the</span> <span class="n">link</span> <span class="n">to</span> <span class="n">its</span> <span class="n">RenderState</span><span class="p">,</span> <span class="n">ViewInput</span><span class="p">,</span> <span class="n">the</span> <span class="n">icon</span> <span class="n">bar</span> <span class="n">state</span><span class="p">,</span>
+                        <span class="n">the</span> <span class="n">scope</span> <span class="n">mouse</span> <span class="n">state</span><span class="p">,</span> <span class="n">the</span> <span class="n">content</span> <span class="n">scale</span><span class="p">,</span> <span class="n">the</span> <span class="n">texture</span> <span class="n">of</span> <span class="n">a</span> <span class="n">presented</span> <span class="n">image</span>
+  <span class="n">InputController</span>       <span class="n">the</span> <span class="n">key</span> <span class="n">table</span><span class="p">;</span> <span class="n">the</span> <span class="n">callbacks</span> <span class="n">find</span> <span class="n">their</span> <span class="n">view</span> <span class="n">by</span> <span class="n">the</span> <span class="n">window</span> <span class="n">user</span> <span class="n">pointer</span>
+  <span class="n">SelectionState</span>        <span class="n">the</span> <span class="n">highlighted</span> <span class="n">item</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">status</span> <span class="n">message</span> <span class="p">(</span><span class="n">process</span><span class="o">-</span><span class="n">wide</span><span class="p">,</span> <span class="k">as</span> <span class="n">the</span> <span class="n">settings</span> <span class="n">are</span><span class="p">)</span>
+  <span class="n">settingsSnapshot</span>      <span class="n">the</span> <span class="n">copy</span> <span class="n">of</span> <span class="n">the</span> <span class="n">visualization</span> <span class="n">settings</span> <span class="n">a</span> <span class="k">pass</span> <span class="n">of</span> <span class="n">the</span> <span class="n">loop</span> <span class="n">reads</span> <span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+  <span class="n">LegacyGLBackend</span><span class="p">,</span> <span class="n">RaytraceBackend</span>     <span class="n">chosen</span> <span class="n">per</span> <span class="n">view</span> <span class="n">by</span> <span class="n">camera</span><span class="o">.</span><span class="n">useRaytracer</span>
+</pre></div>
+</div>
+</section>
+<section id="the-graphics-data">
+<span id="3-the-graphics-data"></span><h2>3. The graphics data<a class="headerlink" href="#the-graphics-data" title="Link to this heading"></a></h2>
+<section id="instances">
+<span id="31-instances"></span><h3>3.1 Instances<a class="headerlink" href="#instances" title="Link to this heading"></a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">GLInstance</span></code> is a body drawn by a reference to its mesh: <code class="docutils literal notranslate"><span class="pre">itemID</span></code>, the <code class="docutils literal notranslate"><span class="pre">shared_ptr&lt;const</span> <span class="pre">GraphicsMesh&gt;</span></code> (which keeps
+the mesh alive while a frame draws it), <code class="docutils literal notranslate"><span class="pre">position</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation</span></code> and <code class="docutils literal notranslate"><span class="pre">applyRotation</span></code> (false for a translation only, as a
+mass point), <code class="docutils literal notranslate"><span class="pre">scale</span></code> and <code class="docutils literal notranslate"><span class="pre">color</span></code> with <code class="docutils literal notranslate"><span class="pre">applyScale</span></code> and <code class="docutils literal notranslate"><span class="pre">applyColor</span></code> (the small shapes below), <code class="docutils literal notranslate"><span class="pre">trianglesBefore</span></code> (the
+plain triangles added before the instance: the order of the items) and <code class="docutils literal notranslate"><span class="pre">flattenedOffset</span></code> (where its triangles start
+in <code class="docutils literal notranslate"><span class="pre">instanceTriangles</span></code>, once flattened). An instance covers the plain triangles of the mesh, the large part of every
+body; the lines, spheres, circles, texts, 6-node triangles and textured triangles of a body are copied and
+transformed by <code class="docutils literal notranslate"><span class="pre">AddBodyGraphicsDataInstance</span></code> as before (few, and drawn by other code paths). A mesh built by a
+<code class="docutils literal notranslate"><span class="pre">graphicsDataUserFunction</span></code> is <code class="docutils literal notranslate"><span class="pre">transient</span></code> and is copied, not instanced: it changes every update. The contour colors
+of rigid bodies (<code class="docutils literal notranslate"><span class="pre">contour.rigidBodiesColored</span></code>) take the copying path <code class="docutils literal notranslate"><span class="pre">AddBodyGraphicsDataColored</span></code>, as they depend on
+the state; <code class="docutils literal notranslate"><span class="pre">ObjectUserBody</span></code> maps every point through its position function and copies.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>drawing</p></th>
+<th class="head"><p>how</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code>, <code class="docutils literal notranslate"><span class="pre">RigidBody2D</span></code>, <code class="docutils literal notranslate"><span class="pre">MassPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">MassPoint2D</span></code>, <code class="docutils literal notranslate"><span class="pre">Mass1D</span></code>, <code class="docutils literal notranslate"><span class="pre">RotationalMass1D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGround</span></code>, each link of <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code></p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">GLInstance</span></code> per body or link (<code class="docutils literal notranslate"><span class="pre">AddBodyGraphicsDataInstance</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>the plain cylinders, smooth cones and cubes of the primitives (<code class="docutils literal notranslate"><span class="pre">EXUvis::DrawCylinder</span></code>, <code class="docutils literal notranslate"><span class="pre">DrawCone</span></code>, <code class="docutils literal notranslate"><span class="pre">DrawOrthoCube</span></code>: nodes, markers, joints, loads, arrows, bases)</p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">GLInstance</span></code> of a unit mesh shared by the process, with the scale (radius, radius, length), the rotation that takes the z axis into the axis of the shape, and the color</p></td>
+</tr>
+<tr class="row-even"><td><p>flexible bodies, beams, shells, solids, FFRF, sensors, connectors, contact, all other primitives</p></td>
+<td><p>the primitive arrays, as before</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The unit meshes</strong> (<code class="docutils literal notranslate"><span class="pre">UnitCylinderMesh(nTiles)</span></code>, <code class="docutils literal notranslate"><span class="pre">UnitConeMesh(nTiles)</span></code>, <code class="docutils literal notranslate"><span class="pre">UnitCubeMesh()</span></code> in
+<code class="docutils literal notranslate"><span class="pre">VisualizationPrimitives.cpp</span></code>, under a mutex): a cylinder or cone of unit radius and length along z per tile count and
+the unit cube, built once per process by the tessellation itself into a temporary <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>, not counted in
+<code class="docutils literal notranslate"><span class="pre">numberOfMeshes</span></code>; the mesh is <code class="docutils literal notranslate"><span class="pre">uniformColor</span></code> - its triangles carry no color of their own, every instance gives its
+color. They give the same triangles as the direct tessellation to round-off. A cylinder with an inner radius, a
+changing radius or a part of the circumference, a flat-shaded cone and the edges of a cube stay with the
+tessellation. The shapes become instances only in a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> that <code class="docutils literal notranslate"><span class="pre">acceptsInstances</span></code> - the two of a
+<code class="docutils literal notranslate"><span class="pre">VisualizationSystem</span></code>, whose readers know <code class="docutils literal notranslate"><span class="pre">glInstances</span></code>; the overlays of the OpenGL client and of the raytracer and
+the temporary data are read as triangles only and get the tessellation.</p>
+</section>
+<section id="meshes">
+<span id="32-meshes"></span><h3>3.2 Meshes<a class="headerlink" href="#meshes" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GraphicsMesh</span></code> holds the eight primitive arrays in body coordinates and is <strong>immutable</strong>: built once when Python
+writes <code class="docutils literal notranslate"><span class="pre">graphicsData</span></code> of an item (<code class="docutils literal notranslate"><span class="pre">PyWriteBodyGraphicsDataList</span></code>) and never changed afterwards; a new <code class="docutils literal notranslate"><span class="pre">graphicsData</span></code>
+builds a new mesh. <code class="docutils literal notranslate"><span class="pre">PyGetBodyGraphicsDataList</span></code> reads it back unchanged.</p></li>
+<li><p>The visualization item holds <code class="docutils literal notranslate"><span class="pre">BodyGraphicsData</span></code>, the handle <code class="docutils literal notranslate"><span class="pre">std::shared_ptr&lt;const</span> <span class="pre">GraphicsMesh&gt;</span></code> (never null: the
+bodies without graphics share one empty mesh) with <code class="docutils literal notranslate"><span class="pre">BeginBuild</span></code>/<code class="docutils literal notranslate"><span class="pre">FinishBuild</span></code> for the Python writer and <code class="docutils literal notranslate"><span class="pre">Mesh()</span></code>
+for the readers. The instance holds another pointer, so a <code class="docutils literal notranslate"><span class="pre">ModifyObject</span></code> from Python while the render thread draws
+the old frame is safe: the old mesh lives until the last instance that refers to it is dropped - the build releases
+the instances of the frame before right after the swap, so a replaced mesh dies with the next build.</p></li>
+<li><p>Each mesh carries a process-unique <code class="docutils literal notranslate"><span class="pre">meshID</span></code> (a counter): the OpenGL backend keys its display lists by it and drops
+the entries whose mesh has died (a <code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code> per entry, checked at the start of every frame). There is no mesh
+store: the handles and the instances own the meshes; <code class="docutils literal notranslate"><span class="pre">GraphicsMesh::numberOfMeshes</span></code> counts them for the tests.</p></li>
+</ul>
+</section>
+<section id="flattening-one-function-for-everything-that-needs-global-triangles">
+<span id="33-flattening-one-function-for-everything-that-needs-global-triangles"></span><h3>3.3 Flattening: one function for everything that needs global triangles<a class="headerlink" href="#flattening-one-function-for-everything-that-needs-global-triangles" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">EXUvis::FlattenInstancesIfNeeded(graphicsData)</span></code> writes the instances as global triangles into
+<code class="docutils literal notranslate"><span class="pre">graphicsData.instanceTriangles</span></code>, once per build and only when a reader needs them (under the data lock, like the
+split cache), so that a frame drawn from display lists never pays for it. <code class="docutils literal notranslate"><span class="pre">MovedTriangle(triangle,</span> <span class="pre">instance)</span></code> scales
+the points, transforms the normals by the inverse scale and normalizes them, rotates, moves and writes the color of
+the instance. It is used by the raytracer and by the OpenGL backend where a display list does not fit: shadow volumes
+(a light with <code class="docutils literal notranslate"><span class="pre">shadow</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>), transparency (<code class="docutils literal notranslate"><span class="pre">facesTransparent</span></code>) and depth sorting, <code class="docutils literal notranslate"><span class="pre">GL_SELECT</span></code> picking, a highlighted
+item, clipping planes, the drawn normals.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SC.renderer.GetGraphicsData()</span></code> does not flatten: <code class="docutils literal notranslate"><span class="pre">EXUvis::ForEachTriangleInOrder</span></code> visits the plain triangles and the
+instances, moved on the fly, in the order of the items (<code class="docutils literal notranslate"><span class="pre">trianglesBefore</span></code>), so that the output is that of the copying
+build (the graphics fingerprints of <code class="docutils literal notranslate"><span class="pre">python/testing/graphicsReferences</span></code> are its contract). <code class="docutils literal notranslate"><span class="pre">ComputeMaxScene</span></code>
+transforms every point of the instanced meshes: the same box as before (a transformed bounding box would be larger
+and move the view).</p>
+</section>
+<section id="the-double-buffer-and-the-read-guard">
+<span id="34-the-double-buffer-and-the-read-guard"></span><h3>3.4 The double buffer and the read guard<a class="headerlink" href="#the-double-buffer-and-the-read-guard" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">VisualizationSystem</span></code> holds two <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code>: <code class="docutils literal notranslate"><span class="pre">graphicsData</span></code> (building, written by <code class="docutils literal notranslate"><span class="pre">UpdateGraphicsData</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">graphicsDataShown</span></code> (read by the renderers, <code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code> and <code class="docutils literal notranslate"><span class="pre">ComputeMaxScene</span></code>, linked into the list of the
+container). The builder fills the building one without holding the readers up and swaps the two at the end
+(<code class="docutils literal notranslate"><span class="pre">GraphicsData::Swap</span></code>). Readers hold a <code class="docutils literal notranslate"><span class="pre">GraphicsDataListReadGuard</span></code> for the whole frame: a lock-free counter of
+readers, -1 while the swap runs, nested guards allowed, so the swap waits for a frame to end and a frame never sees a
+half-built graphics data - also when Python rebuilds through <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage(useRaytracer=True)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code> while a window runs. The split cache and the flattening are made under <code class="docutils literal notranslate"><span class="pre">LockData</span></code> by the first
+reader that needs them, as a renderer that re-splits is also a writer of the shown data.</p>
+</section>
+<section id="texts-and-the-split-cache">
+<span id="35-texts-and-the-split-cache"></span><h3>3.5 Texts and the split cache<a class="headerlink" href="#texts-and-the-split-cache" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GLText::textOffset</span></code> is an offset into the character arena of the <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> (<code class="docutils literal notranslate"><span class="pre">GLTextArena</span></code>, a <code class="docutils literal notranslate"><span class="pre">std::vector&lt;char&gt;</span></code>
+cleared with the arrays): no allocation per text and update.</p></li>
+<li><p>The 6-node triangles and the quadratic lines are split into flat ones by the first renderer that draws a build
+(<code class="docutils literal notranslate"><span class="pre">EXUvis::SplitCurvedIfChanged</span></code>), with the <code class="docutils literal notranslate"><span class="pre">openGL.advanced</span></code> tiling settings it used and the curved edges asked for
+(<code class="docutils literal notranslate"><span class="pre">showFaceEdges</span></code>, <code class="docutils literal notranslate"><span class="pre">showMeshEdges</span></code>); a renderer re-splits only if these changed since. Not at the end of the build:
+<code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code> refines uniformly and would pay for a split it does not use.</p></li>
+</ul>
+</section>
+</section>
+<section id="the-service-the-platform-and-the-views">
+<span id="4-the-service-the-platform-and-the-views"></span><h2>4. The service, the platform and the views<a class="headerlink" href="#the-service-the-platform-and-the-views" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">RendererService</span></code> is the one renderer object (<code class="docutils literal notranslate"><span class="pre">rendererService</span></code>); the free functions that Python calls
+(<code class="docutils literal notranslate"><span class="pre">PyStartOpenGLRenderer</span></code>, …) call its members. Its members keep their <code class="docutils literal notranslate"><span class="pre">viewID</span></code> arguments: the views are drawn one
+after the other, and the per-frame scratch arrays (the traces, the sphere shadow triangles, the overlay graphics)
+are members of the service.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GlfwPlatform</span></code> holds <code class="docutils literal notranslate"><span class="pre">multiThreaded</span></code> (the macOS rule in <code class="docutils literal notranslate"><span class="pre">SetMultiThreaded</span></code>: single-threaded there and with
+<code class="docutils literal notranslate"><span class="pre">general.useMultiThreadedRendering=False</span></code>), <code class="docutils literal notranslate"><span class="pre">error</span></code>, the <code class="docutils literal notranslate"><span class="pre">RendererThread</span></code>, <code class="docutils literal notranslate"><span class="pre">Init</span></code> (the error callback, <code class="docutils literal notranslate"><span class="pre">glfwInit</span></code>,
+the activation policy of macOS), <code class="docutils literal notranslate"><span class="pre">Terminate</span></code> (the Cocoa event pass, the activation back to the previous
+app, <code class="docutils literal notranslate"><span class="pre">glfwTerminate</span></code>; with other windows open, e.g. of matplotlib, the process stays the regular app), <code class="docutils literal notranslate"><span class="pre">PollEvents</span></code>
+and <code class="docutils literal notranslate"><span class="pre">WaitEventsTimeout</span></code> with the X error handler of Linux. A failed <code class="docutils literal notranslate"><span class="pre">glfwInit</span></code> or window sets <code class="docutils literal notranslate"><span class="pre">platform.error</span></code> (1,
+2) and returns; <code class="docutils literal notranslate"><span class="pre">StartRenderer</span></code>, which waits for <code class="docutils literal notranslate"><span class="pre">rendererActive</span></code> or the error, raises the Exudyn error in the Python
+thread - the render thread never ends the process.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ViewWindow</span></code> (one per view, in the checked array <code class="docutils literal notranslate"><span class="pre">ViewWindowList</span></code>) knows its <code class="docutils literal notranslate"><span class="pre">viewID</span></code> and its renderer, sets itself
+as the user pointer of its window, and holds the content scaling, the icon bar state, the scope mouse state, the
+<code class="docutils literal notranslate"><span class="pre">ViewInput</span></code> and the texture of a presented image. The GLFW callbacks are static trampolines of one line
+(<code class="docutils literal notranslate"><span class="pre">key_callback</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">ViewWindow::Of(window).Service().OnKey(...)</span></code>); <code class="docutils literal notranslate"><span class="pre">window_refresh_callback</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">Render</span></code>.</p></li>
+<li><p>The window geometry of a view is recorded when its window closes and applied when it opens again; the hidden
+windows of <code class="docutils literal notranslate"><span class="pre">exudyn.special.userInterface.hiddenRenderWindow</span></code> draw and are read back without appearing.</p></li>
+</ul>
+</section>
+<section id="input">
+<span id="5-input"></span><h2>5. Input<a class="headerlink" href="#input" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The key table is a <code class="docutils literal notranslate"><span class="pre">std::vector&lt;KeyBinding&gt;</span></code> built by the constructor of <code class="docutils literal notranslate"><span class="pre">InputController</span></code>, one row per binding: the
+GLFW key, the modifiers the binding needs, the modifiers it ignores (CONTROL where it makes the step small), whether
+it repeats while the key is held, its scope (<code class="docutils literal notranslate"><span class="pre">Regular</span></code>: unless <code class="docutils literal notranslate"><span class="pre">interactive.ignoreKeys</span></code>; <code class="docutils literal notranslate"><span class="pre">View</span></code>: also only unless
+<code class="docutils literal notranslate"><span class="pre">window.lockModelView</span></code>) and its action, a lambda that calls a <code class="docutils literal notranslate"><span class="pre">Key*</span></code> member of <code class="docutils literal notranslate"><span class="pre">RendererService</span></code> with the <code class="docutils literal notranslate"><span class="pre">KeyEvent</span></code>
+(view, state, const settings view, key, modifiers). <code class="docutils literal notranslate"><span class="pre">OnKey</span></code> handles ESCAPE, Q and F2 before the table, as they act
+with <code class="docutils literal notranslate"><span class="pre">ignoreKeys</span></code> as well, queues the key press user function and then lets every matching row act.</p></li>
+<li><p>The help text of the keys stays in <code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/keyBindings.py</span></code> (Python prose for the help dialog and the
+manual); <code class="docutils literal notranslate"><span class="pre">tools/generators/keyBindingsEmitter.py</span></code> reads the rows of the C++ table and reports what one of the two
+has and the other has not.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ViewInput</span></code> is the mouse state of a view: the buttons, the mode, the drag start, the stored center point and
+rotation, the last click of the double click, the mouse coordinates and the joystick values; a drag in one view
+does not change the mode of another. The joystick acts on the view with the focus. <code class="docutils literal notranslate"><span class="pre">SelectionState</span></code> (the service)
+holds the highlighted item and the status message, process-wide as the settings <code class="docutils literal notranslate"><span class="pre">interactive.highlight*</span></code> are.</p></li>
+<li><p>The mouse of the icon bar, the controls and the scopes is in <code class="docutils literal notranslate"><span class="pre">GlfwClientExtended.cpp</span></code>.</p></li>
+</ul>
+</section>
+<section id="overlays">
+<span id="6-overlays"></span><h2>6. Overlays<a class="headerlink" href="#overlays" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">OverlayGraphics</span></code> holds rectangles, lines, texts and images of the <code class="docutils literal notranslate"><span class="pre">TextureStore</span></code> in pixels of the window. The
+scopes (<code class="docutils literal notranslate"><span class="pre">ScopePlot::BuildScopes</span></code>), the controls (<code class="docutils literal notranslate"><span class="pre">RendererControls::BuildControls</span></code>) and the icon bar
+(<code class="docutils literal notranslate"><span class="pre">RendererService::IconBarBuild</span></code>, after <code class="docutils literal notranslate"><span class="pre">DrawIconBar</span></code> has updated the state and the animation of the bar) build
+into the one scratch <code class="docutils literal notranslate"><span class="pre">overlayGraphics</span></code> of the service, each at its place of the frame (<code class="docutils literal notranslate"><span class="pre">Render</span></code>: before or after
+<code class="docutils literal notranslate"><span class="pre">SaveImage</span></code> by <code class="docutils literal notranslate"><span class="pre">controls.showInImages</span></code> and <code class="docutils literal notranslate"><span class="pre">iconBar.showInImages</span></code>); the backend’s <code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code> draws it in the pixel
+projection, the lines of one width in one <code class="docutils literal notranslate"><span class="pre">glBegin</span></code>, smoothed for the scopes only. The raytracer takes the same
+<code class="docutils literal notranslate"><span class="pre">OverlayGraphics</span></code> (<code class="docutils literal notranslate"><span class="pre">Raytracer::DrawPixelGraphics</span></code>) and leaves the images out, so it does not draw the icon bar.</p></li>
+<li><p>The static overlay - the status texts, the coordinate system with its shaded arrows, the world basis, the bounding
+box, the ruler, the color bar - is a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> in the modelview coordinates of the orthographic frame
+(<code class="docutils literal notranslate"><span class="pre">OverlayBuilder::GetGraphicsDataStatic</span></code>), the sensor traces are scene lines (<code class="docutils literal notranslate"><span class="pre">SensorTraceLines</span></code>): both have 3D
+content that pixel primitives cannot carry, and both renderers draw them.</p></li>
+<li><p>The renderer diagnosis (CTRL+F2, <code class="docutils literal notranslate"><span class="pre">KeyRendererDiagnosis</span></code>; the icon of the mouse coordinates with CTRL) is a state of
+the service, <code class="docutils literal notranslate"><span class="pre">showDiagnosis</span></code>, for all views - not a visualization setting. The rates are measured always:
+<code class="docutils literal notranslate"><span class="pre">DiagnosisCountFrame</span></code> counts the frames of a view and the time of its <code class="docutils literal notranslate"><span class="pre">RenderView</span></code> (<code class="docutils literal notranslate"><span class="pre">ViewWindow::diagnosisFrames</span></code>),
+<code class="docutils literal notranslate"><span class="pre">DiagnosisCountBuild</span></code> the builds of the graphics data by <code class="docutils literal notranslate"><span class="pre">GraphicsDataBuildCounter()</span></code> of the container (the sum of
+<code class="docutils literal notranslate"><span class="pre">VisualizationSystem::numberOfBuilds</span></code>, also the builds of the Python thread) and the time of those of the render
+loop, each over <code class="docutils literal notranslate"><span class="pre">OverlayBuilder::diagnosisInterval</span></code> (0.5 s), under <code class="docutils literal notranslate"><span class="pre">diagnosisMutex</span></code>. <code class="docutils literal notranslate"><span class="pre">Render</span></code> writes the lines into
+<code class="docutils literal notranslate"><span class="pre">RenderState::rendererDiagnosis</span></code> before the backend draws (<code class="docutils literal notranslate"><span class="pre">DiagnosisUpdateText</span></code>), and <code class="docutils literal notranslate"><span class="pre">GetGraphicsDataStatic</span></code>
+appends them to the status message. The counts (<code class="docutils literal notranslate"><span class="pre">OverlayBuilder::CountScenePrimitives</span></code>) follow the drawing rules of
+both renderers - the faces by <code class="docutils literal notranslate"><span class="pre">showFaces</span></code>/<code class="docutils literal notranslate"><span class="pre">showMeshFaces</span></code> and <code class="docutils literal notranslate"><span class="pre">isFiniteElement</span></code>, the edges without the hidden ones,
+the instances counted once per mesh, the spheres by their resolution (4 * 4^r triangles, r at most 7) or as points,
+the circles by their segments, the sensor traces - once per interval, as they visit every triangle.
+<code class="docutils literal notranslate"><span class="pre">SC.renderer.GetDiagnosis</span></code> gives the same from the Python thread (<code class="docutils literal notranslate"><span class="pre">RendererService::Diagnosis</span></code>), the counts also
+without a window. The drawing mode is the device string of <code class="docutils literal notranslate"><span class="pre">ModernPlatform::Initialize</span></code>, or <code class="docutils literal notranslate"><span class="pre">GL_VERSION</span></code> and
+<code class="docutils literal notranslate"><span class="pre">GL_RENDERER</span></code> read at the first frame of the legacy renderer.</p></li>
+</ul>
+</section>
+<section id="the-backends">
+<span id="7-the-backends"></span><h2>7. The backends<a class="headerlink" href="#the-backends" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">RenderBackend</span></code> is <code class="docutils literal notranslate"><span class="pre">Initialize(viewID)</span></code> (the resources in the context the views share), <code class="docutils literal notranslate"><span class="pre">RenderView(viewID,</span> <span class="pre">width,</span> <span class="pre">height)</span></code> (the scene with its static overlay into the current context), <code class="docutils literal notranslate"><span class="pre">Shutdown()</span></code>, and with defaults that do
+nothing <code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code> (the pixel overlays), <code class="docutils literal notranslate"><span class="pre">SelectItem</span></code> (the item under the mouse) and <code class="docutils literal notranslate"><span class="pre">BeginImage</span></code>/<code class="docutils literal notranslate"><span class="pre">EndImage</span></code> (a
+frame into an offscreen target). <code class="docutils literal notranslate"><span class="pre">Render</span></code> of the service takes the raytracer for a view with <code class="docutils literal notranslate"><span class="pre">camera.useRaytracer</span></code>,
+else the realtime backend of the process (<code class="docutils literal notranslate"><span class="pre">RealtimeBackend()</span></code>: the modern renderer if it is active, else
+<code class="docutils literal notranslate"><span class="pre">LegacyGLBackend</span></code>), switches the refresh callback off around <code class="docutils literal notranslate"><span class="pre">RenderView</span></code> (a second <code class="docutils literal notranslate"><span class="pre">Render</span></code> from the polled events
+would wait on the semaphore of the first), then draws the pixel overlays through <code class="docutils literal notranslate"><span class="pre">OverlayBackend(viewID)</span></code> (the
+OpenGL backend for a raytraced view), saves the image and swaps the buffers. The selection by the mouse asks the
+realtime backend (<code class="docutils literal notranslate"><span class="pre">SelectItem</span></code>: the selection buffer of the OpenGL renderer, the ID target of the modern one), for
+every view, also a raytraced one (the geometry is the same); the read-back of a frame for <code class="docutils literal notranslate"><span class="pre">SaveImage</span></code> and
+<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> (<code class="docutils literal notranslate"><span class="pre">SaveSceneToFile</span></code>) takes the offscreen image of the modern renderer where it draws the view,
+else the back buffer after the overlays. Without <code class="docutils literal notranslate"><span class="pre">Start()</span></code>, on a backend whose windows need no API of their own
+(Direct3D 11, Metal), <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> sets up the device and the modern backend in the calling thread
+(<code class="docutils literal notranslate"><span class="pre">DrawImageWithoutWindow</span></code>, <code class="docutils literal notranslate"><span class="pre">windowlessModern</span></code>): the settings snapshot taken, the graphics data built as for the
+raytracer, <code class="docutils literal notranslate"><span class="pre">SaveSceneToFile</span></code> with the offscreen image and no window; the device stays until <code class="docutils literal notranslate"><span class="pre">Start()</span></code>
+(<code class="docutils literal notranslate"><span class="pre">ShutdownWindowless</span></code>, as the render thread sets it up anew) or until <code class="docutils literal notranslate"><span class="pre">useSoftwareDevice</span></code> or the multisampling change.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">LegacyGLBackend</span></code></strong> reads the views, the settings, the container and the selection of the service by reference
+members. Its drawing of the instances:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MeshListsOf</span></code> compiles two display lists per mesh (the faces with their colors and normals - none for a
+<code class="docutils literal notranslate"><span class="pre">uniformColor</span></code> mesh - and the edges with the edge flags) the first time it draws the mesh, in the GL context shared
+by the views, and keeps them in <code class="docutils literal notranslate"><span class="pre">meshDisplayLists</span></code>, keyed by <code class="docutils literal notranslate"><span class="pre">meshID</span></code> with a <code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code> to the mesh;
+<code class="docutils literal notranslate"><span class="pre">PurgeMeshDisplayLists</span></code> at the start of every frame deletes the lists of the meshes that died, <code class="docutils literal notranslate"><span class="pre">DeleteGLlists</span></code> all
+of them when the renderer stops. <code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.numberOfMeshDisplayLists</span></code> counts them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DrawInstances</span></code>: <code class="docutils literal notranslate"><span class="pre">glPushMatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">glMultMatrixf</span></code> with the rotation and position (or <code class="docutils literal notranslate"><span class="pre">glTranslatef</span></code>), <code class="docutils literal notranslate"><span class="pre">glScalef</span></code> and
+the color of the instance if it has them (<code class="docutils literal notranslate"><span class="pre">GL_NORMALIZE</span></code> is on, so the normals follow), <code class="docutils literal notranslate"><span class="pre">glCallList</span></code>, <code class="docutils literal notranslate"><span class="pre">glPopMatrix</span></code>.</p></li>
+<li><p>The selection highlight, transparency, depth sorting, shadows, clipping, the drawn normals and <code class="docutils literal notranslate"><span class="pre">GL_SELECT</span></code> take the
+flattened path of 3.3 for all instances of the system. The fast path covers the common case: opaque bodies without
+shadows.</p></li>
+</ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">RaytraceBackend</span></code></strong> owns a <code class="docutils literal notranslate"><span class="pre">Raytracer</span></code> and shows <code class="docutils literal notranslate"><span class="pre">Raytracer::LastImage</span></code> with <code class="docutils literal notranslate"><span class="pre">ViewWindow::PresentImage</span></code>: a texture
+per view, made at the first frame and when the size changes, refilled with <code class="docutils literal notranslate"><span class="pre">glTexSubImage2D</span></code> else. The raytracer
+makes no GL or GLFW call; the events of a window during a long frame are polled by the <code class="docutils literal notranslate"><span class="pre">keepWindowAlive</span></code> callback the
+backend sets (<code class="docutils literal notranslate"><span class="pre">raytracer.keepWindowActive</span></code> decides). The global <code class="docutils literal notranslate"><span class="pre">raytracer</span></code> serves the Python thread
+(<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage(useRaytracer=True)</span></code> without a window).</p>
+</section>
+<section id="threads-and-the-shared-data">
+<span id="8-threads-and-the-shared-data"></span><h2>8. Threads and the shared data<a class="headerlink" href="#threads-and-the-shared-data" title="Link to this heading"></a></h2>
+<p>The render thread draws on Windows and Linux; on macOS and with <code class="docutils literal notranslate"><span class="pre">general.useMultiThreadedRendering=False</span></code> the Python
+thread draws in <code class="docutils literal notranslate"><span class="pre">DoIdleTasks</span></code> and the solver’s idle calls. The Python thread builds the graphics data in both modes
+(<code class="docutils literal notranslate"><span class="pre">UpdateGraphicsData</span></code> from the solver or from <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>). Who may touch what:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>shared data</p></th>
+<th class="head"><p>rule</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>graphics data</p></td>
+<td><p>the double buffer and the read guard of 3.4</p></td>
+</tr>
+<tr class="row-odd"><td><p>the visualization settings read by the render thread</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RendererService::settingsSnapshot</span></code>, copied from the container under <code class="docutils literal notranslate"><span class="pre">settingsMutex</span></code> by <code class="docutils literal notranslate"><span class="pre">SnapshotSettings</span></code> at the start and at the start of every pass of the loop (<code class="docutils literal notranslate"><span class="pre">DoRendererTasks</span></code>); <code class="docutils literal notranslate"><span class="pre">visSettings</span></code> of the service is a const pointer to it, and the build of the pass, the overlay builder, the scopes and the raytracer take the settings they read as a parameter (the builds of the Python thread without a window read the live ones)</p></td>
+</tr>
+<tr class="row-even"><td><p>the visualization settings written by the render thread</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ChangeSettings</span></code> and <code class="docutils literal notranslate"><span class="pre">ChangeViewSettings</span></code>: a function applied to the container’s settings and to the snapshot under the lock - the key and icon toggles (<code class="docutils literal notranslate"><span class="pre">KeyToggleShow</span></code> by a pointer to the member), the update interval, the image counter, the offset of the controls, the window geometry, the normalized clipping plane, the multi-threaded flag of macOS, the camera position of a camera-centric perspective view, which <code class="docutils literal notranslate"><span class="pre">ComputeZoomAll</span></code> and <code class="docutils literal notranslate"><span class="pre">ComputeZoomToItem</span></code> give back to their caller</p></td>
+</tr>
+<tr class="row-odd"><td><p>the settings written by Python</p></td>
+<td><p>the generated property setters take no lock; the snapshot makes a torn read affect one frame at most</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RenderState</span></code> of a view</p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">std::recursive_mutex</span></code> per view (<code class="docutils literal notranslate"><span class="pre">GetRenderStateMutex</span></code> of the base, <code class="docutils literal notranslate"><span class="pre">LockState</span></code> of the service): the render thread holds it for a frame (a raytraced frame for its duration), a zoom, the auto rotation and each input callback; the Python thread in <code class="docutils literal notranslate"><span class="pre">GetState</span></code>, <code class="docutils literal notranslate"><span class="pre">SetState</span></code>, <code class="docutils literal notranslate"><span class="pre">SetModelView</span></code>, <code class="docutils literal notranslate"><span class="pre">EnableView</span></code>, <code class="docutils literal notranslate"><span class="pre">DisableView</span></code> and the zoom functions without a window; the main-thread raytracer while it copies the view. Recursive, as a frame is drawn from inside an action and the Python functions nest</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rendererActive</span></code>, <code class="docutils literal notranslate"><span class="pre">stopRenderer</span></code>, the flags and counters of <code class="docutils literal notranslate"><span class="pre">PostProcessData</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std::atomic</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>the raytracer</p></td>
+<td><p>one per <code class="docutils literal notranslate"><span class="pre">RaytraceBackend</span></code>, the global one for the Python thread</p></td>
+</tr>
+<tr class="row-odd"><td><p>the graphics user functions</p></td>
+<td><p>drawn by the Python thread: the render thread sets <code class="docutils literal notranslate"><span class="pre">requestUserFunctionDrawing</span></code> and waits on the condition variable <code class="docutils literal notranslate"><span class="pre">userFunctionDrawingDone</span></code> of <code class="docutils literal notranslate"><span class="pre">PostProcessData</span></code> (<code class="docutils literal notranslate"><span class="pre">wait_for</span></code> with 500 ms and the predicate on the request); <code class="docutils literal notranslate"><span class="pre">FinishUserFunctionDrawing</span></code> of the main thread clears the request under the mutex and notifies, also on an error of the user function - one build per frame</p></td>
+</tr>
+<tr class="row-even"><td><p>the dialogs, executable strings and the key press user function</p></td>
+<td><p>queued to the Python main thread by <code class="docutils literal notranslate"><span class="pre">rendererPythonInterface.cpp</span></code>, served in <code class="docutils literal notranslate"><span class="pre">DoIdleTasks</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TextureStore</span></code></p></td>
+<td><p>process-wide, versioned; the backend holds the GPU copies keyed by the versions</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tests">
+<span id="9-tests"></span><h2>9. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">python/testing/test_rendererImages.py</span></code>: the images of the OpenGL renderer in a hidden window from a child process,
+compared with the references <code class="docutils literal notranslate"><span class="pre">graphicsReferences/openGL_*.png</span></code> by the tolerant metric of <code class="docutils literal notranslate"><span class="pre">graphicsRegression.py</span></code>;
+the variants (no faces, transparent faces, a shadow, multisampling), the window of a second view closed while the
+renderer runs, a restart in one process, the graphics of a body modified while the renderer runs (its mesh and the
+display lists of the old one replaced: <code class="docutils literal notranslate"><span class="pre">numberOfMeshes</span></code> and <code class="docutils literal notranslate"><span class="pre">numberOfMeshDisplayLists</span></code> as before). Skipped where no
+OpenGL context can be created.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">test_rendererUserFunctionHandshake.py</span></code>: a child process with the hidden multi-threaded renderer and a real-time
+simulation, the calls of a graphics user function at least three quarters of the frames.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">test_graphicsRegression.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_graphicsMiniExamples.py</span></code>: the fingerprints of <code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code>, the contract of
+the ordered visitor; <code class="docutils literal notranslate"><span class="pre">test_rendererState.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_rendererExitCode.py</span></code>; the test models of <code class="docutils literal notranslate"><span class="pre">python/TestModels/graphics</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python/PerformanceModels/perfGraphicsRigidBodies.py</span></code>: the build and the frame of 1000 rigid bodies.</p></li>
+</ul>
+</section>
+<section id="measurements">
+<span id="10-measurements"></span><h2>10. Measurements<a class="headerlink" href="#measurements" title="Link to this heading"></a></h2>
+<p>A hidden window of 640 x 480, the renderer polled every millisecond, this machine (2026-12-14):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>scene</p></th>
+<th class="head"><p>a frame with the triangles copied and transformed</p></th>
+<th class="head"><p>with instances</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1000 rigid bodies x 1024 triangles</p></td>
+<td><p>94 ms</p></td>
+<td><p>32 ms, the floor of <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> (4000 bodies: 567 → 31 ms)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2000 rigid bodies with nodes, markers, joints and loads as solids, 960 000 triangles</p></td>
+<td><p>117 ms</p></td>
+<td><p>66 ms</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code> did not gain: the transformation moved from the build into the conversion, and the tessellation of
+a small shape was cheap next to the conversion. A graphics user function is served once per frame (60 builds per
+second at the vertical sync; 32 before the handshake by the condition variable, as the render thread slept in steps
+that the Windows timer rounded to 15.6 ms).</p>
+</section>
+<section id="decisions">
+<span id="11-decisions"></span><h2>11. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The item holds its mesh as <code class="docutils literal notranslate"><span class="pre">shared_ptr&lt;const</span> <span class="pre">GraphicsMesh&gt;</span></code> and the instance another pointer; no mesh store, the
+display-list cache expires by <code class="docutils literal notranslate"><span class="pre">weak_ptr</span></code>.</p></li>
+<li><p>The split of the curved primitives and the flattening of the instances are made by the first reader that needs
+them, not at the end of the build.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GetGraphicsData</span></code> visits the instances in the order of the items, so that its output and the fingerprints are those
+of the copying build.</p></li>
+<li><p>The help text of the keys stays in Python; the C++ table and the Python list are compared by a generator.</p></li>
+<li><p>The static overlay stays a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> in modelview coordinates and the traces stay scene lines: 3D content.</p></li>
+<li><p>The selection by the mouse uses the OpenGL selection buffer for every backend; the read-back of a frame is window
+code of the service.</p></li>
+<li><p>The small shapes become instances only in a <code class="docutils literal notranslate"><span class="pre">GraphicsData</span></code> that <code class="docutils literal notranslate"><span class="pre">acceptsInstances</span></code>; every other data is read as
+triangles only.</p></li>
+<li><p>The settings snapshot is a member of the service, not of the container; the setters of Python take no lock.</p></li>
+<li><p>The modern renderer loads its own few GL entry points through <code class="docutils literal notranslate"><span class="pre">glfwGetProcAddress</span></code> instead of the vendored <code class="docutils literal notranslate"><span class="pre">glad</span></code>
+of <code class="docutils literal notranslate"><span class="pre">include/glfw/deps</span></code>, which is generated for GL 3.2 and lacks the sampler binding of GL 3.3.</p></li>
+</ul>
+</section>
+<section id="the-modern-renderer">
+<span id="12-the-modern-renderer"></span><h2>12. The modern renderer<a class="headerlink" href="#the-modern-renderer" title="Link to this heading"></a></h2>
+<p>The modern renderer draws with <a class="reference external" href="https://github.com/floooh/sokol">sokol_gfx</a> (<code class="docutils literal notranslate"><span class="pre">include/sokol/sokol_gfx.h</span></code>, one header
+at a pinned commit, zlib license, see <code class="docutils literal notranslate"><span class="pre">include/sokol/README.md</span></code>) and is built next to the OpenGL 1.x renderer, its
+fallback, with the compile switch <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_RENDERER</span></code>: the default of <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> (<code class="docutils literal notranslate"><span class="pre">modernRenderer</span></code> in
+<code class="docutils literal notranslate"><span class="pre">[tool.exudyn]</span></code>; off with <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--no-modern-renderer</span></code> or <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_RENDERER=0</span></code>; in Visual Studio the
+define of the configurations). Its backend of sokol_gfx is chosen at compile time per platform: <strong>Direct3D 11 on
+Windows</strong> (<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_D3D11</span></code>, set by <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> unless <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--modern-gl</span></code> or <code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_GL=1</span></code> asks
+for the OpenGL backend; in Visual Studio the define of the configurations), <strong>Metal on macOS</strong>
+(<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_METAL</span></code>, under the same condition; on macOS the GL backend would need a core profile context, in
+which the OpenGL renderer cannot draw), <strong>OpenGL 4.1</strong> on Linux; <code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.modernBackend</span></code> says which
+(<code class="docutils literal notranslate"><span class="pre">'d3d11'</span></code>, <code class="docutils literal notranslate"><span class="pre">'metal'</span></code>, <code class="docutils literal notranslate"><span class="pre">'opengl'</span></code>). Without the switch nothing of it is compiled and
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.hasModernRenderer</span></code> is False. The renderer of a process is chosen at <code class="docutils literal notranslate"><span class="pre">Start()</span></code> by
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.useModern</span></code> (True where the build has it): the OpenGL renderer draws with
+<code class="docutils literal notranslate"><span class="pre">useModern</span> <span class="pre">=</span> <span class="pre">False</span></code>, and with a warning where the device cannot be made (on the GL backend: the context below GL 4.1
+or a core profile); the two draw the same scene alike to the pixel differences of their techniques (the shadows, the
+smoothing), which the tests measure. The OpenGL renderer stays as the fallback as long as the maintainer decides
+(D21). The design and the remaining steps are <code class="docutils literal notranslate"><span class="pre">docs/dev/design/modernRenderer.md</span></code>; this section says what is built.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SokolImpl.cpp</span></code> is the one translation unit of the sokol_gfx implementation (<code class="docutils literal notranslate"><span class="pre">SOKOL_IMPL</span></code>, <code class="docutils literal notranslate"><span class="pre">SOKOL_D3D11</span></code> with
+<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_D3D11</span></code> else <code class="docutils literal notranslate"><span class="pre">SOKOL_GLCORE</span></code>, <code class="docutils literal notranslate"><span class="pre">SOKOL_DEBUG</span></code> in a debug build); its <code class="docutils literal notranslate"><span class="pre">SOKOL_ASSERT</span></code> raises the Exudyn
+error through <code class="docutils literal notranslate"><span class="pre">ModernGL::SokolAssertFailed</span></code> instead of ending the process. No GL header is included before it: on
+Windows sokol loads its entry points itself. With Metal the implementation is in <code class="docutils literal notranslate"><span class="pre">ModernMetal.mm</span></code> instead, as the
+Metal backend of sokol is Objective-C.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ModernPlatform</span></code> (ModernPlatform.h) is what the backend needs from the platform behind sokol: the device or
+context (<code class="docutils literal notranslate"><span class="pre">Initialize</span></code>, <code class="docutils literal notranslate"><span class="pre">Shutdown</span></code>, <code class="docutils literal notranslate"><span class="pre">Environment</span></code> for <code class="docutils literal notranslate"><span class="pre">sg_setup</span></code>, <code class="docutils literal notranslate"><span class="pre">SampleCount</span></code>, <code class="docutils literal notranslate"><span class="pre">ColorFormat</span></code>), the windows
+(<code class="docutils literal notranslate"><span class="pre">AttachWindow</span></code>, <code class="docutils literal notranslate"><span class="pre">DetachWindow</span></code>, <code class="docutils literal notranslate"><span class="pre">MakeCurrent</span></code>, <code class="docutils literal notranslate"><span class="pre">WindowTarget</span></code> - the target of a pass on the window -, <code class="docutils literal notranslate"><span class="pre">Present</span></code>;
+<code class="docutils literal notranslate"><span class="pre">WindowsWithoutAPI()</span></code> says whether the windows are created with <code class="docutils literal notranslate"><span class="pre">GLFW_NO_API</span></code>), the state around the passes
+(<code class="docutils literal notranslate"><span class="pre">BeginPasses</span></code>, <code class="docutils literal notranslate"><span class="pre">EndPasses</span></code>, <code class="docutils literal notranslate"><span class="pre">PrepareFrameState</span></code>, <code class="docutils literal notranslate"><span class="pre">RestoreFrameState</span></code>), the read-backs sokol lacks
+(<code class="docutils literal notranslate"><span class="pre">ReadImageRGB</span></code>, <code class="docutils literal notranslate"><span class="pre">ReadImageUInt</span></code>, which flip the rows where the origin of a target is its top, <code class="docutils literal notranslate"><span class="pre">OriginTopLeft()</span></code>),
+and the <code class="docutils literal notranslate"><span class="pre">SelfTest</span></code>. Three implementations: <strong><code class="docutils literal notranslate"><span class="pre">ModernD3D11.cpp</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_D3D11</span></code>) makes the D3D11 device - the
+hardware adapter, or WARP, the software rasterizer of Windows, where the hardware gives no device or
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.useSoftwareDevice</span></code> is True (a remote desktop or a VM without GPU draws, slowly) - and
+a swapchain per window (<code class="docutils literal notranslate"><span class="pre">IDXGIFactory2::CreateSwapChainForHwnd</span></code>, flip model, a multisampled color texture and a
+depth-stencil texture per window resolved into the back buffer, <code class="docutils literal notranslate"><span class="pre">Present(1,</span> <span class="pre">0)</span></code>); the read-backs copy into a
+staging texture; the state functions do nothing (sokol sets all of the D3D11 state). <strong><code class="docutils literal notranslate"><span class="pre">ModernMetal.mm</span></code></strong>
+(<code class="docutils literal notranslate"><span class="pre">EXUDYN_MODERN_METAL</span></code>, Objective-C++ with manual reference counting) takes the default Metal device of the system
+and sets a <code class="docutils literal notranslate"><span class="pre">CAMetalLayer</span></code> (BGRA8, hence <code class="docutils literal notranslate"><span class="pre">ColorFormat()</span></code>) into the Cocoa view of every window. sokol presents a
+Metal drawable at the end of every pass on it, while a frame has two passes on the window (the scene, then the
+pixel overlay), so the passes draw into images of the window (multisampled color, resolve, depth-stencil, made by
+<code class="docutils literal notranslate"><span class="pre">WindowTarget</span></code> in the size of the window) and <code class="docutils literal notranslate"><span class="pre">Present</span></code> copies the resolved image into the next drawable of the
+layer with a blit on sokol’s command queue and presents it; a window that is hidden, minimized or covered is not
+presented, as its layer would give back its drawables late. <code class="docutils literal notranslate"><span class="pre">BeginPasses</span></code> and <code class="docutils literal notranslate"><span class="pre">EndPasses</span></code> put an autorelease pool
+around the passes, which the run loop of an application would provide: sokol’s command buffer is autoreleased
+and must live until <code class="docutils literal notranslate"><span class="pre">sg_commit</span></code>. The read-backs blit into a shared buffer on sokol’s queue and wait for it,
+after committing what sokol has encoded. The GL implementation is the end of <strong><code class="docutils literal notranslate"><span class="pre">ModernGL.cpp</span></code></strong>: the context of
+GLFW, the one-context glue below, the legacy state around the passes, the read-backs through a framebuffer
+object.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ModernGL</span></code> (ModernGL.h/.cpp) is the GL side of Exudyn’s own code: the few entry points beyond GL 1.1 it calls,
+loaded through <code class="docutils literal notranslate"><span class="pre">glfwGetProcAddress</span></code> (<code class="docutils literal notranslate"><span class="pre">Load</span></code>, <code class="docutils literal notranslate"><span class="pre">GL()</span></code>); what the context is (<code class="docutils literal notranslate"><span class="pre">Info</span></code>: version, profile, samples);
+the hand-over between the legacy drawing and a sokol pass in one frame and one compatibility context
+(<code class="docutils literal notranslate"><span class="pre">BeginSokolPass</span></code> pushes the legacy state and resets sokol’s state cache, <code class="docutils literal notranslate"><span class="pre">EndSokolPass</span></code> pops it and unbinds
+sokol’s program, vertex array, buffers, framebuffer, samplers and active texture); the one context for all views
+(<code class="docutils literal notranslate"><span class="pre">AttachWindowToContext</span></code>, <code class="docutils literal notranslate"><span class="pre">MakeContextCurrent</span></code>, <code class="docutils literal notranslate"><span class="pre">SwapBuffers</span></code>: a window of the views 1-3 is drawn with the
+context of the main window - on Windows created with <code class="docutils literal notranslate"><span class="pre">GLFW_NO_API</span></code> and given the pixel format of the main window,
+WGL takes the context to it; on X11 created with a context of its own that is never used, because only so the
+window gets the visual of the main context, which a window without API lacks when the context is multisampled,
+GLX takes the main context to it; not on macOS); the logger of sokol with counters and the last messages.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ModernPlatform::SelfTest</span></code>, bound as <code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.ModernRendererSelfTest()</span></code>: a hidden window with the
+device or context as the renderer creates it (WARP with <code class="docutils literal notranslate"><span class="pre">useSoftwareDevice</span></code>), <code class="docutils literal notranslate"><span class="pre">sg_setup</span></code>, one frame read back,
+the second window drawn with the same device or context. On the GL backend it is <code class="docutils literal notranslate"><span class="pre">ModernGL::SelfTest</span></code>
+(<code class="docutils literal notranslate"><span class="pre">ModernSelfTest.cpp</span></code>): one frame with the legacy drawing before and after a sokol pass (a display list made
+before <code class="docutils literal notranslate"><span class="pre">sg_setup</span></code>, <code class="docutils literal notranslate"><span class="pre">glBegin</span></code> and a client vertex array after the pass, the pixels of every part read back), the
+cost of the hand-over. <code class="docutils literal notranslate"><span class="pre">python/testing/test_modernRendererM0.py</span></code> runs it in a child process and is skipped in a
+build without the switch. Measured on NVIDIA (GL 4.6 compatibility): the reset of sokol’s state cache 8 µs, the
+push and pop of the legacy state 4 µs per frame.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ModernBackend</span></code> (ModernBackend.h/.cpp) is the backend behind <code class="docutils literal notranslate"><span class="pre">RenderBackend</span></code>, chosen by
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.useModern</span></code> at <code class="docutils literal notranslate"><span class="pre">Start()</span></code> in <code class="docutils literal notranslate"><span class="pre">RendererService::InitCreateWindow</span></code>: on D3D11 and Metal the
+device is made before the main window, which is then created with <code class="docutils literal notranslate"><span class="pre">GLFW_NO_API</span></code> and gets a swapchain or a layer
+(<code class="docutils literal notranslate"><span class="pre">modernWindowsWithoutAPI</span></code>; the legacy backend sets up its fonts without a context, <code class="docutils literal notranslate"><span class="pre">InitializeWithoutContext</span></code>);
+on GL the main window is created with a context and <code class="docutils literal notranslate"><span class="pre">ModernGL</span></code> loaded after it, and the backend is taken if the
+context is GL 4.1 or newer and not a core profile. Where the device or context fails the legacy renderer draws
+with a warning (<code class="docutils literal notranslate"><span class="pre">modernRendererActive</span></code> false; on D3D11 the windows are then GL windows: the two window paths of
+the design note, section 2); without the compile switch <code class="docutils literal notranslate"><span class="pre">useModern</span></code> warns at <code class="docutils literal notranslate"><span class="pre">Start()</span></code>. On GL the windows of the
+views 1-3 are then drawn with the context of the main window (<code class="docutils literal notranslate"><span class="pre">RendererService::MakeContextCurrent</span></code>,
+<code class="docutils literal notranslate"><span class="pre">SwapBuffers</span></code> go through <code class="docutils literal notranslate"><span class="pre">ModernPlatform</span></code>) where <code class="docutils literal notranslate"><span class="pre">ModernGL::SharedContextAvailable()</span></code>, created as
+<code class="docutils literal notranslate"><span class="pre">ModernGL::ViewWindowWithoutContext()</span></code> says. The frame of a
+view is one sokol pass on the swapchain of the window, cleared to the background color: the gradient background, the
+sensor traces, then every system not hidden in the view in the order of the legacy renderer - the faces (the
+instances grouped by mesh, one instanced draw per mesh from a GPU buffer per <code class="docutils literal notranslate"><span class="pre">GraphicsMesh</span></code>, keyed by <code class="docutils literal notranslate"><span class="pre">meshID</span></code> and
+released when the mesh dies; the spheres as instances of a sphere mesh per resolution; the triangles, split
+6-node triangles and textured triangles of the frame through stream buffers), the lines (the spheres below the
+resolution as crosses, the circles, the lines and split quadratic lines), the edges (from the edge part of the
+mesh buffers and the triangles of the frame, in <code class="docutils literal notranslate"><span class="pre">openGL.faceEdgesColor</span></code>). The <strong>shaders</strong> are
+<code class="docutils literal notranslate"><span class="pre">src/Graphics/shaders/modern.glsl</span></code>, annotated GLSL in the syntax of <a class="reference external" href="https://github.com/floooh/sokol-tools">sokol-shdc</a>
+(<code class="docutils literal notranslate"><span class="pre">&#64;vs</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;fs</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;program</span></code>; the uniform blocks <code class="docutils literal notranslate"><span class="pre">vs_params</span></code> and <code class="docutils literal notranslate"><span class="pre">fs_params</span></code>, the shadow maps as <code class="docutils literal notranslate"><span class="pre">texture2D</span></code> with
+one comparison sampler): the stage <code class="docutils literal notranslate"><span class="pre">tools/generators/shaderEmitter.py</span></code> of <code class="docutils literal notranslate"><span class="pre">generate.py</span></code> compiles it into
+<code class="docutils literal notranslate"><span class="pre">src/Autogenerated/modernShaders.h</span></code> - the GLSL 410 and the HLSL 5 with the <code class="docutils literal notranslate"><span class="pre">sg_shader_desc</span></code> of each program,
+wrapped so that only the backend of the build is compiled (<code class="docutils literal notranslate"><span class="pre">--ifdef</span></code>), the uniform structs
+<code class="docutils literal notranslate"><span class="pre">modern_vs_params_t</span></code>/<code class="docutils literal notranslate"><span class="pre">modern_fs_params_t</span></code> which <code class="docutils literal notranslate"><span class="pre">static_assert</span></code>s hold to <code class="docutils literal notranslate"><span class="pre">VertexUniforms</span></code>/<code class="docutils literal notranslate"><span class="pre">FragmentUniforms</span></code>.
+The compute shaders of the sort of the transparent triangles, <code class="docutils literal notranslate"><span class="pre">src/Graphics/shaders/modernCompute.glsl</span></code>, go into
+<code class="docutils literal notranslate"><span class="pre">src/Autogenerated/modernComputeShaders.h</span></code> for HLSL 5 and Metal alone, as GLSL 410 has no compute shaders.
+The compiler is a development tool, not part of the build: the stage finds it through the environment variable
+<code class="docutils literal notranslate"><span class="pre">SOKOL_SHDC</span></code> (the path of the executable) or on the PATH, and keeps the committed header with a note where it
+is absent. The shaders: the four lights of <code class="docutils literal notranslate"><span class="pre">SetGLLights</span></code> per pixel (Blinn-Phong, two-side, local viewer,
+attenuation), the contour colors decoded as <code class="docutils literal notranslate"><span class="pre">EXUvis::DecodeContourColor</span></code>, the texture modes modulate, replace
+and mask, <code class="docutils literal notranslate"><span class="pre">facesTransparent</span></code> as the alpha cap of the legacy renderer; the faces have the depth bias of
+<code class="docutils literal notranslate"><span class="pre">glPolygonOffset</span></code>; every vertex shader has <code class="docutils literal notranslate"><span class="pre">fixup_clipspace</span></code> for the clip space of D3D11 and Metal.
+The <strong>texts</strong> of a system come after its edges: the bitmap font of the legacy backend (<code class="docutils literal notranslate"><span class="pre">charBitmap64</span></code>) is an
+atlas texture (<code class="docutils literal notranslate"><span class="pre">MakeFontAtlas</span></code>, 16 cells per row, white with the glyph in the alpha), a text is a quad per
+character whose corners are the anchor moved in eye coordinates (<code class="docutils literal notranslate"><span class="pre">TextVertex</span></code>), scaled as the legacy renderer
+scales it (<code class="docutils literal notranslate"><span class="pre">general.textOffsetFactor</span></code>, <code class="docutils literal notranslate"><span class="pre">textAlwaysInFront</span></code>, <code class="docutils literal notranslate"><span class="pre">textHasBackground</span></code> as a cell in the color with the
+glyph in black). The <strong>static overlay</strong>
+(<code class="docutils literal notranslate"><span class="pre">OverlayBuilder::GetGraphicsDataStatic</span></code>: the computation info, the coordinate system, the color bar, the
+message) is drawn at the end of the same pass in the orthographic frame, its arrows lit by the one light of the
+legacy overlay, the rest unlit; the <strong>pixel overlays</strong> (scopes, controls, icon bar) come through
+<code class="docutils literal notranslate"><span class="pre">RenderBackend::DrawOverlay</span></code> in a second pass that keeps the frame, from one stream of <code class="docutils literal notranslate"><span class="pre">OverlayVertex</span></code> in batches
+by texture (the images of the <code class="docutils literal notranslate"><span class="pre">TextureStore</span></code>, the texts from the atlas; a line of the overlay is a quad of its
+width). The <strong>highlight</strong>
+(<code class="docutils literal notranslate"><span class="pre">interactive.highlightItem*</span></code> or the selection, with the timeout of the legacy renderer) is applied on the CPU to
+the instance colors and the vertex colors, with the same colors for faces, lines and texts as the legacy renderer;
+the <strong>clipping plane</strong> of the view is cut in the fragment shaders (<code class="docutils literal notranslate"><span class="pre">Clip</span></code>: a world point beyond the plane is
+discarded), exactly instead of by whole triangles. <strong>Picking</strong> (<code class="docutils literal notranslate"><span class="pre">SelectItem</span></code>, called by <code class="docutils literal notranslate"><span class="pre">RendererService::MouseSelect</span></code>
+through the backend) draws the scene once more into an RGBA32UI target (<code class="docutils literal notranslate"><span class="pre">EnsureIdTarget</span></code>: the itemID of every
+vertex or instance in two halves of 16 bits, the depth of the fragment as the bits of a float) with the pipelines
+of the ID pass, reads the 5x5 pixels around the mouse back through <code class="docutils literal notranslate"><span class="pre">ModernPlatform::ReadImageUInt</span></code> (sokol has
+no read-back) and takes the nearest pixel with an item of <code class="docutils literal notranslate"><span class="pre">interactive.advanced.selectionLeftMouseItemTypes</span></code>, as
+the <code class="docutils literal notranslate"><span class="pre">GL_SELECT</span></code> area of the legacy renderer; <code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.SelectAt(x,</span> <span class="pre">y)</span></code> asks the next frame for the
+selection of a pixel, for tests. The <strong>shadows</strong> of the lights with <code class="docutils literal notranslate"><span class="pre">light*.shadow</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> come from one shadow
+atlas (<code class="docutils literal notranslate"><span class="pre">RenderShadowMaps</span></code>, before the pass of the frame: one depth-only pass of the faces from each light into
+its row of <code class="docutils literal notranslate"><span class="pre">SHADOW_CASCADES</span></code> = 3 tiles side by side, each of <code class="docutils literal notranslate"><span class="pre">openGL.advanced.shadowMapResolution</span></code> pixels, rounded
+to a multiple of 256 in 256..4096, so that the minimum depths of the soft shadows get all their levels; <code class="docutils literal notranslate"><span class="pre">shadowParams[i].y</span></code> holds 1 + the row, <code class="docutils literal notranslate"><span class="pre">shadowAtlas</span></code> the number of rows). One atlas lets the shader sample
+all lights by one function in a loop: fxc inlines every call, and a copy per light made the compile of the
+fragment shader take 1.25 s instead of 0.26 s. The part of the scene the view sees is the intersection of the frustum of the view with the box of the
+scene (<code class="docutils literal notranslate"><span class="pre">SceneBox</span></code>: the faces, spheres and lines of the frame, the boxes of the meshes of the instances;
+<code class="docutils literal notranslate"><span class="pre">VisibleRegion</span></code>: the faces of the box clipped by the planes of the frustum, and the corners of the frustum in the
+box). Its depths along the view are split into up to 3 cascades - one for a shallow part, 3 where the far end is
+16 times as far as the near one, between a geometric and a uniform split - and each cascade gets its tile: a
+directional light with an orthographic box around the cascade in the plane of the light, from the origin of the
+world, its size in steps of 2^(1/8) of the size of the scene and its center snapped to the texels, so that the shadows stand still while
+the view moves; a positional light with a frustum around the cascade, a wide one where the cascade lies partly
+behind the light; the depths of both cover the box of the scene from the light, the near plane of the frustum at
+the box or at 1e-3 of its far plane inside the box. The shader picks the cascade by the depth of the fragment
+along the view (<code class="docutils literal notranslate"><span class="pre">shadowSplits</span></code>), moves the point by a texel of the map along its normal towards the light (the
+normal into the model by <code class="docutils literal notranslate"><span class="pre">eyeToWorld</span></code>) and compares at its distance from the light less a texel and the slope of
+the face over the filter, the slope capped at 20 (a face 87 degrees from the light) - the bias is a length (<code class="docutils literal notranslate"><span class="pre">shadowLight</span></code>: the length of a texel per depth from the light),
+the same at every scale, in every cascade and at every distance from a positional light. It samples the map with
+a comparison sampler, 3x3 texels - for a light with <code class="docutils literal notranslate"><span class="pre">lightRadius</span></code> &gt; 0 and <code class="docutils literal notranslate"><span class="pre">raytracer.lightRadiusVariations</span></code> &gt; 1
+as percentage-closer soft shadows. The blockers: after the shadow pass <code class="docutils literal notranslate"><span class="pre">ReduceShadowAtlas</span></code> draws
+the minimum depths of 2^l x 2^l texels, the levels l = 1..8 whose tiles divide a cascade (<code class="docutils literal notranslate"><span class="pre">shadowAtlas.z</span></code>), each
+from the level before by the program <code class="docutils literal notranslate"><span class="pre">shadow_min</span></code> into R32F images - the odd levels in the mipmaps of one, the
+even ones in the other, since sokol does not bind an image that is the target of the pass (views 3 and 4); the
+shader reads the at most 4x4 tiles of the level that covers the region the light disk sees, so that a thin
+blocker is never missed, and 16 depths of the map itself (view 2 with a nearest sampler) at distances
+growing geometrically from the point, which give the gaps of the blockers near it. A blocker counts within the
+region the light disk sees through it, which grows with its gap (a blocker low beside the point does not shadow
+it); the receiver is the plane of the face, whose depth in the map is linear in the texture coordinates (a
+projection maps planes to planes), at each sample, so that a face at a grazing light does not shadow itself.
+The harmonic mean of the gaps gives the radius of the penumbra as the raytracer’s light disk (an angle for a
+directional light, a radius for a positional one, <code class="docutils literal notranslate"><span class="pre">shadowSoft</span></code> per light and cascade), so that the shadow at a
+contact stays sharp; without a blocker the hard shadow. The comparisons of 37 points of a golden-angle spiral of
+that radius average the shadow, 64 points on a spiral turned per pixel for a penumbra wider than 8 texels, whose
+fixed points would show as copies of a thin blocker (a disk turned per pixel gives grain in a narrow penumbra, a
+regular grid bands) - and darkens the lit color of a face by the strength of the light’s shadow where
+the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The <strong>transparent
+faces</strong> are always sorted, <code class="docutils literal notranslate"><span class="pre">openGL.advanced.depthSorting</span></code> switches the legacy renderer only: a face, sphere or
+instance with an alpha below 1 (all of them with <code class="docutils literal notranslate"><span class="pre">facesTransparent</span></code>, a material by the alpha of the material) is
+collected apart and drawn after the opaque faces, the transparent instances as their triangles, all transparent
+triangles of a system sorted by their depth in the eye frame, farthest first (<code class="docutils literal notranslate"><span class="pre">SortTriangles</span></code>: a stable radix sort of
+the bits of the depths, 4 passes of 8 bits, into buffers kept between frames - for the hundred thousands of
+triangles of a transparent scene of meshes several times faster than a comparison sort); a frame without
+a transparent face sorts nothing. On <strong>Direct3D 11 and Metal</strong> the graphics card sorts them
+(<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.sortOnGpu</span></code>, default True; <code class="docutils literal notranslate"><span class="pre">SortTransparentOnGpu</span></code>): before the pass of the frame
+<code class="docutils literal notranslate"><span class="pre">DrawSystem</span></code> collects the transparent triangles of every system without drawing (<code class="docutils literal notranslate"><span class="pre">FaceSelection::transparent</span></code>,
+the opaque triangles of the transparent instances kept for the frame), they are uploaded once into a buffer that
+is a vertex and a storage buffer, and a compute pass sorts each system’s triangles with the same keys and the same
+stable radix sort - per pass of 8 bits a histogram of the digits per block of 4096 keys, one scan of the
+histograms, a scatter of each block in chunks of 256 whose rank within the chunk counts the bits below the thread
+in a mask per digit - and writes the indices of the corners in the sorted order into an index buffer; the pass of
+the frame (<code class="docutils literal notranslate"><span class="pre">FaceSelection::opaque</span></code>) draws the opaque triangles and then these indices (<code class="docutils literal notranslate"><span class="pre">DrawSortedTransparent</span></code>,
+the pipeline <code class="docutils literal notranslate"><span class="pre">meshIndexed</span></code>). Both paths give the same order and the same image; the CPU time of a frame of 500k
+transparent triangles drops from 21 to 14 ms (32 to 50 frames per second), what is left is collecting and
+uploading the triangles. OpenGL, whose shaders are GLSL 410, sorts on the CPU. The <strong>back faces</strong> (<code class="docutils literal notranslate"><span class="pre">raytracer.advanced.backFaceColor</span></code> with an alpha &gt; 0) and
+the <strong>fog</strong> (<code class="docutils literal notranslate"><span class="pre">raytracer.globalFogDensity</span></code>, <code class="docutils literal notranslate"><span class="pre">globalFogColor</span></code>) follow the raytracer: a face whose normal points
+away from the camera takes the back-face color, and the color is mixed with the fog by the distance from the
+camera relative to the scene size, from the front of the scene in an orthographic view (<code class="docutils literal notranslate"><span class="pre">SetCameraAndFog</span></code>: the
+camera from the projection, the null space of its rows x, y and w). The <strong>materials</strong> (<code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code>,
+the full list, <code class="docutils literal notranslate"><span class="pre">raytracer.material0-9</span></code> copied into its first ten) are rows of a float texture of 4 texels -
+base color and alpha, specular and shininess, emission and reflectivity, roughness and ior - bound at view 5
+with a nearest sampler and made anew only when a material changed (<code class="docutils literal notranslate"><span class="pre">UpdateMaterialImage</span></code>); <code class="docutils literal notranslate"><span class="pre">ShadeMaterial</span></code> in
+the fragment shaders shades a face whose alpha is 1000 + an index as the raytracer: the base color for a red
+value below 0, the alpha of the material, its highlights, the emission added after the shadow, the reflectivity
+as the share of <code class="docutils literal notranslate"><span class="pre">raytracer.advanced.backgroundColorReflections</span></code> (no mirror image, no roughness, no refraction);
+an index beyond the list takes the last material; with <code class="docutils literal notranslate"><span class="pre">facesTransparent</span></code> the texts come
+before the faces as in the legacy renderer, and the spheres take part in the transparency (the legacy display
+lists do not). An <strong>image</strong> of a view (<code class="docutils literal notranslate"><span class="pre">BeginImage</span></code>, <code class="docutils literal notranslate"><span class="pre">EndImage</span></code>, through <code class="docutils literal notranslate"><span class="pre">RenderBackend</span></code>) is the frame drawn into
+an offscreen target of <code class="docutils literal notranslate"><span class="pre">exportImages.imageSize</span></code> (the window size if 0: a hidden window or a small screen does
+not limit it), multisampled as the window and resolved, with the overlays of the images drawn into it by
+<code class="docutils literal notranslate"><span class="pre">DrawOverlay</span></code>, read back through <code class="docutils literal notranslate"><span class="pre">ModernPlatform::ReadImageRGB</span></code>; <code class="docutils literal notranslate"><span class="pre">RendererService::SaveSceneToFile</span></code> takes it for
+<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code> and the image files, and encodes a PNG in a worker thread (<code class="docutils literal notranslate"><span class="pre">imageWriter</span></code>, one file at a
+time, joined before the next and when the renderer stops; a failure is reported at that join). The image of a
+<strong>raytraced view</strong> (<code class="docutils literal notranslate"><span class="pre">view*.camera.useRaytracer</span></code>) comes through <code class="docutils literal notranslate"><span class="pre">RenderBackend::PresentImage</span></code> to the realtime
+backend of the run - the modern one uploads it into a texture and draws it as one quad over the frame (the
+window may have no GL context for <code class="docutils literal notranslate"><span class="pre">ViewWindow::PresentImage</span></code>), and <code class="docutils literal notranslate"><span class="pre">BeginImage(...,</span> <span class="pre">presentedImage</span> <span class="pre">=</span> <span class="pre">true)</span></code>
+draws that quad into the image target when the image of the window is asked for. The <strong>normals</strong>
+of <code class="docutils literal notranslate"><span class="pre">openGL.drawFaceNormals</span></code> and <code class="docutils literal notranslate"><span class="pre">drawVertexNormals</span></code> are lines in the colors of the OpenGL renderer, the instances
+flattened for them; <code class="docutils literal notranslate"><span class="pre">shadeModelSmooth</span> <span class="pre">=</span> <span class="pre">False</span></code> takes the normal of the face
+from the derivatives of the eye position per pixel (the normal flipped where it faces away, since the direction
+of the derivatives differs between the backends). The <strong>lines</strong> of the scene - lines, edges, circles, points,
+normals, traces, the lines of the static overlay - are <strong>quads of their width</strong> on every backend, as Direct3D 11
+and the GL core profile have no wide lines: the segments are collected as pairs of <code class="docutils literal notranslate"><span class="pre">LineVertex</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">AppendLineQuads</span></code> makes four <code class="docutils literal notranslate"><span class="pre">LineQuadVertex</span></code> per segment (both ends, the color of the corner’s end, the corner:
+side and end), drawn with the shared index buffer <code class="docutils literal notranslate"><span class="pre">quadIndices</span></code> (<code class="docutils literal notranslate"><span class="pre">EnsureQuadIndices</span></code>); the edges of a mesh are
+kept as quads in its GPU buffer. The vertex shader <code class="docutils literal notranslate"><span class="pre">line_vs</span></code> moves each corner perpendicular to the segment on the
+screen by half of <code class="docutils literal notranslate"><span class="pre">openGL.lineWidth</span></code> (the traces <code class="docutils literal notranslate"><span class="pre">sensors.traces.lineWidth</span></code>; the uniform <code class="docutils literal notranslate"><span class="pre">viewportInfo.z</span></code>) and
+along it by half the width beyond the end, so that the segments of a polyline join and a segment seen end-on is a
+square; an end behind the camera is moved to the front along the segment. <code class="docutils literal notranslate"><span class="pre">openGL.advanced.lineSmooth</span></code> adds a
+pixel on each side, faded out in <code class="docutils literal notranslate"><span class="pre">line_fs</span></code>; the ID pass draws the lines 1 pixel wide without it. The stream buffers are written
+several times per frame between draws, which sokol allows on both backends (the D3D11 backend of sokol appends).
+<code class="docutils literal notranslate"><span class="pre">openGL.materialAmbientAndDiffuse</span></code> and <code class="docutils literal notranslate"><span class="pre">openGL.shadow</span></code> are read by neither renderer.
+<code class="docutils literal notranslate"><span class="pre">python/testing/test_modernRenderer.py</span></code> draws the scene of the image test with both renderers in a child process
+and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the selection,
+the shadow of a light, the depth-sorted transparent faces, the raytraced view shown in the window - by a loose
+fraction of differing pixels, checks the cut of the clipping plane and the size of an offscreen image and its
+PNG, the sorting without <code class="docutils literal notranslate"><span class="pre">depthSorting</span></code>, a transparent body, the back-face color, the fog and three materials
+(one appended to the list) against the image of the raytracer, and on D3D11 draws the scene once more on WARP (<code class="docutils literal notranslate"><span class="pre">useSoftwareDevice</span></code>);
+<code class="docutils literal notranslate"><span class="pre">test_rendererScenes.py</span></code> also compares <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage()</span></code> without <code class="docutils literal notranslate"><span class="pre">Start()</span></code> with the image of a started hidden window;
+<code class="docutils literal notranslate"><span class="pre">test_rendererTransparency.py</span></code> checks the blending of overlapping transparent quads created in both orders and the
+sort on the graphics card against the sort on the CPU; <code class="docutils literal notranslate"><span class="pre">test_rendererImages.py</span></code> compares the
+images of each renderer with its own references (<code class="docutils literal notranslate"><span class="pre">graphicsReferences/openGL_*.png</span></code>, <code class="docutils literal notranslate"><span class="pre">modern_*.png</span></code>);
+<code class="docutils literal notranslate"><span class="pre">python/PerformanceModels/perfGraphicsRigidBodies.py</span></code> measures the frame of 1000 bodies with both;
+<code class="docutils literal notranslate"><span class="pre">exudyn.special.renderer.numberOfModernMeshes</span></code> counts the GPU meshes. On CI, the job <code class="docutils literal notranslate"><span class="pre">renderer_images</span></code> of
+<code class="docutils literal notranslate"><span class="pre">.github/workflows/wheels.yml</span></code> runs the image tests on the built wheel: Windows the modern renderer on WARP (the
+runner has no OpenGL driver), Linux both renderers on Mesa llvmpipe under Xvfb, without multisampling.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="constraintForces.html" class="btn btn-neutral float-left" title="The reaction forces of the constraints inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="raytracer.html" class="btn btn-neutral float-right" title="The raytracer inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

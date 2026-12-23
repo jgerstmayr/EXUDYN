@@ -2,7 +2,7 @@
 (testmodels-reevingsystemspringstest)=
 # reevingSystemSpringsTest.py
 
-You can view and download this file on Github: [reevingSystemSpringsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/reevingSystemSpringsTest.py)
+You can view and download this file on Github: [reevingSystemSpringsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/reevingSystemSpringsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [reevingSystemSpringsTest.py](htt
 #
 # Details:  A simple 3D reeving system;
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-06-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -94,15 +95,15 @@ for i, pos in enumerate(posList):
         #note that in this test example, Lref is slightly too long, leading to negative spring forces (compression) if not treated nonlinearly with default settings in ReevingSystemSprings
         Lref += r*pi #0.8*r*pi would always lead to tension
 
-    #mR = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bR, localPosition=[0,-r,0]))
+    #mR = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bR, localHT=exu.HT(translation=[0,-r,0])))
     #mbs.AddLoad(Force(markerNumber=mR, loadVector=[0,-inertiaRoll.mass*9.81,0]))
         
     pLast = pos
 
 
-markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=posList[0]))
-markerGroundMid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=posList[2]))
-markerGroundLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=posList[-1]))
+markerGround0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=posList[0])))
+markerGroundMid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=posList[2])))
+markerGroundLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=posList[-1])))
 
 #sMarkerR = mbs.AddSensor(SensorMarker(markerNumber=markerR, outputVariableType=exu.OutputVariableType.Position))
 
@@ -169,7 +170,7 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 
 SC.visualizationSettings.nodes.show = True
-SC.visualizationSettings.nodes.drawNodesAsPoint  = False
+SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.2
 

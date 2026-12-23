@@ -2,7 +2,7 @@
 (testmodels-explicitsolverspostnewtontest)=
 # explicitSolversPostNewtonTest.py
 
-You can view and download this file on Github: [explicitSolversPostNewtonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitSolversPostNewtonTest.py)
+You can view and download this file on Github: [explicitSolversPostNewtonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitSolversPostNewtonTest.py)
 
 ```{code-block} python
 :linenos:
@@ -25,7 +25,8 @@ You can view and download this file on Github: [explicitSolversPostNewtonTest.py
 #           with 20 000 steps; without it the step size control alone gives 0.1147 to 0.1196. Run directly, the
 #           SolutionViewer shows this drop on ObjectContactSphereSphere with the recommended step size.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -87,7 +88,7 @@ def Drop(kind, solverType, numberOfSteps=6000, useRecommendedStepSize=True, last
         mBall = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ball))
         mbs.AddLoad(LoadForceVector(markerNumber=mBall, loadVector=[0, 0, -m*g]))
         nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.1, -1]))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.1, 0.1, -1])))
         mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mGround, mBall], nodeNumber=nData,
                                                 spheresRadii=[1, r], contactStiffness=1e5, contactDamping=100,
                                                 visualization=VObjectContactSphereSphere(show=True)))

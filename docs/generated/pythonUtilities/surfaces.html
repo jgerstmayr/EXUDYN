@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: surfaces &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: surfaces &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -71,6 +73,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -82,10 +89,33 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-ellipsoidpatch">Function: EllipsoidPatch</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-spherepatch">Function: SpherePatch</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-bezierpatch">Function: BezierPatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-gregorytrianglepatch">Function: GregoryTrianglePatch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-trianglemeshnormals">Function: TriangleMeshNormals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-surfaces-smoothtrianglemesh">Function: SmoothTriangleMesh</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -154,7 +184,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -178,14 +208,15 @@
 <span id="module-surfaces"></span><h1>Module: surfaces<a class="headerlink" href="#sec-module-surfaces" title="Link to this heading"></a></h1>
 <p>The constructors of surfaces in 3D for the surface markers: the matrix of the patches that
 exudyn.cUtilities.Surface and the surface markers take, one row per patch - planes, parts of cylinders, of
-ellipsoids and spheres, exact, and Bezier patches.</p>
+ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles over a triangle mesh.</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2026-11-26</p></li>
 </ul>
 <section id="sec-surfaces-surfacematrix">
 <span id="function-surfacematrix"></span><h2>Function: SurfaceMatrix<a class="headerlink" href="#sec-surfaces-surfacematrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L50"><code class="docutils literal notranslate"><span class="pre">SurfaceMatrix(patches)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L53"><code class="docutils literal notranslate"><span class="pre">SurfaceMatrix(patches)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the matrix of a surface from its patches, one row per patch as PlanePatch, CylinderPatch, … return them, padded with zeros to the longest row; the surface markers and exudyn.cUtilities.Surface take it</p></li>
 <li><p><strong>input</strong>:</p>
@@ -195,11 +226,11 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the numpy array with one row per patch</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py"><code class="docutils literal notranslate"><span class="pre">contactFlexibleHalfPipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py"><code class="docutils literal notranslate"><span class="pre">demos/ballOnRubberMat.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py"><code class="docutils literal notranslate"><span class="pre">demos/marbleSpiral.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py"><code class="docutils literal notranslate"><span class="pre">contactDrawingSettingsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py"><code class="docutils literal notranslate"><span class="pre">contactSoftSolidSphereTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-surfaces-planepatch">
 <span id="function-planepatch"></span><h2>Function: PlanePatch<a class="headerlink" href="#sec-surfaces-planepatch" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L70"><code class="docutils literal notranslate"><span class="pre">PlanePatch(corner,</span> <span class="pre">edgeU,</span> <span class="pre">edgeV)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L73"><code class="docutils literal notranslate"><span class="pre">PlanePatch(corner,</span> <span class="pre">edgeU,</span> <span class="pre">edgeV)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the row of a plane patch, the parallelogram r = corner + u edgeU + v edgeV; its normal is edgeU x edgeV normalized</p></li>
 <li><p><strong>input</strong>:</p>
@@ -211,11 +242,11 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py"><code class="docutils literal notranslate"><span class="pre">contactFlexibleHalfPipe.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py"><code class="docutils literal notranslate"><span class="pre">contactDrawingSettingsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py"><code class="docutils literal notranslate"><span class="pre">contactSoftSolidSphereTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSurfaceSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSurfaceSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfaceNeighboursTest.py"><code class="docutils literal notranslate"><span class="pre">surfaceNeighboursTest.py</span></code></a> (TM), …</p>
 </section>
 <section id="sec-surfaces-cylinderpatch">
 <span id="function-cylinderpatch"></span><h2>Function: CylinderPatch<a class="headerlink" href="#sec-surfaces-cylinderpatch" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L87"><code class="docutils literal notranslate"><span class="pre">CylinderPatch(center,</span> <span class="pre">radius,</span> <span class="pre">heightRange,</span> <span class="pre">angleRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L90"><code class="docutils literal notranslate"><span class="pre">CylinderPatch(center,</span> <span class="pre">radius,</span> <span class="pre">heightRange,</span> <span class="pre">angleRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the row of a part of a cylinder, exact: r = center + rotationMatrix [radius cos(phi), radius sin(phi), z], phi from angleRange[0] to angleRange[1] along u, z from heightRange[0] to heightRange[1] along v; the axis is the third column of rotationMatrix</p></li>
 <li><p><strong>input</strong>:</p>
@@ -230,11 +261,11 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothMeshSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">smoothMeshSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py"><code class="docutils literal notranslate"><span class="pre">smoothTriangleMeshTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-surfaces-ellipsoidpatch">
 <span id="function-ellipsoidpatch"></span><h2>Function: EllipsoidPatch<a class="headerlink" href="#sec-surfaces-ellipsoidpatch" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L110"><code class="docutils literal notranslate"><span class="pre">EllipsoidPatch(center,</span> <span class="pre">semiAxes,</span> <span class="pre">longitudeRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">latitudeRange</span> <span class="pre">=</span> <span class="pre">[-0.5*np.pi,</span> <span class="pre">0.5*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L113"><code class="docutils literal notranslate"><span class="pre">EllipsoidPatch(center,</span> <span class="pre">semiAxes,</span> <span class="pre">longitudeRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">latitudeRange</span> <span class="pre">=</span> <span class="pre">[-0.5*np.pi,</span> <span class="pre">0.5*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the row of a part of an ellipsoid, exact: r = center + rotationMatrix [a cos(theta) cos(phi), b cos(theta) sin(phi), c sin(theta)], the longitude phi along u, the latitude theta along v; at the poles theta = +-pi/2 the normal is defined, but r does not depend on u, so a contact is better kept away from them by rotationMatrix</p></li>
 <li><p><strong>input</strong>:</p>
@@ -249,11 +280,11 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-surfaces-spherepatch">
 <span id="function-spherepatch"></span><h2>Function: SpherePatch<a class="headerlink" href="#sec-surfaces-spherepatch" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L136"><code class="docutils literal notranslate"><span class="pre">SpherePatch(center,</span> <span class="pre">radius,</span> <span class="pre">longitudeRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">latitudeRange</span> <span class="pre">=</span> <span class="pre">[-0.5*np.pi,</span> <span class="pre">0.5*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L139"><code class="docutils literal notranslate"><span class="pre">SpherePatch(center,</span> <span class="pre">radius,</span> <span class="pre">longitudeRange</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">2*np.pi],</span> <span class="pre">latitudeRange</span> <span class="pre">=</span> <span class="pre">[-0.5*np.pi,</span> <span class="pre">0.5*np.pi],</span> <span class="pre">rotationMatrix</span> <span class="pre">=</span> <span class="pre">np.eye(3),</span> <span class="pre">inward</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the row of a part of a sphere, the EllipsoidPatch of equal semi-axes</p></li>
 <li><p><strong>input</strong>:</p>
@@ -268,11 +299,11 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py"><code class="docutils literal notranslate"><span class="pre">demos/ballOnRubberMat.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py"><code class="docutils literal notranslate"><span class="pre">demos/marbleSpiral.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py"><code class="docutils literal notranslate"><span class="pre">contactDrawingSettingsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py"><code class="docutils literal notranslate"><span class="pre">contactSoftSolidSphereTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-surfaces-bezierpatch">
 <span id="function-bezierpatch"></span><h2>Function: BezierPatch<a class="headerlink" href="#sec-surfaces-bezierpatch" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L152"><code class="docutils literal notranslate"><span class="pre">BezierPatch(controlPoints)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L155"><code class="docutils literal notranslate"><span class="pre">BezierPatch(controlPoints)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the row of a tensor-product Bezier patch, r = sum_ij B_i^p(u) B_j^q(v) P_ij, of degrees p and q from 1 to 5; its normal is r_u x r_v normalized</p></li>
 <li><p><strong>input</strong>:</p>
@@ -282,7 +313,53 @@ ellipsoids and spheres, exact, and Bezier patches.</p>
 </li>
 <li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py"><code class="docutils literal notranslate"><span class="pre">surfacesTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-surfaces-gregorytrianglepatch">
+<span id="function-gregorytrianglepatch"></span><h2>Function: GregoryTrianglePatch<a class="headerlink" href="#sec-surfaces-gregorytrianglepatch" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L170"><code class="docutils literal notranslate"><span class="pre">GregoryTrianglePatch(points,</span> <span class="pre">normals)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the row of a Gregory triangle, a smooth triangle through three points with the given normals of the surface there (Walton, Meek 1996): its edges are cubic curves in the tangent planes of their end points, and two triangles with the same points and normals at an edge are tangent plane continuous (G1) there; with the normal of the face at all points it is the flat triangle. The triangle is the collapsed square of (u, v), xi = u (1 - v), eta = v along the edges 0-1 and 0-2, whose edge v = 1 is the point 2</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the corners p0, p1, p2, counterclockwise about the normal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normals</span></code>: the normals n0, n1, n2 of the surface at the corners, on the side of (p1 - p0) x (p2 - p0); normalized</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the row of the patch, for SurfaceMatrix</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py"><code class="docutils literal notranslate"><span class="pre">smoothTriangleMeshTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-surfaces-trianglemeshnormals">
+<span id="function-trianglemeshnormals"></span><h2>Function: TriangleMeshNormals<a class="headerlink" href="#sec-surfaces-trianglemeshnormals" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L197"><code class="docutils literal notranslate"><span class="pre">TriangleMeshNormals(points,</span> <span class="pre">triangles)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the normals at the points of a triangle mesh: the mean of the unit normals of the triangles at each point, weighted by their angles at the point (Thuermer, Wuethrich 1998), normalized; it does not depend on how a planar polygon is split into triangles, so the triangles of a regular grid on a cylinder give the normals of the cylinder</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points of the mesh, an array of shape (n, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code>: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the unit normals, an array of shape (n, 3); a point of no triangle gets the normal 0</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py"><code class="docutils literal notranslate"><span class="pre">smoothTriangleMeshTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-surfaces-smoothtrianglemesh">
+<span id="function-smoothtrianglemesh"></span><h2>Function: SmoothTriangleMesh<a class="headerlink" href="#sec-surfaces-smoothtrianglemesh" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L226"><code class="docutils literal notranslate"><span class="pre">SmoothTriangleMesh(points,</span> <span class="pre">triangles,</span> <span class="pre">normals</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the patches of a smooth surface over a triangle mesh, one GregoryTrianglePatch per triangle with the normals at the points: the surface passes through the points, has the normals there and is tangent plane continuous (G1) across the edges; for MarkerRigidSurface, e.g. a meshed gear, cam or wheel; the triangles at a point must share it, as the normals are taken per point</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">points</span></code>: the points of the mesh, an array of shape (n, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">triangles</span></code>: the triangles, an array of shape (m, 3) of point indices, counterclockwise about the normal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normals</span></code>: the normals at the points, an array of shape (n, 3); None: TriangleMeshNormals, the angle-weighted mean of the normals of the triangles; give the exact normals of a known surface where it has them</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matrix of the patches, row i the triangle i</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactCurveSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py"><code class="docutils literal notranslate"><span class="pre">smoothTriangleMeshTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfaceNeighboursTest.py"><code class="docutils literal notranslate"><span class="pre">surfaceNeighboursTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 

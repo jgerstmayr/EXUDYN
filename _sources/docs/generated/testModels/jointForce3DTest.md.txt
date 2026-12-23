@@ -2,7 +2,7 @@
 (testmodels-jointforce3dtest)=
 # jointForce3DTest.py
 
-You can view and download this file on Github: [jointForce3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointForce3DTest.py)
+You can view and download this file on Github: [jointForce3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointForce3DTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,12 +18,13 @@ You can view and download this file on Github: [jointForce3DTest.py](https://git
 #           markers swapped -F and -T; the same after SolveStatic and generalized-alpha, and for a rotated body.
 #           HelicalJointZ with the pitch h couples the axial force and the torque, T_z = -h F_z. PrismaticJoint2D: a
 #           2D rigid body held by the joint, loaded by a torque M about z: Torque = (0, 0, M) on the ground.
-#           GenericJoint refuses alternativeConstraints (#3582). The spring-dampers give the same sign as the
+#           GenericJoint refuses alternativeConstraints (#3582; the test uses deprecated names on purpose). The spring-dampers give the same sign as the
 #           constraints (#3588): ObjectConnectorRigidBodySpringDamper as GenericJoint, and for a mass point hanging under
 #           gravity SpringDamper as DistanceConstraint (the tension) and CartesianSpringDamper as SphericalJoint. The
 #           result is the number of failed checks plus the sum of the components of the outputs of the first case.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -70,7 +71,7 @@ def Model(kind, F, T, swap=False, bodyRotation=np.eye(3), constrainedAxes=[1,1,1
         joint = mbs.AddObject(ObjectJointHelicalZ(markerNumbers=markers, pitch=pitch))
     elif kind == 'rigidBodySpringDamper': #a stiff spring-damper in place of the joint (#3588)
         joint = mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=markers, stiffness=np.diag([stiff]*6)))
-    mCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
+    mCenter = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
     mbs.AddLoad(LoadForceVector(markerNumber=mCenter, loadVector=list(R @ F)))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mCenter, loadVector=list(R @ T)))
     mbs.Assemble()
@@ -148,7 +149,7 @@ for swap in [False, True]:
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         nPoint = mbs.AddNode(NodePoint(referenceCoordinates=[0, -L, 0]))
-        point = mbs.AddObject(MassPoint(physicsMass=m, nodeNumber=nPoint))
+        point = mbs.AddObject(MassPoint(mass=m, nodeNumber=nPoint))
         mGroundCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
         for c in ([0, 2] if kind in ['DistanceConstraint', 'SpringDamper'] else []): #x, z fixed for a regular static problem
             mbs.AddObject(CoordinateConstraint(markerNumbers=[mGroundCoordinate, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=c))]))

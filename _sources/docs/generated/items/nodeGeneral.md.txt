@@ -64,10 +64,10 @@ A node marker needs the node to provide what it measures: `MarkerNodePosition` a
 ## Drawing
 
 A node is drawn if `nodes.show` and its own `show` are True: as a sphere of diameter
-`nodes.defaultSize` with `nodes.tiling` segments, or as a point with `nodes.drawNodesAsPoint`, in
+`nodes.defaultSize` with `nodes.tiling` segments, or as a point with `nodes.drawSimplified`, in
 `nodes.defaultColor` or its own `color`; a size of -1 takes a fraction of `openGL.advanced.initialMaxSceneSize`. In a
 contour plot (`contour.outputVariable`, `contour.outputVariableComponent`) with `contour.nodesColored`, it takes the
 color of its value. `nodes.showNumbers` writes its number. A node without a position - `Node1D`, the generic nodes -
 draws nothing.
 
-The settings: [`nodes.show`](#sec-vsettingsnodes), [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.defaultColor`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour), [`contour.nodesColored`](#sec-vsettingscontour), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
+The settings: [`nodes.show`](#sec-vsettingsnodes), [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.defaultColor`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour), [`contour.nodesColored`](#sec-vsettingscontour), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).

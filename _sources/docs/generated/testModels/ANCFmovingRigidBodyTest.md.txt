@@ -2,7 +2,7 @@
 (testmodels-ancfmovingrigidbodytest)=
 # ANCFmovingRigidBodyTest.py
 
-You can view and download this file on Github: [ANCFmovingRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFmovingRigidBodyTest.py)
+You can view and download this file on Github: [ANCFmovingRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFmovingRigidBodyTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFmovingRigidBodyTest.py](http
 #
 # Details:  Test model for moving rigid body on two cables
 #
-# Author:   Andreas Zwölfer, Johannes Gerstmayr
+# Author:   Andreas Zwölfer (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -197,8 +198,10 @@ SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displac
 SC.visualizationSettings.contour.outputVariableComponent = 1 # plot y-component
 
 
-SC.visualizationSettings.contact.contactPointsDefaultSize = .005
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.pointsSize = .005
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
  
 
 

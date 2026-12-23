@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectJointUser &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectJointUser &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectJointGeneric" href="ObjectJointGeneric.html" />
-    <link rel="prev" title="General info for all joints" href="objectJointGeneral.html" /> 
+    <link rel="next" title="Object (Contact)" href="objectContactIndex.html" />
+    <link rel="prev" title="ObjectJointSpherical" href="ObjectJointSpherical.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -80,20 +82,19 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectJointGeneral.html">General info for all joints</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectJointUser</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding.html">ObjectJointSliding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve.html">ObjectJointCurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve2D.html">ObjectJointCurve2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectJointUser</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
@@ -134,7 +135,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -217,7 +218,7 @@
 <td><p>ObjectJointUserJacobianUserFunction</p></td>
 <td><p></p></td>
 <td><p>0</p></td>
-<td><p>A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically (#3101)</p></td>
+<td><p>A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>visualization</strong></p></td>
 <td><p>VObjectJointUser</p></td>
@@ -304,7 +305,7 @@ rotation - and returns the <span class="math notranslate nohighlight">\(n_c\)</s
 <div class="math notranslate nohighlight">
 \[\Cm = \frac{\partial \cv}{\partial [\pv_{m0},\, \ttheta_{m0},\, \pv_{m1},\, \ttheta_{m1}]} \in \Rcal^{n_c \times 12} ,\]</div>
 <p>which the <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> returns. Both functions are needed for an active joint, and <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> raises if one
-is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so (#3101). The
+is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so. The
 system multiplies it with the position and rotation Jacobians of the markers,
 and the Lagrange multipliers <span class="math notranslate nohighlight">\(\tlambda\)</span> give the reaction forces and torques <span class="math notranslate nohighlight">\(\Cm\tp \tlambda\)</span> on the markers. For a
 solver at velocity level (index 2), the equations are</p>
@@ -312,7 +313,7 @@ solver at velocity level (index 2), the equations are</p>
 \[\Cm \, [\LU{0}{\vv}_{m0},\, \LU{0}{\tomega}_{m0},\, \LU{0}{\vv}_{m1},\, \LU{0}{\tomega}_{m1}]\tp + \partial \cv / \partial t = \Null ,\]</div>
 <p>the time derivative by central differences.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">False</span></code>, the equations are <span class="math notranslate nohighlight">\(\tlambda = \Null\)</span>. A Python user function is called in the main
-thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops (#2978).</p>
+thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">constraintUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">HT0,</span> <span class="pre">HT1,</span> <span class="pre">parameters)</span></code>
 A user function, which computes the constraint equations of the joint at position level from the frames of its two markers.</p>
 <table class="docutils align-default">
@@ -449,7 +450,7 @@ A user function, which returns the graphics of the joint in global coordinates.<
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicJointJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicJointJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userJointTest.py"><code class="docutils literal notranslate"><span class="pre">userJointTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicJointJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicJointJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userJointTest.py"><code class="docutils literal notranslate"><span class="pre">userJointTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -457,8 +458,8 @@ A user function, which returns the graphics of the joint in global coordinates.<
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="objectJointGeneral.html" class="btn btn-neutral float-left" title="General info for all joints" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectJointGeneric.html" class="btn btn-neutral float-right" title="ObjectJointGeneric" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectJointSpherical.html" class="btn btn-neutral float-left" title="ObjectJointSpherical" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="objectContactIndex.html" class="btn btn-neutral float-right" title="Object (Contact)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

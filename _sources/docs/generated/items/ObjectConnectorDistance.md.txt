@@ -131,4 +131,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`pendulum2Dconstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulum2Dconstraint.py) (Ex), [`MathematicalPendulumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/MathematicalPendulumTest.py) (TM), [`fourBarMechanismTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fourBarMechanismTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`pendulum2Dconstraint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pendulum2Dconstraint.py) (Ex), [`MathematicalPendulumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/MathematicalPendulumTest.py) (TM), [`fourBarMechanismTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/fourBarMechanismTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-linearfemgenericode2)=
 # linearFEMgenericODE2.py
 
-You can view and download this file on Github: [linearFEMgenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/linearFEMgenericODE2.py)
+You can view and download this file on Github: [linearFEMgenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/linearFEMgenericODE2.py)
 
 ```{code-block} python
 :linenos:
@@ -14,7 +14,8 @@ You can view and download this file on Github: [linearFEMgenericODE2.py](https:/
 #           example can be used to model linear FEM bodies directly in exudyn (may be slow; consider ObjectFFRFreducedOrder instead!!!)
 #           2 cases considered: 1) use K and M directly; 2) use M and implement jacobian manually (to show how this would look like!)
 #
-# Author:   Johannes Gerstmayr, Andreas Zwölfer
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwölfer (Original implementation)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -41,10 +42,10 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem() 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'block')
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus', 'block')
 
-fem = FEMinterface()
+fem = FEMmodel()
 inputFileName = fileDir+'C3D8'
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
     
@@ -135,7 +136,7 @@ else:
 #%%++++++++++++++++++++++++++++++++++++++++
 #add constraints:
 oGround = mbs.AddObject(ObjectGround()) 
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0.5,0.5]))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0.5,0.5])))
  
 mBeam = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oGenericODE2,
                                               meshNodeNumbers=np.array(nodesLeftPlane), 
@@ -166,7 +167,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = 0.02
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.loads.drawSimplified = False
 SC.visualizationSettings.openGL.multiSampling=4
 SC.visualizationSettings.openGL.lineWidth=2

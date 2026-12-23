@@ -2,7 +2,7 @@
 (testmodels-allexudynmodulestest)=
 # allExudynModulesTest.py
 
-You can view and download this file on Github: [allExudynModulesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/allExudynModulesTest.py)
+You can view and download this file on Github: [allExudynModulesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/allExudynModulesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -15,7 +15,8 @@ You can view and download this file on Github: [allExudynModulesTest.py](https:/
 #           each module is imported by its name in the package (exudyn.FEM.mesh), as the modules of a
 #           package import each other relatively
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-06-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -43,7 +44,6 @@ exu.Print('first module location=',str(allModules[0]))
 
 excludeModules = ['__init__.py', #fail
                   '__main__.py',       #the command line of the package; importing it RUNS it
-                  'rosInterface.py',   #rospy usually missing
                   #'artificialIntelligence.py'
                   ]
 
@@ -60,6 +60,17 @@ try:
 except ImportError:
     exu.Print('tkinter not available: skip GUI.py')
     excludeModules.append('GUI.py')
+
+#modules of optional dependencies, which fail on import without them: the Qt dialogs and the CAD kernel
+import importlib.util
+def Installed(*names):
+    return any(importlib.util.find_spec(name) is not None for name in names)
+if not Installed('PySide6', 'PyQt6', 'PyQt5'):
+    exu.Print('no Qt binding available: skip qtCompat.py, geometryDialog.py')
+    excludeModules += ['qtCompat.py', 'geometryDialog.py']
+if not Installed('netgen'):
+    exu.Print('netgen not available: skip netgenBackend.py')
+    excludeModules.append('netgenBackend.py')
 
 #test all modules
 for moduleCheck in allModules: #moduleCheck converts to string as path+fileName

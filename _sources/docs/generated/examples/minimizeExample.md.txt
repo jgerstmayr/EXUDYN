@@ -16,7 +16,8 @@ You can view and download this file on Github: [minimizeExample.py](https://gith
 #           a reference solution using reference/nominal values (which are known here, but could originate from a measurement)
 #           NOTE: using scipy.minimize with interface from Stefan Holzinger
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-11-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

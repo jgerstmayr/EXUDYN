@@ -1,0 +1,368 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: analysis.modal &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: analysis.linear" href="analysis.linear.html" />
+    <link rel="prev" title="Module: analysis.nonlinear" href="analysis.nonlinear.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: analysis.modal</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-computemac">Function: ComputeMAC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-computemodalmasses">Function: ComputeModalMasses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-checkmassorthogonality">Function: CheckMassOrthogonality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-computemodaldampingmatrix">Function: ComputeModalDampingMatrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-trackmodes">Function: TrackModes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-modal-pairmodes">Function: PairModes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: analysis.modal</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/analysis.modal.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-analysis-modal">
+<span id="module-analysis-modal"></span><span id="module-analysismodal"></span><h1>Module: analysis.modal<a class="headerlink" href="#sec-module-analysis-modal" title="Link to this heading"></a></h1>
+<p>The module modal of exudyn.analysis: tools on the matrices and modes of a linear system - the modal
+assurance criterion (MAC), participation factors and effective modal masses, the check of the mass
+orthogonality, the modal damping matrix, the tracking of modes between neighbouring parameter values and
+the pairing of computed with measured modes;
+the matrices come from mbs.ComputeLinearizedSystem, from a FEMmodel or from elsewhere, dense or SciPy
+sparse, the modes are the columns of an array, real or complex.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-07</p></li>
+</ul>
+<section id="sec-modal-computemac">
+<span id="function-computemac"></span><h2>Function: ComputeMAC<a class="headerlink" href="#sec-modal-computemac" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L49"><code class="docutils literal notranslate"><span class="pre">ComputeMAC(modesA,</span> <span class="pre">modesB</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">massMatrix</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the modal assurance criterion (MAC) between the columns of modesA and of modesB: 1 for modes of the same shape, 0 for orthogonal ones; mass-weighted with massMatrix</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">modesA</span></code>: array n x mA, one mode per column, real or complex</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modesB</span></code>: array n x mB; None: the auto-MAC of modesA</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the weight W, n x n, dense or SciPy sparse; None: the identity</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the MAC, an array mA x mB, MAC[i, j] = |a_i^H W b_j|^2 / ((a_i^H W a_i) (b_j^H W b_j))</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">MAC</span> <span class="o">=</span> <span class="nf">ComputeMAC</span><span class="p">(</span><span class="n">modes</span><span class="p">,</span> <span class="n">modesOfTheReducedModel</span><span class="p">,</span> <span class="nf">massMatrix</span><span class="o">=</span><span class="n">M</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py"><code class="docutils literal notranslate"><span class="pre">femModalToolsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-modal-computemodalmasses">
+<span id="function-computemodalmasses"></span><h2>Function: ComputeModalMasses<a class="headerlink" href="#sec-modal-computemodalmasses" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L76"><code class="docutils literal notranslate"><span class="pre">ComputeModalMasses(massMatrix,</span> <span class="pre">modes,</span> <span class="pre">directions)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the participation factors, the effective modal masses and their cumulative ratios of modes for rigid-body directions, e.g. the translations along x, y, z: how much of the mass each mode moves in a base excitation</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the mass matrix M, n x n, dense or SciPy sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: array n x m, one mode per column, any normalization</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">directions</span></code>: array n x d, the coordinates r_k of unit rigid-body motions (a translation, a small rotation)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘generalizedMasses’ [m] mu_i = phi_i^T M phi_i, ‘participationFactors’ [m, d] phi_i^T M r_k / mu_i, ‘effectiveMasses’ [m, d] (phi_i^T M r_k)^2 / mu_i, ‘referenceMasses’ [d] r_k^T M r_k and ‘effectiveMassRatios’ [m, d], the effective masses summed over the modes up to mode i over the reference mass - 1 at the last mode for a complete basis</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py"><code class="docutils literal notranslate"><span class="pre">femModalToolsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-modal-checkmassorthogonality">
+<span id="function-checkmassorthogonality"></span><h2>Function: CheckMassOrthogonality<a class="headerlink" href="#sec-modal-checkmassorthogonality" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L105"><code class="docutils literal notranslate"><span class="pre">CheckMassOrthogonality(massMatrix,</span> <span class="pre">modes,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-8)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the largest normalized off-diagonal entry of the modal mass matrix Phi^T M Phi, e.g. to check modes that were computed, reduced or imported</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the mass matrix M, n x n, dense or SciPy sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: array n x m, one mode per column</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the bound of ‘orthogonal’</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘maxOffDiagonal’ max |mu_ij|/sqrt(mu_ii mu_jj) over i != j, ‘pair’ (i, j) where it occurs, and ‘orthogonal’ = maxOffDiagonal &lt;= tolerance</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py"><code class="docutils literal notranslate"><span class="pre">femModalToolsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-modal-computemodaldampingmatrix">
+<span id="function-computemodaldampingmatrix"></span><h2>Function: ComputeModalDampingMatrix<a class="headerlink" href="#sec-modal-computemodaldampingmatrix" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L130"><code class="docutils literal notranslate"><span class="pre">ComputeModalDampingMatrix(massMatrix,</span> <span class="pre">stiffnessMatrix,</span> <span class="pre">dampingRatios,</span> <span class="pre">modes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">eigenFrequenciesHz</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">massProportionalDamping</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">stiffnessProportionalDamping</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the damping matrix of Rayleigh damping alpha M + beta K, corrected in the given modes so that mode i has the damping ratio dampingRatios[i] (modal damping): every mode is damped, and the given ones exactly as wanted D = alpha M + beta K + M Phi diag(2 (zeta_i - zeta_R,i) omega_i / mu_i) Phi^T M, with the generalized masses mu_i = phi_i^T M phi_i and the damping ratios of the Rayleigh damping zeta_R,i = alpha/(2 omega_i) + beta omega_i/2; a mode without a given ratio keeps zeta_R,i - with m &lt; n modes the modes not given, and those with None in dampingRatios; rigid-body modes (omega_i = 0, below 1e-6 of the largest omega_i) are not corrected and keep alpha M of the Rayleigh damping; without alpha and beta this is the plain modal damping M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the mass matrix M, n x n (dense, or SciPy sparse with modes given)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code>: the stiffness matrix K, n x n; used for the modes if they are not given</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dampingRatios</span></code>: one damping ratio for all modes, a list with one value (or None) per mode, or None for the Rayleigh damping only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: array n x m, one mode per column; None: all modes of the dense problem K phi = omega^2 M phi</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eigenFrequenciesHz</span></code>: the eigenfrequencies of modes in Hz; None: from the Rayleigh quotients of the modes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massProportionalDamping</span></code>: alpha of the Rayleigh damping, in 1/s</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessProportionalDamping</span></code>: beta of the Rayleigh damping, in s</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the damping matrix D, n x n, dense</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">D</span> <span class="o">=</span> <span class="nf">ComputeModalDampingMatrix</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">dampingRatios</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span> <span class="c1">#2 percent in every mode</span>
+  <span class="c1">#1 percent in the first two modes and the Rayleigh damping in the others</span>
+  <span class="n">D</span> <span class="o">=</span> <span class="nf">ComputeModalDampingMatrix</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">M</span><span class="p">)</span><span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="n">massProportionalDamping</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+                                <span class="n">stiffnessProportionalDamping</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/modalDampingTest.py"><code class="docutils literal notranslate"><span class="pre">modalDampingTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-modal-trackmodes">
+<span id="function-trackmodes"></span><h2>Function: TrackModes<a class="headerlink" href="#sec-modal-trackmodes" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L198"><code class="docutils literal notranslate"><span class="pre">TrackModes(previousModes,</span> <span class="pre">modes,</span> <span class="pre">massMatrix</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">minimumMAC</span> <span class="pre">=</span> <span class="pre">0.5)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the order of the columns of modes that continues the columns of previousModes, by the largest MAC: for the modes of neighbouring values of a parameter, e.g. the speeds of a Campbell diagram, whose order by frequency changes where two eigenfrequencies cross; the pairs are taken greedily by the largest remaining MAC</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">previousModes</span></code>: array n x m, the modes at the previous value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: array n x k, the modes at the current value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: the weight of the MAC; None: the identity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minimumMAC</span></code>: a previous mode whose largest MAC to the remaining modes is below this value stays unmatched (veering, or a mode that leaves the range)</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘order’ [m], the column of modes per previous mode, -1 if unmatched; ‘MAC’ [m], the MAC of the assigned pairs (0 if unmatched); ‘unmatched’, the columns of modes that are not assigned</p></li>
+</ul>
+</section>
+<section id="sec-modal-pairmodes">
+<span id="function-pairmodes"></span><h2>Function: PairModes<a class="headerlink" href="#sec-modal-pairmodes" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L231"><code class="docutils literal notranslate"><span class="pre">PairModes(eigenFrequenciesHz,</span> <span class="pre">measuredFrequenciesHz,</span> <span class="pre">modes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">measuredModes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">minimumMAC</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">frequencyTolerance</span> <span class="pre">=</span> <span class="pre">0.2)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the pairs of computed and measured modes, e.g. of a model and of a modal test: by the MAC of the mode shapes if modes and measuredModes are given, so that the measured modes may come in any order, else by the frequency; the pairs are taken greedily by the largest remaining MAC or by the smallest remaining relative frequency deviation</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">eigenFrequenciesHz</span></code>: the computed eigenfrequencies in Hz, m values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredFrequenciesHz</span></code>: the measured eigenfrequencies in Hz, k values, in any order</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: the computed mode shapes at the measured coordinates, array c x m, one mode per column; None: pairs by the frequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredModes</span></code>: the measured mode shapes, array c x k, in the order of measuredFrequenciesHz; a row with nan (a coordinate not measured in every mode) is left out</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minimumMAC</span></code>: a measured mode whose largest MAC to the remaining computed modes is below this value stays unpaired</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frequencyTolerance</span></code>: by the frequency, a measured mode whose relative deviation to every remaining computed frequency is above this value stays unpaired</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘order’ [k], the computed mode per measured mode, -1 if unpaired; ‘MAC’ [k] of the pairs (0 if unpaired, nan without mode shapes); ‘frequencyDeviations’ [k], f_computed/f_measured - 1 of the pairs (nan if unpaired); ‘unpaired’, the computed modes without a measured one</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">pairs</span> <span class="o">=</span> <span class="nf">PairModes</span><span class="p">(</span><span class="n">computedHz</span><span class="p">,</span> <span class="n">measuredHz</span><span class="p">,</span> <span class="n">modes</span><span class="o">=</span><span class="n">computedAtSensors</span><span class="p">,</span> <span class="n">measuredModes</span><span class="o">=</span><span class="n">measuredAtSensors</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/freeFreeDampingTest.py"><code class="docutils literal notranslate"><span class="pre">freeFreeDampingTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="analysis.nonlinear.html" class="btn btn-neutral float-left" title="Module: analysis.nonlinear" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="analysis.linear.html" class="btn btn-neutral float-right" title="Module: analysis.linear" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

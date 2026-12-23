@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual GUI check before a release &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Manual GUI check before a release &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -123,7 +125,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -208,43 +210,47 @@ ends when the plot windows are closed.</p>
 <td><p>zoom in/out; CTRL gives small steps</p></td>
 </tr>
 <tr class="row-even"><td><p>R5</p></td>
-<td><p>left <strong>click</strong> (no drag) on the red mass; then on empty space</p></td>
-<td><p>status line <em>Selected item: …</em>; item highlighted for ~2 s; empty space: <em>no item selected</em></p></td>
+<td><p>left <strong>click</strong> (no drag) on the red mass; then a left <strong>double click</strong> on it; then a double click on empty space</p></td>
+<td><p>the single click selects nothing; the double click: status line <em>Selected item: …</em>, item highlighted for ~2 s; empty space: <em>no item selected</em></p></td>
 </tr>
-<tr class="row-odd"><td><p>R6</p></td>
+<tr class="row-odd"><td><p>R5b</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.interactive.advanced.selectionDoubleClick</span> <span class="pre">=</span> <span class="pre">False</span></code>; a single left click on the red mass, then on another item</p></td>
+<td><p>each single click selects: status line <em>Selected item: …</em>, the item highlighted</p></td>
+</tr>
+<tr class="row-even"><td><p>R6</p></td>
 <td><p>right <strong>click</strong> (no drag) on a pendulum link</p></td>
 <td><p>read-only dialog <em>properties of &lt;…&gt;</em> opens with the item dictionary; ESCAPE closes it; render window still reacts afterwards</p></td>
 </tr>
-<tr class="row-even"><td><p>R7</p></td>
+<tr class="row-odd"><td><p>R7</p></td>
 <td><p>keys <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">.</span></code> / <code class="docutils literal notranslate"><span class="pre">,</span></code> (and keypad <code class="docutils literal notranslate"><span class="pre">+</span></code> / <code class="docutils literal notranslate"><span class="pre">-</span></code> if present)</p></td>
 <td><p>zoom all, zoom in, zoom out</p></td>
 </tr>
-<tr class="row-odd"><td><p>R8</p></td>
+<tr class="row-even"><td><p>R8</p></td>
 <td><p>cursor keys; CTRL+cursor; SHIFT+cursor; ALT+LEFT/RIGHT</p></td>
 <td><p>move; small move; rotate about screen x/y; rotate about screen z</p></td>
 </tr>
-<tr class="row-even"><td><p>R9</p></td>
+<tr class="row-odd"><td><p>R9</p></td>
 <td><p>keypad 2/8, 4/6, 7/9 (if a keypad exists); same with CTRL</p></td>
 <td><p>rotation about 1, 2, 3 axis; CTRL: small rotation</p></td>
 </tr>
-<tr class="row-odd"><td><p>R10</p></td>
+<tr class="row-even"><td><p>R10</p></td>
 <td><p>CTRL+1 … CTRL+7, then SHIFT+CTRL+1</p></td>
 <td><p>the standard views (1-2 plane, 1-3, 2-3, …, 3D view); SHIFT: the same plane from behind; a message names the view</p></td>
 </tr>
-<tr class="row-even"><td><p>R11</p></td>
+<tr class="row-odd"><td><p>R11</p></td>
 <td><p>pan with left mouse so that the pendulum joint is at the window center, press <code class="docutils literal notranslate"><span class="pre">O</span></code>, then rotate with right mouse</p></td>
 <td><p>message <em>Set rotationCenterPoint …</em>; the model now rotates about the new center</p></td>
 </tr>
-<tr class="row-odd"><td><p>R12</p></td>
+<tr class="row-even"><td><p>R12</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">R</span></code>, wait 3 s, <code class="docutils literal notranslate"><span class="pre">R</span></code> again</p></td>
 <td><p>automatic rotation of the view starts and stops</p></td>
 </tr>
-<tr class="row-even"><td><p>R13</p></td>
+<tr class="row-odd"><td><p>R13</p></td>
 <td><p>F3, then left-click twice at two points (after CTRL+1)</p></td>
 <td><p>mouse coordinates in the status line; second click shows <code class="docutils literal notranslate"><span class="pre">lastPos</span></code> and <code class="docutils literal notranslate"><span class="pre">dist</span></code>; F3 again switches off</p></td>
 </tr>
-<tr class="row-odd"><td><p>R14</p></td>
-<td><p>CTRL+F3 (macOS: n.a. if the system shortcut <em>Move focus to the Dock</em> is on; then V, <strong>store model view</strong>)</p></td>
+<tr class="row-even"><td><p>R14</p></td>
+<td><p>CTRL+F3 (macOS: n.a. if the system shortcut <em>Move focus to the Dock</em> is on; then V, <strong>store view</strong>)</p></td>
 <td><p>status line shows zoom / rotation / center; the console prints a <code class="docutils literal notranslate"><span class="pre">SC.renderer.SetModelView(...)</span></code> line</p></td>
 </tr>
 </tbody>
@@ -391,19 +397,19 @@ ends when the plot windows are closed.</p>
 <td><p>e.g. <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.nodes.defaultSize</span> <span class="pre">=</span> <span class="pre">0.2</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>V12</p></td>
-<td><p><strong>diff to default</strong>, <strong>changes since start</strong></p></td>
-<td><p>each opens a window <strong>in front of</strong> the dialog, listing exactly the changes made so far as code lines</p></td>
+<td><p><strong>diff &amp; store…</strong>; in its window switch between <em>differences to the defaults</em>, <em>changes since opened</em>, <em>window positions</em></p></td>
+<td><p>the window opens <strong>in front of</strong> the dialog; each view lists exactly its changes as code lines (positions: one line per open window); <em>store in config.json</em> and <strong>→ CFG0</strong> … only in the first and the last view</p></td>
 </tr>
 <tr class="row-odd"><td><p>V13</p></td>
 <td><p><strong>undo</strong> (twice), <strong>revert</strong>, <strong>reset</strong></p></td>
 <td><p>undo steps back whole states; revert returns to the state when the dialog opened; reset to defaults - render window follows each</p></td>
 </tr>
 <tr class="row-even"><td><p>V14</p></td>
-<td><p>change <code class="docutils literal notranslate"><span class="pre">general.backgroundColor</span></code> to <code class="docutils literal notranslate"><span class="pre">[0.9,0.9,1,1]</span></code>, press <strong>store settings</strong>; in the window that lists what will be written, press <strong>store in config.json</strong> (the buttons <strong>→ CFG0</strong> … store a configuration instead, see I9)</p></td>
+<td><p>change <code class="docutils literal notranslate"><span class="pre">general.backgroundColor</span></code> to <code class="docutils literal notranslate"><span class="pre">[0.9,0.9,1,1]</span></code>, press <strong>diff &amp; store…</strong>; in the view <em>differences to the defaults</em> press <strong>store in config.json</strong> (the buttons <strong>→ CFG0</strong> … store a configuration instead, see I9)</p></td>
 <td><p>the list shows the change; console says <em>stored 1 setting(s) in …config.json</em></p></td>
 </tr>
 <tr class="row-odd"><td><p>V15</p></td>
-<td><p>move/resize the dialog, press <strong>store positions</strong>, then <strong>store in config.json</strong> in the list; close with ESCAPE; <code class="docutils literal notranslate"><span class="pre">V</span></code> again</p></td>
+<td><p>move/resize the dialog, press <strong>diff &amp; store…</strong>, view <em>window positions</em>, then <strong>store in config.json</strong>; close with ESCAPE; <code class="docutils literal notranslate"><span class="pre">V</span></code> again</p></td>
 <td><p>the dialog reopens at the stored position and size</p></td>
 </tr>
 <tr class="row-even"><td><p>V16</p></td>
@@ -411,16 +417,16 @@ ends when the plot windows are closed.</p>
 <td><p>font size changes, row height and columns follow</p></td>
 </tr>
 <tr class="row-odd"><td><p>V17</p></td>
-<td><p>close the dialog with <strong>close</strong>, then <code class="docutils literal notranslate"><span class="pre">Q</span></code> / ESCAPE to leave phase 3</p></td>
-<td><p>render window closes; SolutionViewer (next section) starts</p></td>
+<td><p>close the dialog with ESCAPE (or the close button of the window), then <code class="docutils literal notranslate"><span class="pre">Q</span></code> / ESCAPE to leave phase 3</p></td>
+<td><p>the bottom row has only <em>diff &amp; store…</em>, <em>store view</em>, <em>reset</em>, <em>revert</em>, <em>undo</em>, <em>?</em>; render window closes; SolutionViewer (next section) starts</p></td>
 </tr>
 </tbody>
 </table>
 <p>(After V14: the next start of any model uses the stored background color - confirmed at S1. Delete
 the file again at the end.)</p>
 </section>
-<section id="solutionviewer-and-plotsensor-7-min">
-<span id="4-solutionviewer-and-plotsensor-7-min"></span><h2>4. SolutionViewer and PlotSensor (7 min)<a class="headerlink" href="#solutionviewer-and-plotsensor-7-min" title="Link to this heading"></a></h2>
+<section id="solutionviewer-and-plotsensor-10-min">
+<span id="4-solutionviewer-and-plotsensor-10-min"></span><h2>4. SolutionViewer and PlotSensor (10 min)<a class="headerlink" href="#solutionviewer-and-plotsensor-10-min" title="Link to this heading"></a></h2>
 <p>The model continues with <code class="docutils literal notranslate"><span class="pre">mbs.SolutionViewer()</span></code> automatically.</p>
 <table class="docutils align-default">
 <thead>
@@ -431,28 +437,28 @@ the file again at the end.)</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>S1</p></td>
-<td><p>look at the renderer and the dialog</p></td>
-<td><p>renderer reopens with the background color stored in V14 (the previous view is not kept yet, #3774); dialog with sliders <em>Solution steps</em>, <em>Increment</em>, <em>update period</em>, run modes, record, <em>Make mp4</em></p></td>
+<td><p>look at the renderer and the dialog; click into <em>t =</em> and into <em>from</em> and <em>to</em>, type, RETURN</p></td>
+<td><p>renderer reopens with the background color stored in V14 and with the view, window size and window position the simulation left (resize and move the window before the simulation ends, #3774); dialog paused at step 0: play bar (|◀ ◀ large ▶ ▶ ▶|), <em>t =</em>, the field <em>0 / n</em>, <em>?</em>; the step slider; <em>Increment</em> 1, <em>Period</em> 0.04 s; <em>Loop</em> / <em>Once</em> / <em>Back and forth</em>; folders <em>Range</em> and <em>Create animations</em>; readable fonts, the sliders about as high as a text line; the step and the folder names in a smaller font, the folders tinted; the fields take what is typed (also SPACE and q), RETURN, or a click into another field, goes to the time or sets the range; ESCAPE gives the value back; in the folder <em>Create animations</em> the three buttons are of one height</p></td>
 </tr>
 <tr class="row-odd"><td><p>S2</p></td>
-<td><p>let it run; then <strong>Static</strong>; drag the <em>Solution steps</em> slider</p></td>
-<td><p>animation plays; in static mode the model follows the slider</p></td>
+<td><p>▶; then <strong>Pause</strong>; drag the step slider; click beside its knob; ◀ and ▶ of the play bar; LEFT and RIGHT</p></td>
+<td><p>the model plays, the button shows <em>Pause</em>, the window keeps its width; paused, the model follows the slider; each click, button and key moves one step, also beyond the range</p></td>
 </tr>
 <tr class="row-even"><td><p>S3</p></td>
-<td><p><em>Increment</em> to 10; <em>update period</em> to max</p></td>
-<td><p>animation faster (skips frames) / slower</p></td>
+<td><p><em>Increment</em>: click beside the knob a few times, then drag it to 10; <em>Period</em>: drag to 1 s, then + and -</p></td>
+<td><p>the values go 1, 2, 3, …, 10, 12, 15, 20, 50, … and 0.005, 0.01, 0.02, …, 0.09, 0.1, 0.15, …, 60 s; animation faster (skips steps) / slower; + makes the period shorter, - longer</p></td>
 </tr>
 <tr class="row-odd"><td><p>S4</p></td>
-<td><p><strong>One cycle</strong>, <strong>Run</strong></p></td>
-<td><p>plays once and stops</p></td>
+<td><p>type 1 into <em>t =</em>, RETURN; folder <em>Range</em>: <strong>from here</strong>; type 2 into <em>to</em>, RETURN; <strong>Once</strong>, ▶; then <strong>Back and forth</strong>, ▶, <strong>Pause</strong>; <strong>all</strong></p></td>
+<td><p>the model jumps to t = 1; plays from 1 to 2 once and stops at 2; back and forth turns at 1 and 2; <em>all</em> gives 0 and the end time; HOME and END go to the start and the end of the range</p></td>
 </tr>
 <tr class="row-even"><td><p>S5</p></td>
-<td><p><strong>Run</strong>; keys in the render window (<code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">V</span></code>); close the settings dialog, <strong>Stop</strong>, <code class="docutils literal notranslate"><span class="pre">V</span></code> again; SPACE in the dialog, twice</p></td>
-<td><p>the keys work while the viewer runs and while it is stopped; <code class="docutils literal notranslate"><span class="pre">V</span></code> opens the settings dialog; SPACE in the dialog starts and stops the viewer (in the render window SPACE does nothing here)</p></td>
+<td><p>▶; keys in the render window (<code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">V</span></code>); close the settings dialog, <strong>Pause</strong>, <code class="docutils literal notranslate"><span class="pre">V</span></code> again; SPACE in the dialog, twice</p></td>
+<td><p>the keys work while the viewer plays and while it is paused; <code class="docutils literal notranslate"><span class="pre">V</span></code> opens the settings dialog; SPACE in the dialog plays and pauses (in the render window SPACE does nothing here)</p></td>
 </tr>
 <tr class="row-odd"><td><p>S6</p></td>
-<td><p><em>Record frames</em>, run one cycle, <em>No recording</em></p></td>
-<td><p>images <code class="docutils literal notranslate"><span class="pre">frame00000.png</span></code>, … appear in the subfolder <code class="docutils literal notranslate"><span class="pre">images</span></code> of the working directory, whose absolute path the first frame prints, and they show the scene (not black); a failed write is reported in the console and in the render window; (<em>Make mp4</em> only if ffmpeg is installed - optional, see the section <em>Generating animations</em> of the GUI chapter)</p></td>
+<td><p>folder <em>Create animations</em>: <strong>Record frames</strong>, <strong>Once</strong>, ▶; <strong>Record frames</strong> off; <strong>Make mp4</strong> (only if ffmpeg is installed); <strong>Delete images</strong></p></td>
+<td><p>images <code class="docutils literal notranslate"><span class="pre">frame00000.png</span></code>, … appear in the subfolder <code class="docutils literal notranslate"><span class="pre">images</span></code> of the working directory, whose absolute path the first frame prints, one per step shown, and they show the scene (not black); a failed write is reported in the console and in the render window; after the video is written, the viewer offers to delete the images; <em>Delete images</em> asks with their number and folder and deletes them; a new recording starts at <code class="docutils literal notranslate"><span class="pre">frame00000.png</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>S7</p></td>
 <td><p>close the dialog (window close button, or <code class="docutils literal notranslate"><span class="pre">q</span></code> / ESCAPE in the dialog)</p></td>
@@ -519,7 +525,7 @@ the file again at the end.)</p>
 <section id="icon-bar-ruler-scopes-buttons-and-sliders-textures-20-min">
 <span id="7-icon-bar-ruler-scopes-buttons-and-sliders-textures-20-min"></span><h2>7. Icon bar, ruler, scopes, buttons and sliders, textures (20 min)<a class="headerlink" href="#icon-bar-ruler-scopes-buttons-and-sliders-textures-20-min" title="Link to this heading"></a></h2>
 <p>What the render window can do since 1.14 (<a class="reference internal" href="../manual/GUI.html#sec-gui-sec-iconbar"><span class="std std-ref">Icon bar</span></a>, <a class="reference internal" href="../manual/GUI.html#sec-gui-scopes"><span class="std std-ref">Scopes</span></a>,
-<a class="reference internal" href="../manual/GUI.html#sec-gui-controls"><span class="std std-ref">Buttons and sliders</span></a>). I1 to I9: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">guiManualCheckModel.py</span></code>, the model not moving yet.</p>
+<a class="reference internal" href="../manual/GUI.html#sec-gui-controls"><span class="std std-ref">Buttons, sliders and labels</span></a>). I1 to I9: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">guiManualCheckModel.py</span></code>, the model not moving yet.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>ID</p></th>
@@ -538,19 +544,19 @@ the file again at the end.)</p>
 </tr>
 <tr class="row-even"><td><p>I3</p></td>
 <td><p>rest 0.3 s on <strong>views</strong>; in the row that opens to its left, take XZ; rotate the model with the right mouse button, then click the icon itself; SHIFT + a view of the row</p></td>
-<td><p>the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the icon takes the last view, XZ, again; SHIFT: the plane from behind</p></td>
+<td><p>the row of views opens at the height of the icon, with the tooltip of the icon above it while the mouse stays on the icon, and closes when the mouse goes elsewhere; the view XZ; the click on the icon changes nothing; SHIFT: the plane from behind</p></td>
 </tr>
 <tr class="row-odd"><td><p>I4</p></td>
 <td><p>the <strong>ruler</strong> icon (F5); CTRL+1, then CTRL+7; the icon again</p></td>
 <td><p>a ruler along the bottom and the left border, in model units: in the XY view with the coordinates of the view, in the 3D view with the distance from its end; off again</p></td>
 </tr>
 <tr class="row-even"><td><p>I5</p></td>
-<td><p>rest on <strong>display</strong>: switch the faces, then the edges, then the <strong>shadow</strong></p></td>
-<td><p>each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes</p></td>
+<td><p>rest on <strong>display</strong>: switch the faces, then the edges, then the <strong>shadow</strong>; then click the icon itself and close the dialog</p></td>
+<td><p>each changes the scene at once; the icon of a switch that is on is drawn pressed; the shadow of the pendulum appears and goes; the click opens the dialog of the visualization settings with only view0, its camera, scene and window expanded</p></td>
 </tr>
 <tr class="row-odd"><td><p>I6</p></td>
-<td><p>rest on <strong>contour plot</strong>: take Displacement <span class="math notranslate nohighlight">\(u\)</span>; then the <strong>contour component</strong> icon a few times; then click the contour plot icon twice</p></td>
-<td><p>the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the contour plot off and on again with Displacement</p></td>
+<td><p>rest on <strong>contour plot</strong>: take Displacement <span class="math notranslate nohighlight">\(u\)</span>; then the <strong>contour component</strong> icon a few times; then click the contour plot icon itself and close the dialog</p></td>
+<td><p>the bodies get contour colors with a color bar; the component changes (norm, x, y, z) and the icon shows it; the click opens the dialog with only the group contour expanded and scrolled into view</p></td>
 </tr>
 <tr class="row-even"><td><p>I7</p></td>
 <td><p>the <strong>graphics update interval</strong> icon a few times; the <strong>show</strong> icons of nodes and bodies, then SHIFT + the icon of bodies</p></td>

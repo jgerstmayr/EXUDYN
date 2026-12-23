@@ -12,7 +12,8 @@ You can view and download this file on Github: [particlesSilo.py](https://github
 #
 # Details:  test with parallel computation and particles
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -237,7 +238,7 @@ SC.visualizationSettings.bodies.show=True
 SC.visualizationSettings.markers.show=False
 
 SC.visualizationSettings.nodes.show=True
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.defaultSize = 0 #must not be -1, otherwise uses autocomputed size
 SC.visualizationSettings.nodes.tiling = 8
 
@@ -370,7 +371,6 @@ if not simulate:
 # +++++++++++++++++++++++++++++++
 # EXUDYN V1.9.68.dev1 solver: explicit time integration (VelocityVerlet)
 # Start multi-threading with 8 threads
-# WARNING: VelocityVerlet: still under development
 # STEP526, t = 0.0526s, timeToGo = 5.60837s, Nit/step = 0
 # STEP1091, t = 0.1091s, timeToGo = 3.33273s, Nit/step = 0
 # STEP1655, t = 0.1655s, timeToGo = 1.25102s, Nit/step = 0

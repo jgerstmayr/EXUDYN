@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveModalAnalysis.py](https:/
 #
 # Details:  Example for linear modal analysis with Hurty-Craig-Bampton modes
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -42,7 +43,7 @@ fileName = OutputFilePath('solution/modalAnalysisFEM', 'NGsolveModalAnalysis') #
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 
 
 #Create mesh for crane-like structure on 4 piles
@@ -147,7 +148,7 @@ if True:
     boundaryWeightsList = []
     for i in range(len(pList)):
         if i < len(pList)-1:
-            nodesBoundary = fem.GetNodesInCube(np.array(pList[i])-[wFoot,wFoot,1e-3], 
+            nodesBoundary = fem.GetNodesInBox(np.array(pList[i])-[wFoot,wFoot,1e-3], 
                                                np.array(pList[i])+[wFoot,wFoot,1e-3])
         else:
             #take care: GetNodesInPlane takes the whole set of nodes in the infinite plane!
@@ -162,10 +163,10 @@ if True:
 
     print("compute HCB modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList, #use boundaryNodesList[:-1] to exclude boundary of arm tip surface!
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryNodesList, #use boundaryNodesList[:-1] to exclude boundary of arm tip surface!
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
-                                  excludeRigidBodyMotion=False, #for modal analysis, we must set this to False
+                                  frame=HCBframe.none, #the rigid body motion in the modes, for the modal analysis
                                   computationMode = HCBstaticModeSelection.RBE2)
     print("HCB modes needed %.3f seconds" % (time.time() - start_time))
     
@@ -173,7 +174,7 @@ if True:
     #==> if tip is not fixed, gives: 1.8202  1.8223 11.3098 11.3469 31.2923 31.3375 46.6563 53.1684 Hz
 
     #alternatives:
-    #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+    #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
     #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
     #print("eigen freq.=", fem.GetEigenFrequenciesHz())
         
@@ -181,14 +182,14 @@ if True:
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
     if True and meshCreated: #if True, use meshOrder=2 for second order elements!
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        if True: #faster with ngsolve; requires fes
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                           outputVariableType=varType)
+        if True: #with NGsolve, which needs the mesh of ImportMeshFromNGsolve; backend='native' (the default) is faster
+            fem.ComputePostProcessingModes(material=mat,
+                                           outputVariableType=varType, backend='ngsolve')
         else:
             fem.ComputePostProcessingModes(material=mat, 
                                             outputVariableType=varType)
@@ -257,7 +258,7 @@ if True:
 
     for i in range(len(pList)-1):
         p = np.array(pList[i]) + [0.5*wFoot,0.5*wFoot,0] #mid point of foot!
-        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+        mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
 
         mFoot = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                       meshNodeNumbers=np.array(boundaryNodesList[i]), #these are the meshNodeNumbers
@@ -325,7 +326,7 @@ if True:
     
     #++++++++++++++++
     SC.visualizationSettings.nodes.defaultSize = meshSize*0.05
-    SC.visualizationSettings.nodes.drawNodesAsPoint = False
+    SC.visualizationSettings.nodes.drawSimplified = False
     SC.visualizationSettings.connectors.defaultSize = meshSize*0.05
     
     SC.visualizationSettings.nodes.show = False

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modeling of contact in Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Modeling of contact in Exudyn &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Curves in space" href="theoryCurves.html" />
-    <link rel="prev" title="Model order reduction and component mode synthesis" href="theoryModal.html" /> 
+    <link rel="prev" title="Frames, rotations and coordinate systems" href="theoryRotations.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,15 +62,14 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="theory.html">Theory and formulations</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Modeling of contact in Exudyn</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#contact-of-meshed-rigid-bodies">Contact of meshed rigid bodies</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#regularized-friction">Regularized friction</a></li>
@@ -84,7 +83,7 @@
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -120,7 +119,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -141,12 +140,8 @@
              
   <section class="tex2jax_ignore mathjax_ignore" id="seccontacttheory">
 <span id="modeling-of-contact-in-exudyn"></span><h1>Modeling of contact in Exudyn<a class="headerlink" href="#seccontacttheory" title="Link to this heading"></a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> module, see <a class="reference internal" href="../generated/cInterface/GeneralContact.html#sec-generalcontact"><span class="std std-ref">GeneralContact</span></a>,  which is</p>
-<ul class="simple">
-<li><p><strong>still under developement, consider with care!</strong></p></li>
-</ul>
-<p>provides a simple, efficient and versatile interface to a general contact module. The movivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact, as well as contact between deformable meshes (not yet available).</p>
-<p>Note that there are currently only simplistic contact models, such as linear contact and simple damping, which are not representing realistic Hertzian contact (which will be implemented in near future). Furthermore, read the notes in <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> carefully, how stiffness and damping is realized – e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> module, see <a class="reference internal" href="../generated/cInterface/GeneralContact.html#sec-generalcontact"><span class="std std-ref">GeneralContact</span></a>, provides a simple, efficient and versatile interface to a general contact module. The motivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact. <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> does not provide contact between deformable meshes; the contact items on curves and surfaces do, see <a class="reference internal" href="theoryCurves.html#sec-theory-curves"><span class="std std-ref">Curves in space</span></a> and <a class="reference internal" href="theorySurfaces.html#sec-theory-surfaces"><span class="std std-ref">Surfaces in space</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> uses a linear contact law with linear damping; a nonlinear law, Hertzian with <code class="docutils literal notranslate"><span class="pre">contactStiffnessExponent</span></code> = 1.5, and impact models with a restitution coefficient are available with the contact items between primitive shapes, see <a class="reference internal" href="#sec-contact-primitives"><span class="std std-ref">Contact between primitive shapes</span></a>. Furthermore, read the notes in <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> carefully, how stiffness and damping is realized – e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.</p>
 <figure class="align-default" id="id1">
 <span id="fig-available-contact"></span><a class="reference internal image-reference" href="../../_images/contactAvailable.svg"><img alt="../../_images/contactAvailable.svg" src="../../_images/contactAvailable.svg" width="650" />
 </a>
@@ -165,7 +160,7 @@
 <p>In all use cases, explicit integrators are much faster and they are recommended, as long as your problem allows to do so.</p>
 <section id="contact-of-meshed-rigid-bodies">
 <h2>Contact of meshed rigid bodies<a class="headerlink" href="#contact-of-meshed-rigid-bodies" title="Link to this heading"></a></h2>
-<p>Case 4) is more involved and needs further explanations (which more or less also applies to case 4). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
+<p>The contact between arbitrarily shaped rigid bodies is more involved and needs further explanations (which more or less also applies to the contact of spheres with triangular meshes). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
 In order to realize contact between meshed rigid bodies, both body-attached meshes are added via the <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> function</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">AddTrianglesRigidBodyBased(...)</span></code></p></li>
@@ -174,7 +169,7 @@ In order to realize contact between meshed rigid bodies, both body-attached mesh
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">AddSphereWithMarker(...)</span></code></p></li>
 </ul>
-<p>However, as we need a certain finite radius of the spheres, the mesh must be shrinked for this purpuse (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of <code class="docutils literal notranslate"><span class="pre">exudyn.graphicsDataUtilities</span></code></p>
+<p>However, as we need a certain finite radius of the spheres, the mesh must be shrunk for this purpose (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of <code class="docutils literal notranslate"><span class="pre">exudyn.graphicsDataUtilities</span></code></p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"> <span class="pre">ShrinkMeshNormalToSurface(...)</span></code>;</p></li>
 <li><p>in order to reduce artifacts at object edges, it is recommended to refine the mesh, using the utility function <code class="docutils literal notranslate"><span class="pre">RefineMesh(...)</span></code></p></li>
@@ -208,7 +203,7 @@ which defines inside/outside of a triangluar mesh.</p>
 <p>The contact model between two spheres follows a penalty formulation, using a spring and optional damper to model the contact.
 Currently, only linear springs are utilized, however, the user is free to modify the equations in the code to model any nonlinear case as well.
 The equations for sphere-sphere contact in contact normal direction are very similar to the <code class="docutils literal notranslate"><span class="pre">ObjectConnectorSpringDamper</span></code>, see <a class="reference internal" href="../generated/items/ObjectConnectorSpringDamper.html#sec-item-objectconnectorspringdamper"><span class="std std-ref">ObjectConnectorSpringDamper</span></a>.
-Every sphere is attached to a position-based marker  (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies. NOTE, that in case of implicit integration, flexible bodies are not fully implemented!).
+Every sphere is attached to a position-based marker (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies, with explicit and implicit solvers). A sphere on a marker without orientation does not rotate; with friction, <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> warns about it.
 In C++, the sphere attached to marker 0 is denoted as <code class="docutils literal notranslate"><span class="pre">sphereI</span></code> and
 the sphere attached to marker 1 is denoted as <code class="docutils literal notranslate"><span class="pre">sphereJ</span></code>.
 Input parameters for this contact model are</p>
@@ -517,9 +512,9 @@ Jacobians are provided by the markers.</p>
      \termC{d_c \diffmOIt{v_n} =  d_c \LU{0}{\nv_0\tp} \LU{0}{\Jm_{pos}} }\]</div>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\LU{0}{\vv_t} = \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} - v_n \cdot \LU{0}{\nv_0}=
-\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right)
-      + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j}
-      + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}\)</span>:</p></li>
+\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right) +
+      r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j} +
+      r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}\)</span>:</p></li>
 </ul>
 <div class="math notranslate nohighlight">
 \[\begin{split}\begin{aligned}
@@ -849,12 +844,56 @@ and the points at <span class="math notranslate nohighlight">\(\pm 120\)</span> 
 impact model <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> (<code class="docutils literal notranslate"><span class="pre">exu.ContactImpactModel</span></code>: <code class="docutils literal notranslate"><span class="pre">Linear</span></code>, <code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code>, <code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code>), which uses
 the restitution coefficient and the velocity at impact. The regularized Coulomb friction with <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> <span class="math notranslate nohighlight">\(\mu_d\)</span>
 acts against the tangential relative velocity at the contact point, proportional to it below
-<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, as in the section on regularized friction above. With
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, as in the section on regularized friction above, with the pressing normal force
+<span class="math notranslate nohighlight">\(\max(f_N, 0)\)</span>: the damping pulls at the end of a contact (<span class="math notranslate nohighlight">\(f_N &lt; 0\)</span>), and this force has no friction. With
 <code class="docutils literal notranslate"><span class="pre">contactPlasticityRatio</span></code> <span class="math notranslate nohighlight">\(\lambda_P &gt; 0\)</span>, the adhesive elasto-plastic model of <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSphere</span></code> replaces the
 elastic law: loading with <span class="math notranslate nohighlight">\(k_c\)</span>, unloading and reloading with <span class="math notranslate nohighlight">\(K_2 = k_c/(1 - \lambda_P)\)</span> from the plastic overlap
 <span class="math notranslate nohighlight">\(\lambda_P \delta_{max}\)</span>, adhesion and a constant pull-off force.</p>
 <p>The force acts on marker 0 at the contact point, the middle of the points on both shapes, and its negative on
 marker 1; the outputs <code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code> are the sums on marker 0.</p>
+</section>
+<section id="sec-contact-cylinder-disc">
+<span id="the-cylinder-on-a-plane-and-the-rolling-disc"></span><h3>The cylinder on a plane and the rolling disc<a class="headerlink" href="#sec-contact-cylinder-disc" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectContactCylinderTriangle</span></code> with <code class="docutils literal notranslate"><span class="pre">infinitePlane</span> <span class="pre">=</span> <span class="pre">True</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code> both model a wheel or
+a round foot on the ground, with parameters of the same names, but with different laws:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">ObjectContactCylinderTriangle</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>contact points</p></td>
+<td><p>one: the lowest point of a disc without width</p></td>
+<td><p>the two ends of the contact line of the cylinder of length <span class="math notranslate nohighlight">\(L\)</span> lying on its side, each with <span class="math notranslate nohighlight">\(k_c\)</span> and <span class="math notranslate nohighlight">\(d_c\)</span> - so <span class="math notranslate nohighlight">\(2 k_c\)</span> and <span class="math notranslate nohighlight">\(2 d_c\)</span> together; one at the rim when its axis is tilted further than the penetration allows</p></td>
+</tr>
+<tr class="row-odd"><td><p>a tilt of the axis against the ground</p></td>
+<td><p>no resistance</p></td>
+<td><p>the two points hold it</p></td>
+</tr>
+<tr class="row-even"><td><p>friction force</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mu\, \phi\, \max(f_n, 0)\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mu_d \max(f_N, 0)\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>regularization</p></td>
+<td><p><span class="math notranslate nohighlight">\(\phi = (2 - v/v_\mu)\, v/v_\mu\)</span> below <span class="math notranslate nohighlight">\(v_\mu\)</span>, linear with <code class="docutils literal notranslate"><span class="pre">useLinearProportionalZone</span></code>; above it the direction of the last post Newton step</p></td>
+<td><p>linear below <span class="math notranslate nohighlight">\(v_{reg}\)</span>; the current direction</p></td>
+</tr>
+<tr class="row-even"><td><p>anisotropy</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mu_x\)</span>, <span class="math notranslate nohighlight">\(\mu_y\)</span> lateral and longitudinal, <code class="docutils literal notranslate"><span class="pre">dryFrictionAngle</span></code></p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rollingViscousFriction</span></code> <span class="math notranslate nohighlight">\(\mu_r\)</span></p></td>
+<td><p>a force <span class="math notranslate nohighlight">\(-\mu_r \max(f_n, 0)\, \vv_{trail}\)</span> at the center, against the motion of the contact point along the ground - also of a disc sliding without rolling</p></td>
+<td><p>a torque <span class="math notranslate nohighlight">\(-\mu_r r^2 f_N\, \omega_\rho\)</span> against the rolling about the axis - none for sliding</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both, as all contacts, take the friction of the pressing normal force only. Where a body leaves the ground quickly -
+a foot pushing off -, the linear damping pulls it to the ground for a moment with a force that can exceed its weight;
+the friction of that force would hold the foot against sliding as if the ground were sticky. <code class="docutils literal notranslate"><span class="pre">leggedRobot.py</span></code> in
+<code class="docutils literal notranslate"><span class="pre">python/Examples/robotics</span></code> shows both feet side by side, with their sensors.</p>
 </section>
 <section id="the-data-node-and-the-active-set">
 <h3>The data node and the active set<a class="headerlink" href="#the-data-node-and-the-active-set" title="Link to this heading"></a></h3>
@@ -873,31 +912,71 @@ symbolic user function, which is evaluated in C++.</p>
 <section id="drawing">
 <h3>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h3>
 <p>An item with <code class="docutils literal notranslate"><span class="pre">visualization</span></code> <code class="docutils literal notranslate"><span class="pre">show=True</span></code> draws the shapes switched on in <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show</span></code> (<code class="docutils literal notranslate"><span class="pre">triangles</span></code>,
-<code class="docutils literal notranslate"><span class="pre">spheres</span></code>, <code class="docutils literal notranslate"><span class="pre">tori</span></code>, <code class="docutils literal notranslate"><span class="pre">cylinders</span></code>, <code class="docutils literal notranslate"><span class="pre">cones</span></code>) in the colors of <code class="docutils literal notranslate"><span class="pre">contact.color</span></code>, and, with
-<code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code>, the force of each contact point: the force on marker 0 as a red arrow and the force on
-marker 1 as a green one, their heads meeting at the contact point, <code class="docutils literal notranslate"><span class="pre">contactForcesFactor</span></code> long per newton and of the
-radius <code class="docutils literal notranslate"><span class="pre">contactForcesRadius</span></code>. The forces are those of the state shown, with the contact state from the gaps; an item
+<code class="docutils literal notranslate"><span class="pre">spheres</span></code>, <code class="docutils literal notranslate"><span class="pre">tori</span></code>, <code class="docutils literal notranslate"><span class="pre">cylinders</span></code>, <code class="docutils literal notranslate"><span class="pre">cones</span></code>, <code class="docutils literal notranslate"><span class="pre">surfaces</span></code>, <code class="docutils literal notranslate"><span class="pre">curves</span></code>, <code class="docutils literal notranslate"><span class="pre">circles</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code>) in the colors of <code class="docutils literal notranslate"><span class="pre">contact.color</span></code>, and,
+with <code class="docutils literal notranslate"><span class="pre">contact.show.forces</span></code>, the force of each contact point: the force on marker 0 as a red arrow and the force on
+marker 1 as a green one, their heads meeting at the contact point, <code class="docutils literal notranslate"><span class="pre">contact.forcesFactor</span></code> long per newton and of the
+radius <code class="docutils literal notranslate"><span class="pre">contact.forcesRadius</span></code>. The forces are those of the state shown, with the contact state from the gaps; an item
 with a user function of the force draws none, as the renderer cannot call it.</p>
 </section>
 <section id="journal-bearing">
 <h3>Journal bearing<a class="headerlink" href="#journal-bearing" title="Link to this heading"></a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code> is a revolute joint with clearance <span class="math notranslate nohighlight">\(c = R_B - R_J\)</span> between a journal and a bearing, whose axis is
-the local z axis of marker 1. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or
-of the infinitely long bearing (Sommerfeld), <code class="docutils literal notranslate"><span class="pre">exu.JournalBearingModel</span></code>, as functions of the eccentricity ratio
-<span class="math notranslate nohighlight">\(\varepsilon = e/c\)</span>, its rate, the rate of the attitude angle and the sum of the angular velocities of journal and
-bearing, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009); a penalty contact acts where <span class="math notranslate nohighlight">\(e &gt; c\)</span>. For a steady
-load <span class="math notranslate nohighlight">\(W\)</span> the short bearing gives</p>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code> is a connector without constraints between a journal and a bearing with the clearance
+<span class="math notranslate nohighlight">\(c = R_B - R_J\)</span>, whose axis is the local z axis of marker 1: it gives only the force normal to the axis and the
+friction torque about it, and the axial motion and the tilting of the journal are supplied by other joints or
+connectors. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or of the infinitely
+long bearing (Sommerfeld), <code class="docutils literal notranslate"><span class="pre">exu.JournalBearingModel</span></code>, as functions of the eccentricity ratio <span class="math notranslate nohighlight">\(\varepsilon = e/c\)</span>, its
+rate, the rate of the attitude angle and the angular velocity of the journal, all relative to the bearing; the
+asperities of journal and bearing touch where the smallest film thickness <span class="math notranslate nohighlight">\(h_0 = c - e\)</span> is below <code class="docutils literal notranslate"><span class="pre">transitionGap</span></code> (0:
+where <span class="math notranslate nohighlight">\(e &gt; c\)</span>). The oil carries no tension: with <code class="docutils literal notranslate"><span class="pre">filmBoundary</span></code> = <code class="docutils literal notranslate"><span class="pre">exu.JournalBearingFilm.ZeroPressure</span></code> the force is
+the integral of the positive pressure, over the half of the circumference between the two angles where the
+pressure vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in
+closed form; <code class="docutils literal notranslate"><span class="pre">FixedPiFilm</span></code> integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
+Lankarani and Koshy (2009). Both give the same steady state; in a squeeze motion the fixed half gives a tangential
+force, which pushes a journal sideways that falls onto the film without rotation. For a steady load <span class="math notranslate nohighlight">\(W\)</span> the short
+bearing gives</p>
 <div class="math notranslate nohighlight">
 \[W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,\]</div>
 <p>with the viscosity <span class="math notranslate nohighlight">\(\mu\)</span>, the angular velocity <span class="math notranslate nohighlight">\(\omega\)</span>, the journal radius <span class="math notranslate nohighlight">\(R\)</span> and the length <span class="math notranslate nohighlight">\(L\)</span>. A rigid rotor whirls
-at eccentricity ratios below about 0.8; the <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> adds further bearing models.</p>
+at eccentricity ratios below about 0.8. The film acts with a friction torque about the axis, on the journal and
+negative on the bearing: the Couette shear over the film, and with the weight <code class="docutils literal notranslate"><span class="pre">cavitatedShear</span></code> over the cavitated rest
+of the circumference, and the moment of the film force; the centered journal gets Petroff’s torque
+<span class="math notranslate nohighlight">\(M = -2\pi\mu R^3 L \omega/c\)</span>. The output <code class="docutils literal notranslate"><span class="pre">Info</span></code> gives the values of the bearing - the eccentricity ratio, the
+attitude angle, the Sommerfeld number, the smallest film thickness and the power loss among them -, the output
+<code class="docutils literal notranslate"><span class="pre">Pressure</span></code> the largest pressure and <code class="docutils literal notranslate"><span class="pre">Flow</span></code> the side flow;
+<code class="docutils literal notranslate"><span class="pre">exudyn.machines.JournalBearingState</span></code> evaluates them together with the steady closed forms. The <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code>
+adds further bearing models: it gets the full relative position and velocity of the journal center, seen from the
+bearing, the angular velocities and the axes of the journal and the bearing, and returns the force and the torque on
+the journal, so that also a bearing of finite length or a misaligned journal can be modelled.</p>
+<p>The asperity contact gives the mixed friction: the normal force follows the contact law of the contact primitives
+above without an impact model, <span class="math notranslate nohighlight">\(f_N = k_c\,\delta^{n_\mathrm{exp}} + d_c \dot e\)</span> with the overlap <span class="math notranslate nohighlight">\(\delta = h_{tr} - h_0\)</span> (<code class="docutils literal notranslate"><span class="pre">contactStiffness</span></code>,
+<code class="docutils literal notranslate"><span class="pre">contactStiffnessExponent</span></code>, <code class="docutils literal notranslate"><span class="pre">contactDamping</span></code>), and the friction is the regularized Coulomb friction of the contact
+primitives, <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> and <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>, at the sliding velocity of the journal surface relative
+to the bearing, <span class="math notranslate nohighlight">\(v_s = R\,\omega + \dot{\mathbf{e}}\cdot\mathbf{u}_t\)</span>; it acts tangentially at the contact point, its moment
+on both markers. The load is shared between the film and the asperities: at a low speed the asperities carry it and the
+friction coefficient <span class="math notranslate nohighlight">\(M/(F R)\)</span> is about <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code>, with a rising speed the film takes over, and the friction
+coefficient is smallest where <span class="math notranslate nohighlight">\(h_0\)</span> reaches the transition gap - the Stribeck curve is a result of the model, not a
+function of it.</p>
+<p>The viscosity of a mineral oil falls by about half per 15 K, so the temperature of the film decides the operating
+point. With <code class="docutils literal notranslate"><span class="pre">viscosityTemperature</span></code> <span class="math notranslate nohighlight">\(= [A, B, C]\)</span> the viscosity is that of Vogel, <span class="math notranslate nohighlight">\(\mu(T) = A\exp(B/(T - C))\)</span>, at the
+temperature <code class="docutils literal notranslate"><span class="pre">temperature</span></code> or at the coordinate of a <code class="docutils literal notranslate"><span class="pre">temperatureNode</span></code>; <code class="docutils literal notranslate"><span class="pre">exudyn.machines.VogelParameters</span></code> fits <span class="math notranslate nohighlight">\(A\)</span>, <span class="math notranslate nohighlight">\(B\)</span>,
+<span class="math notranslate nohighlight">\(C\)</span> to the kinematic viscosities at 40 °C and 100 °C of an oil (Ubbelohde-Walther, ASTM D341). The temperature node
+carries the lumped thermal model <span class="math notranslate nohighlight">\(C_{th}\dot T = P - \alpha A (T - T_{amb}) - \rho c_p Q_s (T - T_{in})\)</span> of the
+effective temperature method: the power loss of film and asperities heats the bearing, the heat transfer to the
+ambient and the side flow <span class="math notranslate nohighlight">\(Q_s\)</span> of the short bearing, <span class="math notranslate nohighlight">\(\varepsilon\omega R c L\)</span> in the steady state, replaced by oil of
+the inlet temperature, cool it. A heated bearing runs with thinner oil at a larger eccentricity.</p>
+<p>The real clearance, about a thousandth of the radius, cannot be seen in a drawing:
+<code class="docutils literal notranslate"><span class="pre">visualizationSettings.connectors.journalBearings</span></code> draws the clearance and the eccentricity magnified, the oil film
+colored by its pressure and the pressure as a hill outside the bearing. The demo
+<a class="reference download internal" download="" href="../../_downloads/b6e41b53b66fd492de48e28184d0caeb/journalBearingDemo.py"><span class="xref download myst">journalBearingDemo.py</span></a> runs a bearing drawn so, its speed and load
+set by sliders, with the locus of the journal against Gümbel’s half circle, the eccentricity ratio over the Sommerfeld
+number and the Stribeck curve in the scopes.</p>
 </section>
 </section>
 <section id="contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1">
 <span id="contact-relations-for-ancf-cable--marker--and-sphere--marker-"></span><h2>Contact relations for ANCF cable <span class="math notranslate nohighlight">\(g_i\)</span> (marker <span class="math notranslate nohighlight">\(m0\)</span>) and sphere <span class="math notranslate nohighlight">\(g_j\)</span> (marker <span class="math notranslate nohighlight">\(m1\)</span>)<a class="headerlink" href="#contact-relations-for-ancf-cable-g-i-marker-m0-and-sphere-g-j-marker-m1" title="Link to this heading"></a></h2>
 <p>If contact is active, we have two relative axial reference coordinates <span class="math notranslate nohighlight">\(s_0\)</span> and <span class="math notranslate nohighlight">\(s_1\)</span>, which define start and end location at the beam, for which the span in between intersects with the circle, see <a class="reference internal" href="#fig-contact-ancf2dcircle"><span class="std std-numref">Fig. 33</span></a>.
 The intersection points are either computed based on the exact 6th order polynomial equations or using a set of linear segments for interpolation.
-In this model, due to the active set strategy, the reference coordinates spanning <span class="math notranslate nohighlight">\([s_0,\, s_1]\)</span> are kept fixed, even though that they would change during Newton iterations.</p>
+In this model, due to the active set strategy, the reference coordinates spanning <span class="math notranslate nohighlight">\([s_0,\, s_1]\)</span> are kept fixed, even though that they would change during Newton iterations. A segment stays active while its mean contact force presses, or, with <code class="docutils literal notranslate"><span class="pre">keepContactWhilePenetrating</span></code>, as long as the cable and the circle penetrate there. With friction, each integration point of a segment is in the regularized zone or slides, by its own relative velocity: in a rolling contact the relative velocity passes zero inside the contact region.</p>
 <figure class="align-default" id="id3">
 <span id="fig-contact-ancf2dcircle"></span><img alt="../../_images/generalContactANCF2Dcircle.svg" src="../../_images/generalContactANCF2Dcircle.svg" />
 <figcaption>
@@ -1137,7 +1216,7 @@ The vector <span class="math notranslate nohighlight">\(\ANCFdk\)</span> which p
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="theoryModal.html" class="btn btn-neutral float-left" title="Model order reduction and component mode synthesis" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="theoryRotations.html" class="btn btn-neutral float-left" title="Frames, rotations and coordinate systems" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="theoryCurves.html" class="btn btn-neutral float-right" title="Curves in space" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

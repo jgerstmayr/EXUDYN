@@ -2,7 +2,7 @@
 (testmodels-slidercrankfloatingtest)=
 # sliderCrankFloatingTest.py
 
-You can view and download this file on Github: [sliderCrankFloatingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sliderCrankFloatingTest.py)
+You can view and download this file on Github: [sliderCrankFloatingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/sliderCrankFloatingTest.py)
 
 ```{code-block} python
 :linenos:
@@ -15,7 +15,8 @@ You can view and download this file on Github: [sliderCrankFloatingTest.py](http
 #           if the system is unbalanced
 #           This example features 3D graphics of the links
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -23,6 +24,7 @@ You can view and download this file on Github: [sliderCrankFloatingTest.py](http
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+import os
 #a local run must not open a plot window when windows are suppressed (#2477)
 if exu.special.userInterface.suppressPlots: import matplotlib; matplotlib.use('Agg')
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
@@ -150,7 +152,7 @@ for testCases in rangeTests:
     
     #++++++++++++++++++++++++++++++++
     #markers for joints:
-    mR1Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid1, localPosition=[-s1,0.,0.])) #support point # MUST be a rigidBodyMarker, because a torque is applied
+    mR1Left = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oRigid1, localHT=exu.HT(translation=[-s1,0.,0.]))) #support point # MUST be a rigidBodyMarker, because a torque is applied
     mR1Right = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid1, localPosition=[ s1,0.,0.])) #end point; connection to connecting rod
     
     mR2Left = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oRigid2, localPosition=[-s2,0.,0.])) #connection to crank
@@ -173,8 +175,8 @@ for testCases in rangeTests:
     
     
     #prismatic joint:
-    mRigidGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = floatingRB, localPosition = [L1+L2,0,0]))
-    mRigidSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oMass, localPosition = [0,0,0]))
+    mRigidGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = floatingRB, localHT=exu.HT(translation=[L1+L2,0,0])))
+    mRigidSlider = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oMass))
     
     mbs.AddObject(PrismaticJoint2D(markerNumbers=[mRigidGround,mRigidSlider], constrainRotation=True))
     
@@ -264,7 +266,7 @@ plotResults = (not testIsActive)#constrainGroundBody #comparison only works in c
 if plotResults:
     dataIndex2 = np.loadtxt('solution/coordinatesSolution.txt', comments='#', delimiter=',')
     #dataMatlab = np.loadtxt('slidercrankRefSolM0.1_tol1e-4.txt', comments='#', delimiter=',') #this is quite inaccurate
-    dataMatlab2 = np.loadtxt('slidercrankRefSolM0.1_tol1e-6.txt', comments='#', delimiter=',')
+    dataMatlab2 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'slidercrankRefSolM0.1_tol1e-6.txt'), comments='#', delimiter=',')
                             
     vODE2=mbs.systemData.GetODE2Coordinates()
     nODE2=len(vODE2) #number of ODE2 coordinates

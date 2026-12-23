@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flexible body with the floating frame of reference formulation &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Flexible body with the floating frame of reference formulation &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -71,10 +71,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -110,7 +112,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -169,12 +171,12 @@ and the joint simple. In Jupyter, <code class="docutils literal notranslate"><sp
 <span class="n">mesh</span><span class="o">.</span><span class="nc">Curve</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;ngsolve.comp.Mesh object at 0x000002A694F99E50&gt;
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;ngsolve.comp.Mesh object at 0x00000226FFE51E80&gt;
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code> imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
+<p>The <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
 element data:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMinterface</span><span class="p">()</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
 <span class="p">[</span><span class="n">bfM</span><span class="p">,</span> <span class="n">bfK</span><span class="p">,</span> <span class="n">fes</span><span class="p">]</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ImportMeshFromNGsolve</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">rho</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="n">Emodulus</span><span class="p">,</span>
                                             <span class="n">poissonsRatio</span><span class="o">=</span><span class="n">nu</span><span class="p">,</span> <span class="n">meshOrder</span><span class="o">=</span><span class="n">meshOrder</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"nNodes="</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">NumberOfNodes</span><span class="p">())</span>
@@ -184,7 +186,7 @@ element data:</p>
 </pre></div>
 </div>
 <p>The eigenmodes of the free body do not respect the boundary conditions and would be inaccurate, so we use
-Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the <code class="docutils literal notranslate"><span class="pre">FEMinterface</span></code>
+Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>
 finds the nodes on planar or cylindrical surfaces. The first boundary’s modes are eliminated, as they are fixed to the
 reference frame of the FFRF object.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pLeft</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">b</span><span class="p">]</span>
@@ -194,18 +196,18 @@ reference frame of the FFRF object.</p>
 <span class="n">weightsLeftPlane</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">nodesLeftPlane</span><span class="p">)</span>
 
 <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-<span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">boundaryNodesList</span><span class="o">=</span><span class="p">[</span><span class="n">nodesLeftPlane</span><span class="p">],</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="n">nModes</span><span class="p">,</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">interfaces</span><span class="o">=</span><span class="p">[</span><span class="n">nodesLeftPlane</span><span class="p">],</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="n">nModes</span><span class="p">,</span>
                                   <span class="n">useSparseSolver</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"HCB modes needed </span><span class="si">%.3f</span><span class="s2"> seconds"</span> <span class="o">%</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span><span class="p">))</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>HCB modes needed 0.108 seconds
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>HCB modes needed 0.116 seconds
 </pre></div>
 </div>
 <p>Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mat</span> <span class="o">=</span> <span class="nc">KirchhoffMaterial</span><span class="p">(</span><span class="n">Emodulus</span><span class="p">,</span> <span class="n">nu</span><span class="p">,</span> <span class="n">rho</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mat</span> <span class="o">=</span> <span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">youngsModulus</span><span class="o">=</span><span class="n">Emodulus</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="n">nu</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">rho</span><span class="p">)</span>
 <span class="n">varType</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">StressLocal</span>
-<span class="n">fem</span><span class="o">.</span><span class="nf">ComputePostProcessingModesNGsolve</span><span class="p">(</span><span class="n">fes</span><span class="p">,</span> <span class="nc">material</span><span class="o">=</span><span class="n">mat</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">varType</span><span class="p">)</span>
+<span class="n">fem</span><span class="o">.</span><span class="nf">ComputePostProcessingModes</span><span class="p">(</span><span class="nc">material</span><span class="o">=</span><span class="n">mat</span><span class="p">,</span> <span class="n">outputVariableType</span><span class="o">=</span><span class="n">varType</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s1">'ngsolve'</span><span class="p">)</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">contour</span><span class="o">.</span><span class="n">reduceRange</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">contour</span><span class="o">.</span><span class="n">outputVariable</span> <span class="o">=</span> <span class="n">varType</span>
 <span class="n">SC</span><span class="o">.</span><span class="nf">visualizationSettings</span><span class="o">.</span><span class="n">contour</span><span class="o">.</span><span class="n">outputVariableComponent</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># x-component</span>
@@ -222,7 +224,7 @@ reference frame of the FFRF object.</p>
 they give the average (midpoint) position of the non-uniform surface mesh accurately -, and a generic joint to the
 ground with the rotation about <span class="math notranslate nohighlight">\(z\)</span> free:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">oGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateGround</span><span class="p">(</span><span class="n">referencePosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<span class="n">mGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
+<span class="n">mGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">))</span>
 <span class="n">mLeft</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerSuperElementRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">objFFRF</span><span class="p">[</span><span class="s1">'oFFRFreducedOrder'</span><span class="p">],</span>
                                               <span class="n">meshNodeNumbers</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">nodesLeftPlane</span><span class="p">),</span>
                                               <span class="n">weightingFactors</span><span class="o">=</span><span class="n">weightsLeftPlane</span><span class="p">))</span>
@@ -258,7 +260,7 @@ ground with the rotation about <span class="math notranslate nohighlight">\(z\)<
 <span class="nb">print</span><span class="p">(</span><span class="s2">"nModes="</span><span class="p">,</span> <span class="n">nModes</span><span class="p">,</span> <span class="s2">", tip displacement="</span><span class="p">,</span> <span class="n">uTip</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491831e-06]
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491832e-06]
 </pre></div>
 </div>
 <p>The pendulum at the end, with the stresses <span class="math notranslate nohighlight">\(\sigma_{xx}\)</span>:</p>

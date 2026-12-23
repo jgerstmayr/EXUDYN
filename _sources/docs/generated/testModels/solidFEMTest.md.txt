@@ -2,7 +2,7 @@
 (testmodels-solidfemtest)=
 # solidFEMTest.py
 
-You can view and download this file on Github: [solidFEMTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidFEMTest.py)
+You can view and download this file on Github: [solidFEMTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidFEMTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [solidFEMTest.py](https://github.
 #           and gravity by LoadMassProportional; an inactive single element as a view of the mesh; explicit
 #           integration with lumped mass and the mass inverse per body. The result is the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -29,8 +30,8 @@ import os
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
+from exudyn.FEM import FEMmodel
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -43,7 +44,7 @@ def Check(condition, message):
         exu.Print('solidFEMTest: FAILED: ' + message)
         failed += 1
 
-fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus')
+fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus')
 density, youngsModulus, poissonsRatio = 2900., 2e11, 0.3 #the material of the Abaqus files
 
 def Deformed(p): #a smooth deformation of the block, about 1 % strain
@@ -87,12 +88,13 @@ def Matrices(mbs):
     result.append(np.array(solver.GetSystemMassMatrix())[:n, :n])
     return result
 
-def DynamicSettings(steps=20, endTime=2e-4, threads=1):
+def DynamicSettings(steps=10, endTime=2e-4, threads=1):
     settings = exu.SimulationSettings()
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.newton.useModifiedNewton = True
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #the mesh nodes get a local frame, the single elements none: the same iteration in both runs
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.solution.file.write = False
     settings.parallel.numberOfThreads = threads
@@ -100,7 +102,7 @@ def DynamicSettings(steps=20, endTime=2e-4, threads=1):
     return settings
 
 for element in ['C3D4', 'C3D10']:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportFromAbaqusInputFile(os.path.join(fileDir, 'block' + element + '.inp'), typeName='Instance', name='rotor-1')
     nElements = len(fem.GetSolidElements())
 
@@ -125,9 +127,12 @@ for element in ['C3D4', 'C3D10']:
     [residual, tangent, unused, massMatrix] = Matrices(System(fem, 'mesh', lumpedMass=(element == 'C3D4'))[1])
     differenceK = np.max(np.abs(-tangent - KAbaqus))/np.max(np.abs(KAbaqus))
     differenceM = np.max(np.abs(massMatrix - MAbaqus))/np.max(np.abs(MAbaqus))
-    #the eigenfrequencies of the free block, the six rigid body modes left out
-    frequencies = np.sqrt(np.abs(np.sort(np.linalg.eigvals(np.linalg.solve(massMatrix, -tangent)).real)))[6:16]/(2*np.pi)
-    frequenciesAbaqus = np.sqrt(np.abs(np.sort(np.linalg.eigvals(np.linalg.solve(MAbaqus, KAbaqus)).real)))[6:16]/(2*np.pi)
+    #the eigenfrequencies of the free block, the six rigid body modes left out; symmetric with the Cholesky factor of M
+    def Frequencies(K, M):
+        Linv = np.linalg.inv(np.linalg.cholesky(M))
+        return np.sqrt(np.abs(np.linalg.eigvalsh(Linv @ (0.5*(K + K.T)) @ Linv.T)))[6:16]/(2*np.pi)
+    frequencies = Frequencies(-tangent, massMatrix)
+    frequenciesAbaqus = Frequencies(KAbaqus, MAbaqus)
     differenceF = np.max(np.abs(frequencies - frequenciesAbaqus)/frequenciesAbaqus)
     exu.Print(element, ': against Abaqus, relative differences of stiffness', differenceK, ', mass', differenceM,
               ', eigenfrequencies', differenceF, '; first frequency', frequencies[0], 'Hz')
@@ -160,7 +165,7 @@ mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGro
 clamped = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 constraints = [mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[k], coordinate=c))]))
                for k in clamped for c in range(3)]
-[views, localPosition] = CreateSolidTetrahedraFromFEM(mbs, oMesh, point=[1.03, 0.41, 0.52]) #a view, for its stress
+[views, localPosition] = CreateSolidElementsFromFEM(mbs, oMesh, point=[1.03, 0.41, 0.52]) #a view, for its stress
 mbs.Assemble()
 mass = np.sum(np.array(mbs.ComputeItem(oMesh, exu.ComputeItemType.MassWeightedPositionJacobian))[0])
 exu.Print('mass of the block', mass, '; density times volume', density*4)

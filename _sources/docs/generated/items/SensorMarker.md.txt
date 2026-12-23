@@ -20,6 +20,7 @@ The parameters of the item; in a dictionary, its type is 'Marker':
 | **fileName** | String |  | '' | directory and file name for sensor file output; empty: no file is written; a relative name is placed in `exudyn.config.outputDirectory` if that is set; the directory is created if it does not exist |
 | **outputVariableType** | OutputVariableType |  | OutputVariableType::_None | OutputVariableType for sensor; output variables are only possible according to markertype, see general description of SensorMarker |
 | **storeInternal** | Bool |  | False | true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available |
+| **componentNames** | StringList |  | [] | names of the sensor values, one per value, as the legends of the scopes and `PlotSensor` show them, e.g. `['mu','h0','eps']`; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation |
 | **visualization** | VSensorMarker |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -46,10 +47,14 @@ What the marker provides, which depends on its types; the coordinates only in th
 
 | the marker provides | `outputVariableType` can be |
 |---|---|
-| a position (`MarkerBodyPosition`, `MarkerNodePosition`, ...) | `Position`, `Displacement`, `Velocity` |
-| an orientation (`MarkerBodyRigid`, `MarkerNodeRigid`, ...) | in addition `RotationMatrix`, `Rotation`, `AngularVelocity`, `AngularVelocityLocal`, `HomogeneousTransformation` |
+| a position (`MarkerBodyPosition`, `MarkerNodePosition`, ...) | `Position`, `Displacement`, `Velocity`, `Acceleration` |
+| an orientation (`MarkerBodyRigid`, `MarkerNodeRigid`, ...) | in addition `RotationMatrix`, `Rotation`, `AngularVelocity`, `AngularVelocityLocal`, `AngularAcceleration`, `HomogeneousTransformation` |
 | coordinates (`MarkerNodeCoordinate`, `MarkerNodeCoordinates`, ...) | `Coordinates`, `Coordinates_t` |
 | a relative coordinate of two bodies | `Coordinates`, `Coordinates_t` |
+
+`Acceleration` and `AngularAcceleration` are those of the body at the local position of the marker or of its node,
+where the body or the node gives them; otherwise, e.g. for `MarkerKinematicTreeRigid`, they are computed from the
+Jacobian of the marker and the derivative of its velocity by the coordinates, in the current configuration.
 
 Markers have no output variables of their own, which is why this sensor lists them here.
 
@@ -74,4 +79,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sVelocity)[1] #1
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/plotSensorTest.py) (TM), [`pendulumFriction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pendulumFriction.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/plotSensorTest.py) (TM), [`pendulumFriction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/pendulumFriction.py) (TM)

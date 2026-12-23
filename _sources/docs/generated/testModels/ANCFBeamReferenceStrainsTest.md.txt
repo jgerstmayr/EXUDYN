@@ -2,7 +2,7 @@
 (testmodels-ancfbeamreferencestrainstest)=
 # ANCFBeamReferenceStrainsTest.py
 
-You can view and download this file on Github: [ANCFBeamReferenceStrainsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeamReferenceStrainsTest.py)
+You can view and download this file on Github: [ANCFBeamReferenceStrainsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeamReferenceStrainsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [ANCFBeamReferenceStrainsTest.py]
 #           (c) a reference axial strain and a reference twist: the tip moves by eps_0 L and turns by kappa_x L.
 #           The result is the number of passed checks plus the tip deflection of (b) with 3-node elements.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

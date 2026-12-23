@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General info for all joints &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>General info for all joints &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectJointUser" href="ObjectJointUser.html" />
+    <link rel="next" title="ObjectJointALEMoving2D" href="ObjectJointALEMoving2D.html" />
     <link rel="prev" title="Object (Joint)" href="objectJointIndex.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -80,20 +82,19 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">General info for all joints</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding.html">ObjectJointSliding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve.html">ObjectJointCurve</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointCurve2D.html">ObjectJointCurve2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointGeneric.html">ObjectJointGeneric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointHelicalZ.html">ObjectJointHelicalZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismatic2D.html">ObjectJointPrismatic2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointPrismaticX.html">ObjectJointPrismaticX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevolute2D.html">ObjectJointRevolute2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRevoluteZ.html">ObjectJointRevoluteZ</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointRollingDisc.html">ObjectJointRollingDisc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectJointSliding2D.html">ObjectJointSliding2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointALEMoving2D.html">ObjectJointALEMoving2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointSpherical.html">ObjectJointSpherical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointUser.html">ObjectJointUser</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
@@ -134,7 +135,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -185,6 +186,60 @@ is the torque vector at any state of the joint. The one exception is <code class
 whose <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> is the force on the disc, marker 1, as for <code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code>:
 the ground is always marker 0 there, and the wheel load is what is read.</p>
 </section>
+<section id="sec-joint-rotations">
+<span id="the-rotation-of-a-joint-over-several-turns"></span><h2>The rotation of a joint over several turns<a class="headerlink" href="#sec-joint-rotations" title="Link to this heading"></a></h2>
+<p>The output <code class="docutils literal notranslate"><span class="pre">Rotation</span></code> of a joint is computed from the relative rotation of its frames alone, so it is
+wrapped: a joint that turns further than <span class="math notranslate nohighlight">\(\pm\pi\)</span> about one axis jumps by <span class="math notranslate nohighlight">\(2\pi\)</span> (and the Tait-Bryan
+angles of <code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code> are singular at <span class="math notranslate nohighlight">\(\pm 90°\)</span> about <span class="math notranslate nohighlight">\(y\)</span>). Three items follow a joint over
+any number of turns:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>route</p></th>
+<th class="head"><p>item</p></th>
+<th class="head"><p>for</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the joint coordinate</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MarkerBodiesRelativeRotationCoordinate</span></code> (two bodies) or <code class="docutils literal notranslate"><span class="pre">MarkerRelativeRotationCoordinate</span></code> (two rigid markers) with <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code> of a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code></p></td>
+<td><p>control and drive: a coordinate connector on it</p></td>
+</tr>
+<tr class="row-odd"><td><p>the spring-damper</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectConnectorTorsionalSpringDamper</span></code> with <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code> of a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code></p></td>
+<td><p>control: a PD controller about the <span class="math notranslate nohighlight">\(z\)</span>-axis of its joint frames</p></td>
+</tr>
+<tr class="row-even"><td><p>the sensor</p></td>
+<td><p>a sensor with <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> and <code class="docutils literal notranslate"><span class="pre">storeInternal</span> <span class="pre">=</span> <span class="pre">True</span></code></p></td>
+<td><p>measuring only</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>The joint coordinate</strong>: the marker gives the angle about <code class="docutils literal notranslate"><span class="pre">axis0</span></code> between two bodies as a coordinate,
+continued at the end of every step in the data node. On it, <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamper</span></code>
+between a ground coordinate and the marker is a PD controller, with its <code class="docutils literal notranslate"><span class="pre">offset</span></code> and <code class="docutils literal notranslate"><span class="pre">velocityOffset</span></code>
+set to the desired angle and angular velocity in a pre-step user function, and
+<code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinate</span></code> with <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> (and <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>) drives the joint as a
+servo-constraint; <code class="docutils literal notranslate"><span class="pre">LoadCoordinate</span></code> applies a torque about the axis, and a coordinate sensor
+(<code class="docutils literal notranslate"><span class="pre">SensorMarker</span></code> with <code class="docutils literal notranslate"><span class="pre">Coordinates</span></code>, or <code class="docutils literal notranslate"><span class="pre">SensorNode</span></code> of the data node) measures the angle. The
+continuation needs less than half a turn per step. The shortest route is <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> of
+<code class="docutils literal notranslate"><span class="pre">mbs.CreateRevoluteJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrismaticJoint</span></code> and <code class="docutils literal notranslate"><span class="pre">CreateGenericJoint</span></code>: a <code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> adds the
+marker, its data node and the connectors of a spring-damper, a PD servo, limits, backlash, friction or a
+servo-constraint of the axis; the marker is <code class="docutils literal notranslate"><span class="pre">createInfo.axisMarkerNumber</span></code> of the joint, on which
+<code class="docutils literal notranslate"><span class="pre">SensorMarker</span></code> with <code class="docutils literal notranslate"><span class="pre">Coordinates</span></code> measures the angle over the turns (the marker gives no <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code>).</p></li>
+<li><p><strong>The spring-damper</strong>: its <code class="docutils literal notranslate"><span class="pre">Rotation</span></code> output and its torque use the angle continued in its data node;
+<code class="docutils literal notranslate"><span class="pre">offset</span></code> and <code class="docutils literal notranslate"><span class="pre">velocityOffset</span></code> are the control inputs, <code class="docutils literal notranslate"><span class="pre">torque</span></code> a constant drive.
+<code class="docutils literal notranslate"><span class="pre">Robot.CreateRedundantCoordinateMBS</span></code> uses it for the PD control of the revolute joints, and adds the
+marker of the joint coordinate for every joint (<code class="docutils literal notranslate"><span class="pre">jointCoordinateMarkerList</span></code>).</p></li>
+<li><p><strong>The sensor</strong>: <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code>, see the general sensor page, measures the rotation of a joint, a
+body or a node without adding an item to the model; it continues at the writes of the sensor, not at
+every step, and is not available inside the model.</p></li>
+</ul>
+<p>The example <code class="docutils literal notranslate"><span class="pre">serialRobotUR5MultiTurn.py</span></code> shows the three together: two UR5 robots whose first and last
+axes turn several times, one controlled by the joint coordinates, the other by the spring-dampers.
+<code class="docutils literal notranslate"><span class="pre">serialRobotBacklashFriction.py</span></code> measures the joints of a robot built with <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code>, whose turret
+turns more than once, by the joint coordinates and by <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> of the joint.</p>
+</section>
 <section id="sec-drawing-objectsjoint">
 <span id="drawing"></span><h2>Drawing<a class="headerlink" href="#sec-drawing-objectsjoint" title="Link to this heading"></a></h2>
 <p>A joint is drawn as a connector: if <code class="docutils literal notranslate"><span class="pre">connectors.show</span></code> and its own <code class="docutils literal notranslate"><span class="pre">show</span></code> are True, at the
@@ -201,7 +256,7 @@ positions of its markers, in its <code class="docutils literal notranslate"><spa
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="objectJointIndex.html" class="btn btn-neutral float-left" title="Object (Joint)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectJointUser.html" class="btn btn-neutral float-right" title="ObjectJointUser" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectJointALEMoving2D.html" class="btn btn-neutral float-right" title="ObjectJointALEMoving2D" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

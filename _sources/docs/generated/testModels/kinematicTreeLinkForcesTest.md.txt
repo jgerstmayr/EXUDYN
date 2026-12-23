@@ -2,7 +2,7 @@
 (testmodels-kinematictreelinkforcestest)=
 # kinematicTreeLinkForcesTest.py
 
-You can view and download this file on Github: [kinematicTreeLinkForcesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicTreeLinkForcesTest.py)
+You can view and download this file on Github: [kinematicTreeLinkForcesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicTreeLinkForcesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [kinematicTreeLinkForcesTest.py](
 #           acts as the same jointForceVector; the potential energy is not available with link forces. Run directly,
 #           the SolutionViewer shows the tree with the link forces.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -73,7 +74,7 @@ def Model(variant):
                                    baseOffset=[0.2, -0.1, 0.3], **arguments)
     if variant == 'loads':
         for i in range(5):
-            marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i, localPosition=[0, 0, 0]))
+            marker = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=tree, linkNumber=i))
             mbs.AddLoad(LoadForceVector(markerNumber=marker, loadVector=linkForces[i]))
             mbs.AddLoad(LoadTorqueVector(markerNumber=marker, loadVector=linkTorques[i]))
     mbs.Assemble()

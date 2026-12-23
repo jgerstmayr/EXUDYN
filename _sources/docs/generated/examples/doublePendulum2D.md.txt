@@ -12,7 +12,8 @@ You can view and download this file on Github: [doublePendulum2D.py](https://git
 #
 # Details:  Simple double pendulum
 #
-# Author:   Johannes Gerstmayr (with "help" of Bing AI)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting; with "help" of Bing AI)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -40,11 +41,11 @@ b1=mbs.AddObject(RigidBody2D(mass=1, inertia=1,nodeNumber=n1,
 
 # add markers and loads:
 oGround = mbs.AddObject(ObjectGround())
-mGround=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[-0.5, 0., 0.]))
-m00 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[-0.5, 0., 0.]))
-m01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localPosition=[ 0.5, 0., 0.]))
-m10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[-0.5, 0., 0.]))
-#m12 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localPosition=[ 0.5, 0., 0.]))
+mGround=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+m00 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+m01 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b0, localHT=exu.HT(translation=[ 0.5, 0., 0.])))
+m10 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[-0.5, 0., 0.])))
+#m12 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=b1, localHT=exu.HT(translation=[ 0.5, 0., 0.])))
 
 # add joints:
 jg0 = mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGround,m00]))

@@ -6,7 +6,7 @@
 (sec-item-objectcontactspheresurface)=
 # ObjectContactSphereSurface
 
-A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch, the patch switched after a step; on the side of the normal of the surface. Contact law, friction and user function as for ObjectContactSphereCurve.
+A penalty contact between a sphere (marker 0) and a surface marker (marker 1): the sphere touches the surface at the point closest to its center, found by a Newton iteration on the active patch and continued across its edges onto the neighbouring patches; on the side of the normal of the surface, or of a two-sided surface on the side of the sphere. Contact law, friction and user function as for ObjectContactSphereCurve.
 
 Author: Gerstmayr Johannes
 
@@ -47,9 +47,9 @@ The parameters of `VObjectContactSphereSurface`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres` (the surface marker draws the surface itself); with `contact.showContactForces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
+Drawn as [all contacts](#sec-drawing-objectscontact); the sphere with `contact.show.spheres`, the surface with `contact.show.surfaces` and its normals with `contact.show.surfaceNormals`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, meeting at the contact point.
 
-Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.contactForcesFactor`](#sec-vsettingscontact), [`contact.contactForcesRadius`](#sec-vsettingscontact), [`contact.showContactForces`](#sec-vsettingscontact), [`contact.show.spheres`](#sec-vsettingscontactshow), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral).
+Settings beyond those of all contacts: [`contact.color.spheres`](#sec-vsettingscontactcolor), [`contact.color.surfaces`](#sec-vsettingscontactcolor), [`contact.forcesFactor`](#sec-vsettingscontact), [`contact.forcesRadius`](#sec-vsettingscontact), [`contact.show.forces`](#sec-vsettingscontactshow), [`contact.show.spheres`](#sec-vsettingscontactshow), [`contact.show.surfaceNormals`](#sec-vsettingscontactshow), [`contact.show.surfaces`](#sec-vsettingscontactshow), [`contact.surfaceMinTiling`](#sec-vsettingscontact), [`contact.surfaceNormalsLength`](#sec-vsettingscontact), [`general.cylinderTiling`](#sec-vsettingsgeneral), [`general.sphereTiling`](#sec-vsettingsgeneral), [`openGL.advanced.curvedTriangleMaxTiling`](#sec-vsettingsopengladvanced), [`openGL.advanced.curvedTriangleTilingAngle`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 
@@ -85,14 +85,16 @@ How the patches are given, their normals and the closest point: [](#sec-theory-s
 
 The closest point is the root of $(\rv - \LU{0}{\pv}_{m0}) \cdot \rv_{,u} = 0$, $(\rv - \LU{0}{\pv}_{m0}) \cdot
 \rv_{,v} = 0$, found by a Newton iteration in $(u, v)$ from the parameters of the data node and bounded to the
-patch, as `Surface.ClosestPoint`. During the Newton iteration of a step, the closest point is that of the active
-patch; after the step it is found again over the patches whose boxes are closer to the sphere center than the
-point of the active patch, and the patch that gives a closer point becomes the active one. An active patch -1 in
-the data node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
-(MarkerPlateSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
-a surface the item has the coordinates of the active patch, which it takes after a switch. The closest point is
-followed from step to step, so the initial parameters should be near the sphere. An iteration that does not converge is recorded in
-`exudyn.diagnostics.localIterations`.
+patch, as `Surface.ClosestPoint`. Where it stops at an edge of the patch with the distance still decreasing
+outward, it continues on the patch across that edge, also during the Newton iteration of a step, so that the
+sphere slides over the edges of a smooth surface as over one patch. After the step the closest point is found
+again over the patches whose boxes are closer to the sphere center than the point found, for another part of the
+surface that came closer, and the patch of the closest point becomes the active one. An active patch -1 in the data
+node is found over all patches at the first evaluation, on a surface whose coordinates depend on the patch
+(MarkerShellSurface, MarkerSuperElementSurface on ObjectSolidFEM) at Assemble with the reference positions. On such
+a surface the item has the coordinates of the active patch and of its neighbours, which it takes again after a
+switch. The closest point is followed from step to step, so the initial parameters should be near the sphere. An
+iteration that does not converge is recorded in `exudyn.diagnostics.localIterations`.
 
 With the distance vector $\dv = \LU{0}{\pv}_{m0} - \rv(u^*, v^*)$: if the closest point is inside the patch,
 $\dv$ is parallel to the normal, the contact normal from the sphere to the surface is $\nv = -\nv_S$ and the gap
@@ -116,7 +118,16 @@ force on marker 0 is $\LU{0}{\fv}$ (the output Force); the surface gets $-\LU{0}
 the position Jacobian of the surface there, and the torque of the friction force about it by the rotation Jacobian
 of the surface. The data coordinates hold the gap, the tangential velocity and the impact velocity of the last post
 Newton step, which decide on contact and on the friction regime during the Newton iterations (active set). The
-Jacobian is computed numerically.
+Jacobian takes the derivatives of the force by the center of the sphere and by its velocity, with the closest point
+found again, through the Jacobians of the sphere marker and of the surface at the closest point, without their change
+with the coordinates; with `contactForceUserFunction` it is computed numerically.
+
+The one point needs a surface that stays flatter than the sphere where it touches. A soft solid dents under the
+force of the point; where the dent becomes sharper than the sphere - a soft material on a fine mesh, the distance
+of the nodes of the faces below about $(f_N r_S / E)^{1/3}$ for the normal force $f_N$ and the Young's modulus $E$ -, the closest point
+jumps between the patches around the dent from one iteration to the next, and the Newton iteration fails. Such a
+contact is distributed over its area: `ObjectContactSurfaceSurface` with the points on the soft surface and the
+sphere as a `MarkerRigidSurface` of a `SpherePatch`.
 
 `contactForceUserFunction` replaces the contact law: it returns the force on the sphere from the gap, its rate, the
 normal, the tangential relative velocity and the impact velocity, as the user function of ObjectContactSphereTriangle.
@@ -183,4 +194,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM)

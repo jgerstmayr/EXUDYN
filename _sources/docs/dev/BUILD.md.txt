@@ -48,7 +48,7 @@ Entry points of the C++ worth knowing:
 
 | | |
 |---|---|
-| **Python** | 3.10 – 3.15, **64 bit**. There is no 32-bit build. |
+| **Python** | 3.11 – 3.15, **64 bit**. There is no 32-bit build. |
 | **A C++17 compiler** | Visual Studio 2022 on Windows, GCC on Linux, clang (Xcode command line tools) on macOS. |
 | **numpy** | in the environment you build into; `wheel` as well if you build wheels by hand. |
 | **The repository** | see [GETTING_STARTED.md](GETTING_STARTED.md). |
@@ -153,6 +153,12 @@ Exudyn compiles on a **RaspberryPi 4b** (Ubuntu Mate, Python 3.8) with the same
 `pip wheel . -w dist --no-deps`, uses all cores, and is fast enough to be interesting for a
 realtime application — with a fan.
 
+Without OpenGL 4.1 the modern renderer is not available and Exudyn draws with the legacy OpenGL 1.x
+renderer, which it takes by itself. To build the legacy renderer alone (no sokol_gfx, a smaller module), set
+`EXUDYN_MODERN_RENDERER=0` for the build (`EXUDYN_MODERN_RENDERER=0 python -m pip wheel . -w dist --no-deps`),
+or use `exudev build --no-modern-renderer`, or `modernRenderer = false` in `[tool.exudyn]` of `pyproject.toml`;
+`exudyn.special.renderer.hasModernRenderer` is then False.
+
 The **release** wheels for Linux are not built this way: they are built in the manylinux docker
 image, so that they run on distributions older than the build machine. That is
 `exudev linux`; see [`tools/exudev/README.md`](../../tools/exudev/README.md).
@@ -181,8 +187,9 @@ What is different on macOS, and is not a build problem:
   ```
 
 - **multiprocessing** and the progress bars that use it do not work in all cases;
-- the **fast module is not built** on macOS (`universal2` compiles both architectures in one pass,
-  and AVX2 does not exist on ARM); `exudev build --fast` says so and continues.
+- the **fast module is built only when asked for by name** on macOS (`exudev build --fast`,
+  `setup.py --fast`, `EXUDYN_COMPILE_EXUDYN_FAST=1`), so the wheels of the CI have none; it has no
+  vector extensions and only drops the range checks.
 
 ## When the build works and the import does not
 

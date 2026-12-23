@@ -115,7 +115,7 @@ python -m exudyn monitor f.txt --once --save results.png
 `--once` draws the file as it is, writes `--save` if given, and returns instead of entering the
 update loop. That is what makes the monitor usable where nobody can close a window — a CI job, a
 batch script, a machine reached over SSH — and it is how the monitor itself is tested
-(`python/TestModels/resultsMonitorTest.py`).
+(`python/TestModels/system/resultsMonitorTest.py`).
 
 The same happens automatically when window opening is suppressed
 (`EXUDYN_SUPPRESS_UI_WINDOW_OPEN`, `exudyn.special.userInterface.suppressPlots`): the monitor

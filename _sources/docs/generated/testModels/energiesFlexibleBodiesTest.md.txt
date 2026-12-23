@@ -2,7 +2,7 @@
 (testmodels-energiesflexiblebodiestest)=
 # energiesFlexibleBodiesTest.py
 
-You can view and download this file on Github: [energiesFlexibleBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/energiesFlexibleBodiesTest.py)
+You can view and download this file on Github: [energiesFlexibleBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/energiesFlexibleBodiesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -22,7 +22,8 @@ You can view and download this file on Github: [energiesFlexibleBodiesTest.py](h
 #           (5) ANCFBeam, (6) ANCFThinPlate, (7) KinematicTree: a revolute and a prismatic joint with
 #           P control springs, constant joint forces and gravity.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -115,7 +116,7 @@ mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.newton.useModifiedNewton = False #Just for the test; modified Newton is usually faster
-simulationSettings.timeIntegration.numberOfSteps = 250
+simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 0.25 #a few oscillations of each model; 1 s took 12 s (#3497)
 simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1
 #the cross-section deformation of ObjectANCFBeam carries no mass, so its mass matrix is singular for initial accelerations

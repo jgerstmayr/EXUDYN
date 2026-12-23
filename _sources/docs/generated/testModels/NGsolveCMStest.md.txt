@@ -2,7 +2,7 @@
 (testmodels-ngsolvecmstest)=
 # NGsolveCMStest.py
 
-You can view and download this file on Github: [NGsolveCMStest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/NGsolveCMStest.py)
+You can view and download this file on Github: [NGsolveCMStest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/NGsolveCMStest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveCMStest.py](https://githu
 #
 # Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 # Update:   2022-07-11: runs now with pip installed ngsolve on Python 3.10
 #
@@ -42,11 +43,11 @@ mbs = SC.AddSystem()
 #mesh - changing its own reference value. The .npz was CONVERTED from that .pkl, so the mesh and
 #the reference value are unchanged. (The PKL/HDF5 round trip further below still tests those
 #formats; it writes into the output directory, not here.)
-fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh')
+fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'netgenTestMesh')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.1     #half height/width of beam
 b = a
@@ -134,7 +135,7 @@ weightsLeftPlane = fem.GetNodeWeightsFromSurfaceAreas(nodesLeftPlane)
 
 boundaryList = [nodesLeftPlane] 
 
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                               nEigenModes=nModes, 
                               useSparseSolver=True,
                               computationMode = HCBstaticModeSelection.RBE2)
@@ -142,7 +143,7 @@ fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList,
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
-mat = KirchhoffMaterial(Emodulus, nu, rho)
+mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
 varType = exu.OutputVariableType.StressLocal
 start_time = time.time()
 fem.ComputePostProcessingModes(material=mat, outputVariableType=varType)
@@ -208,7 +209,7 @@ oGround = mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 if True:
     leftMidPoint = [0,0,0]
     
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=leftMidPoint))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=leftMidPoint)))
 
     mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=objFFRF['oFFRFreducedOrder'], 
                                                   meshNodeNumbers=np.array(nodesLeftPlane), #these are the meshNodeNumbers
@@ -228,7 +229,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = False

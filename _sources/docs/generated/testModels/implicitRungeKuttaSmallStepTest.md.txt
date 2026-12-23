@@ -2,7 +2,7 @@
 (testmodels-implicitrungekuttasmallsteptest)=
 # implicitRungeKuttaSmallStepTest.py
 
-You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/implicitRungeKuttaSmallStepTest.py)
+You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/implicitRungeKuttaSmallStepTest.py)
 
 ```{code-block} python
 :linenos:
@@ -16,7 +16,8 @@ You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.
 #           constraints at the end of the step hold to the rounding of the coordinates, and every step converges. The
 #           result is the number of steps of all runs.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -25,7 +26,7 @@ You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.
 
 import exudyn as exu
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import modelLibrary
 
 testIsActive = exu.sys.get('testIsActive', False)

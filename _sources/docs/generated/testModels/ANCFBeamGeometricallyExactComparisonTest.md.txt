@@ -2,7 +2,7 @@
 (testmodels-ancfbeamgeometricallyexactcomparisontest)=
 # ANCFBeamGeometricallyExactComparisonTest.py
 
-You can view and download this file on Github: [ANCFBeamGeometricallyExactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py)
+You can view and download this file on Github: [ANCFBeamGeometricallyExactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeamGeometricallyExactComparisonTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [ANCFBeamGeometricallyExactCompar
 #           frame describes a rigid cross section, as the geometrically exact beam has. Run directly, the
 #           SolutionViewer shows the load steps of case (2) with the ANCF beam.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -75,7 +76,7 @@ def Cantilever(useANCF, torque, torqueOnElement):
         mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround)),
                                                   mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[0]))]))
     if torqueOnElement:
-        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[lElem if useANCF else 0.5*lElem, 0, 0]))
+        mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[lElem if useANCF else 0.5*lElem, 0, 0])))
     else:
         mTip = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nodes[-1]))
     mbs.AddLoad(Torque(markerNumber=mTip, loadVector=torque))

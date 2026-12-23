@@ -1,0 +1,405 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: analysis.rotordynamics &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: artificialIntelligence" href="artificialIntelligence.html" />
+    <link rel="prev" title="Module: analysis.comfort" href="analysis.comfort.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: analysis.rotordynamics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computesteadymotion">Function: ComputeSteadyMotion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computecampbelldiagram">Function: ComputeCampbellDiagram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computecampbelldiagramfrommatrices">Function: ComputeCampbellDiagramFromMatrices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computecriticalspeeds">Function: ComputeCriticalSpeeds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computestabilitythreshold">Function: ComputeStabilityThreshold</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rotordynamics-computeunbalanceresponse">Function: ComputeUnbalanceResponse</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: analysis.rotordynamics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/analysis.rotordynamics.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-analysis-rotordynamics">
+<span id="module-analysis-rotordynamics"></span><span id="module-analysisrotordynamics"></span><h1>Module: analysis.rotordynamics<a class="headerlink" href="#sec-module-analysis-rotordynamics" title="Link to this heading"></a></h1>
+<p>The module rotordynamics of exudyn.analysis: the analyses of a rotor modelled in an mbs (rigid bodies, beams,
+reduced flexible bodies, on joints, bearings or spring-dampers) over its speed - the Campbell diagram with
+mode tracking and the whirl direction, the critical speeds where an eigenfrequency crosses an order line,
+the stability threshold of the steady rotation, and the unbalance response by harmonic balance, also of
+nonlinear rotors, and the steady motion of a rotor deformed by its centrifugal loads; for the first three each
+speed is linearized about the steady rotation by
+mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes with Tait-Bryan angles
+(RotationRxyz) or rotation vectors; the rotor models themselves are not part of the module.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-07</p></li>
+</ul>
+<section id="sec-rotordynamics-computesteadymotion">
+<span id="function-computesteadymotion"></span><h2>Function: ComputeSteadyMotion<a class="headerlink" href="#sec-rotordynamics-computesteadymotion" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L37"><code class="docutils literal notranslate"><span class="pre">ComputeSteadyMotion(mbs,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-10,</span> <span class="pre">maxIterations</span> <span class="pre">=</span> <span class="pre">20,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the steady motion of mbs near its initial state: the coordinates at which the accelerations vanish with the initial velocities kept, e.g. a spinning flexible rotor deformed by its centrifugal loads, whose undeformed state is no steady motion; by Newton on the matrices of mbs.ComputeLinearizedMotion, with the cyclic coordinates (the angle of rotation) unchanged; the initial coordinates of mbs are set to the steady motion</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the assembled MainSystem; its initial coordinates are the first guess, its initial velocities the motion, e.g. the angular velocity of a rotor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: Newton converged if the step is below tolerance times the largest coordinate (1 at least)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxIterations</span></code>: the most Newton steps; ValueError if not converged</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: the settings for the evaluation of the residuals; None: the default settings</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘coordinates’, the ODE2 coordinates of the steady motion (also the initial coordinates of mbs now); ‘iterations’; ‘residuals’, the largest residual of the accelerations and of the constraints at the start of each step (the first one that of the initial state)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">SetSpeed</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="mf">2000.</span><span class="p">)</span>                 <span class="c1">#the angular velocity of the rotor, in the initial velocities</span>
+  <span class="nf">ComputeSteadyMotion</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>             <span class="c1">#the rotor deformed by its centrifugal loads</span>
+  <span class="p">[</span><span class="n">values</span><span class="p">,</span> <span class="n">data</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">ComputeLinearizedMotion</span><span class="p">()</span> <span class="c1">#linearized about the steady motion</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femParametricStiffeningTest.py"><code class="docutils literal notranslate"><span class="pre">femParametricStiffeningTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femReducedCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">femReducedCampbellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfGeometricStiffeningTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorCampbellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py"><code class="docutils literal notranslate"><span class="pre">flexibleRotorSteadyMotionTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-rotordynamics-computecampbelldiagram">
+<span id="function-computecampbelldiagram"></span><h2>Function: ComputeCampbellDiagram<a class="headerlink" href="#sec-rotordynamics-computecampbelldiagram" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L147"><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(mbs,</span> <span class="pre">SetSpeed,</span> <span class="pre">speeds,</span> <span class="pre">numberOfModes</span> <span class="pre">=</span> <span class="pre">10,</span> <span class="pre">trackModes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">whirlOutput</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rotationAxis</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">steadyMotion</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">rotatingFrameBody</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Campbell diagram of a rotor: the eigenfrequencies and damping ratios of the steadily rotating mbs over its speed, from mbs.ComputeLinearizedMotion at each speed (gyroscopic and circulatory terms included); the rotation angle of the rotor is a cyclic coordinate and left out, so the rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors; a reduced flexible body whose frame turns with the rotor has the frequencies of the turning frame, which rotatingFrameBody maps to the fixed frame</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the assembled MainSystem of the rotor; its initial state at a speed is the steady rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code>: a function SetSpeed(mbs, speed) that sets the speed in rad/s: the initial angular velocities of the rotor and of everything that moves with it, e.g. by mbs.systemData.SetODE2Coordinates_t(…, configuration=exu.ConfigurationType.Initial), or by node parameters followed by mbs.Assemble(), and the values of user functions that depend on the speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speeds</span></code>: the speeds in rad/s, a 1D array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfModes</span></code>: the number of modes kept, the lowest by frequency (one of each complex pair, with a positive imaginary part)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trackModes</span></code>: if True, the modes at a speed are ordered by TrackModes of exudyn.analysis.modal to continue those of the previous speed, so that a column follows one mode where frequencies cross; if False, by frequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">whirlOutput</span></code>: None, or a marker on the axis of the rotor (e.g. of a disk): its orbit in the plane normal to the axis gives the whirl direction of each mode</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>: the axis of the rotor in global coordinates, 0, 1 or 2; the whirl is forward if the orbit turns in the positive sense about it, as a rotor with a positive speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: the settings for the evaluation of the residuals; None: the default settings</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">steadyMotion</span></code>: if True, each speed is linearized about the steady motion of ComputeSteadyMotion, the rotor deformed by its centrifugal loads (from the state of the previous speed), e.g. for a spinning reduced flexible body, whose undeformed state is no steady motion; if False, about the initial state</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotatingFrameBody</span></code>: None, or the object number of an ObjectFFRFreducedOrder of a mesh of revolution about rotationAxis (e.g. of FEMmodel.CreateRotorMesh), whose frame turns with the speed about that axis and is held otherwise, so that the system is constant in time: the frequencies of the fixed frame instead of those of the turning frame - each mode, of the circumferential harmonic n and the turning sense s of its mesh displacements (FEMmodel.GetCircumferentialHarmonics), at |f + s n speed/(2 pi)| - with the whirl in the fixed frame and the entry ‘harmonics’; the mesh axis is rotationAxis of the body frame, through its origin; not together with whirlOutput</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘speeds’ [nS]; ‘eigenvalues’ complex [nS, m]; ‘frequenciesHz’ [nS, m] = Im(lambda)/(2 pi); ‘dampingRatios’ [nS, m] = -Re(lambda)/|lambda|; ‘whirl’ [nS, m], +1 forward, -1 backward, 0 not given or undecided (and for n = 0); ‘MAC’ [nS, m], the MAC of each mode to its predecessor in the tracking (1 at the first speed); with rotatingFrameBody ‘harmonics’ [nS, m], the circumferential harmonic n of each mode; a mode that is not found at a speed has nan there (harmonic -1)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">def</span><span class="w"> </span><span class="nf">SetSpeed</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">speed</span><span class="p">):</span>
+      <span class="n">v</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">GetODE2Coordinates_t</span><span class="p">(</span><span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Initial</span><span class="p">)</span>
+      <span class="n">v</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">speed</span> <span class="c1">#the angular velocity about z of the disk node</span>
+      <span class="n">mbs</span><span class="o">.</span><span class="nf">systemData</span><span class="o">.</span><span class="nf">SetODE2Coordinates_t</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">ConfigurationType</span><span class="o">.</span><span class="n">Initial</span><span class="p">)</span>
+  <span class="n">campbell</span> <span class="o">=</span> <span class="nf">ComputeCampbellDiagram</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SetSpeed</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">21</span><span class="p">),</span> <span class="n">numberOfModes</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">whirlOutput</span><span class="o">=</span><span class="n">mDisk</span><span class="p">)</span>
+  <span class="nf">PlotCampbellDiagram</span><span class="p">(</span><span class="n">campbell</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py"><code class="docutils literal notranslate"><span class="pre">femModalToolsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femParametricStiffeningTest.py"><code class="docutils literal notranslate"><span class="pre">femParametricStiffeningTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femReducedCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">femReducedCampbellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorCampbellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py"><code class="docutils literal notranslate"><span class="pre">flexibleRotorSteadyMotionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">rotordynamicsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-rotordynamics-computecampbelldiagramfrommatrices">
+<span id="function-computecampbelldiagramfrommatrices"></span><h2>Function: ComputeCampbellDiagramFromMatrices<a class="headerlink" href="#sec-rotordynamics-computecampbelldiagramfrommatrices" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L382"><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagramFromMatrices(massMatrix,</span> <span class="pre">stiffnessMatrix,</span> <span class="pre">gyroscopicMatrix,</span> <span class="pre">speeds,</span> <span class="pre">numberOfModes</span> <span class="pre">=</span> <span class="pre">10,</span> <span class="pre">trackModes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">dampingMatrix</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">whirlCoordinates</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">speedSquaredStiffnessMatrix</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Campbell diagram of the linear system M q’’ + (D + Omega G) q’ + (K + Omega^2 K2) q = 0 over the speed Omega, e.g. of the mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the modes are those of the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues of rigid body motions are left out</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">massMatrix</span></code>: M, n x n, dense or SciPy sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code>: K, n x n, dense or SciPy sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gyroscopicMatrix</span></code>: G, n x n, dense or SciPy sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speeds</span></code>: the speeds Omega in rad/s, a 1D array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfModes</span></code>: the number of modes kept, the lowest by frequency (one of each complex pair)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trackModes</span></code>: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dampingMatrix</span></code>: D, n x n, or None</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">whirlCoordinates</span></code>: None, or two index arrays of the coordinates along the two directions normal to the axis (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: if True, for large systems, scipy.sparse.linalg.eigs by shift-invert of the first-order system with one sparse LU factorization of the n x n quadratic pencil per speed (from a fixed start vector); it finds the eigenvalues next to a small negative real shift, so a strongly overdamped mode of a small imaginary part may be missing; if False, the dense eigenvalue problem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speedSquaredStiffnessMatrix</span></code>: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g. the spin softening -M_perp of a rotating frame</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) as ComputeCampbellDiagram: ‘speeds’, ‘eigenvalues’, ‘frequenciesHz’, ‘dampingRatios’, ‘whirl’, ‘MAC’</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py"><code class="docutils literal notranslate"><span class="pre">femModalToolsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femParametricStiffeningTest.py"><code class="docutils literal notranslate"><span class="pre">femParametricStiffeningTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-rotordynamics-computecriticalspeeds">
+<span id="function-computecriticalspeeds"></span><h2>Function: ComputeCriticalSpeeds<a class="headerlink" href="#sec-rotordynamics-computecriticalspeeds" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L424"><code class="docutils literal notranslate"><span class="pre">ComputeCriticalSpeeds(campbellDiagram,</span> <span class="pre">orders</span> <span class="pre">=</span> <span class="pre">(1,),</span> <span class="pre">whirl</span> <span class="pre">=</span> <span class="pre">'forward')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the critical speeds of a Campbell diagram: the speeds at which an eigenfrequency crosses an order line f = order*speed/(2 pi), by linear interpolation between the speeds of the diagram</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">campbellDiagram</span></code>: the dict of ComputeCampbellDiagram</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">orders</span></code>: the orders of the excitation, e.g. [1] for the unbalance, [1, 2] for a misalignment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">whirl</span></code>: ‘forward’, ‘backward’ or ‘all’: the modes whose whirl is taken; the unbalance excites the forward whirl of order 1; modes without a whirl (no whirlOutput) count for ‘all’ only</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) one entry per crossing, ordered by speed: ‘speeds’ (rad/s), ‘frequenciesHz’, ‘modeIndices’ (the column of the diagram) and ‘orders’</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorCampbellTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">rotordynamicsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-rotordynamics-computestabilitythreshold">
+<span id="function-computestabilitythreshold"></span><h2>Function: ComputeStabilityThreshold<a class="headerlink" href="#sec-rotordynamics-computestabilitythreshold" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L462"><code class="docutils literal notranslate"><span class="pre">ComputeStabilityThreshold(mbs,</span> <span class="pre">SetSpeed,</span> <span class="pre">speedStart,</span> <span class="pre">speedEnd,</span> <span class="pre">numberOfSteps</span> <span class="pre">=</span> <span class="pre">20,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-6,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the lowest speed between speedStart and speedEnd at which the steady rotation of a rotor becomes unstable, e.g. by internal (rotating) damping or by the cross-coupled stiffness of fluid bearings: the largest real part of the eigenvalues of mbs.ComputeLinearizedMotion is scanned over numberOfSteps speeds, and its first change of sign is refined by the secant method; there a complex pair crosses the imaginary axis (a Hopf bifurcation)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the assembled MainSystem of the rotor, as in ComputeCampbellDiagram</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code>: the function SetSpeed(mbs, speed) of ComputeCampbellDiagram</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speedStart</span></code>: the speed in rad/s where the scan starts, usually a stable one</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speedEnd</span></code>: the speed in rad/s where it ends</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfSteps</span></code>: the number of intervals of the scan</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the tolerance of the threshold, relative to the speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: the settings for the evaluation of the residuals; None: the default settings</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘speed’ the threshold in rad/s, None if the largest real part does not change its sign in the range; ‘frequencyHz’ and ‘eigenvalue’ of the pair that crosses there; ‘scan’ a dict of the ‘speeds’ and the ‘maxRealPart’ of the scan</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">threshold</span> <span class="o">=</span> <span class="nf">ComputeStabilityThreshold</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SetSpeed</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2000</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="s1">'unstable above'</span><span class="p">,</span> <span class="n">threshold</span><span class="p">[</span><span class="s1">'speed'</span><span class="p">],</span> <span class="s1">'rad/s'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py"><code class="docutils literal notranslate"><span class="pre">rotordynamicsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-rotordynamics-computeunbalanceresponse">
+<span id="function-computeunbalanceresponse"></span><h2>Function: ComputeUnbalanceResponse<a class="headerlink" href="#sec-rotordynamics-computeunbalanceresponse" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L528"><code class="docutils literal notranslate"><span class="pre">ComputeUnbalanceResponse(mbs,</span> <span class="pre">SetSpeed,</span> <span class="pre">speeds,</span> <span class="pre">unbalances,</span> <span class="pre">outputs,</span> <span class="pre">rotationAxis</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">numberOfHarmonics</span> <span class="pre">=</span> <span class="pre">3,</span> <span class="pre">computeStability</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">maxSteps</span> <span class="pre">=</span> <span class="pre">1000,</span> <span class="pre">coordinateScale</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">simulationSettings</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the response of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, stops or clearances: the branch of periodic solutions of the speed Omega, followed by the pseudo arc length through its fold points (the jumps of a nonlinear rotor), by exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance with the frequency Omega Each unbalance is a force of the size m e Omega^2 that turns with the rotor in the plane normal to rotationAxis, F = m e Omega^2 (cos(Omega t + phase) e1 + sin(Omega t + phase) e2), (e1, e2, rotationAxis) right-handed; it is added as a LoadForceVector for the run and deleted afterwards (mbs is assembled again). Harmonic balance needs coordinates that are periodic over a turn: the rotor is modelled without its angle of rotation, e.g. the disks as mass points or rigid bodies that do not spin, the gyroscopic and the speed-dependent terms by SetSpeed (e.g. in user functions that read mbs.variables).</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the assembled MainSystem of the rotor; its initial values give the initial guess at the first speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code>: a function SetSpeed(mbs, speed) that sets the speed in rad/s in the model, as in ComputeCampbellDiagram</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speeds</span></code>: the speeds in rad/s from speeds[0] to speeds[-1]; their smallest spacing is the first step of the arc length and ten times it the largest; the points of the branch are returned, not these speeds</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unbalances</span></code>: a list of dicts {‘marker’: m, ‘massEccentricity’: me, ‘phase’: 0.}: a marker with a position on the rotor (e.g. on a disk), the product of unbalance mass and eccentricity in kg m, and the angle in the plane normal to the axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputs</span></code>: a list of sensor numbers or of dicts with ‘sensor’, or ‘marker’ and ‘variableType’, and optionally ‘components’ and ‘name’, as the outputs of mbs.SolveKinematic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>: the axis of the rotor in global coordinates, 0, 1 or 2</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfHarmonics</span></code>: the harmonics of the speed in the series of the coordinates, 3 or more for a nonlinear rotor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">computeStability</span></code>: if True, the Floquet multipliers along the branch (one simulation of a period per state coordinate and point); not for models with constraints</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxSteps</span></code>: the most points of the branch</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">coordinateScale</span></code>: the norm of the coefficients that counts like 1 rad/s in the arc length, as in ContinuationOfHarmonicBalance; None: from the slope at the first speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings</span></code>: the settings for the static solver functions and the simulations; None: the default settings</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘speeds’ [nP], the speeds of the points of the branch; ‘amplitudes’ [nP, nC], the amplitude of the first harmonic of each output channel; ‘peaks’ [nP, nC], the largest deviation of each channel from its mean over a turn (sampled at 64 points per harmonic); ‘outputNames’ [nC]; ‘stable’ [nP] (None without computeStability); ‘specialPoints’: the fold points and the other special points of ContinuationOfHarmonicBalance; ‘branch’: its full result</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">def</span><span class="w"> </span><span class="nf">SetSpeed</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">speed</span><span class="p">):</span>
+      <span class="n">mbs</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'speed'</span><span class="p">]</span> <span class="o">=</span> <span class="n">speed</span>
+  <span class="n">result</span> <span class="o">=</span> <span class="nf">ComputeUnbalanceResponse</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">SetSpeed</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">51</span><span class="p">),</span>
+                                    <span class="n">unbalances</span><span class="o">=</span><span class="p">[{</span><span class="s1">'marker'</span><span class="p">:</span> <span class="n">mDisk</span><span class="p">,</span> <span class="s1">'massEccentricity'</span><span class="p">:</span> <span class="mf">1e-4</span><span class="p">}],</span>
+                                    <span class="n">outputs</span><span class="o">=</span><span class="p">[{</span><span class="s1">'marker'</span><span class="p">:</span> <span class="n">mDisk</span><span class="p">,</span> <span class="s1">'variableType'</span><span class="p">:</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">,</span>
+                                              <span class="s1">'components'</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">]}])</span>
+  <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'speeds'</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s1">'amplitudes'</span><span class="p">][:,</span> <span class="mi">0</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotorUnbalanceTest.py"><code class="docutils literal notranslate"><span class="pre">rotorUnbalanceTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="analysis.comfort.html" class="btn btn-neutral float-left" title="Module: analysis.comfort" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="artificialIntelligence.html" class="btn btn-neutral float-right" title="Module: artificialIntelligence" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

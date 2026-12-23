@@ -53,7 +53,8 @@ These hold for every change, and they are what keeps a growing code readable for
 - **The transcendental functions are `EM::Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2`, `Exp`, `Log`, `Pow`,
   `Sinh`, `Cosh`, `Tanh`, `Cbrt`** (`src/Utilities/MathFunctions.h`; EM = Exudyn math functions), not `std::sin` or
   `sin`: the switch `EXUDYN_PORTABLE_MATH` of `BasicDefinitions.h` makes them the portable functions, which give the
-  same results on every platform (#2949, #2953).
+  same results on every platform (#2949, #2953); `EXUDYN_LIBRARY_MATH`, defined for the module `exudynCPPfastmath`,
+  makes them those of the C++ library.
   - A `.cpp` file with more than five calls - item implementations usually - writes `using namespace EM;` after its
     first `#include`, before any code (gcc looks up a name in a template where the template stands), and calls
     `Sin(phi)`; a file with fewer, and every header (the basic math, the kinematics, the Lie groups), writes
@@ -68,6 +69,10 @@ These hold for every change, and they are what keeps a growing code readable for
   removed once decided) and for settings that act **outside the solver routines** or across simulations - for example
   the persistent threads or the tests of the linear algebra. A setting that is put into `exudyn.special` for another
   reason says why in its description (#3446).
+- **A new parameter is proposed before it is added** - in the settings structures, `exudyn.config`, `exudyn.special`
+  or `exudyn.experimental`: an evaluation whether this is the right place (the rule above; an item parameter where it
+  belongs to one item, as `lumpedMass` of the geometrically exact beam) and the right name, a proposal, and the
+  approval of the maintainer. Once released, a setting is hard to move or to rename (#4256).
 
 The code follows four principles, in this order of priority (what follows from it for the C++ side:
 [ARCHITECTURE.md](ARCHITECTURE.md), *Why it looks like this*):
@@ -162,8 +167,8 @@ A comment that explains why code is the way it is may cite the **issue** (`#2411
 the revision plan: comments stay for years, issue numbers are stable and the issue names its plan step.
 Cite one only where the reason is not evident from the code (a workaround, a limitation, a decision);
 a function description or docstring carries no issue numbers (see below).
-Plan steps are cited in issues and commit messages as "revision2026c step RG4.21" (the rules of
-[`exudynRevisionPlan2026c.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan2026c.md)).
+Plan steps are cited in issues and commit messages as "revision1.15 step RG17.6" (the rules of
+[`exudynRevisionPlan1.15.md`](https://github.com/jgerstmayr/EXUDYN/blob/master/docs/revision/exudynRevisionPlan1.15.md)).
 
 ### Documentation says what IS, not what it was
 
@@ -185,6 +190,12 @@ model or an example, a figure caption — and it is the rule the maintainer gave
   informative text, not before it.
 - What changed between releases is said **once**, for users, in
   {ref}`sec-revisions`. That is where a restructuring belongs, not in the pages it restructured.
+
+### Formulas in the unpublished notes
+
+The design notes (`docs/dev/design/`), the revision plans and the logs write formulas in plain LaTeX
+(`\mathbf{q}`); the Exudyn macros (`\qv`) are for the published documentation only - the Markdown preview
+of VS Code and GitHub knows none of them.
 
 ## 7. File headers
 
@@ -225,6 +236,32 @@ model or an example, a figure caption — and it is the rule the maintainer gave
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ```
 
+**AI use** is said in the header, in a line after the author field, in the syntax and alignment of the file
+(`# AI-use:` in Python, `* @AI-use` in C++), with one of three values:
+
+- `Implemented by Anthropic Claude Code`: the file was created by Claude Code;
+- `Modified by Anthropic Claude Code`: Claude Code changed a file written before; a file split or moved out of an
+  older one counts as changed;
+- `Assisted by Anthropic Claude Code`: the author wrote the file, with the help of Claude Code.
+
+The author field names the roles in parentheses after a name, in the name order of the file (`Gerstmayr Johannes`
+in C++):
+
+- `Maintainer / Prompting`: the maintainer, who prompted Claude Code; a created file has
+  `Author: Johannes Gerstmayr (Maintainer / Prompting)`;
+- `Original implementation`: who wrote the file before Claude Code changed it; a changed file of the maintainer has
+  `Johannes Gerstmayr (Original implementation / Maintainer / Prompting)` and each of his co-authors the role as
+  well, one for names in a row (`M. Pieber, R. Winkler (Original implementation), J. Gerstmayr (...)`); a changed file
+  of another author keeps its author line;
+- `Design / Prompting`: a contributor who designed the file and prompted Claude Code to implement it - the form
+  recommended for a contribution made this way, e.g. `Michael Pieber (Design / Prompting)`;
+- `Original co-implementation`: a co-author of the original code, e.g. the importers of `exudyn.FEM`.
+
+This holds for the hand-written C++ and Python files; generated files carry their generator line instead. A commit by
+Claude Code carries the trailer `Co-Authored-By: Claude`, and `tools/checkAll.py` fails on a file changed by such a
+commit without an AI-use line of one of the three values; `python tools/aiUseHeaders.py --write` writes the missing
+lines, and its table `exceptions` holds the files whose kind or author differs from these rules.
+
 ## 8. Deprecated and in transition
 
 These rules of the original convention are **not** consistently followed in the tree.
@@ -234,7 +271,7 @@ Do not enforce them retroactively, and do not introduce them into files that lac
 |---|---|
 | Doxygen comment style (`//!`, `@todo`, `@test`, `@bug`) | **deprecated**: no tool reads these comments, doxygen is not part of the build. New code need not adopt the style; existing blocks stay until a dedicated cleanup step. For the architectural overview doxygen was once expected to give, see [ARCHITECTURE.md](ARCHITECTURE.md). |
 | "Add a complete unit test to every function" (lest) | not obeyed: a few classes have unit tests in `src/Tests/`. They are compiled only with `PERFORM_UNIT_TESTS` (`--unittests` or `EXUDYN_PERFORM_UNIT_TESTS=1`, see `setup.py`; always in the Debug configuration of Visual Studio) and run by `exudyn.special.RunCppUnitTests()`, which `runTestSuite.py` calls when the module has them. The test models are what tests a function. |
-| The `#**` doc-comment convention in `python/exudyn/` | **replaced** by Google-style docstrings: summary, then `Args:`, `Returns:`, `Note:`, `Example:`, each section's text indented by four spaces. `author`, `date`, `status` and `public=False` go into `@docmeta(...)` (`python/exudyn/misc/docmeta.py`), a MainSystem method is marked `@extends(exudyn.MainSystem)` (`python/exudyn/misc/extensionRegistry.py`). Every module in `python/exudyn` has an `__all__` listing its public names (top-level functions, classes and assigned names not starting with `_`, except `@docmeta(public=False)`); `python tools/checkAll.py --write` updates it after adding a function, and CI fails if it is incomplete. The text is Markdown: `code` in backquotes, `$...$` math, `[Key]` for a citation, `[text](#label)` for a reference (`[Section](#sec:...)`, an abbreviation as `[HT](#HT)`), `**bold**`, `*italics*`, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math. |
+| The `#**` doc-comment convention in `python/exudyn/` | **replaced** by Google-style docstrings: summary, then `Args:`, `Returns:`, `Note:`, `Example:`, each section's text indented by four spaces. `author`, `date`, `status` and `public=False` go into `@docmeta(...)` (`python/exudyn/misc/docmeta.py`), a MainSystem method is marked `@extends(exudyn.MainSystem)` (`python/exudyn/misc/extensionRegistry.py`). Every module in `python/exudyn` has an `__all__` listing its public names (top-level functions, classes and assigned names not starting with `_`, except `@docmeta(public=False)`); `python tools/checkAll.py --write` updates it after adding a function, and CI fails if it is incomplete - or if a docstring or a description of `definitions/` cites an issue number (CLAUDE.md rule 7). The text is Markdown: `code` in backquotes, `$...$` math, `[Key]` for a citation, `[text](#label)` for a reference (`[Section](#sec:...)`, an abbreviation as `[HT](#HT)`), `**bold**`, `*italics*`, UTF-8 characters instead of LaTeX accents; no LaTeX macros outside math. |
 
 **The operative rule when editing an existing file: follow that file's local style.** A consistent
 file beats a globally consistent repository during a migration.
@@ -365,14 +402,27 @@ definition and gets `deprecated=Deprecated(since, expires, advice='<what to do i
 `SetWithDictionary` and `SetParameter` warn when it is set other than its default, the page lists it below the table, and
 `exudev scripts` reports it (#2804, #2805). The library itself uses no deprecated name.
 
-A **function of the Python library** is decorated with `@Deprecated(since, expires, use='...')` from
-`exudyn.misc.deprecation`, and its docstring starts with `DEPRECATED`; an **argument** is reported where the function sees
+A **function or a class of the Python library** is decorated with `@Deprecated(since, expires, use='...')` from
+`exudyn.misc.deprecation`, and its docstring starts with `DEPRECATED`; a deprecated class warns at each object created
+and stays a class (`isinstance`, subclasses), e.g. `FEMinterface`, the subclass of `FEMmodel` that keeps the earlier
+signatures in one file (`FEM/legacy.py`); an **argument** is reported where the function sees
 it, with `DeprecatedArgument(name, since, expires, use='...')`. A **function of the C++ module** gets
 `deprecated=Deprecated(since, expires)` in its `DefPyFunctionAccess` of `definitions/pybind*.py`, beside the
-`PyDeprecated` call in C++. `expires` is a year, five years after the deprecation unless decided otherwise.
+`PyDeprecated` call in C++ (or `exu.special.deprecations.Warn` where Python provides it), with source and name written
+out. A **value of an enumeration** gets `deprecated=Deprecated(...)` in its `EnumValue` of `definitions/enumTypes.py`,
+and each item parameter of that type declares the value in `deprecatedValues`, whose check warns. The reference manual and the generated stubs and docstrings mark every declared deprecation with
+the same note, `DEPRECATED (since ..., removed in ...): ...`, which the generators write from the declaration
+(`definitions/README.md`, *Members*). `expires` is a year, four years after the deprecation unless decided otherwise (D20).
 `tools/checkDeprecations.py` (in `exudev generate --all-checks`) fails for a deprecation whose year has come - it is
-removed then - and for one said in a text but not declared; the list of all of them is
+removed then -, for one said in a text but not declared, and for a declaration that nothing warns about at its use; the
+list of all of them is
 `docs/generated/deprecations.md` (#2807).
+
+**A deprecation is tested until it is removed.** The models users read - TestModels, Examples, MiniExamples,
+PerformanceModels - use the current names (`python/testing/test_modelsUseCurrentNames.py` runs `exudev scripts` on
+them). A test model that uses deprecated names to check that they still work says so in a line
+`#uses deprecated names on purpose`, which exempts it: it compares the old names with the new ones and counts the
+warnings (`libraryDeprecationTest.py`, `femInterfaceLegacyTest.py`), and it is deleted together with the names.
 
 ### 10.6 Writing the message
 

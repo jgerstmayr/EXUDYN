@@ -2,7 +2,7 @@
 (testmodels-beamsectionfrommaterialtest)=
 # beamSectionFromMaterialTest.py
 
-You can view and download this file on Github: [beamSectionFromMaterialTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionFromMaterialTest.py)
+You can view and download this file on Github: [beamSectionFromMaterialTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionFromMaterialTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [beamSectionFromMaterialTest.py](
 #           F L^3/(3 EI) with EI = E pi (ro^4 - ri^4)/4.
 #           The result is the tip deflection in mm plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

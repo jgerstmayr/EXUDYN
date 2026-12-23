@@ -2,7 +2,7 @@
 (testmodels-symbolicuserfunctionsignaturestest)=
 # symbolicUserFunctionSignaturesTest.py
 
-You can view and download this file on Github: [symbolicUserFunctionSignaturesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserFunctionSignaturesTest.py)
+You can view and download this file on Github: [symbolicUserFunctionSignaturesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserFunctionSignaturesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [symbolicUserFunctionSignaturesTe
 #           CoordinateConstraint, ObjectGenericODE2 with a mass matrix and a Jacobian that depend on the coordinates;
 #           (3) a function that returns a constant, True of a preStepUserFunction, is recorded (#3038).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -213,7 +214,7 @@ def Model(symbolic):
                                 initialAngularVelocity=[0, 0, 1])
     mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody], position=[0, 2, 0], axis=[0, 0, 1])
     mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody))
-    Set(mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0, 2, 0])), mBody],
+    Set(mbs.AddObject(TorsionalSpringDamper(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, 2, 0]))), mBody],
                                             stiffness=10, damping=0.1)), 'springTorqueUserFunction', SpringUF)
     Set(mbs.AddLoad(LoadTorqueVector(markerNumber=mBody, loadVector=[0, 0, 0.5])), 'loadVectorUserFunction', TorqueUF, isLoad=True)
     #a first-order system

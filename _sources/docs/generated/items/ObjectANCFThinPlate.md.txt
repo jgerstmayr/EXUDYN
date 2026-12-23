@@ -38,7 +38,13 @@ The parameters of the item; in a dictionary, its type is 'ANCFThinPlate':
 | **visualization** | VObjectANCFThinPlate |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsThickness` (deprecated since 1.12.258, removed in 2031): use `thickness`; `physicsDensity` (deprecated since 1.12.258, removed in 2031): use `density`; `physicsMassProportionalDamping` (deprecated since 1.12.258, removed in 2031): use `massProportionalDamping`; `physicsStrainCoefficients` (deprecated since 1.12.258, removed in 2031): use `strainCoefficients`; `physicsCurvatureCoefficients` (deprecated since 1.12.258, removed in 2031): use `curvatureCoefficients`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsThickness`: **DEPRECATED** (since 1.12.258, removed in 2031): use `thickness`
+- `physicsDensity`: **DEPRECATED** (since 1.12.258, removed in 2031): use `density`
+- `physicsMassProportionalDamping`: **DEPRECATED** (since 1.12.258, removed in 2031): use `massProportionalDamping`
+- `physicsStrainCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `strainCoefficients`
+- `physicsCurvatureCoefficients`: **DEPRECATED** (since 1.12.258, removed in 2031): use `curvatureCoefficients`
 
 ## Visualization parameters
 
@@ -127,8 +133,8 @@ $\Dm_b$ = `strainCoefficients[0]`/`thickness[0]`: a homogeneous isotropic plate.
 The mass matrix is constant (Gauss $5 \times 5$). Mass-proportional damping adds $\fv_d = \alpha \Mm \dot\qv$;
 Kelvin-Voigt damping adds $\beta_\varepsilon \Dm_\varepsilon \dot\teps$ to the membrane forces and
 $\beta_\kappa \Dm_\kappa \dot\tkappa$ to the moments, evaluated in the current configuration, so that it does not damp a
-rigid-body motion. The Jacobian is computed by automatic differentiation with respect to the coordinates and, for
-the damping, the velocities.
+rigid-body motion. The Jacobian is analytic: the tangent stiffness from the first and second derivatives of the
+strains and curvatures, together with the derivatives of the damping forces by the coordinates and the velocities.
 
 A mass-proportional load (`LoadMassProportional` on `MarkerBodyMass`) is the mass matrix times the rigid translation
 of the load vector, as the shape functions of the position sum to 1: the weight of the element exactly, also curved
@@ -159,7 +165,7 @@ the hemispherical shell with a hole under radial forces, also the linear case of
 (ANCFThinPlatePinchedCylinderTest.py), all of Sze et al. (2004); the static cantilever and the eigenfrequencies of the
 square plate of Schwab et al. (2007) (ANCFThinPlateSchwabPlateTest.py); a plate of linearly varying thickness falling
 under gravity (ANCFThinPlateFallingTaperedPlateTest.py); the frame of the slopes and torques
-(ANCFThinPlateRotationTest.py).
+(ANCFThinPlateRotationTest.py); the analytic Jacobian against a numerical one (ANCFThinPlateJacobianTest.py).
 
 ### Development
 
@@ -180,7 +186,7 @@ plate.CreateANCFThinPlateElements(mbs) #adds ObjectANCFThinPlate elements on Nod
 for node in plate.boundaryNodeNumbers['left']:
     mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=node))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround,
-                  localPosition=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference))),
+                  localHT=exu.HT(translation=mbs.GetNodeOutput(node, exu.OutputVariableType.Position, exu.ConfigurationType.Reference)))),
                   mNode]))
 for element in plate.elementNumbers:
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=element)),

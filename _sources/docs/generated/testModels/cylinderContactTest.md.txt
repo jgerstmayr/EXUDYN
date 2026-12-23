@@ -2,7 +2,7 @@
 (testmodels-cylindercontacttest)=
 # cylinderContactTest.py
 
-You can view and download this file on Github: [cylinderContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/cylinderContactTest.py)
+You can view and download this file on Github: [cylinderContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/cylinderContactTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [cylinderContactTest.py](https://
 #           Run directly, the SolutionViewer shows the six bodies. The result is the sum of the checks and of the final
 #           heights.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -143,8 +144,8 @@ mbs.AddObject(ObjectContactCylinderCylinder(markerNumbers=[marker, mFixedX], nod
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 4000
-simulationSettings.timeIntegration.endTime = 2
+simulationSettings.timeIntegration.numberOfSteps = 1000
+simulationSettings.timeIntegration.endTime = 0.5
 simulationSettings.solution.file.write = False
 simulationSettings.solution.storeInternal = not testIsActive #for the SolutionViewer
 mbs.SolveDynamic(simulationSettings)

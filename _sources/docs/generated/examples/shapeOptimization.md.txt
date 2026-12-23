@@ -12,7 +12,8 @@ You can view and download this file on Github: [shapeOptimization.py](https://gi
 #
 # Details:  Example for simple shape optimization with NGsolve/Netgen
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -41,7 +42,7 @@ useGraphics = True
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 L = 1     #Length of beam
 wy = 0.25*L
@@ -161,12 +162,11 @@ def ParameterFunction(parameterSet):
             #     print("compute HCB modes... ")
         
             start_time = time.time()
-            fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+            fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                               nEigenModes=nModes, 
                                               useSparseSolver=True,
                                               computationMode = HCBstaticModeSelection.RBE2,
-                                              verboseMode=False, 
-                                              timerTreshold=100000)
+                                              verbose=False)
             
             fMin = min(fem.GetEigenFrequenciesHz())
             if verbose:        
@@ -175,7 +175,7 @@ def ParameterFunction(parameterSet):
             
         
             #alternatives:
-            #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+            #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
             #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
             #print("eigen freq.=", fem.GetEigenFrequenciesHz())
             

@@ -381,6 +381,11 @@ $$
   \Rot(\uv ,\varphi) =  \Im + \frac{\sin \varphi}{\varphi} \tilde\vv_\mathrm{rot} + \frac{(1-\cos \varphi)}{\varphi^2} \,  \tilde\vv_\mathrm{rot} \, \tilde\vv_\mathrm{rot}
 $$
 Note, that we inherently assume that $\varphi \in [0,\pi]$.
+A rotation vector computed from a rotation matrix therefore has a length of at most $\pi$: a body or a joint that
+turns further gives the vector of the shorter rotation the other way round. The output variable `RotationVector` of
+the sensors continues it from the last value the sensor stored, to the vector
+$(\varphi + 2\pi k)\,\uv$ along the same axis, $k$ an integer, closest to it; so a rotation of any size is measured,
+see {ref}`sec-joint-rotations`.
  In Exudyn, there are the following **functions and items related to the rotation vector** and the axis-angle representation:
 
 - `NodeRigidBodyRotVecLG`: A 3D rigid body node based on rotation vector and Lie group methods; can be used for explicit integration methods, not leading to singularities when integrating with Lie-group methods
@@ -437,6 +442,12 @@ $$
 $$
 Note that improvements are possible using the $\mathrm{atan2}()$ function.
 We can finally resolve non-uniqueness by restricting $\beta$ within the range $-\frac{\pi}{2} < \beta < \frac{\pi}{2}$.
+
+The output variable `Rotation` reconstructs the angles this way, with $\alpha, \gamma \in (-\pi, \pi]$ and
+$\beta \in [-\frac{\pi}{2}, \frac{\pi}{2}]$: a rotation about the $x$- or the $z$-axis alone is followed up to
+$\pm 180°$, a rotation about the $y$-axis only up to $\pm 90°$, where the angles are singular; beyond, $\beta$
+turns back and $\alpha$ and $\gamma$ jump by $\pi$. The sensors measure larger rotations with `RotationVector`, see
+{ref}`sec-joint-rotations`.
 
 ### Tait-Bryan angles: angular velocity vector
 

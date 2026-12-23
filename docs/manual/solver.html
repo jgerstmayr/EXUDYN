@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solvers and system equations &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>System, solvers and analysis &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Solvers and system equations</a><ul>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">System, solvers and analysis</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#solvers-in-exudyn">Solvers in Exudyn</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#sec-solver-overview">Overview of the dynamic solvers</a></li>
 </ul>
@@ -86,7 +88,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-rungekuttamethod">Explicit Runge-Kutta method</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#automatic-step-size-control">Automatic step size control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#stability-limit">Stability limit</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#explicit-lie-group-integrators">Explicit Lie group integrators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-explicitsolver-liegroup">Explicit Lie group integrators</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#constraints-with-explicit-solvers">Constraints with explicit solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-explicitsolver-poststep">Items with a state with explicit solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-explicitsolver-eulerparameters">Euler parameters with explicit solvers</a></li>
@@ -98,18 +100,33 @@
 <li class="toctree-l3"><a class="reference internal" href="#newton-iteration">Newton iteration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#initial-accelerations">Initial accelerations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-solver-initialconstraints">Consistent initial conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-constraintlevels">Position and velocity level of the constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-convergencewarnings">Warnings about the convergence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-solver-constraintdrift">Drift of the constraints</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#sec-solver-implicitrungekutta">Implicit Runge-Kutta solvers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#stage-equations">Stage equations</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#constraints">Constraints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-irk-newton">The Newton iteration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-solver-stagetimes">Prescribed values and the stage times</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#error-estimates-and-automatic-step-size">Error estimates and automatic step size</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#sec-solver-convergence">Convergence and efficiency of the dynamic solvers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#sec-solver-recommendations">Recommendations for the dynamic solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-solver-kinematic">Kinematic solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sec-solver-analysis">Analysis of a system</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-dof">Degrees of freedom of a system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-linearizedsystem">Linearized system and eigenvalues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-linearizedmotion">Linearization about a steady motion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-linearanalysis">Linear analysis: state space, frequency response and random response</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-modaltools">Modal tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-nonlineardynamics">Nonlinear dynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-rotordynamics">Rotordynamics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-solver-comfort">Ride comfort by ISO 2631-1</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#optimization-and-parameter-variation">Optimization and parameter variation</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#sec-parametervariation">Parameter variation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-optimization">Genetic optimization</a></li>
@@ -152,7 +169,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -160,7 +177,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Solvers and system equations</li>
+      <li class="breadcrumb-item active">System, solvers and analysis</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/docs/manual/solver.md.txt" rel="nofollow"> View page source</a>
       </li>
@@ -171,17 +188,25 @@
            <div itemprop="articleBody">
              
   <section class="tex2jax_ignore mathjax_ignore" id="sec-solvers">
-<span id="solvers-and-system-equations"></span><h1>Solvers and system equations<a class="headerlink" href="#sec-solvers" title="Link to this heading"></a></h1>
-<p>This chapter describes the equations of motion that the system assembles from its items, their Jacobian, and the
-solvers that integrate them: the explicit and implicit dynamic solvers, the static solver and the optimizers.</p>
+<span id="system-solvers-and-analysis"></span><h1>System, solvers and analysis<a class="headerlink" href="#sec-solvers" title="Link to this heading"></a></h1>
+<p>This chapter describes the equations of motion that the system assembles from its items, their Jacobian, the
+solvers that integrate them - the explicit and implicit dynamic solvers, the static and the kinematic solver -, the
+analysis of a system - its degrees of freedom, linearization and eigenvalues, frequency response, modal tools,
+nonlinear dynamics, rotordynamics and ride comfort - and the optimizers.</p>
 <section id="solvers-in-exudyn">
 <h2>Solvers in Exudyn<a class="headerlink" href="#solvers-in-exudyn" title="Link to this heading"></a></h2>
 <p>The user has a couple of basic solvers available in Exudyn , see <a class="reference internal" href="#fig-available-solvers"><span class="std std-numref">Fig. 34</span></a>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs.SolveStatic(...)</span></code>: compute static solution for given problem (may also be used to compute kinematic behavior by prescribing joint motion)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.SolveStatic(...)</span></code>: compute static solution for given problem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.SolveKinematic(...)</span></code>: the motion prescribed by drives, with positions, velocities, accelerations and the forces
+of the constraints at each time point, see <a class="reference internal" href="#sec-solver-kinematic"><span class="std std-ref">Kinematic solver</span></a></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">mbs.SolveDynamic(...)</span></code>: time integration of equations of motion, by one of the solvers of <a class="reference internal" href="#sec-solver-overview"><span class="std std-ref">Overview of the dynamic solvers</span></a></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedSystem(...)</span></code>: computes the linearized system of equations and returns mass, stiffness, damping matrices</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeODE2Eigenvalues(...)</span></code>: computes the eigenvalues of the linearized system of equations; only possible if no algebraic constraints in system; uses scipy to compute eigenvalues</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedSystem(...)</span></code>: computes the linearized system of equations at the initial state, or with <code class="docutils literal notranslate"><span class="pre">computeAtStaticEquilibrium=True</span></code> at the static equilibrium of the loads, and returns mass, stiffness, damping matrices</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeODE2Eigenvalues(...)</span></code>: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedMotion(...)</span></code>: computes the eigenvalues of the equations linearized about a steady motion, e.g. a
+vehicle at constant speed, also with constraints on velocity level, see <a class="reference internal" href="#sec-solver-linearizedmotion"><span class="std std-ref">Linearization about a steady motion</span></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeSystemDegreeOfFreedom(...)</span></code> and the procedures of <code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code> (state space and frequency response,
+modal tools, nonlinear dynamics, rotordynamics, ride comfort), see <a class="reference internal" href="#sec-solver-analysis"><span class="std std-ref">Analysis of a system</span></a></p></li>
 </ul>
 <figure class="align-default" id="id1">
 <span id="fig-available-solvers"></span><a class="reference internal image-reference" href="../../_images/solversAvailableSolvers.svg"><img alt="../../_images/solversAvailableSolvers.svg" src="../../_images/solversAvailableSolvers.svg" width="650" />
@@ -411,6 +436,14 @@ of the reaction forces <span class="math notranslate nohighlight">\(\Cm_{\qv}\tp
 <code class="docutils literal notranslate"><span class="pre">newton.numericalDifferentiation.constraintReactionDerivative</span> <span class="pre">=</span> <span class="pre">True</span></code>, by a numerical differentiation of the reaction
 forces of each constraint by its own coordinates, serially; it is off by default, as it seldom saves iterations and
 costs one evaluation of the constraint Jacobian per coordinate.</p>
+<p>A <strong>mechanism</strong> - a pendulum, a linkage without springs - has no stiffness across its motion except that of the
+reaction forces, so its static Jacobian is singular without this derivative, and also with it while the Lagrange
+multipliers are 0. With <code class="docutils literal notranslate"><span class="pre">constraintReactionDerivative</span></code>, the static solver therefore starts the Newton iteration of a
+load step with the multipliers of the end of the previous one (or of the initial state), not with 0: load steps with
+<code class="docutils literal notranslate"><span class="pre">staticSolver.stabilizerODE2term</span></code>, whose mass-proportional term carries the first steps and vanishes at the full load,
+reach the equilibrium of a mechanism. <code class="docutils literal notranslate"><span class="pre">computeAtStaticEquilibrium</span></code> of the linearization (below) sets this derivative
+and starts with the multipliers that balance the forces of the initial state best, by least squares, so that a
+mechanism that starts close to its equilibrium needs no load steps.</p>
 <p>For rigid bodies on Euler parameters, the Jacobians of the connectors and joints contain the derivative along the
 Euler parameters on which the unnormalized rotation matrix depends, as the predictor of a time step leaves the unit
 sphere of the parameters.</p>
@@ -433,12 +466,9 @@ torque <span class="math notranslate nohighlight">\((\partial\gv/\partial\ttheta
 relative frame of their joint frames J1 in J0, and their derivatives are analytic. With the axes
 <span class="math notranslate nohighlight">\(\tv_{i0}\)</span> of J0 (the columns of <span class="math notranslate nohighlight">\(\Am_0\)</span>), <span class="math notranslate nohighlight">\(\tv_{j1}\)</span> of J1, and <span class="math notranslate nohighlight">\(\dv = \pv_1 - \pv_0\)</span>:</p>
 <ul class="simple">
-<li><p>a translation constrained in J0, <span class="math notranslate nohighlight">\(g = \tv_{i0}\tp \dv\)</span>: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0)</p>
-<ul>
-<li><p>(\tv_{i0}\times\dv)\tp \delta\ttheta_0<span class="math notranslate nohighlight">\(; if all three translations are constrained, \)</span>\gv = \dv$ in global
+<li><p>a translation constrained in J0, <span class="math notranslate nohighlight">\(g = \tv_{i0}\tp \dv\)</span>: <span class="math notranslate nohighlight">\(\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0) +
+(\tv_{i0}\times\dv)\tp \delta\ttheta_0\)</span>; if all three translations are constrained, <span class="math notranslate nohighlight">\(\gv = \dv\)</span> in global
 coordinates;</p></li>
-</ul>
-</li>
 <li><p>a rotation, <span class="math notranslate nohighlight">\(g = \tv_{i0}\tp \tv_{j1}\)</span>, an entry of <span class="math notranslate nohighlight">\(\Am_0\tp\Am_1\)</span>: <span class="math notranslate nohighlight">\(\delta g = (\tv_{i0}\times\tv_{j1})\tp
 (\delta\ttheta_0 - \delta\ttheta_1)\)</span>;</p></li>
 <li><p>the alternative constraints of ObjectJointGeneric, <span class="math notranslate nohighlight">\(g = \tv_{a0}\tp(\tv_{b1}\times\tv_{c0}) - 1\)</span>:
@@ -531,16 +561,24 @@ number of equations with <code class="docutils literal notranslate"><span class=
 <span class="math notranslate nohighlight">\(r_0\)</span> (with <code class="docutils literal notranslate"><span class="pre">adaptInitialResidual</span></code>, <span class="math notranslate nohighlight">\(r_0\)</span> is raised to the residual of the first iteration if that is larger);</p></li>
 <li><p><span class="math notranslate nohighlight">\(r_k \leq\)</span> <code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code>, for a step that starts close to the solution;</p></li>
 <li><p>the iteration <strong>stagnates at the round-off level</strong>: the Jacobian was computed in this iteration, the residual is
-reduced by no more than <code class="docutils literal notranslate"><span class="pre">stagnationContraction</span></code> (0.5) in this and in the previous iteration,
-<span class="math notranslate nohighlight">\(r_k \geq 0.5 r_{k-1}\)</span>, and the largest Newton increment of the coordinates is below the resolution of the coordinates,</p>
+reduced by no more than <code class="docutils literal notranslate"><span class="pre">stagnationContraction</span></code> (0.5) against the smallest residual before, in this and in the
+previous iteration, <span class="math notranslate nohighlight">\(r_k \geq 0.5 \min_{j&lt;k} r_j\)</span>, and the largest Newton increment of the coordinates is below the resolution of the coordinates,</p>
 <div class="math notranslate nohighlight">
 \[  \max_i |\Delta q_i| \leq c_{ro}\, \varepsilon \max_i |q_{ref,i} + q_i|\]</div>
-<p>with <span class="math notranslate nohighlight">\(c_{ro}\)</span> = <code class="docutils literal notranslate"><span class="pre">roundOffFactor</span></code> (10), <span class="math notranslate nohighlight">\(\varepsilon\)</span> the machine precision and the maximum over the ODE2 and ODE1
+<p>with <span class="math notranslate nohighlight">\(c_{ro}\)</span> = <code class="docutils literal notranslate"><span class="pre">roundOffFactor</span></code> (100), <span class="math notranslate nohighlight">\(\varepsilon\)</span> the machine precision and the maximum over the ODE2 and ODE1
 coordinates. Then the correction cannot change the coordinates any more and the residual is the round-off of its
 evaluation: a contact of stiffness <span class="math notranslate nohighlight">\(10^6\)</span> at positions of 0.5 m evaluates its force to about
 <span class="math notranslate nohighlight">\(10^6 \cdot 0.5 \varepsilon \approx 10^{-10}\)</span>, so that a body at rest on stiff contacts does not reach <code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code> <span class="math notranslate nohighlight">\(=10^{-10}\)</span>
-and its steps would be reduced to the minimum. With a small step size the increment is small as well, but then the
-update of the accelerations still reduces the residual, so the iteration does not stagnate. Each such step is
+and its steps would be reduced to the minimum; a fine mesh of stiff beams has a round-off level of its elastic
+forces of <span class="math notranslate nohighlight">\(10^{-7}\)</span> and more, which the iteration reaches after one or two iterations. The increments of such a
+residual are the round-off mapped through the inverse of the Jacobian, larger in the soft directions: some ten times
+<span class="math notranslate nohighlight">\(\varepsilon\)</span> of the coordinates, hence the factor 100. The implicit Runge-Kutta solvers apply the same criterion,
+with the factorization they keep over the step, to the changes of their stage coordinates, <span class="math notranslate nohighlight">\(h^2\)</span> times the increments
+of the stage accelerations. With a small step size the increment is small as well, but then the
+update of the accelerations still reduces the residual, so the iteration does not stagnate. With
+<code class="docutils literal notranslate"><span class="pre">automaticStepSize</span></code> such an iteration is also accepted when the changes of the ODE2 positions and velocities are below
+a tenth of the tolerances of the step size control, as the round-off of stiff forces moves the coordinates of a small
+mass by more than the round-off of the coordinates. Each such step is
 counted as the event <code class="docutils literal notranslate"><span class="pre">newtonRoundOff</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.solver</span></code>, see <a class="reference internal" href="#sec-solver-diagnostics"><span class="std std-ref">Diagnostics: what happened in a run</span></a>;
 <code class="docutils literal notranslate"><span class="pre">roundOffFactor</span> <span class="pre">=</span> <span class="pre">0</span></code> switches the criterion off.</p>
 </li>
@@ -556,11 +594,23 @@ and the round-off criterion is not applied.</p>
 solver and for the implicit time integration, with the settings <code class="docutils literal notranslate"><span class="pre">newton</span></code> of <code class="docutils literal notranslate"><span class="pre">staticSolver</span></code> or <code class="docutils literal notranslate"><span class="pre">timeIntegration</span></code>:</p>
 <ol class="arabic">
 <li><p><strong>Start.</strong> The coordinates of the step are predicted from the start of the step (the accelerations of the start of
-the step for the dynamic solvers), the Lagrange multipliers are set to 0, and the residual <span class="math notranslate nohighlight">\(r_0\)</span> is computed. If
+the step for the dynamic solvers), the Lagrange multipliers are set to 0 - in the static solver with
+<code class="docutils literal notranslate"><span class="pre">constraintReactionDerivative</span></code> they keep the values of the start of the step, see below -, and the residual <span class="math notranslate nohighlight">\(r_0\)</span>
+is computed. If
 <span class="math notranslate nohighlight">\(r_0 \leq\)</span> <code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code>, it is set to <span class="math notranslate nohighlight">\(2\,\)</span><code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code>, so that at least one iteration is made.</p></li>
 <li><p><strong>Jacobian.</strong> If one is requested (see below), the Jacobian is computed and factorized. A singular Jacobian stops
 the iteration: with <code class="docutils literal notranslate"><span class="pre">adaptiveStep</span></code> the step is reduced, otherwise the solver stops with an error that names the
-equation.</p></li>
+equation. The static solver and the implicit time integrators, with every linear solver, scale the rows of the
+algebraic equations and the columns of the Lagrange multipliers by <span class="math notranslate nohighlight">\(s = 2^{\lfloor \log_2 \max_i |J_{ii}| \rfloor}\)</span>,
+the power of 2 next below the largest diagonal entry of the ODE2 rows - the stiffness, in the time integration
+about <span class="math notranslate nohighlight">\(\mathbf{M} + \beta h^2 \mathbf{K}\)</span> -, on top of the scaling of the time integrators by the step size; it is
+undone exactly in the solve of 3., and the Jacobian of the solver object contains these factors. The linear solvers
+order and pivot by magnitude, and would otherwise fulfill constraints with entries of 1 next to a stiffness of
+<span class="math notranslate nohighlight">\(10^{10}\)</span> only to the round-off of the stiffness rows, <span class="math notranslate nohighlight">\(10^{-5}\)</span> of the displacements of a clamped solid.
+<code class="docutils literal notranslate"><span class="pre">linearSolver.scaleConstraints</span> <span class="pre">=</span> <span class="pre">False</span></code> switches the scaling off; it is not applied with a system Jacobian user
+function. A Jacobian that is singular with the scaling - redundant constraints give exactly zero pivots there, while
+the unscaled factorization may still pass on the round-off of the stiffness rows - is computed again without it,
+and the run continues without the scaling.</p></li>
 <li><p><strong>Update.</strong> The Newton increment is solved with the factorized Jacobian, the coordinates are updated and the residual
 <span class="math notranslate nohighlight">\(r_k\)</span> is computed. With <code class="docutils literal notranslate"><span class="pre">adaptInitialResidual</span></code>, the residual of the first iteration replaces <span class="math notranslate nohighlight">\(r_0\)</span> if it is larger:
 a step that starts at a residual close to zero, as at rest, then reaches the relative tolerance.</p></li>
@@ -578,8 +628,8 @@ with <code class="docutils literal notranslate"><span class="pre">discontinuous.
 <li><p>in every iteration after <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code> (8) iterations of the step;</p></li>
 <li><p>when the contraction <span class="math notranslate nohighlight">\(r_k / r_{k-1}\)</span> exceeds <code class="docutils literal notranslate"><span class="pre">modifiedNewtonContractivity</span></code> (0.5) from the third iteration on,
 or the solution diverged (5.). If the contraction exceeds 2 or the solution diverged, the step is also
-<strong>restarted</strong>: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers 0
-and the residual <span class="math notranslate nohighlight">\(r_0\)</span>. When this happens again after a restart, the rest of the step uses full Newton.</p></li>
+<strong>restarted</strong>: the coordinates, velocities and accelerations of the start of the step, the Lagrange multipliers
+as in 1. and the residual <span class="math notranslate nohighlight">\(r_0\)</span>. When this happens again after a restart, the rest of the step uses full Newton.</p></li>
 </ul>
 <p>After <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code> + <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonRestartIterations</span></code> (8 + 7) iterations, or
 <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code> with <code class="docutils literal notranslate"><span class="pre">modifiedNewtonJacUpdatePerStep</span></code>, the step continues with full Newton, a
@@ -587,6 +637,169 @@ Jacobian in every iteration; each switch is counted in <code class="docutils lit
 <a class="reference internal" href="../generated/structures/CSolverStructures.html#sec-solveriterationdata"><span class="std std-ref">SolverIterationData</span></a>.
 A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
 fits.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrame</span></code> (True by default), the kept Jacobian <span class="math notranslate nohighlight">\(\Jm_0\)</span> of modified Newton is turned with
+the structure; it acts only where modified Newton is used (<code class="docutils literal notranslate"><span class="pre">useModifiedNewton</span></code>, True for <code class="docutils literal notranslate"><span class="pre">timeIntegration</span></code> and
+False for <code class="docutils literal notranslate"><span class="pre">staticSolver</span></code> by default) and has no effect with full Newton; <code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrame</span> <span class="pre">=</span> <span class="pre">False</span></code>
+keeps the Jacobian in the global frame. Each node gives a transformation <span class="math notranslate nohighlight">\(\Tm\)</span> of its coordinates, the rotation of its
+position and of its slopes, the left multiplication <span class="math notranslate nohighlight">\(\Lm(\pv)\)</span> of its Euler parameters or <span class="math notranslate nohighlight">\(\Gm_{local}^{-1}\)</span> of its
+Tait-Bryan angles, and a joint whose equations form a vector in the global frame the rotation of its markers on
+moving bodies (their average for two); the table below lists the items. With <span class="math notranslate nohighlight">\(\Tm\)</span> at the start of the step and <span class="math notranslate nohighlight">\(\Tm_0\)</span> at the last Jacobian update, the increment is
+$<span class="math notranslate nohighlight">\(
+\Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
+\)</span>$
+exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
+the change of the forces. The implicit Runge-Kutta solvers use it as well, see <a class="reference internal" href="#sec-solver-irk-newton"><span class="std std-ref">The Newton iteration</span></a>.
+A smaller <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code>, such as 6, may lower the number of iterations at the cost of a few more
+Jacobians, which pays where the iterations are costly. The models of <code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrameTest.py</span></code> (run
+directly), 1000 steps of 1 ms, <code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code> = 6, iterations / Jacobians / computation time on a
+desktop PC:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head"><p>full Newton</p></th>
+<th class="head"><p>modified Newton</p></th>
+<th class="head"><p>local frame</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>chain of 40 rigid bodies with springs, spinning</p></td>
+<td><p>2000 / 2000 / 0.44 s</p></td>
+<td><p>5514 / 27 / 0.15 s</p></td>
+<td><p>5177 / 8 / 0.15 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>robot, 7 links with revolute joints, 2 rev/s, gravity</p></td>
+<td><p>2992 / 2992 / 0.13 s</p></td>
+<td><p>6745 / 250 / 0.048 s</p></td>
+<td><p>5806 / 41 / 0.039 s</p></td>
+</tr>
+<tr class="row-even"><td><p>ANCF cable, 64 elements, hinged, spinning, gravity</p></td>
+<td><p>2011 / 2011 / 1.71 s</p></td>
+<td><p>6242 / 311 / 0.47 s</p></td>
+<td><p>6009 / 2 / 0.23 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>ANCF cable, 64 elements, clamped, large deformation</p></td>
+<td><p>2633 / 2633 / 2.24 s</p></td>
+<td><p>7226 / 867 / 0.96 s</p></td>
+<td><p>6441 / 535 / 0.68 s</p></td>
+</tr>
+<tr class="row-even"><td><p>bar of 32 Hex8 elements (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, 243 unknowns), free, 50 rad/s</p></td>
+<td><p>2000 / 2000 / 1.81 s</p></td>
+<td><p>7811 / 816 / 1.31 s</p></td>
+<td><p>3997 / 1 / 0.40 s</p></td>
+</tr>
+</tbody>
+</table>
+<p>The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
+body (<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>) turning with its reference node needs a single Jacobian, as its flexible
+coordinates are in the body frame. Where the kept Jacobian fits anyway, the transformation costs a little per
+iteration (about 20 percent for 1000 bodies at one iteration per step).</p>
+<p><strong>The items it acts on</strong>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>what turns with the local frame</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NodeRigidBodyEP</span></code>, <code class="docutils literal notranslate"><span class="pre">NodeRigidBody2D</span></code> (rigid bodies, <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact2D</span></code>)</p></td>
+<td><p>position and rotation coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NodeRigidBodyRxyz</span></code></p></td>
+<td><p>position and angles; none near the singular angle, abs(cos theta_1) &lt; 0.05</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NodeRigidBodyRotVecLG</span></code> (rigid bodies, <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code>)</p></td>
+<td><p>position; the rotation increments are in the body frame already</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NodePoint2DSlope1</span></code>, <code class="docutils literal notranslate"><span class="pre">NodePointSlope1</span></code>, <code class="docutils literal notranslate"><span class="pre">NodePointSlope23</span></code>, <code class="docutils literal notranslate"><span class="pre">NodePointSlope12</span></code> (<code class="docutils literal notranslate"><span class="pre">ObjectANCFCable2D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectANCFCable</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code>)</p></td>
+<td><p>position and slopes; <code class="docutils literal notranslate"><span class="pre">NodePointSlope1</span></code> none for a slope turned by more than about 154 degrees</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NodePoint</span></code> of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code></p></td>
+<td><p>the rotation of the elements at the node (the polar factor of their deformation gradients); a node of several meshes that of the first; none with <code class="docutils literal notranslate"><span class="pre">linearKinematics</span></code>, whose Jacobian does not turn</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code></p></td>
+<td><p>its reference node; the modal coordinates are in the body frame and need nothing</p></td>
+</tr>
+<tr class="row-even"><td><p>other nodes: point nodes of mass points (except on a curve joint, below) and of <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code>, <code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code>, ODE1 and data nodes</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-odd"><td><p>a node with a coordinate held by <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code> (or another constraint on a <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code>)</p></td>
+<td><p>none for the block of that coordinate</p></td>
+</tr>
+<tr class="row-even"><td><p>the nodes of the bodies of <code class="docutils literal notranslate"><span class="pre">ObjectJointRollingDisc</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectConnectorRollingDiscPenalty</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectContactConvexRoll</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectJournalBearing</span></code></p></td>
+<td><p>none; a joint on such a body takes the rotation of its other marker</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointRevoluteZ</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectJointSpherical</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code> with all translations constrained, <code class="docutils literal notranslate"><span class="pre">ObjectJointRevolute2D</span></code></p></td>
+<td><p>the position equations and their multipliers, by the rotation of the markers on moving bodies; on an <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> a node marker that of its node, a superelement marker the mean of its nodes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve2D</span></code></p></td>
+<td><p>the position equations and their multipliers: on a body with a frame as the joints above; on a mass point the frame of the curve at the joint point (in 2D the rotation of the tangent), which the point node takes as well</p></td>
+</tr>
+<tr class="row-odd"><td><p>other joints and constraints (<code class="docutils literal notranslate"><span class="pre">ObjectJointPrismaticX</span></code>, distance and coordinate constraints)</p></td>
+<td><p>nothing needed: scalar equations, or written in the frame of a marker</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SpringDamper</span></code>; <code class="docutils literal notranslate"><span class="pre">RigidBodySpringDamper</span></code>, <code class="docutils literal notranslate"><span class="pre">TorsionalSpringDamper</span></code> between bodies</p></td>
+<td><p>turn by their own geometry</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CartesianSpringDamper</span></code> with a stiffness per global axis, <code class="docutils literal notranslate"><span class="pre">RigidBodySpringDamper</span></code> to the ground, <code class="docutils literal notranslate"><span class="pre">CoordinateSpringDamper</span></code> on a global coordinate, contact</p></td>
+<td><p>their part of the Jacobian is fixed in space and does not turn</p></td>
+</tr>
+</tbody>
+</table>
+<p>A constraint on single coordinates does not turn with the node, so the block of such a coordinate keeps the
+fixed frame. A rolling disc and a journal act in a frame fixed in space (the plane, the bearing) against which their
+body spins: in the frame of the body their Jacobian would turn by the angle of the spin, so their bodies keep the
+fixed frame - the journal bearing of <code class="docutils literal notranslate"><span class="pre">journalBearingTemperatureTest.py</span></code> needs 5 Jacobians in 40400 steps, in the
+frame of the journal it would need one per step. A joint between two moving bodies takes the average of the
+rotations of its markers, of the two averages half a turn apart the one nearer to the kept Jacobian, so that its
+frame does not jump where the joint passes half a turn. A mass point on a curve turns with the frame of the curve
+at the joint point, so that the point, the tangent and the joint force keep their coupling in the kept Jacobian
+while the point runs along the bent curve; its mass matrix is the same in every frame (a point sliding down a helix,
+<code class="docutils literal notranslate"><span class="pre">jointCurveTest.py</span></code>: 7 Jacobians in 2000 steps, 1723 in the fixed frame). A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
+term, of the order <span class="math notranslate nohighlight">\(m/h^2\)</span>; where it is comparable, the local frame needs about
+as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
+164). Without a mass term, the static solver (<code class="docutils literal notranslate"><span class="pre">staticSolver.newton.modifiedNewtonInLocalFrame</span></code> together with
+<code class="docutils literal notranslate"><span class="pre">staticSolver.newton.useModifiedNewton</span></code>) gains where a
+structure turns more than it deforms, such as a beam on a soft hinge; a slender beam bent over the load steps needs
+a Jacobian in most iterations in either frame, as the change of its geometry acts on its axial stiffness, which is
+large against its bending stiffness. 1000 steps of 1 ms, iterations / Jacobians / computation time; the rows of
+the beam of <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code>, the rigid rotor and the static beam are models of
+<code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrameTest.py</span></code> (<code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code> = 6), the others take the default of 8:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>model</p></th>
+<th class="head"><p>full Newton</p></th>
+<th class="head"><p>modified Newton</p></th>
+<th class="head"><p>local frame</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rotor blade, 16 <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact</span></code> on a free hub, 2 rev/s, gravity</p></td>
+<td><p>2138 / 2138 / 0.44 s</p></td>
+<td><p>6839 / 452 / 0.41 s</p></td>
+<td><p>5582 / 3 / 0.29 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>rotor blade, 16 <code class="docutils literal notranslate"><span class="pre">ObjectANCFBeam</span></code></p></td>
+<td><p>2000 / 2000 / 1.39 s</p></td>
+<td><p>7815 / 504 / 0.95 s</p></td>
+<td><p>5642 / 1 / 0.47 s</p></td>
+</tr>
+<tr class="row-even"><td><p>rotor blade, 8 x 2 <code class="docutils literal notranslate"><span class="pre">ObjectANCFThinPlate</span></code></p></td>
+<td><p>2405 / 2405 / 6.2 s</p></td>
+<td><p>7987 / 258 / 4.3 s</p></td>
+<td><p>7029 / 60 / 3.3 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>rigid rotor, 50 rad/s, two <code class="docutils literal notranslate"><span class="pre">CartesianSpringDamper</span></code> of 1e5, 2e5, 1e6 N/m</p></td>
+<td><p>2000 / 2000 / 0.015 s</p></td>
+<td><p>6918 / 337 / 0.010 s</p></td>
+<td><p>3848 / 1 / 0.006 s</p></td>
+</tr>
+<tr class="row-even"><td><p>beam on a hinge with a rotational spring, static, 50 load steps</p></td>
+<td><p>177 / 177 / 0.006 s</p></td>
+<td><p>391 / 52 / 0.003 s</p></td>
+<td><p>339 / 30 / 0.002 s</p></td>
+</tr>
+</tbody>
+</table>
 </li>
 <li><p><strong>Failure.</strong> After <code class="docutils literal notranslate"><span class="pre">maxIterations</span></code> (25, including those after restarts), or when the iteration was stopped, the
 step has failed: with <code class="docutils literal notranslate"><span class="pre">adaptiveStep</span></code> the solver repeats it with a smaller step size, down to <code class="docutils literal notranslate"><span class="pre">minimumStepSize</span></code>,
@@ -600,8 +813,8 @@ modified method saves the factorizations, which are the main cost of large syste
 <section id="sec-solver-output">
 <span id="output-of-the-solution-and-the-sensors"></span><h3>Output of the solution and the sensors<a class="headerlink" href="#sec-solver-output" title="Link to this heading"></a></h3>
 <p>The dynamic solvers write the solution file and the sensors at the multiples of their write periods,
-<code class="docutils literal notranslate"><span class="pre">solution.file.writePeriod</span></code> and <code class="docutils literal notranslate"><span class="pre">solution.sensors.writePeriod</span></code>, and at the end time, independently of the step size
-. A write time that falls within a step <span class="math notranslate nohighlight">\([t_0, t_0 + h]\)</span> takes the state interpolated between the start and
+<code class="docutils literal notranslate"><span class="pre">solution.file.writePeriod</span></code> and <code class="docutils literal notranslate"><span class="pre">solution.sensors.writePeriod</span></code>, and at the end time, independently of the step
+size. A write time that falls within a step <span class="math notranslate nohighlight">\([t_0, t_0 + h]\)</span> takes the state interpolated between the start and
 the end of the step, with <span class="math notranslate nohighlight">\(\tau = (t - t_0)/h\)</span>:</p>
 <ul>
 <li><p>the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities at both ends,</p>
@@ -615,7 +828,7 @@ accuracy of the methods of order up to 4;</p>
 and <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code> by the quintic Hermite polynomial of the coordinates, velocities and accelerations at both ends, with the velocities and accelerations by
 its derivatives, and in the collocation solvers <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> and <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> the ODE1 coordinates by the collocation polynomial. The interpolated
 output then has the order of the method, also for <code class="docutils literal notranslate"><span class="pre">Radau5</span></code>, where the collocation polynomial would only reach order 4; a measurement of this is in
-<code class="docutils literal notranslate"><span class="pre">python/TestModels/outputInterpolationOrderTest.py</span></code>;</p></li>
+<code class="docutils literal notranslate"><span class="pre">python/TestModels/solvers/outputInterpolationOrderTest.py</span></code>;</p></li>
 <li><p>else the accelerations, the ODE1 coordinates and their derivatives; and in all solvers the algebraic coordinates linearly;</p></li>
 <li><p>the rotation of Lie group nodes (rotation vectors updated by composition, whose angular velocities are not the derivatives of their
 coordinates) as <span class="math notranslate nohighlight">\(\Rot_0 \exp(\tilde{\tpsi})\)</span>, with <span class="math notranslate nohighlight">\(\tpsi\)</span> the cubic Hermite polynomial of the rotation relative to the start of the step,
@@ -630,6 +843,31 @@ than the step gives a row per period rather than per step, and with automatic st
 Runge-Kutta solvers) the rows are at the multiples of the period, not at the varying steps. A period of 0 writes every
 step. The static solver writes at its load steps, without interpolation. The solvers of <code class="docutils literal notranslate"><span class="pre">exudyn.symbolics</span></code> follow the
 same rule, see <a class="reference internal" href="symbolicSolvers.html#sec-symbolicsolvers"><span class="std std-ref">Symbolic solvers</span></a>.</p>
+<p><a class="reference internal" href="#fig-solveroutputinterpolation"><span class="std std-numref">Fig. 40</span></a> shows the interpolated output of a double pendulum in a regular motion of two
+frequencies, computed by the example <code class="docutils literal notranslate"><span class="pre">python/Examples/solverOutputInterpolation.py</span></code>: the sensors are written every
+0.005 s, <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> takes steps of 0.08 s (the markers) and follows the reference also between them, while
+<code class="docutils literal notranslate"><span class="pre">GeneralizedAlpha</span></code> deviates visibly at a step of 0.02 s and needs about 0.01 s for the error of <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>.</p>
+<p>The interpolation is exact for the solution of the method, but between the steps that solution can be less accurate
+than at the steps. <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> is superconvergent at its steps; where joints constrain the bodies its inner stages
+are less accurate, and the output between the steps carries their error: in the example the error of the angular
+velocity is 0.2 rad/s between the steps and 0.08 rad/s at them, and the joints are violated by about 2 mm between the
+steps while they are met at the steps. Without constraints (a flexible body, an elastic pendulum) the error between the
+steps is that at the steps; <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> has 1.0 to 1.2 times the error at the steps also with joints. Where the output
+between the steps of a constrained model matters,</p>
+<ul class="simple">
+<li><p>compare with a run at half the step size: the error between the steps of <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> falls by about ten
+(0.019 rad/s at 0.04 s in the example, which prints the errors at and between the steps of each run), or</p></li>
+<li><p>take <code class="docutils literal notranslate"><span class="pre">Radau5</span></code>, at about twice the cost per step (0.015 rad/s at 0.04 s).</p></li>
+</ul>
+<figure class="align-default" id="id7">
+<span id="fig-solveroutputinterpolation"></span><a class="reference internal image-reference" href="../../_images/solverOutputInterpolation.png"><img alt="../../_images/solverOutputInterpolation.png" src="../../_images/solverOutputInterpolation.png" width="700" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 40 </span><span class="caption-text">Double pendulum, x-position of the tip and angular velocity of the second link, sensors written every 0.005 s; right:
+zoom into the end of the run. <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> at h = 0.08 s, interpolated between its steps (markers);
+<code class="docutils literal notranslate"><span class="pre">GeneralizedAlpha</span></code> at h = 0.02 s and 0.01 s; reference <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> at h = 0.001 s.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 <section id="sec-solver-storeinternal">
 <span id="the-solution-in-memory"></span><h4>The solution in memory<a class="headerlink" href="#sec-solver-storeinternal" title="Link to this heading"></a></h4>
 <p>With <code class="docutils literal notranslate"><span class="pre">solution.storeInternal</span> <span class="pre">=</span> <span class="pre">True</span></code> the rows of the solution file - the time and the coordinates of <code class="docutils literal notranslate"><span class="pre">solution.file.export</span></code>
@@ -713,9 +951,9 @@ solver), the values of the category (<code class="docutils literal notranslate">
 <code class="docutils literal notranslate"><span class="pre">HasEvents()</span></code> whether there is any, and <code class="docutils literal notranslate"><span class="pre">Reset()</span></code> clears all. With <code class="docutils literal notranslate"><span class="pre">verboseMode</span></code> &gt;= 1, a solver prints the summary at
 its end when the run added an event. An item evaluated by a worker thread counts and stores its event at once; its
 line is printed by the main thread after the step.</p>
-<p>A warning is printed at once, as <code class="docutils literal notranslate"><span class="pre">Python</span> <span class="pre">WARNING</span> <span class="pre">[file</span> <span class="pre">'...',</span> <span class="pre">line</span> <span class="pre">n]</span> <span class="pre">(event):</span> <span class="pre">message</span></code>, with the line of the script
+<p>A warning is printed at once, as <code class="docutils literal notranslate"><span class="pre">Python</span> <span class="pre">WARNING</span> <span class="pre">[file</span> <span class="pre">'...',</span> <span class="pre">line</span> <span class="pre">n]:</span> <span class="pre">message</span></code>, with the line of the script
 that caused it - for a warning of a function of the Python library, the line of the script that called the library;
-the tenth warning of a class says that further ones are only counted. <code class="docutils literal notranslate"><span class="pre">exudyn.config.suppressWarnings</span> <span class="pre">=</span> <span class="pre">True</span></code> stops
+the tenth warning of a class says, with the name of the class, that further ones are only counted. <code class="docutils literal notranslate"><span class="pre">exudyn.config.suppressWarnings</span> <span class="pre">=</span> <span class="pre">True</span></code> stops
 the printing of all categories and of the deprecation warnings; they are still counted and stored.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="nf">Reset</span><span class="p">()</span>
 <span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">localIterations</span><span class="o">.</span><span class="n">reportLevel</span> <span class="o">=</span> <span class="mi">1</span> <span class="c1">#store the records</span>
@@ -724,6 +962,20 @@ the printing of all categories and of the deprecation warnings; they are still c
     <span class="nb">print</span><span class="p">(</span><span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="nf">Summary</span><span class="p">(</span><span class="n">asText</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">localIterations</span><span class="o">.</span><span class="nf">GetRecords</span><span class="p">()[:</span><span class="mi">5</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s1">'item'</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s1">'itemNumber'</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s1">'time'</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s1">'iterations'</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s1">'residual'</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>Solver statistics.</strong> <code class="docutils literal notranslate"><span class="pre">exu.diagnostics.solverStatistics</span></code> is a category of the same kind that holds statistics, not
+events: the counts of the static and dynamic solvers, summed over every solve since the import or the last <code class="docutils literal notranslate"><span class="pre">Reset()</span></code>:
+<code class="docutils literal notranslate"><span class="pre">solves</span></code>, <code class="docutils literal notranslate"><span class="pre">steps</span></code> (accomplished), <code class="docutils literal notranslate"><span class="pre">rejectedSteps</span></code> (repeated with a smaller step size, by <code class="docutils literal notranslate"><span class="pre">adaptiveStep</span></code> or the
+automatic step size), <code class="docutils literal notranslate"><span class="pre">newtonIterations</span></code>, <code class="docutils literal notranslate"><span class="pre">jacobians</span></code> (computed and factorized) and <code class="docutils literal notranslate"><span class="pre">discontinuousIterations</span></code>; the
+explicit solvers count no Newton iterations and Jacobians. They are always counted, without records and without printing, and are
+not part of <code class="docutils literal notranslate"><span class="pre">Summary()</span></code> and <code class="docutils literal notranslate"><span class="pre">HasEvents()</span></code>; <code class="docutils literal notranslate"><span class="pre">exu.diagnostics.Reset()</span></code> clears them. The iteration data of a solver,
+<code class="docutils literal notranslate"><span class="pre">solver.it</span></code> (<a class="reference internal" href="../generated/structures/CSolverStructures.html#sec-solveriterationdata"><span class="std std-ref">SolverIterationData</span></a>), holds the counts of its last run only.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="nf">Reset</span><span class="p">()</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveStatic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">solverStatistics</span><span class="o">.</span><span class="n">counts</span> <span class="c1">#e.g. {'solves': 2, 'steps': 1010, 'jacobians': 54, ...}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="s1">'newtonIterations'</span><span class="p">],</span> <span class="s1">'/'</span><span class="p">,</span> <span class="n">counts</span><span class="p">[</span><span class="s1">'jacobians'</span><span class="p">])</span>
 </pre></div>
 </div>
 </section>
@@ -747,6 +999,14 @@ A list of explicit solvers is available, see <a class="reference internal" href=
 <p>The system first order differential equations for explicit solvers thus read</p>
 <div class="math notranslate nohighlight">
 \[  \dot \txi = \fv_e (\txi, t)\]</div>
+<p>The solver factorizes the system mass matrix <span class="math notranslate nohighlight">\(\Mm\)</span> - once, if it is constant -, or, with
+<code class="docutils literal notranslate"><span class="pre">timeIntegration.explicit.computeMassMatrixInversePerBody</span> <span class="pre">=</span> <span class="pre">True</span></code>, adds the inverses of the mass matrices of the bodies,
+which is <span class="math notranslate nohighlight">\(\Mm^{-1}\)</span> only if no two bodies share a node: bodies sharing an <a class="reference internal" href="../generated/abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinate - two mass
+points on one node, a mass point at the node of a beam, the single elements of a finite element mesh or several mesh
+objects on its nodes - are refused when the solver starts, naming the coordinate, its node and the two objects. A shared
+coordinate that an active <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code> to the ground fixes or prescribes, eliminated as in
+<em>Constraints with explicit solvers</em> below, is allowed, as the solver sets its value, velocity and acceleration itself. A mesh
+of solid elements is one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">lumpedMass</span> <span class="pre">=</span> <span class="pre">True</span></code> for it, see <a class="reference internal" href="FEMsolids.html#sec-theory-solids-mixedmesh"><span class="std std-ref">A mesh of several element types</span></a>.</p>
 <section id="sec-rungekuttamethod">
 <span id="explicit-runge-kutta-method"></span><h3>Explicit Runge-Kutta method<a class="headerlink" href="#sec-rungekuttamethod" title="Link to this heading"></a></h3>
 <p>Explicit time integration methods seek the solution <span class="math notranslate nohighlight">\(\txi_{t+h}\)</span> at time <span class="math notranslate nohighlight">\(t+h\)</span> for given initial value <span class="math notranslate nohighlight">\(\txi_{t}\)</span> (at the beginning of one step <span class="math notranslate nohighlight">\(t\)</span> or at the beginning of the simulation, <span class="math notranslate nohighlight">\(t=0\)</span>),</p>
@@ -819,12 +1079,13 @@ For more details, see Hairer et al. <a class="reference internal" href="../gener
 <h3>Stability limit<a class="headerlink" href="#stability-limit" title="Link to this heading"></a></h3>
 <p>Note that there are hard limitations for every explicit integration method regarding the step size. Especially for stiff systems (basically with high stiffness parameters and small masses, but also with restrictions to damping), the <strong>step size</strong> <span class="math notranslate nohighlight">\(h\)</span> <strong>has an upper limit</strong>: <span class="math notranslate nohighlight">\(h &lt; h_{lim}\)</span>. Above that limit the method is inherently unstable, which needs to be considered both for constant and automatic step size selection.</p>
 </section>
-<section id="explicit-lie-group-integrators">
-<h3>Explicit Lie group integrators<a class="headerlink" href="#explicit-lie-group-integrators" title="Link to this heading"></a></h3>
+<section id="sec-explicitsolver-liegroup">
+<span id="explicit-lie-group-integrators"></span><h3>Explicit Lie group integrators<a class="headerlink" href="#sec-explicitsolver-liegroup" title="Link to this heading"></a></h3>
 <p>All explicit solvers including the automatic step size solvers (DOPRI5, ODE23) have been equiped with Lie group integration functionality, see Holzinger et al. <a class="reference internal" href="../generated/references.html#ref-holzingerarnoldgerst2023"><span class="std std-ref">HolzingerArnoldGerst2023</span></a>.</p>
 <p>Basically, the integration formulas, see <a class="reference internal" href="#sec-rungekuttamethod"><span class="std std-ref">Explicit Runge-Kutta method</span></a> are extended for special rotation parameters.
-Lie group integration is currently only available for <code class="docutils literal notranslate"><span class="pre">NodeRigidBodyRotVecLG</span></code> used in <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code> (3D rigid body).
-<code class="docutils literal notranslate"><span class="pre">FFRFreducedOrder</span></code> will be extended to such nodes in the near future.
+Lie group integration is available for <code class="docutils literal notranslate"><span class="pre">NodeRigidBodyRotVecLG</span></code>, e.g. in <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code> (3D rigid body) and in
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> (<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface(...,</span> <span class="pre">rigidBodyNodeType=exu.NodeType.RotationRotationVector)</span></code>,
+<a class="reference download internal" download="" href="../../_downloads/d4231f43dc816407b90bc70d01326055/ffrfGeometricStiffeningTest.py"><span class="xref download myst">ffrfGeometricStiffeningTest.py</span></a>).
 To get Lie group integrators running with rigid body models, all 3D node types need to be set to <code class="docutils literal notranslate"><span class="pre">NodeRigidBodyRotVecLG</span></code> and
 set <code class="docutils literal notranslate"><span class="pre">explicit.useLieGroupIntegration</span> <span class="pre">=</span> <span class="pre">True</span></code>.</p>
 </section>
@@ -842,7 +1103,8 @@ A <code class="docutils literal notranslate"><span class="pre">CoordinateConstra
 <p>with <span class="math notranslate nohighlight">\(\bar q_j\)</span> the value its equation <code class="docutils literal notranslate"><span class="pre">factor1*value1</span> <span class="pre">-</span> <span class="pre">value0</span> <span class="pre">-</span> <span class="pre">offset</span> <span class="pre">=</span> <span class="pre">0</span></code> gives - 0 without an offset -, which the
 explicit solvers set in every stage and at the end of every step, its time derivative, by <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>, as
 <span class="math notranslate nohighlight">\(\dot q_j\)</span>, and its second time derivative, by a central difference of <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> in time, as <span class="math notranslate nohighlight">\(\ddot q_j\)</span>
-(<span class="math notranslate nohighlight">\(\dot q_j = \ddot q_j = 0\)</span> without <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>). So the Runge-Kutta methods keep their order with
+(<span class="math notranslate nohighlight">\(\dot q_j = \ddot q_j = 0\)</span> for a constant offset; an <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> needs <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>, see
+<a class="reference internal" href="#sec-solver-constraintlevels"><span class="std std-ref">Position and velocity level of the constraints</span></a>). So the Runge-Kutta methods keep their order with
 eliminated coordinates. The row and the column of <span class="math notranslate nohighlight">\(q_j\)</span> in the mass matrix are replaced by those of the unit matrix, so
 that the accelerations of the free coordinates follow from their own mass matrix; where the mass matrix couples them
 with <span class="math notranslate nohighlight">\(q_j\)</span>, as the consistent mass matrix of a beam or a finite element does, the inertia <span class="math notranslate nohighlight">\(M_{kj} \ddot q_j\)</span> of the
@@ -946,9 +1208,9 @@ The <span class="math notranslate nohighlight">\(2^\mathrm{nd}\)</span> order di
 <span id="parameter-selection-for-generalized-alpha"></span><h3>Parameter selection for Generalized-alpha<a class="headerlink" href="#sec-parametersgeneralizedalpha" title="Link to this heading"></a></h3>
 <p>Compared to alternative implicit integration methods (including the Newmark method), the generalized-<span class="math notranslate nohighlight">\(\alpha\)</span> integrator’s parameters break down to one single parameter <span class="math notranslate nohighlight">\(\rho_\infty\)</span>, which allows to chose numerical damping in a practical way.</p>
 <p>Based on a simple single DOF mass-spring-damper model <a class="reference internal" href="../generated/references.html#ref-bauchau2011"><span class="std std-ref">Bauchau2011</span></a>, having the eigen frequency <span class="math notranslate nohighlight">\(\omega = 2\pi f\)</span> with frequency <span class="math notranslate nohighlight">\(f\)</span> and period <span class="math notranslate nohighlight">\(T=1/f\)</span>, the spectral radius <span class="math notranslate nohighlight">\(\rho\)</span> for the integrator defines the amount of damping for a given step size <span class="math notranslate nohighlight">\(h\)</span> related to <span class="math notranslate nohighlight">\(T\)</span>, thus using the dimensionless step size <span class="math notranslate nohighlight">\(\bar h=h/T\)</span>.</p>
-<p>In <a class="reference internal" href="#fig-spectralradius"><span class="std std-numref">Fig. 40</span></a> the spectral radius is shown versus <span class="math notranslate nohighlight">\(\bar h\)</span> for various spectral radii at infinity <span class="math notranslate nohighlight">\(\rho_\infty\)</span>.
+<p>In <a class="reference internal" href="#fig-spectralradius"><span class="std std-numref">Fig. 41</span></a> the spectral radius is shown versus <span class="math notranslate nohighlight">\(\bar h\)</span> for various spectral radii at infinity <span class="math notranslate nohighlight">\(\rho_\infty\)</span>.
 Here, <span class="math notranslate nohighlight">\(\rho_\infty\)</span> specifies the numerical damping of very time step for large step sizes (or very high frequencies). An amount of <span class="math notranslate nohighlight">\(\rho_\infty=0.9\)</span> means that high frequency parts of the system ((<span class="math notranslate nohighlight">\(\bar h \gg 1\)</span>); high compared to the step rate) are damped to <span class="math notranslate nohighlight">\(90\%\)</span> in every step, reducing an initial value <span class="math notranslate nohighlight">\(1\)</span> to <span class="math notranslate nohighlight">\(2.66e-5\)</span> after 100 steps, which is already much larger than usual physical damping in many cases.</p>
-<p>Furthermore, low frequency parts of the system (<span class="math notranslate nohighlight">\(\bar h \ll 1\)</span>) receive almost no numerical damping, see again <a class="reference internal" href="#fig-spectralradius"><span class="std std-numref">Fig. 40</span></a>.
+<p>Furthermore, low frequency parts of the system (<span class="math notranslate nohighlight">\(\bar h \ll 1\)</span>) receive almost no numerical damping, see again <a class="reference internal" href="#fig-spectralradius"><span class="std std-numref">Fig. 41</span></a>.
 Exemplarily, consider <span class="math notranslate nohighlight">\(\rho\)</span> a low frequency situation with different <span class="math notranslate nohighlight">\(\rho_\infty\)</span>:</p>
 <ul class="simple">
 <li><p><span class="math notranslate nohighlight">\(\rho(\bar h=0.01, \rho_\infty=0.9) = 1 - 1.13\cdot 10^{-9}\)</span></p></li>
@@ -956,7 +1218,8 @@ Exemplarily, consider <span class="math notranslate nohighlight">\(\rho\)</span>
 </ul>
 <p>which shows that numerical damping is very low for moderately small step sizes (100 steps for one oscillation).</p>
 <p>Obviously, <span class="math notranslate nohighlight">\(\rho_\infty\)</span> does not have a large influence for very high or low frequencies in the system as long as it is <span class="math notranslate nohighlight">\(\neq 1\)</span> and we could even use <span class="math notranslate nohighlight">\(\rho_\infty=0\)</span>.
-Regarding differential algebraic equations (DAEs), <span class="math notranslate nohighlight">\(\rho_\infty&lt;1\)</span> allows to integrate index 3 DAEs. Typically a value of <span class="math notranslate nohighlight">\(\rho_\infty=0.7\)</span> leads to a stable integration, but values depend on the structure of the multibody system.</p>
+Regarding differential algebraic equations (DAEs), <span class="math notranslate nohighlight">\(\rho_\infty&lt;1\)</span> allows to integrate index 3 DAEs. Typically a value of <span class="math notranslate nohighlight">\(\rho_\infty=0.7\)</span> leads to a stable integration, but values depend on the structure of the multibody system.
+The constraint of Euler parameters is such an index 3 constraint: a model with Euler parameter nodes needs <span class="math notranslate nohighlight">\(\rho_\infty&lt;1\)</span>, or the GGL solvers (<code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code> integrates without numerical damping).</p>
 <p>Once having chosen <span class="math notranslate nohighlight">\(\rho_\infty\)</span>, all other parameters follow automatically <a class="reference internal" href="../generated/references.html#ref-chung1993"><span class="std std-ref">Chung1993</span></a>, regarding the <span class="math notranslate nohighlight">\(\alpha\)</span>s</p>
 <div class="math notranslate nohighlight">
 \[  \alpha_m = \frac{2 \rho_\infty - 1}{\rho_\infty + 1}, \quad
@@ -965,11 +1228,11 @@ Regarding differential algebraic equations (DAEs), <span class="math notranslate
 <div class="math notranslate nohighlight">
 \[  \gamma = \frac{1}{2} - \alpha_m + \alpha_f, \quad
   \beta = \frac{1}{4}(1- \alpha_m + \alpha_f)^2\]</div>
-<figure class="align-default" id="id7">
+<figure class="align-default" id="id8">
 <span id="fig-spectralradius"></span><a class="reference internal image-reference" href="../../_images/spectralRadiusZeta0.png"><img alt="../../_images/spectralRadiusZeta0.png" src="../../_images/spectralRadiusZeta0.png" width="400" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 40 </span><span class="caption-text">Spectral radius for generalized-<span class="math notranslate nohighlight">\(\alpha\)</span> method depending on dimensionless step size <span class="math notranslate nohighlight">\(\bar h=h/T\)</span>, in which <span class="math notranslate nohighlight">\(T\)</span> is the period of an equivalent single DOF mass-spring-damper system.</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 41 </span><span class="caption-text">Spectral radius for generalized-<span class="math notranslate nohighlight">\(\alpha\)</span> method depending on dimensionless step size <span class="math notranslate nohighlight">\(\bar h=h/T\)</span>, in which <span class="math notranslate nohighlight">\(T\)</span> is the period of an equivalent single DOF mass-spring-damper system.</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -1108,8 +1371,8 @@ terms by the time are zero.</p>
 <span id="consistent-initial-conditions"></span><h3>Consistent initial conditions<a class="headerlink" href="#sec-solver-initialconstraints" title="Link to this heading"></a></h3>
 <p>The initial positions <span class="math notranslate nohighlight">\(\qv_0\)</span> and velocities <span class="math notranslate nohighlight">\(\dot \qv_0\)</span> shall fulfill the constraints: <span class="math notranslate nohighlight">\(\gv(\qv_0) = \Null\)</span> for
 position-level constraints, and the velocity-level form <span class="math notranslate nohighlight">\(\gv_v(\qv_0, \dot \qv_0) = \Null\)</span> - the time derivative
-<span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial \qv} \dot \qv_0\)</span> of a position-level constraint, or the equation of a velocity-level
-constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
+<span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial \qv} \dot \qv_0 + \frac{\partial \gv}{\partial t}\)</span> of a position-level constraint, or
+the equation of a velocity-level constraint such as a rolling disc or a prescribed velocity. If they do not, the first steps of an implicit time
 integration enforce them by a jump: the constraint forces become large and oscillate, and the Newton method may need
 smaller steps. A typical cause is an initial velocity given to one body of a mechanism but not to the bodies connected
 to it, or a constraint that prescribes a velocity different from the initial one.</p>
@@ -1124,8 +1387,12 @@ relative to 1 plus the largest initial coordinate, respectively velocity coordin
 <p>The residuals are in the output of the solver, <code class="docutils literal notranslate"><span class="pre">initialConstraintsResidualPosition</span></code> and
 <code class="docutils literal notranslate"><span class="pre">initialConstraintsResidualVelocity</span></code> (-1 if not computed), see <code class="docutils literal notranslate"><span class="pre">mbs.sys['dynamicSolver'].output</span></code> after
 <code class="docutils literal notranslate"><span class="pre">mbs.SolveDynamic(...,</span> <span class="pre">storeSolver=True)</span></code>; <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.solver.counts['initialConstraintsViolations']</span></code> counts the
-time integrations that started from inconsistent initial conditions, see <a class="reference internal" href="#sec-solver-diagnostics"><span class="std std-ref">Diagnostics: what happened in a run</span></a>. If a constraint does not provide its velocity-level
-equations, the check says so and the simulation continues.</p>
+time integrations that started from inconsistent initial conditions, see <a class="reference internal" href="#sec-solver-diagnostics"><span class="std std-ref">Diagnostics: what happened in a run</span></a>. For a
+position-level constraint, <span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial \qv} \dot \qv_0\)</span> comes from its velocity-level equations and
+<span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial t}\)</span> from its residual, by central differences in time as for the initial accelerations:
+a time-dependent offset, such as <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> of a coordinate constraint or a generic joint, needs no
+derivative given by the user. A velocity-level constraint is
+evaluated by its velocity equation; if it cannot be evaluated, the check says so and the simulation continues.</p>
 <p>With</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">simulationSettings.timeIntegration.generalizedAlpha.projectInitialVelocities</span> <span class="pre">=</span> <span class="pre">True</span></code></p></li>
@@ -1139,6 +1406,46 @@ kinetic energy that makes the velocity-level residual zero,</p>
 <p>with the matrix of the initial accelerations, for which <span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial \dot \qv}\)</span> takes the place of
 <span class="math notranslate nohighlight">\(\frac{\partial \gv}{\partial \qv}\)</span> for velocity-level constraints. The initial positions are not corrected; they must
 fulfill the position-level constraints, which the check reports.</p>
+</section>
+<section id="sec-solver-constraintlevels">
+<span id="position-and-velocity-level-of-the-constraints"></span><h3>Position and velocity level of the constraints<a class="headerlink" href="#sec-solver-constraintlevels" title="Link to this heading"></a></h3>
+<p>The solvers evaluate the constraint equations at position level (index 3: the static solver and the default
+generalized-alpha method), at velocity level (index 2: <code class="docutils literal notranslate"><span class="pre">generalizedAlpha.useIndex2Constraints</span> <span class="pre">=</span> <span class="pre">True</span></code>, the solver
+<code class="docutils literal notranslate"><span class="pre">TrapezoidalIndex2</span></code>) or at both (the implicit Runge-Kutta solvers, and the explicit solvers with
+<code class="docutils literal notranslate"><span class="pre">timeIntegration.explicit.eliminateConstraints</span></code>, which set the coordinate and its velocity). A time-dependent offset
+needs the user function of the level: <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> at position level, its time derivative
+<code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> at velocity level, both for a solver that takes both levels (<code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinate</span></code>, which takes <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code> alone with <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code>). At its start, the
+solver checks every active constraint and raises <code class="docutils literal notranslate"><span class="pre">exudyn.ModelError</span></code> for a user function that it would not evaluate,
+naming the object and the function to add. <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectJointCurve2D</span></code>, whose equations at velocity level
+serve only the check of the initial velocities, raise <code class="docutils literal notranslate"><span class="pre">exudyn.NotImplementedFeatureError</span></code> at index 2. The check of the
+initial velocities, the initial accelerations and <code class="docutils literal notranslate"><span class="pre">projectInitialVelocities</span></code> of the index 3 solver take the derivative of
+the offset by the time from <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code>, by differences, and need no <code class="docutils literal notranslate"><span class="pre">offsetUserFunction_t</span></code>.</p>
+</section>
+<section id="sec-solver-convergencewarnings">
+<span id="warnings-about-the-convergence"></span><h3>Warnings about the convergence<a class="headerlink" href="#sec-solver-convergencewarnings" title="Link to this heading"></a></h3>
+<p>Some combinations of the model and the settings run, but the Newton iterations of the static solver and of the implicit
+time integrators converge slowly or diverge with them. At its start, the solver gives one warning (event
+<code class="docutils literal notranslate"><span class="pre">solver.loadsJacobian</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.diagnostics.warnings</span></code>) listing the loads whose forces depend on the coordinates while
+the solver does not compute the Jacobian of the loads - <code class="docutils literal notranslate"><span class="pre">timeIntegration.computeLoadsJacobian</span></code> is 0 by default (or 3 and
+4 for a load without user function), <code class="docutils literal notranslate"><span class="pre">staticSolver.computeLoadsJacobian</span></code> is True by default -, and says what to set:</p>
+<ul class="simple">
+<li><p>a <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> with <code class="docutils literal notranslate"><span class="pre">pressureMode</span></code> <code class="docutils literal notranslate"><span class="pre">Follower</span></code> or <code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code>: without the follower stiffness, the iterations
+need many more Jacobians or diverge once the pressure is not small against the stiffness of the body, in a slow,
+nearly static loading;</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> with the <code class="docutils literal notranslate"><span class="pre">Centrifugal</span></code> field, which acts at the current position: without its stiffness (spin
+softening) a mass point on a spring with <span class="math notranslate nohighlight">\(m \omega^2 = 0.3 k\)</span> to <span class="math notranslate nohighlight">\(0.9 k\)</span> needs three to four times the Newton
+iterations in small steps, and fifteen to a hundred times, with many Jacobians, in steps of the order of its period;
+the static solver of a cantilever of solid elements 1.5 to 3.3 times;</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> with the <code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code> field, which has the centrifugal and the Euler force at the current
+position; its Coriolis force, which depends on the velocity, enters the Jacobian of a time integrator with
+<code class="docutils literal notranslate"><span class="pre">timeIntegration.computeLoadsJacobian</span> <span class="pre">=</span> <span class="pre">2</span></code>.</p></li>
+</ul>
+<p>A <code class="docutils literal notranslate"><span class="pre">LoadMassProportional</span></code> on a body with a rotation - a rigid body, <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> - depends on
+the orientation as well, but its stiffness, of the order of the weight times the distance of the center of mass, is
+small against the inertia in the time integration and gives no warning.</p>
+<p><code class="docutils literal notranslate"><span class="pre">simulationSettings.convergenceWarnings</span> <span class="pre">=</span> <span class="pre">False</span></code> switches these warnings off, <code class="docutils literal notranslate"><span class="pre">exudyn.config.suppressWarnings</span></code> all
+warnings. The explicit solvers have no Newton iteration and give none of them.</p>
 </section>
 <section id="sec-solver-constraintdrift">
 <span id="drift-of-the-constraints"></span><h3>Drift of the constraints<a class="headerlink" href="#sec-solver-constraintdrift" title="Link to this heading"></a></h3>
@@ -1160,7 +1467,9 @@ exception: reduce the step size, use the index 3 formulation, or raise the toler
 <code class="docutils literal notranslate"><span class="pre">constraintDriftItem</span></code>, <code class="docutils literal notranslate"><span class="pre">constraintDriftTime</span></code>.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">mbs.SolveDynamic(...,</span> <span class="pre">solverType</span> <span class="pre">=</span> <span class="pre">exu.DynamicSolverType.TrapezoidalIndex2)</span></code> switches the check on for its run, unless
-<code class="docutils literal notranslate"><span class="pre">index2CheckConstraints</span> <span class="pre">=</span> <span class="pre">False</span></code> is given.</p>
+<code class="docutils literal notranslate"><span class="pre">index2CheckConstraints</span> <span class="pre">=</span> <span class="pre">False</span></code> is given. <code class="docutils literal notranslate"><span class="pre">TrapezoidalIndex2</span></code> is the generalized-alpha solver with <code class="docutils literal notranslate"><span class="pre">useNewmark</span></code> and
+<code class="docutils literal notranslate"><span class="pre">useIndex2Constraints</span></code>, so its settings - and the settings its messages name - are those of
+<code class="docutils literal notranslate"><span class="pre">timeIntegration.generalizedAlpha</span></code>.</p>
 <p>The drift in the current state, e.g., in a user function: <code class="docutils literal notranslate"><span class="pre">mbs.ComputeConstraintResiduals()</span></code> returns the residuals of
 all algebraic equations of the system and the item of each, <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code> those at velocity level;
 <code class="docutils literal notranslate"><span class="pre">mbs.ComputeItem(item,</span> <span class="pre">exu.ComputeItemType.ConstraintDrift)</span></code> those of one constraint or node; every constraint has the
@@ -1233,6 +1542,28 @@ that grows as the step shrinks. A residual of a position constraint below <span 
 q_j|\)</span>, <span class="math notranslate nohighlight">\(\varepsilon\)</span> the machine precision, therefore counts as zero, and the Newton iteration reaches tolerances of
 <span class="math notranslate nohighlight">\(10^{-12}\)</span> also with steps of <span class="math notranslate nohighlight">\(10^{-5}\)</span>.</p>
 </section>
+<section id="sec-solver-irk-newton">
+<span id="the-newton-iteration"></span><h3>The Newton iteration<a class="headerlink" href="#sec-solver-irk-newton" title="Link to this heading"></a></h3>
+<p>The Newton iteration solves for the unknowns of all implicit stages at once, with the stage Jacobian of the system at
+the end of the step for all stages. With modified Newton (<code class="docutils literal notranslate"><span class="pre">useModifiedNewton</span></code>, the default) it is computed once per
+step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
+it is the same at all stages. Full Newton computes it in every iteration. With modified Newton and <code class="docutils literal notranslate"><span class="pre">modifiedNewtonInLocalFrame</span></code> (the
+default; False: once per step as above) the factorization is kept over the steps and turned with the nodes, as in
+<a class="reference internal" href="#sec-solver-newton-iteration"><span class="std std-ref">The Newton iteration of a step</span></a> (6.): the residual and the increment of each stage with <span class="math notranslate nohighlight">\(\Delta\Rm\)</span> of the node at
+the predicted end of the step; it is computed again when the contraction exceeds <code class="docutils literal notranslate"><span class="pre">modifiedNewtonContractivity</span></code>, after
+<code class="docutils literal notranslate"><span class="pre">maxModifiedNewtonIterations</span></code>, after a rejected step, or when the step size differs by more than a factor of 2 from
+that of the factorization - the automatic step size changes it in every step. A rotating model then needs a few
+Jacobians instead of one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with
+<code class="docutils literal notranslate"><span class="pre">Radau5</span></code>, the models of <code class="docutils literal notranslate"><span class="pre">implicitRungeKuttaLocalFrameTest.py</span></code>: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2
+(2 ms steps: 0.27 s against 1.02 s). With <code class="docutils literal notranslate"><span class="pre">automaticStepSize</span></code> the steps are the same as without the local frame; 1 s
+of the chain of 20 links with <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> takes 47 Jacobians instead of 1009 (0.50 s against 0.79 s), with
+<code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code> 21 instead of 67385 (5.0 s against 18 s).</p>
+<p>The methods without numerical damping (<code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, the Lobatto IIIA methods) keep the vibrations of a stiff
+structure without damping, which the error estimate of <code class="docutils literal notranslate"><span class="pre">automaticStepSize</span></code> then resolves with very small steps; a
+small damping proportional to the stiffness, as real structures have, removes them. The ANCF cable of 16 elements of
+<code class="docutils literal notranslate"><span class="pre">implicitRungeKuttaLocalFrameTest.py</span></code>, 1 s, damped with 2e-5 s (<code class="docutils literal notranslate"><span class="pre">axialDamping</span></code> 2, <code class="docutils literal notranslate"><span class="pre">bendingDamping</span></code> 4e-5): 776 steps
+with <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> instead of 16853 undamped, 592 with <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> instead of 2636.</p>
+</section>
 <section id="sec-solver-stagetimes">
 <span id="prescribed-values-and-the-stage-times"></span><h3>Prescribed values and the stage times<a class="headerlink" href="#sec-solver-stagetimes" title="Link to this heading"></a></h3>
 <p>The implicit Runge-Kutta solvers, like the explicit Runge-Kutta solvers of <a class="reference internal" href="#sec-explicitsolver"><span class="std std-ref">Explicit solvers</span></a>, evaluate the
@@ -1249,7 +1580,19 @@ constraint needs, is zero: <code class="docutils literal notranslate"><span clas
 size, <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau3</span></code> and <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> converge with an order below 1, <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> with order 2.</p></li>
 </ul>
 <p>Generalized-alpha and <code class="docutils literal notranslate"><span class="pre">TrapezoidalIndex2</span></code> evaluate the system at the end of the step, the time passed to
-<code class="docutils literal notranslate"><span class="pre">PreStepUserFunction</span></code>; a load or a target set there keeps their order 2. <code class="docutils literal notranslate"><span class="pre">PreNewtonResidualUserFunction</span></code> is called
+<code class="docutils literal notranslate"><span class="pre">PreStepUserFunction</span></code>; a load or a target set there keeps their order 2. The state that <code class="docutils literal notranslate"><span class="pre">PreStepUserFunction</span></code> sees -
+the coordinates, the velocities, the sensors and the outputs of the items - is the state at the start of the step, the
+end of the previous one, while its argument <span class="math notranslate nohighlight">\(t\)</span> and <code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetTime()</span></code> are already the end of the step: a
+controller that measures the state there acts with a delay of one step, for every solver.</p>
+<p>A load that jumps, e.g. a piecewise constant control, gives an error of order <span class="math notranslate nohighlight">\(h\)</span> with every integrator, also if the
+jump lies on a step time. Generalized-alpha and the trapezoidal rule carry the acceleration of the previous step into
+the update, <span class="math notranslate nohighlight">\(\dot \qv_{n+1} = \dot \qv_n + h \left[ (1 - \gamma) \ddot \qv_n + \gamma \ddot \qv_{n+1} \right]\)</span> for
+the trapezoidal rule, and <span class="math notranslate nohighlight">\(\ddot \qv_n\)</span> still holds the load before the jump: the velocity is off by about
+<span class="math notranslate nohighlight">\(\frac h 2 \Delta \fv / m\)</span> for a jump <span class="math notranslate nohighlight">\(\Delta \fv\)</span> of the load on a mass <span class="math notranslate nohighlight">\(m\)</span>, also if the load is set in
+<code class="docutils literal notranslate"><span class="pre">PreStepUserFunction</span></code>; the explicit Runge-Kutta solver <code class="docutils literal notranslate"><span class="pre">RK44</span></code> is off by <span class="math notranslate nohighlight">\(\frac h 6 \Delta \fv / m\)</span>. Remedies are a
+ramp of the load over a few steps, smaller steps near the jump, or two simulations split at the jump, the second with
+<code class="docutils literal notranslate"><span class="pre">timeIntegration.generalizedAlpha.computeInitialAccelerations</span> <span class="pre">=</span> <span class="pre">True</span></code>, which computes the accelerations of the new
+load. <code class="docutils literal notranslate"><span class="pre">PreNewtonResidualUserFunction</span></code> is called
 by the implicit Runge-Kutta solvers before each residual of all stages, with the time of the end of the step.</p>
 <p><code class="docutils literal notranslate"><span class="pre">mbs.SetPreStageUserFunction(function)</span></code>, <code class="docutils literal notranslate"><span class="pre">function(mbs,</span> <span class="pre">t)</span></code>, is called with the time of each stage before the system
 is evaluated there: at each stage of the explicit and the implicit Runge-Kutta solvers, before each residual of
@@ -1308,16 +1651,16 @@ about <span class="math notranslate nohighlight">\(10^{-12}\)</span> whichever s
 <code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code> <span class="math notranslate nohighlight">\(10^{-10}\)</span> and <code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code> <span class="math notranslate nohighlight">\(10^{-10}\)</span>, which set the floor of about <span class="math notranslate nohighlight">\(10^{-12}\)</span> that the
 methods of order 4 reach. The CPU time is that of <code class="docutils literal notranslate"><span class="pre">SolveDynamic</span></code> on one core, the smallest of three runs; for models
 this small it includes a share of fixed costs.</p>
-<figure class="align-default" id="id8">
+<figure class="align-default" id="id9">
 <span id="fig-solver-convergence-mean"></span><a class="reference internal image-reference" href="../../_images/convergence_mean.svg"><img alt="../../_images/convergence_mean.svg" src="../../_images/convergence_mean.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 41 </span><span class="caption-text">The mean convergence of the implicit solvers over the models of the following figures: at each relative step
+<p><span class="caption-number">Fig. 42 </span><span class="caption-text">The mean convergence of the implicit solvers over the models of the following figures: at each relative step
 <span class="math notranslate nohighlight">\(h/h_0\)</span> the geometric mean of the relative errors of all models that have the group; a mean is left out where a
-solver failed on one of the models (<code class="docutils literal notranslate"><span class="pre">TrapezoidalIndex2</span></code> at the larger steps)</span><a class="headerlink" href="#id8" title="Link to this image"></a></p>
+solver failed on one of the models (<code class="docutils literal notranslate"><span class="pre">TrapezoidalIndex2</span></code> at the larger steps)</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p><a class="reference internal" href="#fig-solver-convergence-mean"><span class="std std-numref">Fig. 41</span></a> shows the orders of <a class="reference internal" href="#sec-solver-overview"><span class="std std-ref">Overview of the dynamic solvers</span></a>: 2 for the Newmark-type
+<p><a class="reference internal" href="#fig-solver-convergence-mean"><span class="std std-numref">Fig. 42</span></a> shows the orders of <a class="reference internal" href="#sec-solver-overview"><span class="std std-ref">Overview of the dynamic solvers</span></a>: 2 for the Newmark-type
 solvers and <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, 3 for <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>, 4 for the Lobatto solvers and 5 for <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> in the ODE2 coordinates,
 their velocities and the ODE1 coordinates; the
 Lagrange multipliers converge with order 2, with <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> with order 3, with errors 10 to 100 times smaller in the Lobatto and
@@ -1329,120 +1672,120 @@ velocities, on the models where the errors of these solvers stay above the floor
 <p><strong>The error of the algebraic coordinates grows again at very small steps.</strong> The Lagrange multipliers a solver computes
 in the step contain the rounding of the position constraints, about <span class="math notranslate nohighlight">\(\varepsilon |\qv|\)</span>, divided by <span class="math notranslate nohighlight">\(h^2\)</span>. Their error
 therefore falls with the step down to a minimum and then rises, a “V” over the step size in
-<a class="reference internal" href="#fig-solver-convergence-algebraic"><span class="std std-numref">Fig. 42</span></a>: down to <span class="math notranslate nohighlight">\(h \approx 10^{-4}\)</span> on these models, at errors of <span class="math notranslate nohighlight">\(10^{-9}\)</span> to <span class="math notranslate nohighlight">\(10^{-5}\)</span>.
+<a class="reference internal" href="#fig-solver-convergence-algebraic"><span class="std std-numref">Fig. 43</span></a>: down to <span class="math notranslate nohighlight">\(h \approx 10^{-4}\)</span> on these models, at errors of <span class="math notranslate nohighlight">\(10^{-9}\)</span> to <span class="math notranslate nohighlight">\(10^{-5}\)</span>.
 This holds for all solvers with the position constraints in the step, <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> and <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> included.
 <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code> and, mostly, <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, which fix the velocity constraints at each stage, do not show it.
 Positions and velocities are not affected. Do not take reference values of the algebraic coordinates, or forces of
 constraints, from a study that refines the step further than this minimum.</p>
 </div>
-<figure class="align-default" id="id9">
+<figure class="align-default" id="id10">
 <span id="fig-solver-convergence-algebraic"></span><a class="reference internal image-reference" href="../../_images/convergence_algebraic.svg"><img alt="../../_images/convergence_algebraic.svg" src="../../_images/convergence_algebraic.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 42 </span><span class="caption-text">The relative error of the algebraic coordinates down to the step <span class="math notranslate nohighlight">\(h_0/128\)</span>, against the multipliers at acceleration
-level: all solvers reach a minimum and rise again at small steps, except <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code></span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 43 </span><span class="caption-text">The relative error of the algebraic coordinates down to the step <span class="math notranslate nohighlight">\(h_0/128\)</span>, against the multipliers at acceleration
+level: all solvers reach a minimum and rise again at small steps, except <code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code></span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id10">
+<figure class="align-default" id="id11">
 <span id="fig-solver-efficiency-mean"></span><a class="reference internal image-reference" href="../../_images/efficiency_mean.svg"><img alt="../../_images/efficiency_mean.svg" src="../../_images/efficiency_mean.svg" style="width: 70%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 43 </span><span class="caption-text">Mean efficiency of the implicit solvers: the geometric mean over the models of the relative error of the ODE2
+<p><span class="caption-number">Fig. 44 </span><span class="caption-text">Mean efficiency of the implicit solvers: the geometric mean over the models of the relative error of the ODE2
 coordinates against that of the CPU time, relative to generalized-alpha with the step <span class="math notranslate nohighlight">\(h_0\)</span>; the points are the
-steps <span class="math notranslate nohighlight">\(2 h_0 \ldots h_0/16\)</span></span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+steps <span class="math notranslate nohighlight">\(2 h_0 \ldots h_0/16\)</span></span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>A step costs about 1.3 to 3.4 (<code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>), 2 to 3.5 (<code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>, <code class="docutils literal notranslate"><span class="pre">Radau3</span></code>), 3.4 to 9 (<code class="docutils literal notranslate"><span class="pre">Radau5</span></code>) and 3.5 to 22 (<code class="docutils literal notranslate"><span class="pre">LobattoIIIC4GGL</span></code>) times a step of
-generalized-alpha. The higher order pays off nevertheless, <a class="reference internal" href="#fig-solver-efficiency-mean"><span class="std std-numref">Fig. 43</span></a>: at 1.6 times the
+generalized-alpha. The higher order pays off nevertheless, <a class="reference internal" href="#fig-solver-efficiency-mean"><span class="std std-numref">Fig. 44</span></a>: at 1.6 times the
 CPU time of generalized-alpha with <span class="math notranslate nohighlight">\(h_0\)</span>, <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code> with <span class="math notranslate nohighlight">\(2 h_0\)</span> has a 590 times smaller error, and <code class="docutils literal notranslate"><span class="pre">Radau5</span></code> with <span class="math notranslate nohighlight">\(2 h_0\)</span>, at 3.1 times, a 15000 times smaller one; below a
 relative error of about <span class="math notranslate nohighlight">\(10^{-4}\)</span> it is the most efficient of these solvers on these models. Generalized-alpha remains the choice where the accuracy of
 the order 2 suffices, where its numerical damping is wanted, and for models with contact, friction or other
 discontinuities, whose errors do not follow the order of a method anyway.</p>
-<figure class="align-default" id="id11">
+<figure class="align-default" id="id12">
 <span id="fig-solver-efficiency-models"></span><a class="reference internal image-reference" href="../../_images/efficiency_models.svg"><img alt="../../_images/efficiency_models.svg" src="../../_images/efficiency_models.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 44 </span><span class="caption-text">Error against CPU time on four models with constant steps <span class="math notranslate nohighlight">\(2 h_0 \ldots h_0/16\)</span>; the explicit solvers only on the
-kinematic tree, which has no constraints</span><a class="headerlink" href="#id11" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 45 </span><span class="caption-text">Error against CPU time on four models with constant steps <span class="math notranslate nohighlight">\(2 h_0 \ldots h_0/16\)</span>; the explicit solvers only on the
+kinematic tree, which has no constraints</span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id12">
+<figure class="align-default" id="id13">
 <span id="fig-solver-efficiency-adaptive"></span><a class="reference internal image-reference" href="../../_images/efficiency_adaptive.svg"><img alt="../../_images/efficiency_adaptive.svg" src="../../_images/efficiency_adaptive.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 45 </span><span class="caption-text">Error against CPU time on the same models with automatic step size, for the tolerances
-<span class="math notranslate nohighlight">\(10^{-2} \ldots 10^{-10}\)</span> (<code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code> = <code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code>), the error estimate <code class="docutils literal notranslate"><span class="pre">'default'</span></code></span><a class="headerlink" href="#id12" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 46 </span><span class="caption-text">Error against CPU time on the same models with automatic step size, for the tolerances
+<span class="math notranslate nohighlight">\(10^{-2} \ldots 10^{-10}\)</span> (<code class="docutils literal notranslate"><span class="pre">absoluteTolerance</span></code> = <code class="docutils literal notranslate"><span class="pre">relativeTolerance</span></code>), the error estimate <code class="docutils literal notranslate"><span class="pre">'default'</span></code></span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
 </figcaption>
 </figure>
-<p>With automatic step size, <a class="reference internal" href="#fig-solver-efficiency-adaptive"><span class="std std-numref">Fig. 45</span></a> against <a class="reference internal" href="#fig-solver-efficiency-models"><span class="std std-numref">Fig. 44</span></a>,
+<p>With automatic step size, <a class="reference internal" href="#fig-solver-efficiency-adaptive"><span class="std std-numref">Fig. 46</span></a> against <a class="reference internal" href="#fig-solver-efficiency-models"><span class="std std-numref">Fig. 45</span></a>,
 the Runge-Kutta solvers with the estimate <code class="docutils literal notranslate"><span class="pre">twoSteps</span></code> reach the accuracy of their constant steps for about the same
 CPU time, or less where the motion allows larger steps. Their errors decrease with the tolerance; the tolerance
 bounds the error of a step, so the relative error at the end lies 10 to 200 times above it. At the largest tolerances the step is limited by its maximum, a tenth of the simulated time,
 and the error no longer grows. <code class="docutils literal notranslate"><span class="pre">TrapezoidalGGL</span></code>, with the estimate <code class="docutils literal notranslate"><span class="pre">oneStep</span></code>, lies on its own curve.
 Without constraints, the explicit <code class="docutils literal notranslate"><span class="pre">DOPRI5</span></code> is the most efficient solver as long as the step is not limited by
 stability, as on the kinematic tree.</p>
-<figure class="align-default" id="id13">
+<figure class="align-default" id="id14">
 <span id="fig-solver-convergence-explicit"></span><a class="reference internal image-reference" href="../../_images/convergence_explicit.svg"><img alt="../../_images/convergence_explicit.svg" src="../../_images/convergence_explicit.svg" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 46 </span><span class="caption-text">The explicit solvers with constant steps on the models without constraints, against generalized-alpha and <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>:
+<p><span class="caption-number">Fig. 47 </span><span class="caption-text">The explicit solvers with constant steps on the models without constraints, against generalized-alpha and <code class="docutils literal notranslate"><span class="pre">LobattoIIIA4</span></code>:
 <code class="docutils literal notranslate"><span class="pre">ExplicitEuler</span></code> order 1, <code class="docutils literal notranslate"><span class="pre">ExplicitMidpoint</span></code> order 2, <code class="docutils literal notranslate"><span class="pre">RK44</span></code> and <code class="docutils literal notranslate"><span class="pre">RK67</span></code> orders 4 and 6 down to the floor of the reference;
 <code class="docutils literal notranslate"><span class="pre">VelocityVerlet</span></code> has order 1 on these models, whose forces depend on the velocities (a damper, PD control), and has
-order 2 only for conservative systems</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
+order 2 only for conservative systems</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>The errors of the single models, the groups of coordinates in subplots:</p>
-<figure class="align-default" id="id14">
+<figure class="align-default" id="id15">
 <a class="reference internal image-reference" href="../../_images/convergence_nPendulum.svg"><img alt="../../_images/convergence_nPendulum.svg" src="../../_images/convergence_nPendulum.svg" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 47 </span><span class="caption-text">A pendulum of four mass points on distance constraints</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-<figure class="align-default" id="id15">
-<a class="reference internal image-reference" href="../../_images/convergence_rigidBodyJoints.svg"><img alt="../../_images/convergence_rigidBodyJoints.svg" src="../../_images/convergence_rigidBodyJoints.svg" style="width: 80%;" />
-</a>
-<figcaption>
-<p><span class="caption-number">Fig. 48 </span><span class="caption-text">A chain of three rigid bodies (Euler parameters) on revolute joints</span><a class="headerlink" href="#id15" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 48 </span><span class="caption-text">A pendulum of four mass points on distance constraints</span><a class="headerlink" href="#id15" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id16">
-<a class="reference internal image-reference" href="../../_images/convergence_rigidBodySpringDampers.svg"><img alt="../../_images/convergence_rigidBodySpringDampers.svg" src="../../_images/convergence_rigidBodySpringDampers.svg" style="width: 80%;" />
+<a class="reference internal image-reference" href="../../_images/convergence_rigidBodyJoints.svg"><img alt="../../_images/convergence_rigidBodyJoints.svg" src="../../_images/convergence_rigidBodyJoints.svg" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 49 </span><span class="caption-text">The same chain on rigid body spring-dampers; its algebraic coordinates, the multipliers of the Euler parameter
-constraints, are zero in the exact solution - neither the mass matrix nor the forces act along the Euler parameters -
-so they have no relative error and are not shown (#3311)</span><a class="headerlink" href="#id16" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 49 </span><span class="caption-text">A chain of three rigid bodies (Euler parameters) on revolute joints</span><a class="headerlink" href="#id16" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id17">
-<a class="reference internal image-reference" href="../../_images/convergence_sliderCrank3D.svg"><img alt="../../_images/convergence_sliderCrank3D.svg" src="../../_images/convergence_sliderCrank3D.svg" style="width: 80%;" />
+<a class="reference internal image-reference" href="../../_images/convergence_rigidBodySpringDampers.svg"><img alt="../../_images/convergence_rigidBodySpringDampers.svg" src="../../_images/convergence_rigidBodySpringDampers.svg" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 50 </span><span class="caption-text">The spatial slider-crank of the IFToMM benchmark with Lie group nodes, with steps up to <span class="math notranslate nohighlight">\(32 h_0\)</span>; the errors of the
-Runge-Kutta solvers reach the floor of <span class="math notranslate nohighlight">\(10^{-12}\)</span> below <span class="math notranslate nohighlight">\(h = 10^{-3}\)</span></span><a class="headerlink" href="#id17" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 50 </span><span class="caption-text">The same chain on rigid body spring-dampers; its algebraic coordinates, the multipliers of the Euler parameter
+constraints, are zero in the exact solution - neither the mass matrix nor the forces act along the Euler parameters -
+so they have no relative error and are not shown (#3311)</span><a class="headerlink" href="#id17" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id18">
-<a class="reference internal image-reference" href="../../_images/convergence_kinematicTree.svg"><img alt="../../_images/convergence_kinematicTree.svg" src="../../_images/convergence_kinematicTree.svg" style="width: 60%;" />
+<a class="reference internal image-reference" href="../../_images/convergence_sliderCrank3D.svg"><img alt="../../_images/convergence_sliderCrank3D.svg" src="../../_images/convergence_sliderCrank3D.svg" style="width: 80%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 51 </span><span class="caption-text">A kinematic tree of three links with PD control, without constraints</span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 51 </span><span class="caption-text">The spatial slider-crank of the IFToMM benchmark with Lie group nodes, with steps up to <span class="math notranslate nohighlight">\(32 h_0\)</span>; the errors of the
+Runge-Kutta solvers reach the floor of <span class="math notranslate nohighlight">\(10^{-12}\)</span> below <span class="math notranslate nohighlight">\(h = 10^{-3}\)</span></span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id19">
-<a class="reference internal image-reference" href="../../_images/convergence_FFRFreducedOrder.svg"><img alt="../../_images/convergence_FFRFreducedOrder.svg" src="../../_images/convergence_FFRFreducedOrder.svg" style="width: 80%;" />
+<a class="reference internal image-reference" href="../../_images/convergence_kinematicTree.svg"><img alt="../../_images/convergence_kinematicTree.svg" src="../../_images/convergence_kinematicTree.svg" style="width: 60%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 52 </span><span class="caption-text">A flexible pendulum, ObjectFFRFreducedOrder with four modes, on a revolute joint</span><a class="headerlink" href="#id19" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 52 </span><span class="caption-text">A kinematic tree of three links with PD control, without constraints</span><a class="headerlink" href="#id19" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id20">
+<a class="reference internal image-reference" href="../../_images/convergence_FFRFreducedOrder.svg"><img alt="../../_images/convergence_FFRFreducedOrder.svg" src="../../_images/convergence_FFRFreducedOrder.svg" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 53 </span><span class="caption-text">A flexible pendulum, ObjectFFRFreducedOrder with four modes, on a revolute joint</span><a class="headerlink" href="#id20" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id21">
 <a class="reference internal image-reference" href="../../_images/convergence_genericDAE.svg"><img alt="../../_images/convergence_genericDAE.svg" src="../../_images/convergence_genericDAE.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 53 </span><span class="caption-text">ObjectGenericDAE: a pendulum in Cartesian coordinates with a first order lag on an ODE1 coordinate; the ODE1
-coordinate converges with the order of the solver</span><a class="headerlink" href="#id20" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 54 </span><span class="caption-text">ObjectGenericDAE: a pendulum in Cartesian coordinates with a first order lag on an ODE1 coordinate; the ODE1
+coordinate converges with the order of the solver</span><a class="headerlink" href="#id21" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -1463,6 +1806,314 @@ coordinates (constraint forces) have to be accurate at small steps as well. They
 the influence of the numerical errors of the dynamic solver is to be reduced. See the warning on the algebraic
 coordinates in <a class="reference internal" href="#sec-solver-convergence"><span class="std std-ref">Convergence and efficiency of the dynamic solvers</span></a>.</p></li>
 </ul>
+</section>
+<section id="sec-solver-kinematic">
+<span id="kinematic-solver"></span><h2>Kinematic solver<a class="headerlink" href="#sec-solver-kinematic" title="Link to this heading"></a></h2>
+<p>A mechanism whose motion is prescribed - a slider-crank driven at the crank, a parallel robot whose platform follows a
+path - is computed by <code class="docutils literal notranslate"><span class="pre">mbs.SolveKinematic(...)</span></code> without time integration: at each time point of
+<code class="docutils literal notranslate"><span class="pre">simulationSettings.kinematicSolver</span></code> (<code class="docutils literal notranslate"><span class="pre">startTime</span></code>, <code class="docutils literal notranslate"><span class="pre">endTime</span></code>, <code class="docutils literal notranslate"><span class="pre">numberOfSteps</span></code>) it computes the positions, the
+velocities, the accelerations and the forces of the constraints. The motion is prescribed by <strong>drives</strong>, constraints
+with a time function: <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code> and <code class="docutils literal notranslate"><span class="pre">GenericJoint</span></code> with <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code>. The solver is
+<code class="docutils literal notranslate"><span class="pre">exudyn.MainSolverKinematic</span></code>; its settings are <code class="docutils literal notranslate"><span class="pre">simulationSettings.kinematicSolver</span></code>
+(<a class="reference internal" href="../generated/structures/SimulationSettings.html#sec-kinematicsolversettings"><span class="std std-ref">KinematicSolverSettings</span></a>).</p>
+<p>With <span class="math notranslate nohighlight">\(\xv = [\qv;\ \tlambda]\)</span> and the residual <span class="math notranslate nohighlight">\(\mathbf{R}(\xv, t)\)</span> of the static solver - the forces of all items and
+loads, and the constraints - each time point is solved in four parts:</p>
+<ol class="arabic simple">
+<li><p><strong>Positions</strong>: the Newton iteration of the static solver on <span class="math notranslate nohighlight">\(\mathbf{R}(\xv, t) = \Null\)</span>, at rest (velocities zero),
+from the positions of the previous time point extrapolated with its velocities and accelerations. The first time
+point <code class="docutils literal notranslate"><span class="pre">startTime</span></code> is solved as well, which assembles the initial configuration.</p></li>
+<li><p><strong>Velocities</strong>: <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> stays zero along the motion, so its time derivative vanishes,
+<span class="math notranslate nohighlight">\(\mathbf{J}\, \dot \xv = -\mathbf{R}_t\)</span> with the Jacobian <span class="math notranslate nohighlight">\(\mathbf{J}\)</span> of <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> at the solution.</p></li>
+<li><p><strong>Accelerations</strong> (<code class="docutils literal notranslate"><span class="pre">computeAccelerations</span></code>): the second time derivative of <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> along the motion vanishes as
+well, which gives <span class="math notranslate nohighlight">\(\mathbf{J}\, \ddot \xv\)</span>.</p></li>
+<li><p><strong>Forces of the constraints</strong> (<code class="docutils literal notranslate"><span class="pre">computeAccelerations</span></code>): the Lagrange multipliers with the inertia loads, from one
+Newton correction of the equations of motion <span class="math notranslate nohighlight">\(\Mm \ddot \qv - \fv(\qv, \dot \qv) + \Cm_q\tp \tlambda = \Null\)</span> at the
+positions of step 1.</p></li>
+</ol>
+<p>The derivatives of <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> by time and along the motion are central differences of fourth order with the step
+<code class="docutils literal notranslate"><span class="pre">differenceTimeStep</span></code> (default <span class="math notranslate nohighlight">\(10^{-3}\)</span> s): the error is about <span class="math notranslate nohighlight">\((\omega h)^4/90\)</span> for a drive of angular frequency
+<span class="math notranslate nohighlight">\(\omega\)</span>, and the round-off about <span class="math notranslate nohighlight">\(10^{-16}/h^2\)</span> relative to the forces. For drives faster than about <span class="math notranslate nohighlight">\(10\)</span> rad/s, set
+<code class="docutils literal notranslate"><span class="pre">differenceTimeStep</span></code> to about <span class="math notranslate nohighlight">\(10^{-2}/\omega\)</span>. The velocities are corrected once by the derivative along the motion,
+so that a Jacobian computed by numerical differentiation does not limit them.</p>
+<p><strong>Inverse dynamics.</strong> With degree of freedom 0, the multipliers of step 4 are those of the equations of motion: the
+force of a drive is the force that produces the prescribed motion. A sensor of the drive measures it as for any
+constraint, as the force on its first marker; the force that the drive applies to the driven coordinate or body is
+the negative:</p>
+<ul class="simple">
+<li><p>a <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code> with the markers <code class="docutils literal notranslate"><span class="pre">[ground,</span> <span class="pre">joint</span> <span class="pre">coordinate]</span></code>: the joint torque or force is minus the
+sensor <code class="docutils literal notranslate"><span class="pre">Force</span></code>, e.g. the joint torques of a robot by <code class="docutils literal notranslate"><span class="pre">Robot.CreateRedundantCoordinateMBS</span></code>, with the joint
+coordinates prescribed on its <code class="docutils literal notranslate"><span class="pre">jointCoordinateMarkerList</span></code>, are those of <code class="docutils literal notranslate"><span class="pre">Robot.InverseDynamics</span></code>
+(<a class="reference download internal" download="" href="../../_downloads/d54742e524a4619596635ac714ce8b52/kinematicSolverRobotTest.py"><span class="xref download myst">kinematicSolverRobotTest.py</span></a>);</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">GenericJoint</span></code> with the markers <code class="docutils literal notranslate"><span class="pre">[ground,</span> <span class="pre">crank]</span></code> and a prescribed rotation: the torque on the crank is minus
+the sensor <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code> (in the frame of the ground marker); applied as a load to the freely rotating crank, it
+reproduces the motion (<a class="reference download internal" download="" href="../../_downloads/2048d526142158246e326e09fdb26fc5/kinematicSolverSliderCrankTest.py"><span class="xref download myst">kinematicSolverSliderCrankTest.py</span></a>).</p></li>
+</ul>
+<p>The joints measure their reaction forces in the same way.</p>
+<p><strong>Actuators away from the prescribed motion.</strong> The motion may be prescribed where no actuator acts - the angle of a
+crane boom moved by a hydraulic cylinder, the pose of the platform of a parallel robot moved by its legs. Such
+constraints are <strong>servo constraints</strong>: they determine the motion, but their multipliers are no forces of the model.
+The actuators are loads whose load vector gives the direction and the unit, and whose magnitudes <span class="math notranslate nohighlight">\(\uv\)</span> are unknown;
+with the structural constraints <span class="math notranslate nohighlight">\(\Cm_s\)</span> (all others) the equations of motion</p>
+<div class="math notranslate nohighlight">
+\[  \Mm \ddot \qv - \fv + \Cm_{s,q}\tp \tlambda_s = \Bm \uv\]</div>
+<p>are solved by least squares for <span class="math notranslate nohighlight">\(\tlambda_s\)</span> and <span class="math notranslate nohighlight">\(\uv\)</span>, at the state of each time point. A column of <span class="math notranslate nohighlight">\(\Bm\)</span> is the
+change of the forces when the load vector of an actuator goes from zero to its value, so a load user function must be
+linear in the load vector it receives, e.g. its first component times the current direction of the cylinder.
+<code class="docutils literal notranslate"><span class="pre">SolveKinematic(...,</span> <span class="pre">actuators=[loads],</span> <span class="pre">servoConstraints=[constraints])</span></code> returns <code class="docutils literal notranslate"><span class="pre">'actuatorLoads'</span></code> (one row per time
+point) and <code class="docutils literal notranslate"><span class="pre">'actuatorResidual'</span></code>, zero when the actuators produce the motion; during the run, <code class="docutils literal notranslate"><span class="pre">mbs.sys['actuatorLoads']</span></code>
+holds the result of the current time point for sensors and graphics. <code class="docutils literal notranslate"><span class="pre">mbs.ComputeActuatorLoads(actuators,</span> <span class="pre">servoConstraints)</span></code> does the same for the current state. The kinematic run applies the actuator loads with their load
+vectors as given, which matters only for flexible components; dense matrices.
+Test: <a class="reference download internal" download="" href="../../_downloads/89f28c12a293d94fc2bb208fcf0f83f0/actuatorLoadsCraneTest.py"><span class="xref download myst">actuatorLoadsCraneTest.py</span></a>, the cylinder force of a luffing
+crane against the moment balance and a forward simulation; example:
+<a class="reference download internal" download="" href="../../_downloads/94ef37fcc8a5e0cffb80ef2234683bba/parallelMechanismActuatorLoads.py"><span class="xref download myst">parallelMechanismActuatorLoads.py</span></a>, a planar parallel robot
+with three legs, with sliders and scopes.</p>
+<p><strong>Flexible components.</strong> A coordinate that no drive prescribes and that is held by a stiffness - a spring, a flexible
+body - follows the static equilibrium of the forces (quasi-static); its velocities and accelerations are the time
+derivatives of this equilibrium. The forces of step 4 are then kineto-static: they contain the inertia loads, and the
+deflection of the flexible coordinates under them to first order, which is not added to the positions.
+Velocity-dependent forces (dampers) act in step 4, not on the positions.</p>
+<p><strong>What it refuses.</strong></p>
+<ul class="simple">
+<li><p>A coordinate held by neither a constraint nor a stiffness (a degree of freedom without a drive) makes <span class="math notranslate nohighlight">\(\mathbf{J}\)</span>
+singular: the solver stops at the first time point with the coordinate; <code class="docutils literal notranslate"><span class="pre">SolveKinematic</span></code> names the degree of freedom.</p></li>
+<li><p>Redundant constraints: <code class="docutils literal notranslate"><span class="pre">SolveKinematic</span></code> raises <code class="docutils literal notranslate"><span class="pre">exudyn.ModelError</span></code> with their number (<code class="docutils literal notranslate"><span class="pre">checkDegreeOfFreedom</span></code>, by
+<code class="docutils literal notranslate"><span class="pre">mbs.ComputeSystemDegreeOfFreedom</span></code>, dense).</p></li>
+<li><p>Constraints at velocity level (a rolling disc) do not determine positions; the solver raises at its start.</p></li>
+<li><p>A dead point of the mechanism, or a drive beyond the reach of the mechanism: the solver stops with its time; the
+solution file and the sensors hold the time points before. The time points form a fixed grid, without step reduction.</p></li>
+</ul>
+<p><strong>Outputs.</strong> The state of each time point - coordinates, velocities, accelerations and the multipliers - goes to the
+sensors, the solution file (with <code class="docutils literal notranslate"><span class="pre">solution.file.exportSettings.velocities</span></code>, <code class="docutils literal notranslate"><span class="pre">accelerations</span></code>, <code class="docutils literal notranslate"><span class="pre">algebraicCoordinates</span></code>)
+and the renderer; the sensors and the solution file write at the first time point after each multiple of their write
+period (<code class="docutils literal notranslate"><span class="pre">solution.sensors.writePeriod</span></code>, <code class="docutils literal notranslate"><span class="pre">solution.file.writePeriod</span></code>, default 0.01 s); the period 0 writes every time
+point. <code class="docutils literal notranslate"><span class="pre">SolveKinematic(mbs,</span> <span class="pre">simulationSettings,</span> <span class="pre">outputs=[...])</span></code> returns every time point and, for the
+<code class="docutils literal notranslate"><span class="pre">outputs</span></code> - sensor numbers, or dicts with <code class="docutils literal notranslate"><span class="pre">'marker'</span></code> and <code class="docutils literal notranslate"><span class="pre">'variableType'</span></code> of <code class="docutils literal notranslate"><span class="pre">mbs.GetMarkerOutput</span></code>, e.g. the
+<code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> of a point of a link - an array with one column per component:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">settings</span> <span class="o">=</span> <span class="n">exu</span><span class="o">.</span><span class="nc">SimulationSettings</span><span class="p">()</span>
+<span class="n">settings</span><span class="o">.</span><span class="n">kinematicSolver</span><span class="o">.</span><span class="n">endTime</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">settings</span><span class="o">.</span><span class="n">kinematicSolver</span><span class="o">.</span><span class="n">numberOfSteps</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveKinematic</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">outputs</span><span class="o">=</span><span class="p">[{</span><span class="s1">'marker'</span><span class="p">:</span> <span class="n">mSlider</span><span class="p">,</span> <span class="s1">'variableType'</span><span class="p">:</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">},</span>
+                                               <span class="n">sDriveForce</span><span class="p">])</span>
+<span class="c1">#result['time'], result['outputs'], result['outputNames']</span>
+</pre></div>
+</div>
+<p><strong>Transmission ratios.</strong> With <code class="docutils literal notranslate"><span class="pre">drives=[...]</span></code> - constraint numbers with an <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code> or a scalar <code class="docutils literal notranslate"><span class="pre">offset</span></code>,
+or dicts <code class="docutils literal notranslate"><span class="pre">{'constraint':</span> <span class="pre">n,</span> <span class="pre">'component':</span> <span class="pre">k}</span></code> for the row <span class="math notranslate nohighlight">\(k\)</span> of a constraint with several equations, e.g. the
+rotation about <span class="math notranslate nohighlight">\(z\)</span> of a <code class="docutils literal notranslate"><span class="pre">GenericJoint</span></code> with <span class="math notranslate nohighlight">\(k = 5\)</span> - <code class="docutils literal notranslate"><span class="pre">SolveKinematic</span></code> returns <code class="docutils literal notranslate"><span class="pre">'transmissionRatios'</span></code>, the velocity of
+each output channel per unit rate of the offset of each drive (time points <span class="math notranslate nohighlight">\(\times\)</span> channels <span class="math notranslate nohighlight">\(\times\)</span> drives), and
+<code class="docutils literal notranslate"><span class="pre">'driveNames'</span></code>. They follow from the Jacobian of the positions with a unit rate of one drive and the others at rest,
+also with flexible components; channels that are no velocity (<code class="docutils literal notranslate"><span class="pre">Velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">AngularVelocityLocal</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Coordinates_t</span></code> of markers or sensors) get NaN. For a slider-crank, the ratio of the slider velocity to the crank
+speed is <span class="math notranslate nohighlight">\(\mathrm{d}x/\mathrm{d}\varphi\)</span>; for a serial arm with its joint angles as drives, the ratios of the tip
+velocity are the columns of its Jacobian (<a class="reference download internal" download="" href="../../_downloads/b224c7f618d813409bdc2148ae6d25b7/kinematicSolverTransmissionTest.py"><span class="xref download myst">kinematicSolverTransmissionTest.py</span></a>).</p>
+<p>Examples: <a class="reference download internal" download="" href="../../_downloads/472f877cde88fc7024da35156fde014e/kinematicSolverRigidMechanism.py"><span class="xref download myst">kinematicSolverRigidMechanism.py</span></a>, a four-bar
+linkage, and <a class="reference download internal" download="" href="../../_downloads/6c2e90a352ed1e00eb19856f757f28a8/kinematicSolverFlexibleMechanism.py"><span class="xref download myst">kinematicSolverFlexibleMechanism.py</span></a>, a
+slider-crank with a flexible rod, both with sliders and scopes in the render window; the test models
+<a class="reference download internal" download="" href="../../_downloads/3df011ee1232c9ddba5638867e873fab/kinematicSolverMassPointTest.py"><span class="xref download myst">kinematicSolverMassPointTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/2048d526142158246e326e09fdb26fc5/kinematicSolverSliderCrankTest.py"><span class="xref download myst">kinematicSolverSliderCrankTest.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/6cd73ee3262ef2e9f3be4552e84dda3c/kinematicSolverCompliantTest.py"><span class="xref download myst">kinematicSolverCompliantTest.py</span></a>.</p>
+</section>
+<section id="sec-solver-analysis">
+<span id="analysis-of-a-system"></span><h2>Analysis of a system<a class="headerlink" href="#sec-solver-analysis" title="Link to this heading"></a></h2>
+<p>Besides its motion, Exudyn computes what a model does in general: its degrees of freedom, its linearized equations
+and eigenvalues, transfer functions and the response to random excitation, modal measures, nonlinear dynamics,
+rotordynamics and ride comfort. The matrices and numbers of one system at one state are the <code class="docutils literal notranslate"><span class="pre">mbs.Compute...</span></code>
+functions of <code class="docutils literal notranslate"><span class="pre">exudyn.solver</span></code>; the procedures built on them are in the package <code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code>, one module per kind
+of analysis - <a class="reference internal" href="../generated/pythonUtilities/analysis.nonlinear.html#sec-module-analysis-nonlinear"><span class="std std-ref">nonlinear</span></a>, <a class="reference internal" href="../generated/pythonUtilities/analysis.modal.html#sec-module-analysis-modal"><span class="std std-ref">modal</span></a>,
+<a class="reference internal" href="../generated/pythonUtilities/analysis.linear.html#sec-module-analysis-linear"><span class="std std-ref">linear</span></a>, <a class="reference internal" href="../generated/pythonUtilities/analysis.comfort.html#sec-module-analysis-comfort"><span class="std std-ref">comfort</span></a> and
+<a class="reference internal" href="../generated/pythonUtilities/analysis.rotordynamics.html#sec-module-analysis-rotordynamics"><span class="std std-ref">rotordynamics</span></a> -, whose functions are also imported from the package,
+<code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">exudyn.analysis</span> <span class="pre">import</span> <span class="pre">ComputeLinearStateSpace</span></code>. The modules modal, linear and rotordynamics need SciPy. Their
+results are dicts with fixed keys; frequencies are in Hz with the unit in the name (<code class="docutils literal notranslate"><span class="pre">frequenciesHz</span></code>), the speed of a
+rotor and the frequency <span class="math notranslate nohighlight">\(\omega\)</span> of the nonlinear methods in rad/s. Repeated runs of a model over parameters and
+optimization are in <code class="docutils literal notranslate"><span class="pre">exudyn.processing</span></code>, see <a class="reference internal" href="#sec-parametervariation"><span class="std std-ref">Parameter variation</span></a>.</p>
+<section id="sec-solver-dof">
+<span id="degrees-of-freedom-of-a-system"></span><h3>Degrees of freedom of a system<a class="headerlink" href="#sec-solver-dof" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeSystemDegreeOfFreedom(verbose=True)</span></code> gives the number of ODE2 coordinates, of the constraints, of the
+redundant constraints and of the constraints that act on algebraic variables only, and from them the degree of
+freedom by the extended Grübler-Kutzbach criterion of <a class="reference internal" href="theoryMultibody.html#sec-theory-dof"><span class="std std-ref">Degree of freedom – DOF</span></a>, from the rank of the constraint
+Jacobian at the initial state. Redundant constraints make the multipliers not unique; the kinematic solver
+(<a class="reference internal" href="#sec-solver-kinematic"><span class="std std-ref">Kinematic solver</span></a>) needs a degree of freedom of zero. Test models
+<a class="reference download internal" download="" href="../../_downloads/9b8939d5b13ac588175fdc3d59628f7a/bricardMechanism.py"><span class="xref download myst">bricardMechanism.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/f2a6727a09cf1005d165b2451ad6af27/mainSystemExtensionsTests.py"><span class="xref download myst">mainSystemExtensionsTests.py</span></a>, example
+<a class="reference download internal" download="" href="../../_downloads/52973ce82a4bd1656b4d7e443d0d3b85/fourBarMechanism3D.py"><span class="xref download myst">fourBarMechanism3D.py</span></a>.</p>
+</section>
+<section id="sec-solver-linearizedsystem">
+<span id="linearized-system-and-eigenvalues"></span><h3>Linearized system and eigenvalues<a class="headerlink" href="#sec-solver-linearizedsystem" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedSystem(...)</span></code> gives the matrices of the ODE2 equations linearized at the initial state,</p>
+<div class="math notranslate nohighlight">
+\[  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv = \Null,\]</div>
+<p>from the Jacobians the solvers compute, or with <code class="docutils literal notranslate"><span class="pre">computeAtStaticEquilibrium=True</span></code> at the static equilibrium of the
+loads, which <code class="docutils literal notranslate"><span class="pre">SolveStatic</span></code> computes first, with the stiffness of all loads and of the reaction forces (e.g. of a
+pendulum under gravity). At the initial state the loads are not applied, so constant loads give no stiffness; loads
+with a user function and the couplings they add are included. With <code class="docutils literal notranslate"><span class="pre">projectIntoConstraintNullspace=True</span></code> the
+constraints are eliminated by the null space <span class="math notranslate nohighlight">\(\mathbf{N}\)</span> of their Jacobian, <span class="math notranslate nohighlight">\(\qv = \qv_0 + \mathbf{N}\tp \mathbf{z}\)</span>,
+and the matrices are those of the coordinates <span class="math notranslate nohighlight">\(\mathbf{z}\)</span>, e.g. <span class="math notranslate nohighlight">\(\mathbf{N} \Mm \mathbf{N}\tp\)</span>; the basis
+<span class="math notranslate nohighlight">\(\mathbf{N}\)</span> is not unique. <code class="docutils literal notranslate"><span class="pre">useSparseMatrices=True</span></code> gives sparse matrices for large systems without constraints.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeODE2Eigenvalues(...)</span></code> computes the eigenvalues and eigenvectors of these matrices: undamped, or with the
+damping and gyroscopic terms complex (<code class="docutils literal notranslate"><span class="pre">computeComplexEigenvalues=True</span></code>), dense, or sparse for the lowest ones of a
+large system, as frequencies in Hz with <code class="docutils literal notranslate"><span class="pre">convert2Frequencies=True</span></code>. Test models
+<a class="reference download internal" download="" href="../../_downloads/45c331680f4ba16a09346a45c5106068/computeODE2EigenvaluesTest.py"><span class="xref download myst">computeODE2EigenvaluesTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/5d0c29af38d28ae1fb3332f1f003f127/computeODE2AEeigenvaluesTest.py"><span class="xref download myst">computeODE2AEeigenvaluesTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/14f8052f9dff8aedcd8f3dfedb496292/complexEigenvaluesTest.py"><span class="xref download myst">complexEigenvaluesTest.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/7313546da5bb85210dce477343fa8b01/linearizedSystemLoadsTest.py"><span class="xref download myst">linearizedSystemLoadsTest.py</span></a>, examples
+<a class="reference download internal" download="" href="../../_downloads/6c3ee1c6d93af6fa16c468f17a2795b7/nMassOscillatorEigenmodes.py"><span class="xref download myst">nMassOscillatorEigenmodes.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/518b7d0b1536695fe5d77873b609ef0c/solverFunctionsTestEigenvalues.py"><span class="xref download myst">solverFunctionsTestEigenvalues.py</span></a>.</p>
+</section>
+<section id="sec-solver-linearizedmotion">
+<span id="linearization-about-a-steady-motion"></span><h3>Linearization about a steady motion<a class="headerlink" href="#sec-solver-linearizedmotion" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedSystem</span></code> and <code class="docutils literal notranslate"><span class="pre">mbs.ComputeODE2Eigenvalues</span></code> linearize about a state at rest, a static equilibrium
+or the initial state. A vehicle, a bicycle or a rolling disc at constant speed is in a <strong>steady motion</strong>: its
+coordinates change, but its coordinate velocities are constant, and its stability follows from the equations
+linearized about that motion. <code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedMotion(...)</span></code> computes their eigenvalues for the motion given by the
+initial state, also with constraints on velocity level (nonholonomic, e.g. <code class="docutils literal notranslate"><span class="pre">ObjectJointRollingDisc</span></code>). The rotations
+are given by Tait-Bryan angles (<code class="docutils literal notranslate"><span class="pre">NodeType.RotationRxyz</span></code>) or rotation vectors, whose velocities are constant in a
+steady rotation; Euler parameters are not.</p>
+<p>With the right-hand side <span class="math notranslate nohighlight">\(\fv(\qv, \dot \qv)\)</span> of the ODE2 equations, the constraints <span class="math notranslate nohighlight">\(\gv(\qv, \dot \qv)=\Null\)</span> at the
+level of each constraint and the reaction forces <span class="math notranslate nohighlight">\(\tlambda_0\)</span> of the motion, by least squares from
+<span class="math notranslate nohighlight">\(\fv = \Cm\tp \tlambda_0\)</span> with the transposed constraint Jacobian <span class="math notranslate nohighlight">\(\Cm\tp\)</span>, the variations <span class="math notranslate nohighlight">\(\Delta\qv\)</span>, <span class="math notranslate nohighlight">\(\Delta\dot\qv\)</span>,
+<span class="math notranslate nohighlight">\(\Delta\tlambda\)</span> fulfill</p>
+<div class="math notranslate nohighlight">
+\[  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv + \Cm\tp \Delta \tlambda = \Null, \quad
+  \Gm_q \Delta \qv + \Gm_v \Delta \dot \qv = \Null,\]</div>
+<p>with</p>
+<div class="math notranslate nohighlight">
+\[  \Km = -\frac{\partial \fv}{\partial \qv} + \frac{\partial (\Cm\tp \tlambda_0)}{\partial \qv}, \quad
+  \Dm = -\frac{\partial \fv}{\partial \dot \qv}, \quad
+  \Gm_q = \frac{\partial \gv}{\partial \qv}, \quad \Gm_v = \frac{\partial \gv}{\partial \dot \qv},\]</div>
+<p>all by central differences of the residuals the solver evaluates. <span class="math notranslate nohighlight">\(\Km\)</span> contains the stiffness of the reaction forces,
+<span class="math notranslate nohighlight">\(\Dm\)</span> the gyroscopic terms. The descriptor system in <span class="math notranslate nohighlight">\((\Delta\qv, \Delta\dot\qv, \Delta\tlambda)\)</span> is reduced in two
+stages:</p>
+<ul class="simple">
+<li><p><strong>the cyclic coordinates</strong> are left out: the position directions <span class="math notranslate nohighlight">\(\sv\)</span> without stiffness,
+<span class="math notranslate nohighlight">\(\Km \sv + \Cm\tp \tmu = \Null\)</span>, that fulfill <span class="math notranslate nohighlight">\(\Gm_q \sv = \Null\)</span> - e.g. the translation of the vehicle, the rotation
+of its wheels, and at rest also its heading;</p></li>
+<li><p><strong>the neighbouring steady motions</strong> are left out: the zero eigenvalues of the reduced system, e.g. a slightly
+different speed or heading.</p></li>
+</ul>
+<p>The multipliers that act on no coordinate, e.g. that of a free axis of a <code class="docutils literal notranslate"><span class="pre">GenericJoint</span></code>, are left out as well. The
+ranks of both stages are decided on the matrices scaled by blocks - stiffness, mass and constraints, which differ by
+many orders of magnitude in a stiff system such as a reduced flexible body.</p>
+<p>The eigenvalues left decide the stability of the motion; the infinite eigenvalues of the constraints are left out. A
+warning is given if the initial state is not a steady motion (its accelerations do not vanish) or does not fulfill the
+constraints. The matrices are dense, which suits small systems. The test model <code class="docutils literal notranslate"><span class="pre">bicycleLinearizationTest.py</span></code> computes
+the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed and agrees with the benchmark to
+<span class="math notranslate nohighlight">\(10^{-10}\)</span>.</p>
+</section>
+<section id="sec-solver-linearanalysis">
+<span id="linear-analysis-state-space-frequency-response-and-random-response"></span><h3>Linear analysis: state space, frequency response and random response<a class="headerlink" href="#sec-solver-linearanalysis" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeLinearStateSpace(mbs,</span> <span class="pre">inputs,</span> <span class="pre">outputs,</span> <span class="pre">...)</span></code> gives the linear model of a system from loads to
+measured quantities, linearized as <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code> at the initial state or at the static equilibrium, the
+constraints eliminated by their null space:</p>
+<div class="math notranslate nohighlight">
+\[  \Mm_z \ddot{\mathbf{z}} + \Dm_z \dot{\mathbf{z}} + \Km_z \mathbf{z} = \mathbf{B}_z \mathbf{u}, \quad
+  \mathbf{y} = \mathbf{C}_p \mathbf{z} + \mathbf{C}_v \dot{\mathbf{z}},\]</div>
+<p>and the state space <span class="math notranslate nohighlight">\(\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}\)</span>,
+<span class="math notranslate nohighlight">\(\mathbf{y} = \mathbf{C}\mathbf{x} + \mathbf{D}\mathbf{u}\)</span> with <span class="math notranslate nohighlight">\(\mathbf{x} = [\mathbf{z}, \dot{\mathbf{z}}]\)</span>, or
+with <code class="docutils literal notranslate"><span class="pre">numberOfModes</span></code> in the lowest undamped modes, mass-normalized, optionally with modal damping ratios.</p>
+<ul class="simple">
+<li><p>An <strong>input</strong> is a load; its load vector gives the direction and the unit of the input <span class="math notranslate nohighlight">\(u_i\)</span>, and it is zero at the
+linearization point. The column of <span class="math notranslate nohighlight">\(\mathbf{B}_z\)</span> is the change of the generalized forces by the load.</p></li>
+<li><p>An <strong>output</strong> is a sensor or a marker with an output variable type, with selected components, as the outputs of
+<code class="docutils literal notranslate"><span class="pre">mbs.SolveKinematic</span></code>; <span class="math notranslate nohighlight">\(\mathbf{C}_p\)</span> and <span class="math notranslate nohighlight">\(\mathbf{C}_v\)</span> are central differences by the coordinates and the
+velocities. With <code class="docutils literal notranslate"><span class="pre">'derivative'</span></code> 1 or 2 an output is its velocity or acceleration in the linear model, e.g. the
+acceleration of a position, with the feedthrough <span class="math notranslate nohighlight">\(\mathbf{D}\)</span> of the inputs.</p></li>
+<li><p>The basis of the null space is not unique, but the transfer functions are.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeFrequencyResponse(stateSpace,</span> <span class="pre">frequenciesHz)</span></code> gives the transfer functions
+<span class="math notranslate nohighlight">\(\mathbf{H}(f) = \mathbf{C}(\mathrm{j}\omega\mathbf{I} - \mathbf{A})^{-1}\mathbf{B} + \mathbf{D}\)</span>, <span class="math notranslate nohighlight">\(\omega = 2\pi f\)</span>,
+with magnitude and phase; <code class="docutils literal notranslate"><span class="pre">exudyn.plot.PlotFrequencyResponse</span></code> draws them as a Bode plot.
+<code class="docutils literal notranslate"><span class="pre">ComputePSDResponse(frequencyResponse,</span> <span class="pre">inputPSD)</span></code> gives the response to stationary random inputs, the power
+spectral densities <span class="math notranslate nohighlight">\(\mathbf{S}_{yy}(f) = \mathbf{H}(f)\,\mathbf{S}_{uu}(f)\,\mathbf{H}(f)^H\)</span> of the outputs for
+uncorrelated or correlated inputs and their RMS values <span class="math notranslate nohighlight">\(\sqrt{\int S_{yy,ii}\,df}\)</span>, all PSDs one-sided. Test model
+<a class="reference download internal" download="" href="../../_downloads/425cc82dd33dcc85be55a4e1d9388f89/linearStateSpaceTest.py"><span class="xref download myst">linearStateSpaceTest.py</span></a>: an oscillator against the analytic
+transfer function and the RMS value under white noise, two masses in the coordinates and in the modes, a pendulum
+at its static equilibrium.</p>
+</section>
+<section id="sec-solver-modaltools">
+<span id="modal-tools"></span><h3>Modal tools<a class="headerlink" href="#sec-solver-modaltools" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis.modal</span></code> works on matrices and modes, dense or sparse, from <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code>, from a
+<code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> or from elsewhere:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeMAC</span></code>: the modal assurance criterion between two sets of modes, mass-weighted on request;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeModalMasses</span></code>: participation factors and effective modal masses for rigid-body directions;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CheckMassOrthogonality</span></code>: the largest off-diagonal entry of the modal mass matrix;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeModalDampingMatrix</span></code>: the Rayleigh damping <span class="math notranslate nohighlight">\(\alpha \Mm + \beta \Km\)</span>, corrected in the given modes so that
+each has its damping ratio <span class="math notranslate nohighlight">\(\zeta_i\)</span> exactly, while the other modes keep
+<span class="math notranslate nohighlight">\(\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2\)</span>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TrackModes</span></code>: the order of modes that continues those of a neighbouring parameter value, by the largest MAC;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PairModes</span></code>: the pairs of computed and measured modes, by the MAC of measured mode shapes or by the frequency.</p></li>
+</ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> has methods of the same names on its mesh and modes, and the reduced bodies take damping ratios, see
+<a class="reference internal" href="FEMmodes.html#sec-theory-cms-modaltools"><span class="std std-ref">Checking modes and modal damping</span></a>. Test models
+<a class="reference download internal" download="" href="../../_downloads/89d841f0b730344228a7351207989ccd/femModalToolsTest.py"><span class="xref download myst">femModalToolsTest.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/ffe886eef0b3a33810507d3cf23ed6ed/modalDampingTest.py"><span class="xref download myst">modalDampingTest.py</span></a>.</p>
+</section>
+<section id="sec-solver-nonlineardynamics">
+<span id="nonlinear-dynamics"></span><h3>Nonlinear dynamics<a class="headerlink" href="#sec-solver-nonlineardynamics" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis.nonlinear</span></code> analyses nonlinear dynamics, by simulation and by continuation, with a parameter set by
+a function <code class="docutils literal notranslate"><span class="pre">SetParameter(mbs,</span> <span class="pre">value)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">BifurcationDiagram</span></code>: the Poincaré section values of a sensor over a parameter, by simulation;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LargestLyapunovExponent</span></code>: whether a motion is chaotic;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ContinuationOfEquilibria</span></code>: a branch of static equilibria with its stability, folds and Hopf points, and
+<code class="docutils literal notranslate"><span class="pre">FirstLyapunovCoefficient</span></code>, whether a Hopf point is super- or subcritical;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PeriodicSolution</span></code> (shooting) and <code class="docutils literal notranslate"><span class="pre">HarmonicBalance</span></code>: periodic solutions with their Floquet multipliers, and
+<code class="docutils literal notranslate"><span class="pre">ContinuationOfPeriodicSolutions</span></code>, <code class="docutils literal notranslate"><span class="pre">ContinuationOfHarmonicBalance</span></code>: their branches over a parameter or the
+frequency, also the unstable ones, e.g. the frequency response of a nonlinear oscillator.</p></li>
+</ul>
+<p>Test models <a class="reference download internal" download="" href="../../_downloads/2a1a67a1437da880f17de845248b1ae3/bifurcationDiagramTest.py"><span class="xref download myst">bifurcationDiagramTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/0521c84cc2678bb17b2af364530c517a/lyapunovExponentTest.py"><span class="xref download myst">lyapunovExponentTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/e228a4e088d5eee5d0257342a12e83de/continuationEquilibriaTest.py"><span class="xref download myst">continuationEquilibriaTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/fb8374da6f094d679944345344502e99/hopfBifurcationTest.py"><span class="xref download myst">hopfBifurcationTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/cc3e833e1954934201499c3044fb99f1/periodicSolutionsTest.py"><span class="xref download myst">periodicSolutionsTest.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/16c65f07cbff361cbe059bab63dfd3f3/harmonicBalanceTest.py"><span class="xref download myst">harmonicBalanceTest.py</span></a>, example
+<a class="reference download internal" download="" href="../../_downloads/f1dc6066ea6bab7ac6240cb88483ef54/frictionBeltChaos.py"><span class="xref download myst">frictionBeltChaos.py</span></a>.</p>
+</section>
+<section id="sec-solver-rotordynamics">
+<span id="rotordynamics"></span><h3>Rotordynamics<a class="headerlink" href="#sec-solver-rotordynamics" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis.rotordynamics</span></code> analyses a rotor modelled in an <code class="docutils literal notranslate"><span class="pre">mbs</span></code> - rigid bodies, beams or reduced flexible
+bodies on joints, bearings or spring-dampers - over its speed, set by a function <code class="docutils literal notranslate"><span class="pre">SetSpeed(mbs,</span> <span class="pre">speed)</span></code>. Each speed
+is linearized about the steady rotation by <code class="docutils literal notranslate"><span class="pre">mbs.ComputeLinearizedMotion</span></code> (<a class="reference internal" href="#sec-solver-linearizedmotion"><span class="std std-ref">Linearization about a steady motion</span></a>), so the
+rotations of the rotor are given by Tait-Bryan angles or rotation vectors:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code>: the eigenfrequencies, damping ratios and whirl directions over the speed, the modes
+tracked across crossings; <code class="docutils literal notranslate"><span class="pre">exudyn.plot.PlotCampbellDiagram</span></code> draws it with the order lines; a reduced flexible
+body whose frame turns with the rotor has the frequencies of the turning frame, which <code class="docutils literal notranslate"><span class="pre">rotatingFrameBody</span></code> maps to
+the fixed frame by the circumferential harmonic of each mode;
+<code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagramFromMatrices</span></code> does the same for given mass, stiffness and gyroscopic matrices, e.g. of a
+<code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeCriticalSpeeds</span></code>: the speeds at which an eigenfrequency crosses an order line;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeStabilityThreshold</span></code>: the lowest speed at which the steady rotation becomes unstable, e.g. by internal
+damping;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeSteadyMotion</span></code>: the state of a spinning flexible rotor deformed by its centrifugal loads, about which
+<code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(steadyMotion=True)</span></code> linearizes;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeUnbalanceResponse</span></code>: the response to unbalances over the speed by harmonic balance, also of nonlinear
+bearings, through the folds of the branch.</p></li>
+</ul>
+<p>Test models <a class="reference download internal" download="" href="../../_downloads/63c75d9109f92e9bcbe3bdc7c391371a/rotordynamicsTest.py"><span class="xref download myst">rotordynamicsTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/4c2efe187b2983c8ac90a80d2ad678a3/rotorUnbalanceTest.py"><span class="xref download myst">rotorUnbalanceTest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/4cd1774ac003b60ed2cbdc8b5fc16e06/flexibleRotorSteadyMotionTest.py"><span class="xref download myst">flexibleRotorSteadyMotionTest.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/0d71f346b50d5862e54bb9aed49d4afd/ffrfRotorCampbellTest.py"><span class="xref download myst">ffrfRotorCampbellTest.py</span></a>, a reduced rotor whose frequencies are
+those of its rotating frame, mapped to the fixed frame (<a class="reference internal" href="FEMmodes.html#sec-theory-cms"><span class="std std-ref">Modes and model order reduction</span></a>); rotors simulated in the
+examples <a class="reference download internal" download="" href="../../_downloads/f0286456a89d22590c8af1a5a7862abe/lavalRotor2Dtest.py"><span class="xref download myst">lavalRotor2Dtest.py</span></a>,
+<a class="reference download internal" download="" href="../../_downloads/361b738a7eace9c7d4cd102767a1ce91/rigidRotor3DFWBW.py"><span class="xref download myst">rigidRotor3DFWBW.py</span></a> and
+<a class="reference download internal" download="" href="../../_downloads/00e50f0d6770deadb31afd62826a8af2/flexibleRotor3Dtest.py"><span class="xref download myst">flexibleRotor3Dtest.py</span></a>.</p>
+</section>
+<section id="sec-solver-comfort">
+<span id="ride-comfort-by-iso-2631-1"></span><h3>Ride comfort by ISO 2631-1<a class="headerlink" href="#sec-solver-comfort" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeISO2631Comfort(acceleration,</span> <span class="pre">...)</span></code> evaluates the whole-body vibration of a seated person by
+ISO 2631-1 from the accelerations at the seat over time, e.g. the stored data of a sensor, for the health, the
+comfort or motion sickness. Each axis is weighted in the frequency domain by the weighting <span class="math notranslate nohighlight">\(W(f)\)</span> of the standard -
+Wk for the vertical, Wd for the horizontal axes, Wf for motion sickness -, the product of the band-limiting high-pass
+and low-pass filters, the acceleration-velocity transition and the upward step of its Annex A. From the weighted
+signal <span class="math notranslate nohighlight">\(a_w(t)\)</span> follow the weighted RMS value <span class="math notranslate nohighlight">\(a_w\)</span> per axis, the total value
+<span class="math notranslate nohighlight">\(a_v = \sqrt{\sum_i (k_i a_{w,i})^2}\)</span> with the factors <span class="math notranslate nohighlight">\(k_i\)</span> of the evaluation, the vibration dose value
+<span class="math notranslate nohighlight">\(\mathrm{VDV} = (\int a_w^4\,dt)^{1/4}\)</span>, the maximum transient vibration value (the largest running RMS value over
+1 s) and the crest factor. <code class="docutils literal notranslate"><span class="pre">ISO2631Weighting(frequenciesHz,</span> <span class="pre">weighting)</span></code> gives <span class="math notranslate nohighlight">\(W(f)\)</span>, also for the PSD of an
+acceleration from <code class="docutils literal notranslate"><span class="pre">ComputePSDResponse</span></code>, <span class="math notranslate nohighlight">\(a_w = \sqrt{\int |W(f)|^2 S_{aa}(f)\,df}\)</span>. Test model
+<a class="reference download internal" download="" href="../../_downloads/87f34df7a63e450d8dcfdb863d6b1945/iso2631ComfortTest.py"><span class="xref download myst">iso2631ComfortTest.py</span></a>: a simulated seat, sines against the analytic
+values, and a random signal from the time signal and from its PSD.</p>
+</section>
 </section>
 <section id="optimization-and-parameter-variation">
 <h2>Optimization and parameter variation<a class="headerlink" href="#optimization-and-parameter-variation" title="Link to this heading"></a></h2>
@@ -1493,12 +2144,12 @@ Another example is the identification of unknown physical parameters, such as st
 In general, a parameter variation would be sufficient to compute sufficient computations for all combinations within the design space, however, a 3D design space with 100 variations into every direction (e.g., varying the unknown damping coefficient between 1 and 100, etc.) would already require 1000.000 computations, which in an ideal case of 1 second/computation leads to almost 2 weeks of computation time.</p>
 <p>As an alternative stochastic methods can be use to compute only the objective function for a smaller set of randomly generated design variables, which usually show regions with better parameters (lower <span class="math notranslate nohighlight">\(f\)</span>) in scatter plots.</p>
 <p><strong>Genetic algorithms</strong>[Goldberg1989; Whitley1994] can significantly reduce the necessary amount of objective function evaluations in order to perform the optimization. Genetic identification algorithms have been already successfully applied to multibody system dynamics<a class="reference internal" href="../generated/references.html#ref-eder2014"><span class="std std-ref">Eder2014</span></a>.</p>
-<p>The general structure of a (canonical) genetic algorithm is depicted in <a class="reference internal" href="#fig-geneticoptimization"><span class="std std-numref">Fig. 54</span></a>.</p>
-<figure class="align-default" id="id21">
+<p>The general structure of a (canonical) genetic algorithm is depicted in <a class="reference internal" href="#fig-geneticoptimization"><span class="std std-numref">Fig. 55</span></a>.</p>
+<figure class="align-default" id="id22">
 <span id="fig-geneticoptimization"></span><a class="reference internal image-reference" href="../../_images/geneticOptimization.svg"><img alt="../../_images/geneticOptimization.svg" src="../../_images/geneticOptimization.svg" width="300" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 54 </span><span class="caption-text">Basic solver flow chart genetic algorithm / optimization.</span><a class="headerlink" href="#id21" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 55 </span><span class="caption-text">Basic solver flow chart genetic algorithm / optimization.</span><a class="headerlink" href="#id22" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>For details, see the cited literature. Here, we focus on the implementation of the function

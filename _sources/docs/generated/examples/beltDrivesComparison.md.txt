@@ -12,7 +12,8 @@ You can view and download this file on Github: [beltDrivesComparison.py](https:/
 #
 # Details:  Comparison of functionality of different belt drives
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -224,12 +225,12 @@ for cnt, circleList in enumerate(reevingSystems):
             mTensionerCenter = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nTensioner))
             # mbs.AddLoad(Force(markerNumber=mTensionerCenter, loadVector=[1,-g*wheelMass,0]))
 
-            mTensionerSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0.6*dWheels,0,0]))
-            mTensionerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[offX+1*dWheels,0,0]))
+            mTensionerSupport = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0.6*dWheels,0,0])))
+            mTensionerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[offX+1*dWheels,0,0])))
             mbs.AddObject(RevoluteJoint2D(markerNumbers=[mTensionerGround, mTensionerSupport]))
 
-            mTensionerTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0,tensionerY,0]))
-            mTensionerBottom = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localPosition=[0,-tensionerY,0]))
+            mTensionerTop = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0,tensionerY,0])))
+            mTensionerBottom = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oTensioner, localHT=exu.HT(translation=[0,-tensionerY,0])))
 
             if staticEqulibrium: #fix all wheels
                 mCoordinateTensioner = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nTensioner, coordinate=2))
@@ -262,7 +263,7 @@ for cnt, circleList in enumerate(reevingSystems):
                                                     nodeNumber=nMass, visualization=
                                                     VObjectRigidBody2D(graphicsData=gList)))
             mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-            mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+            mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
             
             if hasTensioner==0 or i==0 or i==2:
                 mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGroundWheel, mNode]))
@@ -290,7 +291,7 @@ for cnt, circleList in enumerate(reevingSystems):
                         fact = -1
                     cc = mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
                                                             velocityLevel=True,offset=fact,
-                                                            offsetUserFunction=UFvelocityDrive))
+                                                            offsetUserFunction_t=UFvelocityDrive))
                     velControlList += [cc]
 
             elif i == 1+hasTensioner:
@@ -396,14 +397,16 @@ if True:
 
 
 #visualize contact:
-SC.visualizationSettings.connectors.showContact = True
-SC.visualizationSettings.contact.showContactForces = True
-SC.visualizationSettings.contact.contactForcesFactor = 0.025
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
+SC.visualizationSettings.contact.show.forces = True
+SC.visualizationSettings.contact.forcesFactor = 0.025
 
 if False:
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if useGraphics: 
     SC.renderer.Start()

@@ -2,7 +2,7 @@
 (testmodels-contactcomparisontest)=
 # contactComparisonTest.py
 
-You can view and download this file on Github: [contactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactComparisonTest.py)
+You can view and download this file on Github: [contactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactComparisonTest.py)
 
 ```{code-block} python
 :linenos:
@@ -37,7 +37,8 @@ You can view and download this file on Github: [contactComparisonTest.py](https:
 #           Run directly, the SolutionViewer shows the ball sliding on the triangle of ObjectContactSphereTriangle,
 #           whose edges show it spin up until it rolls.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -114,7 +115,7 @@ def Drop(kind, law, z0=z0, vx=0, mu=0, frictionProportionalZone=1e-3, sensorType
                                          contactDamping=0.5*law['contactDamping'], frictionMaterialIndex=0)
         elif kind == 'sphere':
             R = 1   #a ground sphere whose top is at z=0, right below the ball
-            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0.1, 0.1, -R]))
+            mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0.1, 0.1, -R])))
             mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mGround, mBall], nodeNumber=nData,
                                                     spheresRadii=[R, r], **law, **friction))
         else:

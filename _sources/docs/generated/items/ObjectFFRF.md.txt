@@ -54,14 +54,15 @@ The parameters of `VObjectFFRF`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; use visualizationSettings.bodies.deformationScaleFactor to draw scaled (local) deformations; the reference frame node is shown with additional letters RF |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used |
-| **triangleMesh** | NumpyMatrixI |  | [] | a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame! |
+| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame |
+| **faceColors** | NumpyMatrix |  | [] | the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them |
 | **showNodes** | Bool |  | False | set true, nodes are drawn uniquely via the mesh, eventually using the floating reference frame, even in the visualization of the node is show=False; node numbers are shown with indicator 'NF' |
 
 ## Drawing
 
 Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the nodes, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes.
 
-Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
+Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 
@@ -106,12 +107,12 @@ Additionally, the contour drawing of the object can make use the `OutputVariable
 | intermediate variables | symbol | description |
 |---|---|---|
 | object coordinates | $\qv = [\qv\indt\tp,\;\qv\indr\tp,\;\qv\indf\tp]\tp$ | object coordinates |
-| rigid body coordinates | $\qv\indrigid = [\qv\indt\tp,\;\qv\indr\tp]\tp =  [q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp$ | rigid body coordinates in case of Euler parameters |
+| rigid body coordinates | $\qv\indrigid = [\qv\indt\tp,\;\qv\indr\tp]\tp =  [q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp$ | rigid body coordinates in case of Euler parameters; $[q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2]\tp$ for Tait-Bryan angles |
 | reference frame (rigid body) position | $\LU{0}{\pRef\cConfig} = \LU{0}{\qv_\mathrm{t,config}}+\LU{0}{\qv_\mathrm{t,ref}}$ | global position of underlying rigid body node $n_0$ which defines the reference frame origin |
 | reference frame (rigid body) orientation | $\LU{0b}{\Rot(\ttheta)}\cConfig$ | transformation matrix for transformation of local (reference frame) to global coordinates, given by underlying rigid body node $n_0$ |
 | local nodal position | $\LU{b}{\pv^{(i)}} = \LU{b}{\xv^{(i)}}\cRef + \LU{b}{\qv\indf^{(i)}} $ | vector of body-fixed (local) position of node $(i)$, including flexible part |
 | local nodal positions | $\LU{b}{\pv} = \LU{b}{\xv}\cRef + \LU{b}{\qv\indf}$ | vector of all body-fixed (local) nodal positions including flexible part |
-| rotation coordinates | $\ttheta\cCur = [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\cRef + [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\cCur\tp$ | rigid body coordinates in case of Euler parameters |
+| rotation coordinates | $\ttheta\cCur = [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\cRef + [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\cCur\tp$ | rotation coordinates in case of Euler parameters; the three coordinates $\psi_0,\,\psi_1,\,\psi_2$ for Tait-Bryan angles |
 | flexible coordinates | $\LU{b}{\qv\indf}$ | flexible, body-fixed coordinates |
 | transformation of flexible coordinates | $\LU{0b}{\Am_{bd}} = \mathrm{diag}([\LU{0b}{\Am},\;\ldots,\;\LU{0b}{\Am})$ | block diagonal transformation matrix, which transforms all flexible coordinates from local to global coordinates |
 
@@ -136,8 +137,7 @@ $$
 
 The total number of equations (=coordinates) of the object is $n_c$.
 The first node $n_0$ represents the rigid body motion of the underlying reference frame with $n_{c\indr} = n_{c_0}$ coordinates  (e.g.,
-$n_{c\indr}=6$ coordinates for Euler angles and $n_{c\indr}=7$ coordinates in case of Euler parameters; currently only the Euler parameter
-case is implemented.).
+$n_{c\indr}=6$ coordinates for Tait-Bryan angles and $n_{c\indr}=7$ coordinates in case of Euler parameters).
 
 ### Kinematics
 
@@ -157,7 +157,7 @@ $$
 \qv = \left[\LU{0}{\qv\indt\tp} \;\; \ttheta\tp \;\; \LU{b}{\qv\indf\tp} \right]\tp \in \Rcal^{n_c}
 $$
 
-with $\LU{0}{\qv}\indt \in \Rcal^{3}$, $\ttheta \in \Rcal^{4}$ and $\LU{b}{\qv}\indf \in \Rcal^{n\indf}$.
+with $\LU{0}{\qv}\indt \in \Rcal^{3}$, $\ttheta \in \Rcal^{4}$ for Euler parameters or $\ttheta \in \Rcal^{3}$ for Tait-Bryan angles, and $\LU{b}{\qv}\indf \in \Rcal^{n\indf}$.
 Note that parts of the coordinates $\qv$ can be already interpreted in specific coordinate systems, which is therefore added.
 
 With the relations
@@ -359,4 +359,4 @@ A user function, which computes a mass matrix depending on current time and stat
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py) (TM), [`objectFFRFTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest2.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py) (TM), [`objectFFRFTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest2.py) (TM), [`objectFFRFtaitBryanTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFtaitBryanTest.py) (TM)

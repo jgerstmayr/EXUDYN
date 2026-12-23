@@ -2,7 +2,7 @@
 (testmodels-contactcurveexample)=
 # contactCurveExample.py
 
-You can view and download this file on Github: [contactCurveExample.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveExample.py)
+You can view and download this file on Github: [contactCurveExample.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveExample.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [contactCurveExample.py](https://
 #
 # Details:  Simple test for ObjectContactCurveCircles
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -56,7 +57,7 @@ if True:
                                 #create2D=True, #not possible here, as COM must be 0 with 2D
                                 )
     
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localPosition=[-L,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localHT=exu.HT(translation=[-L,0,0])))
     
     #create 2D points for contact curve (linear segments)    
     pList = []
@@ -89,7 +90,7 @@ if True:
     segmentsData = segmentsData[1:,:] #we do not like to close curve, so remove first segment
     nSeg = len(segmentsData)
             
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pOff+[0,0,0])))
     nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                                numberOfDataCoordinates=4*1))
 
@@ -128,7 +129,7 @@ if True:
                                                   graphics.Sphere(point=[0.5*L,0,0], radius=rPin, nTiles=16, color=graphics.color.darkgrey)],
                                 )
     
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localPosition=[0.5*L,0,0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=lever, localHT=exu.HT(translation=[0.5*L,0,0])))
 
     #create 2D points for contact curve (linear segments)    
     pList = []
@@ -147,7 +148,7 @@ if True:
     segmentsData = segmentsData[1:,:]
     nSeg = len(segmentsData)
             
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=pOff+[0,0,0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=pOff+[0,0,0])))
     nGenericData = mbs.AddNode(NodeGenericData(initialCoordinates=[-1]*4*1, #2 contact regions per circle
                                                numberOfDataCoordinates=4*1))
 
@@ -188,7 +189,9 @@ SC.visualizationSettings.openGL.multiSampling=4
 #SC.visualizationSettings.view0.scene.facesTransparent=True
 SC.visualizationSettings.openGL.light0.shadow=0.3*(not testIsActive)
 SC.visualizationSettings.loads.show = False
-SC.visualizationSettings.connectors.showContact = True
+SC.visualizationSettings.contact.show.curves = True
+SC.visualizationSettings.contact.show.circles = True
+SC.visualizationSettings.contact.show.points = True
 
 
 mbs.SolveDynamic(simulationSettings)

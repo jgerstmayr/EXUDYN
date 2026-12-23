@@ -2,7 +2,7 @@
 (testmodels-solidfemplasticitytest)=
 # solidFEMPlasticityTest.py
 
-You can view and download this file on Github: [solidFEMPlasticityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidFEMPlasticityTest.py)
+You can view and download this file on Github: [solidFEMPlasticityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidFEMPlasticityTest.py)
 
 ```{code-block} python
 :linenos:
@@ -11,7 +11,7 @@ You can view and download this file on Github: [solidFEMPlasticityTest.py](https
 # This is an EXUDYN example
 #
 # Details:  J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each
-#           element in its NodeGenericData of dataNodeNumbers, which FEMinterface.CreateSolidFEM adds. (1) One data
+#           element in its NodeGenericData of dataNodeNumbers, which FEMmodel.CreateSolidFEM adds. (1) One data
 #           node per element, of 7 values per integration point. (2) A unit cube of TET4 and of TET10 in uniaxial
 #           stress, linearKinematics, loaded by a prescribed displacement in static steps and unloaded: the reaction
 #           force on the loaded face and the stress output at a node, which includes the plastic strain, against the
@@ -19,7 +19,8 @@ You can view and download this file on Github: [solidFEMPlasticityTest.py](https
 #           the rejected steps leave no history, the final state is that of the analytic curve. (4) A plastic material
 #           without data nodes is refused. The result is the number of failed checks plus the final stress.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -29,7 +30,7 @@ You can view and download this file on Github: [solidFEMPlasticityTest.py](https
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bar pulled beyond the yield stress
@@ -65,8 +66,8 @@ def Model(meshOrder, dataNodeNumbers=None, density=density):
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                                   plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     parameters = {} if dataNodeNumbers is None else {'dataNodeNumbers': dataNodeNumbers}
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True, **parameters)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

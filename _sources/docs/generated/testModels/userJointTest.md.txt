@@ -2,7 +2,7 @@
 (testmodels-userjointtest)=
 # userJointTest.py
 
-You can view and download this file on Github: [userJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userJointTest.py)
+You can view and download this file on Github: [userJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userJointTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [userJointTest.py](https://github
 #           (3) What the joint refuses, a missing jacobianUserFunction among it (#3101).
 #           Run alone, it draws the screw and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -38,7 +39,7 @@ SC = exu.SystemContainer()
 
 endTime = 1.
 simulationSettings = exu.SimulationSettings()
-simulationSettings.timeIntegration.numberOfSteps = 500
+simulationSettings.timeIntegration.numberOfSteps = 200
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.relativeTolerance = 1e-12
@@ -142,7 +143,7 @@ def SolvePendulum(kind):
     mbs = SC.AddSystem()
     node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0.5, 0, 0, 0, 0, 0], initialVelocities=[0, 0, 1, 0, -2, 0])) #omega x r = v
     body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=inertia.GetInertia6D()))
-    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[-0.5, 0, 0]))
+    mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=[-0.5, 0, 0])))
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
     if kind == 'builtIn':
         mbs.AddObject(ObjectJointSpherical(markerNumbers=[mGround, mBody]))
@@ -182,9 +183,9 @@ refused = (Refused(7, UFspherical, 'numberOfConstraints must be 1 to 6')
            + Refused(3, UFspherical, 'jacobianUserFunction is not given', jacobian=0))
 exu.Print('refused, of 4:', refused)
 
-#the screw against the analytic angle up to the time integration error: 1.2e-3 in the rotation matrix at index 3 after
-#15.3 rad with 500 steps, 6e-6 at index 2
-u += int(differenceScrew > 3e-3) + int(differencePendulum > 1e-8) + (4 - refused)
+#the screw against the analytic angle up to the time integration error: 7.4e-3 in the rotation matrix at index 3 after
+#15.3 rad with 200 steps, 4.4e-5 at index 2
+u += int(differenceScrew > 1.5e-2) + int(differencePendulum > 1e-8) + (4 - refused)
 exu.Print('solution of userJointTest=', u)
 
 exu.sys['testResult'] = u

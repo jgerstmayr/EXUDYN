@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectUserBody &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectUserBody &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Object (SuperElement)" href="objectSuperElementIndex.html" />
-    <link rel="prev" title="ObjectRigidBody2D" href="ObjectRigidBody2D.html" /> 
+    <link rel="prev" title="ObjectRotationalMass1D" href="ObjectRotationalMass1D.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -75,12 +77,12 @@
 <li class="toctree-l2 current"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectBodyGeneral.html">General info for all bodies</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectGround.html">ObjectGround</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectMass1D.html">ObjectMass1D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectMassPoint.html">ObjectMassPoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectMassPoint2D.html">ObjectMassPoint2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectMass1D.html">ObjectMass1D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectRotationalMass1D.html">ObjectRotationalMass1D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectRigidBody.html">ObjectRigidBody</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectRigidBody2D.html">ObjectRigidBody2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectRotationalMass1D.html">ObjectRotationalMass1D</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectUserBody</a></li>
 </ul>
 </li>
@@ -128,7 +130,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -533,7 +535,7 @@ user type, so that sensor files and messages write the name and <code class="doc
 value.</p>
 <p>The user functions are called serially, one Python call at a time. A renderer that runs in a thread of its
 own may not call Python: the body, the markers on it and the connectors, loads and sensors on them are drawn in
-the main thread, together with the graphics user functions (#3003).</p>
+the main thread, together with the graphics user functions.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">massMatrixUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">qRef,</span> <span class="pre">qTotal,</span> <span class="pre">q_t,</span> <span class="pre">parameters)</span></code>
 A user function, which computes the mass matrix of the body.</p>
 <table class="docutils align-default">
@@ -1000,7 +1002,7 @@ A user function, which draws the body: it returns a list of graphics data in glo
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutputBody</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])[</span><span class="mi">1</span><span class="p">]</span> <span class="c1">#-4.905</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicOnePassJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicOnePassJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicUserFunctionThreadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionThreadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicVectorDiffTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicVectorDiffTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userANCFBeam3DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFBeam3DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userANCFCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userGraphicsDataTest.py"><code class="docutils literal notranslate"><span class="pre">userGraphicsDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userMassIntegralTest.py"><code class="docutils literal notranslate"><span class="pre">userMassIntegralTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userOutputVariablesTest.py"><code class="docutils literal notranslate"><span class="pre">userOutputVariablesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userParametersTest.py"><code class="docutils literal notranslate"><span class="pre">userParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userTetrahedronTest.py"><code class="docutils literal notranslate"><span class="pre">userTetrahedronTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userTypesTest.py"><code class="docutils literal notranslate"><span class="pre">userTypesTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExplicitSolverTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicExplicitSolverTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicOnePassJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicOnePassJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemLoadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicSystemTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicUserFunctionThreadsTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicUserFunctionThreadsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicVectorDiffTest.py"><code class="docutils literal notranslate"><span class="pre">symbolicVectorDiffTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userANCFBeam3DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFBeam3DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userANCFCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">userANCFCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userGraphicsDataTest.py"><code class="docutils literal notranslate"><span class="pre">userGraphicsDataTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userMassIntegralTest.py"><code class="docutils literal notranslate"><span class="pre">userMassIntegralTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userOutputVariablesTest.py"><code class="docutils literal notranslate"><span class="pre">userOutputVariablesTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userParametersTest.py"><code class="docutils literal notranslate"><span class="pre">userParametersTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">userRigidBodyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userTetrahedronTest.py"><code class="docutils literal notranslate"><span class="pre">userTetrahedronTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userTypesTest.py"><code class="docutils literal notranslate"><span class="pre">userTypesTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -1008,7 +1010,7 @@ A user function, which draws the body: it returns a list of graphics data in glo
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectRigidBody2D.html" class="btn btn-neutral float-left" title="ObjectRigidBody2D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectRotationalMass1D.html" class="btn btn-neutral float-left" title="ObjectRotationalMass1D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="objectSuperElementIndex.html" class="btn btn-neutral float-right" title="Object (SuperElement)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

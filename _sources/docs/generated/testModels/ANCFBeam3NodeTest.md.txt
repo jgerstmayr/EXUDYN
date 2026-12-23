@@ -2,7 +2,7 @@
 (testmodels-ancfbeam3nodetest)=
 # ANCFBeam3NodeTest.py
 
-You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeam3NodeTest.py)
+You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeam3NodeTest.py)
 
 ```{code-block} python
 :linenos:
@@ -23,7 +23,8 @@ You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://gi
 #               about the two axes of its cross section, against the moments of inertia of the section.
 #           The result is the number of passed checks plus the tip deflection of (a) with 3-node elements in mm.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -110,7 +111,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 GJ, T = 50., 0.2
 nodes, elements = Beam(mbs, L, 4, 3, Section(EA=1e6, GA=1e4, GJ=GJ, EI=100.))
-mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*L/4, 0, 0])),
+mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*L/4, 0, 0]))),
                              loadVector=[T, 0, 0]))
 mbs.Assemble()
 SolveStatic(mbs)

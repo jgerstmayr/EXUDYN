@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectConnectorCoordinateVector &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectConnectorCoordinateVector &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Object (Joint)" href="objectJointIndex.html" />
+    <link rel="next" title="ObjectConnectorDistance" href="ObjectConnectorDistance.html" />
     <link rel="prev" title="ObjectConnectorCoordinate" href="ObjectConnectorCoordinate.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -79,10 +81,10 @@
 <li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectConstraintGeneral.html">General info for all constraints</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJointInterface.html">ObjectJointInterface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorCoordinate.html">ObjectConnectorCoordinate</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectConnectorCoordinateVector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectConnectorDistance.html">ObjectConnectorDistance</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJointInterface.html">ObjectJointInterface</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
@@ -124,7 +126,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -202,7 +204,7 @@
 <td><p>NumpyMatrix</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\Ym_{m0} \in \Rcal^{n_{ae} \times n_{q_{m0}}}\)</span>) quadratic scaling matrix for coordinate vector of marker 1; matrix provided in Python numpy format</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Ym_{m1} \in \Rcal^{n_{ae} \times n_{q_{m1}}}\)</span>) quadratic scaling matrix for coordinate vector of marker 1; matrix provided in Python numpy format</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>offset</strong></p></td>
 <td><p>NumpyVector</p></td>
@@ -214,7 +216,7 @@
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
-<td><p>If true: connector constrains velocities (only works for <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates!); offset is used between velocities; in this case, the offsetUserFunction_t is considered and offsetUserFunction is ignored</p></td>
+<td><p>If true: connector constrains velocities (only works for <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates!); offset is used between velocities</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>constraintUserFunction</strong></p></td>
 <td><p>ObjectConnectorCoordinateVectorConstraintUserFunction</p></td>
@@ -226,7 +228,7 @@
 <td><p>ObjectConnectorCoordinateVectorJacobianUserFunction</p></td>
 <td><p></p></td>
 <td><p>0</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\Jm_{user} \in \Rcal^{(n_{q_{m0}}+n_{q_{m1}}) \times n_{ae}}\)</span>) A Python user function which computes the jacobian, i.e., the derivative of the left-hand-side object equation w.r.t. the coordinates (times <span class="math notranslate nohighlight">\(f_{ODE2}\)</span>) and w.r.t. the velocities (times <span class="math notranslate nohighlight">\(f_{ODE2_t}\)</span>). Terms on the RHS must be subtracted from the LHS equation; the respective terms for the stiffness matrix and damping matrix are automatically added; see description below</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\Jm_{user} \in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}\)</span>) An optional Python user function which computes the Jacobian of the constraint equations of constraintUserFunction (without it: central differences) by the coordinates of both markers, or by their velocities with velocityLevel = True; see description below</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>activeConnector</strong></p></td>
 <td><p>Bool</p></td>
@@ -311,7 +313,7 @@
 </tr>
 <tr class="row-even"><td><p>number of algebraic equations</p></td>
 <td><p><span class="math notranslate nohighlight">\(n_{ae}\)</span></p></td>
-<td><p>number of algebraic equations must be same as number of rows in <span class="math notranslate nohighlight">\(\Xm_{m0}\)</span> and <span class="math notranslate nohighlight">\(\Xm_{m1}\)</span></p></td>
+<td><p>the largest number of rows of <span class="math notranslate nohighlight">\(\Xm_{m0}\)</span>, <span class="math notranslate nohighlight">\(\Ym_{m0}\)</span>, <span class="math notranslate nohighlight">\(\Xm_{m1}\)</span> and <span class="math notranslate nohighlight">\(\Ym_{m1}\)</span>, see the remarks</p></td>
 </tr>
 <tr class="row-odd"><td><p>difference of coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(\Delta \qv = \qv_{m1} - \qv_{m0}\)</span></p></td>
@@ -330,7 +332,7 @@
 The number of rows of the latter matrices must either be zero or the maximum of these rows.</p>
 <p>The number of columns in <span class="math notranslate nohighlight">\(\Xm_{m0}\)</span> (or <span class="math notranslate nohighlight">\(\Ym_{m0}\)</span>) must agree with the length of the coordinate vector
 <span class="math notranslate nohighlight">\(\qv_{m0}\)</span> and the number of columns in <span class="math notranslate nohighlight">\(\Xm_{m1}\)</span> (or <span class="math notranslate nohighlight">\(\Ym_{m1}\)</span>) must agree with the length of the coordinate vector
-<span class="math notranslate nohighlight">\(\qv_{m1}\)</span>, if these matrices are not empty matrices.
+<span class="math notranslate nohighlight">\(\qv_{m1}\)</span>, if these matrices are not empty matrices; with a <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> the columns are not used.
 If one marker <span class="math notranslate nohighlight">\(k\)</span> is a ground marker (node/object), the length of <span class="math notranslate nohighlight">\(\qv_{m,k}\)</span> is zero and also the according matrices
 <span class="math notranslate nohighlight">\(\Xm_{m,k}\)</span>, <span class="math notranslate nohighlight">\(\Ym_{m,k}\)</span>  have zero size and will not be considered in the computation of the constraint equations.</p>
 </section>
@@ -344,14 +346,22 @@ If one marker <span class="math notranslate nohighlight">\(k\)</span> is a groun
 - \Ym_{m0} \cdot\qv^2_{m0}
 - \vv_\mathrm{off} = 0\]</div>
 <p>Note that the squared coordinates are understood as <span class="math notranslate nohighlight">\(\qv^2_{m0} = [q^2_{0,m0}, \; q^2_{1,m0}, \; \ldots]\tp\)</span>, same for <span class="math notranslate nohighlight">\(\qv^2_{m1}\)</span>.</p>
-<p>The index 2 (velocity level) algebraic equation accordingly reads</p>
+<p>The index 2 (velocity level) algebraic equations of the index 2 solvers are their time derivative,</p>
 <div class="math notranslate nohighlight">
-\[\dot \cv(\dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1}
+\[\dot \cv(\qv_{m0}, \qv_{m1}, \dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1}
++ 2 \Ym_{m1} \cdot (\qv_{m1} \circ \dot \qv_{m1})
+- \Xm_{m0} \cdot \dot \qv_{m0}
+- 2 \Ym_{m0} \cdot (\qv_{m0} \circ \dot \qv_{m0}) = 0\]</div>
+<p>with the element-wise product <span class="math notranslate nohighlight">\(\qv \circ \dot \qv = [q_0 \dot q_0, \; q_1 \dot q_1, \; \ldots]\tp\)</span>.
+With <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code> the connector constrains the velocities, with the offset between them,</p>
+<div class="math notranslate nohighlight">
+\[\cv(\dot \qv_{m0}, \dot \qv_{m1}) = \Xm_{m1} \cdot \dot \qv_{m1}
 + \Ym_{m1} \cdot \dot \qv^2_{m1}
 - \Xm_{m0} \cdot \dot \qv_{m0}
 - \Ym_{m0} \cdot \dot \qv^2_{m0}
-- \dv_\mathrm{off} = 0\]</div>
-<p>The vector <span class="math notranslate nohighlight">\(\dv\)</span> in velocity level equations is zero, except if <code class="docutils literal notranslate"><span class="pre">parameters.velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code>, then <span class="math notranslate nohighlight">\(\dv=\vv_\mathrm{off}\)</span>.</p>
+- \vv_\mathrm{off} = 0 ,\]</div>
+<p>and its Jacobian is the one by the velocities, <span class="math notranslate nohighlight">\(\Xm_{m1} + 2 \Ym_{m1} \mathrm{diag}(\dot \qv_{m1})\)</span> for marker m1 and
+<span class="math notranslate nohighlight">\(-\Xm_{m0} - 2 \Ym_{m0} \mathrm{diag}(\dot \qv_{m0})\)</span> for marker m0.</p>
 <p>Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag <code class="docutils literal notranslate"><span class="pre">parameters.velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code> (or both).
 However, the <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> has to be chosen accordingly by the user, either as position or as velocity level.
 The initial accelerations of the implicit solvers include the derivatives of the user function by the time, see the
@@ -359,14 +369,18 @@ section <em>Initial accelerations</em> of the solver page.</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">activeConnector</span> <span class="pre">=</span> <span class="pre">False</span></code>, the (index 1) algebraic equation reads for ALL cases:</p>
 <div class="math notranslate nohighlight">
 \[\cv(\tlambda) = \tlambda = 0\]</div>
-<p>If a <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> is defined, it also requires an according <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> (and vice versa).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> is optional: without it, the Jacobian of the <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> is computed by
+central differences, by the coordinates or, with <code class="docutils literal notranslate"><span class="pre">velocityLevel</span> <span class="pre">=</span> <span class="pre">True</span></code>, by the velocities, with two calls of the
+user function per coordinate; a <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> needs the <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code>. Both are derivatives by
+the marker coordinates <span class="math notranslate nohighlight">\(\qv_{m0}\)</span>, <span class="math notranslate nohighlight">\(\qv_{m1}\)</span>, which the connector multiplies by the Jacobians of the markers.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">constraintUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">velocityLevel)</span></code>
 A user function, which computes algebraic equations for the connector based on the marker coordinates stored in <code class="docutils literal notranslate"><span class="pre">q</span></code> and <code class="docutils literal notranslate"><span class="pre">q_t</span></code>.
 Depending on <code class="docutils literal notranslate"><span class="pre">velocityLevel</span></code>, the user function needs to compute either the position-level (<code class="docutils literal notranslate"><span class="pre">velocityLevel=False</span></code>) or
 the velocity level (<code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code>) constraint equations.
 Note that for Index 2 solvers, the <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> may be called with <code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code> but <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code>
 is called with <code class="docutils literal notranslate"><span class="pre">velocityLevel=False</span></code>.
-To define the number of algebraic equations, set <code class="docutils literal notranslate"><span class="pre">scalingMarker0</span></code> as a <code class="docutils literal notranslate"><span class="pre">numpy.zeros((nAE,1))</span></code> array with <code class="docutils literal notranslate"><span class="pre">nAE</span></code> being the number algebraic equations.
+To define the number of algebraic equations <code class="docutils literal notranslate"><span class="pre">nAE</span></code>, set <code class="docutils literal notranslate"><span class="pre">scalingMarker0</span></code> as a <code class="docutils literal notranslate"><span class="pre">numpy.zeros((nAE,1))</span></code> array: with a
+<code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> only the number of rows of the scaling matrices is used, not their columns.
 The returned vector of <code class="docutils literal notranslate"><span class="pre">constraintUserFunction</span></code> must have size <code class="docutils literal notranslate"><span class="pre">nAE</span></code>.</p>
 <p>Note that itemNumber represents the index of the ObjectGenericODE2 object in mbs, which can be used to retrieve additional data from the object through
 <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectParameter(itemNumber,</span> <span class="pre">...)</span></code>, see the according description of <code class="docutils literal notranslate"><span class="pre">GetObjectParameter</span></code>.</p>
@@ -410,9 +424,11 @@ The returned vector of <code class="docutils literal notranslate"><span class="p
 </table>
 <p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
 <p><strong>Userfunction</strong>: <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">q,</span> <span class="pre">q_t,</span> <span class="pre">velocityLevel)</span></code>
-A user function, which computes the jacobian of the algebraic equations w.r.t. the ODE2 coordiantes (ODE2_t velocity coordinates if <code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code>).
+A user function, which computes the jacobian of the algebraic equations by the marker coordinates <code class="docutils literal notranslate"><span class="pre">q</span></code> (by the velocities <code class="docutils literal notranslate"><span class="pre">q_t</span></code> if <code class="docutils literal notranslate"><span class="pre">velocityLevel=True</span></code>).
 The jacobian needs to exactly represent the derivative of the constraintUserFunction.
-The returned matrix of <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> must have <code class="docutils literal notranslate"><span class="pre">nAE</span></code> rows and <code class="docutils literal notranslate"><span class="pre">len(q)</span></code> columns.</p>
+The returned matrix of <code class="docutils literal notranslate"><span class="pre">jacobianUserFunction</span></code> must have <code class="docutils literal notranslate"><span class="pre">nAE</span></code> rows and <code class="docutils literal notranslate"><span class="pre">len(q)</span></code> <span class="math notranslate nohighlight">\(= n_{q_{m0}}+n_{q_{m1}}\)</span> columns; the
+connector multiplies its parts by the Jacobians of the markers, which are the identity for <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinates</span></code>
+and <code class="docutils literal notranslate"><span class="pre">MarkerObjectODE2Coordinates</span></code>, and map the amplitudes of a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> to the coordinates of the body.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>arguments / return</p></th>
@@ -446,8 +462,8 @@ The returned matrix of <code class="docutils literal notranslate"><span class="p
 <td><p>velocityLevel as currently stored in connector</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>return value</strong></p></td>
-<td><p>MatrixContainer <span class="math notranslate nohighlight">\(\in \Rcal^{(n_{q_{m0}}+n_{q_{m1}})\times n_{ae}}\)</span></p></td>
-<td><p>returns special jacobian for connector, as exu.MatrixContainer, numpy array or list of lists; use MatrixContainer sparse format for larger matrices to speed up computations; sparse triplets MAY NOT contain zero values!</p></td>
+<td><p>MatrixContainer <span class="math notranslate nohighlight">\(\in \Rcal^{n_{ae} \times (n_{q_{m0}}+n_{q_{m1}})}\)</span></p></td>
+<td><p>returns the Jacobian of the constraint equations: a numpy array, a list of lists, or an exu.MatrixContainer, dense or with sparse triplets for a large and sparse Jacobian (added into the dense Jacobian of the connector)</p></td>
 </tr>
 </tbody>
 </table>
@@ -475,7 +491,7 @@ The returned matrix of <code class="docutils literal notranslate"><span class="p
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nB</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#0.5</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerNodeCoordinateReferenceTest.py"><code class="docutils literal notranslate"><span class="pre">markerNodeCoordinateReferenceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateConstraintForceTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateConstraintForceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraint.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraint.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraintGenericODE2.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">rigidBodyAsUserFunctionTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorInterfaceMarkerTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorInterfaceMarkerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/markerNodeCoordinateReferenceTest.py"><code class="docutils literal notranslate"><span class="pre">markerNodeCoordinateReferenceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateConstraintForceTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateConstraintForceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraint.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraint.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraintGenericODE2.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorNumericalJacobianTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorNumericalJacobianTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFtaitBryanTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFtaitBryanTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/rigidBodyAsUserFunctionTest.py"><code class="docutils literal notranslate"><span class="pre">rigidBodyAsUserFunctionTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -484,7 +500,7 @@ The returned matrix of <code class="docutils literal notranslate"><span class="p
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="ObjectConnectorCoordinate.html" class="btn btn-neutral float-left" title="ObjectConnectorCoordinate" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="objectJointIndex.html" class="btn btn-neutral float-right" title="Object (Joint)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectConnectorDistance.html" class="btn btn-neutral float-right" title="ObjectConnectorDistance" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

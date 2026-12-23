@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Examples &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Examples &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -26,7 +26,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="3SpringsDistance.py" href="3SpringsDistance.html" />
+    <link rel="next" title="Demos" href="demos/demosIndex.html" />
     <link rel="prev" title="Matplotlib notes for Exudyn results" href="../../howTo/matplotlibExamples.html" /> 
 </head>
 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -86,194 +88,9 @@
 <p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Examples</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="3SpringsDistance.html">3SpringsDistance.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="addPrismaticJoint.html">addPrismaticJoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="addRevoluteJoint.html">addRevoluteJoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ALEANCFpipe.html">ALEANCFpipe.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFALEtest.html">ANCFALEtest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFcableCantilevered.html">ANCFcableCantilevered.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFcantileverTest.html">ANCFcantileverTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFcantileverTestDyn.html">ANCFcantileverTestDyn.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFcontactCircle.html">ANCFcontactCircle.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFcontactCircle2.html">ANCFcontactCircle2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFmovingRigidbody.html">ANCFmovingRigidbody.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFrotatingCable2D.html">ANCFrotatingCable2D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFslidingJoint.html">ANCFslidingJoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFslidingJoint2D.html">ANCFslidingJoint2D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFslidingJoint2Drigid.html">ANCFslidingJoint2Drigid.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFswitchingSlidingJoint2D.html">ANCFswitchingSlidingJoint2D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFtestHalfcircle.html">ANCFtestHalfcircle.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ANCFtests2.html">ANCFtests2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ballBearningModel.html">ballBearningModel.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="basicTutorial2024.html">basicTutorial2024.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="beltDriveALE.html">beltDriveALE.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="beltDriveReevingSystem.html">beltDriveReevingSystem.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="beltDrivesComparison.html">beltDrivesComparison.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bicycleIftommBenchmark.html">bicycleIftommBenchmark.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="bungeeJump.html">bungeeJump.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="camFollowerExample.html">camFollowerExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cartesianSpringDamper.html">cartesianSpringDamper.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cartesianSpringDamperUserFunction.html">cartesianSpringDamperUserFunction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="chainDriveExample.html">chainDriveExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="chatGPTupdate.html">chatGPTupdate.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="chatGPTupdate2.html">chatGPTupdate2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="CMSexampleCourse.html">CMSexampleCourse.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ComputeSensitivitiesExample.html">ComputeSensitivitiesExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="contactCurvePolynomial.html">contactCurvePolynomial.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="contactCurveWithLongCurve.html">contactCurveWithLongCurve.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="contactPrimitivesShowcase.html">contactPrimitivesShowcase.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="coordinateSpringDamper.html">coordinateSpringDamper.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="craneReevingSystem.html">craneReevingSystem.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="curveMarkersDemo.html">curveMarkersDemo.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dispyParameterVariationExample.html">dispyParameterVariationExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="doublePendulum2D.html">doublePendulum2D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="finiteSegmentMethod.html">finiteSegmentMethod.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoPlasticCantilever.html">flexBodyDemoPlasticCantilever.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoSlidingRails.html">flexBodyDemoSlidingRails.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexBodyDemoTiedBodies.html">flexBodyDemoTiedBodies.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexibleBeamsFalling.html">flexibleBeamsFalling.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexiblePendulumANCF.html">flexiblePendulumANCF.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="flexibleRotor3Dtest.html">flexibleRotor3Dtest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="fourBarMechanism3D.html">fourBarMechanism3D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="geneticOptimizationSliderCrank.html">geneticOptimizationSliderCrank.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="graphicsCurvedShapes.html">graphicsCurvedShapes.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="graphicsDataExample.html">graphicsDataExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="gyroStability.html">gyroStability.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="homogeneousTransformationInterpolation.html">homogeneousTransformationInterpolation.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="humanRobotInteraction.html">humanRobotInteraction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="HydraulicActuator2Arms.html">HydraulicActuator2Arms.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="HydraulicActuatorStaticInitialization.html">HydraulicActuatorStaticInitialization.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="HydraulicsUserFunction.html">HydraulicsUserFunction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="interactiveTutorial.html">interactiveTutorial.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="InverseKinematicsNumericalExample.html">InverseKinematicsNumericalExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="involuteGearGraphics.html">involuteGearGraphics.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="kinematicTreeAndMBS.html">kinematicTreeAndMBS.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="kinematicTreePendulum.html">kinematicTreePendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lavalRotor2Dtest.html">lavalRotor2Dtest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="leggedRobot.html">leggedRobot.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lugreFrictionODE1.html">lugreFrictionODE1.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="lugreFrictionTest.html">lugreFrictionTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="massSpringFrictionInteractive.html">massSpringFrictionInteractive.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="minimizeExample.html">minimizeExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html">mobileMecanumWheelRobotWithLidar.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mobileRobotsNavigation.html">mobileRobotsNavigation.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mouseInteractionExample.html">mouseInteractionExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="mpi4pyExample.html">mpi4pyExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multiMbsTest.html">multiMbsTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="multiprocessingTest.html">multiprocessingTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="myFirstExample.html">myFirstExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="netgenSTLtest.html">netgenSTLtest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="newtonsCradle.html">newtonsCradle.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveCMStutorial.html">NGsolveCMStutorial.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveCraigBampton.html">NGsolveCraigBampton.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveCreateFFRFreducedOrder.html">NGsolveCreateFFRFreducedOrder.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveFFRF.html">NGsolveFFRF.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveFFRFSlidingJoint.html">NGsolveFFRFSlidingJoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveGeometry.html">NGsolveGeometry.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveLinearFEM.html">NGsolveLinearFEM.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveModalAnalysis.html">NGsolveModalAnalysis.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveOCCboundaries.html">NGsolveOCCboundaries.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveOCCboundaries2.html">NGsolveOCCboundaries2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolveOCCgeometry.html">NGsolveOCCgeometry.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolvePistonEngine.html">NGsolvePistonEngine.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="NGsolvePostProcessingStresses.html">NGsolvePostProcessingStresses.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nMassOscillator.html">nMassOscillator.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nMassOscillatorEigenmodes.html">nMassOscillatorEigenmodes.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nMassOscillatorInteractive.html">nMassOscillatorInteractive.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectFFRFconvergenceTestBeam.html">ObjectFFRFconvergenceTestBeam.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ObjectFFRFconvergenceTestHinge.html">ObjectFFRFconvergenceTestHinge.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="objectFFRFreducedOrderNetgen.html">objectFFRFreducedOrderNetgen.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="openAIgymInterfaceTest.html">openAIgymInterfaceTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="openAIgymNLinkAdvanced.html">openAIgymNLinkAdvanced.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="openAIgymNLinkContinuous.html">openAIgymNLinkContinuous.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="openAIgymTriplePendulum.html">openAIgymTriplePendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="parameterVariationExample.html">parameterVariationExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="particleClusters.html">particleClusters.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="particlesSilo.html">particlesSilo.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="particlesTest.html">particlesTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="particlesTest3D.html">particlesTest3D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="particlesTest3D2.html">particlesTest3D2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pathPlanningUR5.html">pathPlanningUR5.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulum.html">pendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulum2Dconstraint.html">pendulum2Dconstraint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulumGeomExactBeam2D.html">pendulumGeomExactBeam2D.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulumGeomExactBeam2Dsimple.html">pendulumGeomExactBeam2Dsimple.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulumIftommBenchmark.html">pendulumIftommBenchmark.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pendulumVerify.html">pendulumVerify.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="performanceMultiThreadingNG.html">performanceMultiThreadingNG.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pistonEngine.html">pistonEngine.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="plotSensorExamples.html">plotSensorExamples.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="pymeshlabFileImport.html">pymeshlabFileImport.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quadrupedsFloatingBase.html">quadrupedsFloatingBase.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reevingSystem.html">reevingSystem.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reevingSystemOpen.html">reevingSystemOpen.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reinforcementLearningRobot.html">reinforcementLearningRobot.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rendererNOGLFWexample.html">rendererNOGLFWexample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="renderWindowControls.html">renderWindowControls.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigid3Dexample.html">rigid3Dexample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidBodyIMUtest.html">rigidBodyIMUtest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidPendulum.html">rigidPendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidRotor3DbasicBehaviour.html">rigidRotor3DbasicBehaviour.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidRotor3DFWBW.html">rigidRotor3DFWBW.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidRotor3Dnutation.html">rigidRotor3Dnutation.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rigidRotor3Drunup.html">rigidRotor3Drunup.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rollerBearningModel.html">rollerBearningModel.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rollerCoaster.html">rollerCoaster.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="rollerCoasterFlexible.html">rollerCoasterFlexible.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ROSMassPoint.html">ROSMassPoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ROSMobileManipulator.html">ROSMobileManipulator.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ROSTurtle.html">ROSTurtle.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="scopeExample.html">scopeExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotFlexible.html">serialRobotFlexible.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotInteractiveLimits.html">serialRobotInteractiveLimits.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotInverseKinematics.html">serialRobotInverseKinematics.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotKinematicTree.html">serialRobotKinematicTree.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotKinematicTreeDigging.html">serialRobotKinematicTreeDigging.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotTSD.html">serialRobotTSD.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="serialRobotURDF.html">serialRobotURDF.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="shapeOptimization.html">shapeOptimization.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="simple4linkPendulumBing.html">simple4linkPendulumBing.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="simulateInteractively.html">simulateInteractively.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SliderCrank.html">SliderCrank.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html">sliderCrank3DwithANCFbeltDrive.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html">sliderCrank3DwithANCFbeltDrive2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="slidercrankWithMassSpring.html">slidercrankWithMassSpring.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solidFEMCantilever.html">solidFEMCantilever.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solidFEMPlasticClip.html">solidFEMPlasticClip.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solutionViewerMultipleSimulations.html">solutionViewerMultipleSimulations.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solutionViewerPreStepUserFunction.html">solutionViewerPreStepUserFunction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solutionViewerTest.html">solutionViewerTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="solverFunctionsTestEigenvalues.html">solverFunctionsTestEigenvalues.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="spotReinforcementLearning.html">spotReinforcementLearning.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpringDamperMasspointSystem.html">SpringDamperMasspointSystem.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpringDamperMassUserFunction.html">SpringDamperMassUserFunction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html">springDamperUserFunctionNumbaJIT.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="springMassFriction.html">springMassFriction.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="springsDeactivateConnectors.html">springsDeactivateConnectors.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpringWithConstraints.html">SpringWithConstraints.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="staubliTX2blending.html">staubliTX2blending.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="staubliTX2trajectories.html">staubliTX2trajectories.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernor2.html">stiffFlyballGovernor2.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="stiffFlyballGovernorKT.html">stiffFlyballGovernorKT.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="stlFileImport.html">stlFileImport.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="switchingConstraintsPendulum.html">switchingConstraintsPendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="symbolicSystemExportRobot.html">symbolicSystemExportRobot.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html">symbolicSystemRigidBodyPendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="symbolicSystemSpringDamper.html">symbolicSystemSpringDamper.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="symbolicUserFunctionMasses.html">symbolicUserFunctionMasses.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TCPIPclientTest.html">TCPIPclientTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TCPIPexudynMatlab.html">TCPIPexudynMatlab.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="TCPIPserverTest.html">TCPIPserverTest.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="testGymCartpole.html">testGymCartpole.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="testGymCartpoleEnv.html">testGymCartpoleEnv.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulum.html">testGymDoublePendulum.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="testGymDoublePendulumEnv.html">testGymDoublePendulumEnv.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="testHDF5loadSave.html">testHDF5loadSave.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="texturesExample.html">texturesExample.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tippeTop.html">tippeTop.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tutorialNeuralNetwork.html">tutorialNeuralNetwork.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="universalJoint.html">universalJoint.py</a></li>
-<li class="toctree-l2"><a class="reference internal" href="xExudynConfigSpecial.html">xExudynConfigSpecial.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos/demosIndex.html">Demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics/roboticsIndex.html">Robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FurtherExamples/FurtherExamplesIndex.html">Further examples</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
@@ -289,7 +106,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -310,199 +127,545 @@
   <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-examples-index">
 <span id="examples"></span><h1>Examples<a class="headerlink" href="#sec-examples-index" title="Link to this heading"></a></h1>
-<p>This section includes all Examples for Exudyn. They can also be found and downloaded at the <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples">Examples folder of Exudyn on Github</a>.</p>
+<p>This section includes the examples of Exudyn, those of the subfolders on the pages below. They can also be found and downloaded at the <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples">Examples folder of Exudyn on Github</a>.</p>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="3SpringsDistance.html">3SpringsDistance.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="addPrismaticJoint.html">addPrismaticJoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="addRevoluteJoint.html">addRevoluteJoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ALEANCFpipe.html">ALEANCFpipe.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFALEtest.html">ANCFALEtest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFcableCantilevered.html">ANCFcableCantilevered.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFcantileverTest.html">ANCFcantileverTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFcantileverTestDyn.html">ANCFcantileverTestDyn.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFcontactCircle.html">ANCFcontactCircle.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFcontactCircle2.html">ANCFcontactCircle2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFmovingRigidbody.html">ANCFmovingRigidbody.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFrotatingCable2D.html">ANCFrotatingCable2D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFslidingJoint.html">ANCFslidingJoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFslidingJoint2D.html">ANCFslidingJoint2D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFslidingJoint2Drigid.html">ANCFslidingJoint2Drigid.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFswitchingSlidingJoint2D.html">ANCFswitchingSlidingJoint2D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFtestHalfcircle.html">ANCFtestHalfcircle.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ANCFtests2.html">ANCFtests2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ballBearningModel.html">ballBearningModel.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="basicTutorial2024.html">basicTutorial2024.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="beltDriveALE.html">beltDriveALE.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="beltDriveReevingSystem.html">beltDriveReevingSystem.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="beltDrivesComparison.html">beltDrivesComparison.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="bicycleIftommBenchmark.html">bicycleIftommBenchmark.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="bungeeJump.html">bungeeJump.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="camFollowerExample.html">camFollowerExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cartesianSpringDamper.html">cartesianSpringDamper.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cartesianSpringDamperUserFunction.html">cartesianSpringDamperUserFunction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="chainDriveExample.html">chainDriveExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="chatGPTupdate.html">chatGPTupdate.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="chatGPTupdate2.html">chatGPTupdate2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="CMSexampleCourse.html">CMSexampleCourse.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ComputeSensitivitiesExample.html">ComputeSensitivitiesExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="contactCurvePolynomial.html">contactCurvePolynomial.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="contactCurveWithLongCurve.html">contactCurveWithLongCurve.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="contactPrimitivesShowcase.html">contactPrimitivesShowcase.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="coordinateSpringDamper.html">coordinateSpringDamper.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="craneReevingSystem.html">craneReevingSystem.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="curveMarkersDemo.html">curveMarkersDemo.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="dispyParameterVariationExample.html">dispyParameterVariationExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="doublePendulum2D.html">doublePendulum2D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="finiteSegmentMethod.html">finiteSegmentMethod.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexBodyDemoPlasticCantilever.html">flexBodyDemoPlasticCantilever.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexBodyDemoSlidingRails.html">flexBodyDemoSlidingRails.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexBodyDemoTiedBodies.html">flexBodyDemoTiedBodies.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexibleBeamsFalling.html">flexibleBeamsFalling.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexiblePendulumANCF.html">flexiblePendulumANCF.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="flexibleRotor3Dtest.html">flexibleRotor3Dtest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="fourBarMechanism3D.html">fourBarMechanism3D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="geneticOptimizationSliderCrank.html">geneticOptimizationSliderCrank.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="graphicsCurvedShapes.html">graphicsCurvedShapes.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="graphicsDataExample.html">graphicsDataExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="gyroStability.html">gyroStability.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="homogeneousTransformationInterpolation.html">homogeneousTransformationInterpolation.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="humanRobotInteraction.html">humanRobotInteraction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="HydraulicActuator2Arms.html">HydraulicActuator2Arms.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="HydraulicActuatorStaticInitialization.html">HydraulicActuatorStaticInitialization.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="HydraulicsUserFunction.html">HydraulicsUserFunction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="interactiveTutorial.html">interactiveTutorial.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="InverseKinematicsNumericalExample.html">InverseKinematicsNumericalExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="involuteGearGraphics.html">involuteGearGraphics.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="kinematicTreeAndMBS.html">kinematicTreeAndMBS.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="kinematicTreePendulum.html">kinematicTreePendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lavalRotor2Dtest.html">lavalRotor2Dtest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="leggedRobot.html">leggedRobot.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lugreFrictionODE1.html">lugreFrictionODE1.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="lugreFrictionTest.html">lugreFrictionTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="massSpringFrictionInteractive.html">massSpringFrictionInteractive.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="minimizeExample.html">minimizeExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html">mobileMecanumWheelRobotWithLidar.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="mobileRobotsNavigation.html">mobileRobotsNavigation.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="mouseInteractionExample.html">mouseInteractionExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="mpi4pyExample.html">mpi4pyExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multiMbsTest.html">multiMbsTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="multiprocessingTest.html">multiprocessingTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="myFirstExample.html">myFirstExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="netgenSTLtest.html">netgenSTLtest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="newtonsCradle.html">newtonsCradle.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveCMStutorial.html">NGsolveCMStutorial.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveCraigBampton.html">NGsolveCraigBampton.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveCreateFFRFreducedOrder.html">NGsolveCreateFFRFreducedOrder.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveFFRF.html">NGsolveFFRF.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveFFRFSlidingJoint.html">NGsolveFFRFSlidingJoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveGeometry.html">NGsolveGeometry.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveLinearFEM.html">NGsolveLinearFEM.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveModalAnalysis.html">NGsolveModalAnalysis.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveOCCboundaries.html">NGsolveOCCboundaries.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveOCCboundaries2.html">NGsolveOCCboundaries2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolveOCCgeometry.html">NGsolveOCCgeometry.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolvePistonEngine.html">NGsolvePistonEngine.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="NGsolvePostProcessingStresses.html">NGsolvePostProcessingStresses.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="nMassOscillator.html">nMassOscillator.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="nMassOscillatorEigenmodes.html">nMassOscillatorEigenmodes.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="nMassOscillatorInteractive.html">nMassOscillatorInteractive.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ObjectFFRFconvergenceTestBeam.html">ObjectFFRFconvergenceTestBeam.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ObjectFFRFconvergenceTestHinge.html">ObjectFFRFconvergenceTestHinge.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="objectFFRFreducedOrderNetgen.html">objectFFRFreducedOrderNetgen.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="openAIgymInterfaceTest.html">openAIgymInterfaceTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="openAIgymNLinkAdvanced.html">openAIgymNLinkAdvanced.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="openAIgymNLinkContinuous.html">openAIgymNLinkContinuous.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="openAIgymTriplePendulum.html">openAIgymTriplePendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="parameterVariationExample.html">parameterVariationExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="particleClusters.html">particleClusters.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="particlesSilo.html">particlesSilo.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="particlesTest.html">particlesTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="particlesTest3D.html">particlesTest3D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="particlesTest3D2.html">particlesTest3D2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pathPlanningUR5.html">pathPlanningUR5.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulum.html">pendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulum2Dconstraint.html">pendulum2Dconstraint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulumGeomExactBeam2D.html">pendulumGeomExactBeam2D.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulumGeomExactBeam2Dsimple.html">pendulumGeomExactBeam2Dsimple.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulumIftommBenchmark.html">pendulumIftommBenchmark.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pendulumVerify.html">pendulumVerify.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="performanceMultiThreadingNG.html">performanceMultiThreadingNG.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pistonEngine.html">pistonEngine.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="plotSensorExamples.html">plotSensorExamples.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="pymeshlabFileImport.html">pymeshlabFileImport.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quadrupedsFloatingBase.html">quadrupedsFloatingBase.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reevingSystem.html">reevingSystem.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reevingSystemOpen.html">reevingSystemOpen.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="reinforcementLearningRobot.html">reinforcementLearningRobot.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rendererNOGLFWexample.html">rendererNOGLFWexample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="renderWindowControls.html">renderWindowControls.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigid3Dexample.html">rigid3Dexample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidBodyIMUtest.html">rigidBodyIMUtest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidPendulum.html">rigidPendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidRotor3DbasicBehaviour.html">rigidRotor3DbasicBehaviour.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidRotor3DFWBW.html">rigidRotor3DFWBW.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidRotor3Dnutation.html">rigidRotor3Dnutation.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rigidRotor3Drunup.html">rigidRotor3Drunup.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rollerBearningModel.html">rollerBearningModel.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rollerCoaster.html">rollerCoaster.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="rollerCoasterFlexible.html">rollerCoasterFlexible.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ROSMassPoint.html">ROSMassPoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ROSMobileManipulator.html">ROSMobileManipulator.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ROSTurtle.html">ROSTurtle.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="scopeExample.html">scopeExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotFlexible.html">serialRobotFlexible.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotInteractiveLimits.html">serialRobotInteractiveLimits.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotInverseKinematics.html">serialRobotInverseKinematics.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotKinematicTree.html">serialRobotKinematicTree.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotKinematicTreeDigging.html">serialRobotKinematicTreeDigging.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotTSD.html">serialRobotTSD.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="serialRobotURDF.html">serialRobotURDF.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="shapeOptimization.html">shapeOptimization.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="simple4linkPendulumBing.html">simple4linkPendulumBing.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="simulateInteractively.html">simulateInteractively.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="SliderCrank.html">SliderCrank.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html">sliderCrank3DwithANCFbeltDrive.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html">sliderCrank3DwithANCFbeltDrive2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="slidercrankWithMassSpring.html">slidercrankWithMassSpring.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solidFEMCantilever.html">solidFEMCantilever.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solidFEMPlasticClip.html">solidFEMPlasticClip.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solutionViewerMultipleSimulations.html">solutionViewerMultipleSimulations.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solutionViewerPreStepUserFunction.html">solutionViewerPreStepUserFunction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solutionViewerTest.html">solutionViewerTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solverFunctionsTestEigenvalues.html">solverFunctionsTestEigenvalues.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="spotReinforcementLearning.html">spotReinforcementLearning.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="SpringDamperMasspointSystem.html">SpringDamperMasspointSystem.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="SpringDamperMassUserFunction.html">SpringDamperMassUserFunction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html">springDamperUserFunctionNumbaJIT.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="springMassFriction.html">springMassFriction.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="springsDeactivateConnectors.html">springsDeactivateConnectors.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="SpringWithConstraints.html">SpringWithConstraints.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="staubliTX2blending.html">staubliTX2blending.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="staubliTX2trajectories.html">staubliTX2trajectories.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stiffFlyballGovernor2.html">stiffFlyballGovernor2.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stiffFlyballGovernorKT.html">stiffFlyballGovernorKT.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stlFileImport.html">stlFileImport.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="switchingConstraintsPendulum.html">switchingConstraintsPendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="symbolicSystemExportRobot.html">symbolicSystemExportRobot.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html">symbolicSystemRigidBodyPendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="symbolicSystemSpringDamper.html">symbolicSystemSpringDamper.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="symbolicUserFunctionMasses.html">symbolicUserFunctionMasses.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TCPIPclientTest.html">TCPIPclientTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TCPIPexudynMatlab.html">TCPIPexudynMatlab.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TCPIPserverTest.html">TCPIPserverTest.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testGymCartpole.html">testGymCartpole.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testGymCartpoleEnv.html">testGymCartpoleEnv.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testGymDoublePendulum.html">testGymDoublePendulum.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testGymDoublePendulumEnv.html">testGymDoublePendulumEnv.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="testHDF5loadSave.html">testHDF5loadSave.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="texturesExample.html">texturesExample.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tippeTop.html">tippeTop.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tutorialNeuralNetwork.html">tutorialNeuralNetwork.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="universalJoint.html">universalJoint.py</a></li>
-<li class="toctree-l1"><a class="reference internal" href="xExudynConfigSpecial.html">xExudynConfigSpecial.py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="demos/demosIndex.html">Demos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics/roboticsIndex.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FurtherExamples/FurtherExamplesIndex.html">Further examples</a></li>
 </ul>
 </div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="3SpringsDistance.html"><span class="doc">3SpringsDistance.py</span></a></p></td>
+<td><p>File to test ConnectorDistance and ConnectorSpringDamper with point mass</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="addPrismaticJoint.html"><span class="doc">addPrismaticJoint.py</span></a></p></td>
+<td><p>Create a chain of bodies connected with prismatic joints</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="addRevoluteJoint.html"><span class="doc">addRevoluteJoint.py</span></a></p></td>
+<td><p>Test for CreateRevoluteJoint utility function</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ALEANCFpipe.html"><span class="doc">ALEANCFpipe.py</span></a></p></td>
+<td><p>ANCF ALE Cable2D test</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFALEtest.html"><span class="doc">ANCFALEtest.py</span></a></p></td>
+<td><p>ANCF ALE with under gravity</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFcableCantilevered.html"><span class="doc">ANCFcableCantilevered.py</span></a></p></td>
+<td><p>ANCFCable test with many cable elements</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFcantileverTest.html"><span class="doc">ANCFcantileverTest.py</span></a></p></td>
+<td><p>ANCF Cable2D cantilever test</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFcantileverTestDyn.html"><span class="doc">ANCFcantileverTestDyn.py</span></a></p></td>
+<td><p>Test with ANCF cantilever beam</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFcontactCircle.html"><span class="doc">ANCFcontactCircle.py</span></a></p></td>
+<td><p>ANCF Cable2D contact test</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFcontactCircle2.html"><span class="doc">ANCFcontactCircle2.py</span></a></p></td>
+<td><p>ANCF Cable2D contact test</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFmovingRigidbody.html"><span class="doc">ANCFmovingRigidbody.py</span></a></p></td>
+<td><p>ANCF ALE Cable2D test including a moving rigid body</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFrotatingCable2D.html"><span class="doc">ANCFrotatingCable2D.py</span></a></p></td>
+<td><p>ANCF Cable2D cantilever test</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFslidingJoint.html"><span class="doc">ANCFslidingJoint.py</span></a></p></td>
+<td><p>a rigid body hanging on a 3D ANCF cable by a sliding joint: ObjectJointCurve on a MarkerBeamCurve over the chain of …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFslidingJoint2D.html"><span class="doc">ANCFslidingJoint2D.py</span></a></p></td>
+<td><p>ANCF Cable2D element with sliding joint test</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFslidingJoint2Drigid.html"><span class="doc">ANCFslidingJoint2Drigid.py</span></a></p></td>
+<td><p>ANCF Cable2D element with sliding joint test</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFswitchingSlidingJoint2D.html"><span class="doc">ANCFswitchingSlidingJoint2D.py</span></a></p></td>
+<td><p>ANCF Cable2D element with SlidingJoint2D</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ANCFtestHalfcircle.html"><span class="doc">ANCFtestHalfcircle.py</span></a></p></td>
+<td><p>ANCF Cable2D cantilever bent into a half circle</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ANCFtests2.html"><span class="doc">ANCFtests2.py</span></a></p></td>
+<td><p>ANCF Cable2D further test file Example shows limitations of static solver: larger bending not possible</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="basicTutorial2024.html"><span class="doc">basicTutorial2024.py</span></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="beltDriveALE.html"><span class="doc">beltDriveALE.py</span></a></p></td>
+<td><p>Model for belt drive</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="beltDriveReevingSystem.html"><span class="doc">beltDriveReevingSystem.py</span></a></p></td>
+<td><p>Model for belt drive</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="beltDrivesComparison.html"><span class="doc">beltDrivesComparison.py</span></a></p></td>
+<td><p>Comparison of functionality of different belt drives</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="bicycleIftommBenchmark.html"><span class="doc">bicycleIftommBenchmark.py</span></a></p></td>
+<td><p>bicycle Iftomm benchmark example https://www.iftomm-multibody.org/benchmark/problem/Uncontrolled_bicycle/</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="bungeeJump.html"><span class="doc">bungeeJump.py</span></a></p></td>
+<td><p>Example to simulate a bungee jumper</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="camFollowerExample.html"><span class="doc">camFollowerExample.py</span></a></p></td>
+<td><p>Test for ObjectContactCurveCircles as Cam-follower We can either Cam with a curve (here</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="cartesianSpringDamper.html"><span class="doc">cartesianSpringDamper.py</span></a></p></td>
+<td><p>Example with CartesianSpringDamper and reference solution, to create simple system with mass point and spring-damper</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="cartesianSpringDamperUserFunction.html"><span class="doc">cartesianSpringDamperUserFunction.py</span></a></p></td>
+<td><p>Example with CartesianSpringDamper, using symbolic user function for definition of spring-damper force</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="chainDriveExample.html"><span class="doc">chainDriveExample.py</span></a></p></td>
+<td><p>A roller chain drive of chain 08B: a driver of 17 teeth, a driven sprocket of 25 teeth with a viscous load, and a …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="chatGPTupdate.html"><span class="doc">chatGPTupdate.py</span></a></p></td>
+<td><p>this file serves as a list of examples that shall be used by ChatGPT to update information on its internal knowledge of …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="chatGPTupdate2.html"><span class="doc">chatGPTupdate2.py</span></a></p></td>
+<td><p>this file serves as a documented example that shall be used by ChatGPT to update information on its internal knowledge …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="CMSexampleCourse.html"><span class="doc">CMSexampleCourse.py</span></a></p></td>
+<td><p>Create flexible multibody system, meshed with Netgen</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="CMSexampleCourseNative.html"><span class="doc">CMSexampleCourseNative.py</span></a></p></td>
+<td><p>The flexible link of CMSexampleCourse.py without NGsolve: the link with the bolt at one end and the hole at the other …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="CMStutorial.html"><span class="doc">CMStutorial.py</span></a></p></td>
+<td><p>The flexible hinge of NGsolveCMStutorial.py without NGsolve: the plate with the round end, the bolt and the bushing …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ComputeSensitivitiesExample.html"><span class="doc">ComputeSensitivitiesExample.py</span></a></p></td>
+<td><p>This example calculates the sensitivities of a mass-spring-damper-system by varying mass, spring,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="contactCurvePolynomial.html"><span class="doc">contactCurvePolynomial.py</span></a></p></td>
+<td><p>Test for ObjectContactCurveCircles with polynomial enhancement</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="contactCurveWithLongCurve.html"><span class="doc">contactCurveWithLongCurve.py</span></a></p></td>
+<td><p>Test for ObjectContactCurveCircles, curves generated from reeving system functionality</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="contactFlexibleHalfPipe.html"><span class="doc">contactFlexibleHalfPipe.py</span></a></p></td>
+<td><p>A flexible half-pipe of Tet4 (a block mesh bent to a radius of 0.5 m, an ObjectSolidFEM with linearKinematics, which …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="contactFlexiblePlate.html"><span class="doc">contactFlexiblePlate.py</span></a></p></td>
+<td><p>A soft square plate of 4 x 4 ObjectANCFThinPlate elements, clamped at its edges, with a heavy ball and a rope on it: …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="coordinateSpringDamper.html"><span class="doc">coordinateSpringDamper.py</span></a></p></td>
+<td><p>Example with 1D spring-mass-damper system</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="dispyParameterVariationExample.html"><span class="doc">dispyParameterVariationExample.py</span></a></p></td>
+<td><p>This example performs a parameter variation of a simple mass-spring-damper system</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="doublePendulum2D.html"><span class="doc">doublePendulum2D.py</span></a></p></td>
+<td><p>Simple double pendulum</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="doublePendulum2DControl.html"><span class="doc">doublePendulum2DControl.py</span></a></p></td>
+<td><p>Double pendulum with added torques for control</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ffrfBladedRotor.html"><span class="doc">ffrfBladedRotor.py</span></a></p></td>
+<td><p>The three-bladed rotor with a damaged bearing of Holzinger, Zwoelfer, Trainotti and Gerstmayr, “The floating frame of …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ffrfRotorWithDisks.html"><span class="doc">ffrfRotorWithDisks.py</span></a></p></td>
+<td><p>The two rotors with disks of Holzinger, Zwoelfer, Trainotti and Gerstmayr, “The floating frame of reference formulation …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="finiteSegmentMethod.html"><span class="doc">finiteSegmentMethod.py</span></a></p></td>
+<td><p>Example of 2D finite segment method compared with ANCF cable elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="flexibleBeamsFalling.html"><span class="doc">flexibleBeamsFalling.py</span></a></p></td>
+<td><p>Flexible sticks falling onto two rods and onto each other: three beams of 3-node ObjectANCFBeam elements, dropped from …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="flexiblePendulumANCF.html"><span class="doc">flexiblePendulumANCF.py</span></a></p></td>
+<td><p>simple flexible pendulum using 2D ANCF elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="flexibleRotor3Dtest.html"><span class="doc">flexibleRotor3Dtest.py</span></a></p></td>
+<td><p>Flexible rotor test using two rigid bodies connected by 4 springs (corotating) This test shows the unstable behavior if …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="fourBarMechanism3D.html"><span class="doc">fourBarMechanism3D.py</span></a></p></td>
+<td><p>A simple 3D four bar mechanism #read full text output! 1) regular case does not work (redundant …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="frictionBeltChaos.html"><span class="doc">frictionBeltChaos.py</span></a></p></td>
+<td><p>The nonlinear analysis of a friction oscillator on a moving belt: a block on a spring, driven by a harmonic force F0 …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gearBacklash.html"><span class="doc">gearBacklash.py</span></a></p></td>
+<td><p>A gear stage with backlash: a pinion, driven by a PD servo, turns a gear wheel with a pendulum arm through ratio 3</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="geneticOptimizationSliderCrank.html"><span class="doc">geneticOptimizationSliderCrank.py</span></a></p></td>
+<td><p>Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="geometryAssemblyPendulum.html"><span class="doc">geometryAssemblyPendulum.py</span></a></p></td>
+<td><p>exudyn.geometry: from an assembly to a multibody model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="geometryFacePicking.html"><span class="doc">geometryFacePicking.py</span></a></p></td>
+<td><p>exudyn.geometry: the faces of FEM interfaces, supports and loads, and the couplings of the contact pairs, chosen by …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="geometryViewerDemo.html"><span class="doc">geometryViewerDemo.py</span></a></p></td>
+<td><p>exudyn.geometry: a set of parts built in the script - a link with two bores and rounded ends, an L profile, a flange …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="graphicsCurvedShapes.html"><span class="doc">graphicsCurvedShapes.py</span></a></p></td>
+<td><p>The curved shapes of GraphicsData, for looking at them: 6-node (quadratic) triangles (‘triangles6’ of a TriangleList) …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="graphicsDataExample.html"><span class="doc">graphicsDataExample.py</span></a></p></td>
+<td><p>Example for graphicsData</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gyroStability.html"><span class="doc">gyroStability.py</span></a></p></td>
+<td><p>Example showing stable and unstable rotation axes of gyros</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="homogeneousTransformationInterpolation.html"><span class="doc">homogeneousTransformationInterpolation.py</span></a></p></td>
+<td><p>Four rigid bodies driven along homogeneous transformations of exudyn.HT</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="HydraulicActuator2Arms.html"><span class="doc">HydraulicActuator2Arms.py</span></a></p></td>
+<td><p>A two arm mechanism is actuated by the HydraulicActuatorSimple</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="HydraulicActuatorStaticInitialization.html"><span class="doc">HydraulicActuatorStaticInitialization.py</span></a></p></td>
+<td><p>A one arm mechanism is actuated by the HydraulicActuatorSimple</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="HydraulicsUserFunction.html"><span class="doc">HydraulicsUserFunction.py</span></a></p></td>
+<td><p>A one arm mechanism is actuated by a hydraulics actuator</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="interactiveTutorial.html"><span class="doc">interactiveTutorial.py</span></a></p></td>
+<td><p>Example for interactive mode</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="jointAxisFeatures.html"><span class="doc">jointAxisFeatures.py</span></a></p></td>
+<td><p>Three joints with the features of their axes, given by JointAxisFeatures to the Create function of the joint: a door on …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="kinematicSolverFlexibleMechanism.html"><span class="doc">kinematicSolverFlexibleMechanism.py</span></a></p></td>
+<td><p>The kinematic solver on a mechanism with a flexible component: a planar slider-crank whose connecting rod is a slender …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="kinematicSolverRigidMechanism.html"><span class="doc">kinematicSolverRigidMechanism.py</span></a></p></td>
+<td><p>The kinematic solver on a planar four-bar linkage of rigid bodies, driven at its crank: mbs.SolveKinematic computes …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="kinematicTreeAndMBS.html"><span class="doc">kinematicTreeAndMBS.py</span></a></p></td>
+<td><p>Test for kinematicTree</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="kinematicTreePendulum.html"><span class="doc">kinematicTreePendulum.py</span></a></p></td>
+<td><p>test of MarkerKinematicTreeRigid in combination with loads and joint</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lavalRotor2Dtest.html"><span class="doc">lavalRotor2Dtest.py</span></a></p></td>
+<td><p>Example with 2D laval rotor</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="lugreFrictionODE1.html"><span class="doc">lugreFrictionODE1.py</span></a></p></td>
+<td><p>This model reproduces the results of Canudas de Wit et al</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="lugreFrictionTest.html"><span class="doc">lugreFrictionTest.py</span></a></p></td>
+<td><p>This model reproduces the results of Canudas de Wit et al</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="massSpringFrictionInteractive.html"><span class="doc">massSpringFrictionInteractive.py</span></a></p></td>
+<td><p>Example with 1D spring-mass-damper and friction system In renderer window you see a long band, where you need zoom into …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="minimizeExample.html"><span class="doc">minimizeExample.py</span></a></p></td>
+<td><p>This example performs an optimization using a simple mass-spring-damper system</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="mouseInteractionExample.html"><span class="doc">mouseInteractionExample.py</span></a></p></td>
+<td><p>This is the first interactive mouse motion example</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="mpi4pyExample.html"><span class="doc">mpi4pyExample.py</span></a></p></td>
+<td><p>This is an example for mpi4py</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="multiMbsTest.html"><span class="doc">multiMbsTest.py</span></a></p></td>
+<td><p>test with several mbs</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="multiprocessingTest.html"><span class="doc">multiprocessingTest.py</span></a></p></td>
+<td><p>Example to show how to use parallel computation of EXUDYN models</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="myFirstExample.html"><span class="doc">myFirstExample.py</span></a></p></td>
+<td><p>Micro example from documentation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="netgenSTLtest.html"><span class="doc">netgenSTLtest.py</span></a></p></td>
+<td><p>Example to import .stl mesh, mesh with Netgen, create FEM model, reduced order CMS and simulate under gravity</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="newtonsCradle.html"><span class="doc">newtonsCradle.py</span></a></p></td>
+<td><p>Several models of Newton’s cradle with different coefficients of restitution</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveCMStutorial.html"><span class="doc">NGsolveCMStutorial.py</span></a></p></td>
+<td><p>Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolveCraigBampton.html"><span class="doc">NGsolveCraigBampton.py</span></a></p></td>
+<td><p>Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveCreateFFRFreducedOrder.html"><span class="doc">NGsolveCreateFFRFreducedOrder.py</span></a></p></td>
+<td><p>New CreateFFRFReducedOrderObject function using NGsolve and ObjectGenericODE2</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolveFFRF.html"><span class="doc">NGsolveFFRF.py</span></a></p></td>
+<td><p>Test for FFRF with Netgen/NGsolve, using OpenCascade (OCC) geometry</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveFFRFSlidingJoint.html"><span class="doc">NGsolveFFRFSlidingJoint.py</span></a></p></td>
+<td><p>Test for sliding joint and beam attached to FEM mesh</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolveGeometry.html"><span class="doc">NGsolveGeometry.py</span></a></p></td>
+<td><p>Example to show how to create CSG-geometry in Netgen and import as STL into exudyn</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveLinearFEM.html"><span class="doc">NGsolveLinearFEM.py</span></a></p></td>
+<td><p>Linear FEM model using NGsolve and ObjectGenericODE2</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolveModalAnalysis.html"><span class="doc">NGsolveModalAnalysis.py</span></a></p></td>
+<td><p>Example for linear modal analysis with Hurty-Craig-Bampton modes</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveOCCboundaries.html"><span class="doc">NGsolveOCCboundaries.py</span></a></p></td>
+<td><p>Test for NGsolve interface with fem, using OCC Extrude() and interface names</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolveOCCboundaries2.html"><span class="doc">NGsolveOCCboundaries2.py</span></a></p></td>
+<td><p>Test for NGsolve interface with fem, using OCC Extrude() and Revolve()</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolveOCCgeometry.html"><span class="doc">NGsolveOCCgeometry.py</span></a></p></td>
+<td><p>Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="NGsolvePistonEngine.html"><span class="doc">NGsolvePistonEngine.py</span></a></p></td>
+<td><p>generate a piston engine with finite element mesh created with NGsolve and with variable number of pistons</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="NGsolvePostProcessingStresses.html"><span class="doc">NGsolvePostProcessingStresses.py</span></a></p></td>
+<td><p>Test for meshing with NETGEN and import of FEM model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="nMassOscillator.html"><span class="doc">nMassOscillator.py</span></a></p></td>
+<td><p>Nonlinear oscillations interactive simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="nMassOscillatorEigenmodes.html"><span class="doc">nMassOscillatorEigenmodes.py</span></a></p></td>
+<td><p>Nonlinear oscillations interactive simulation</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="nMassOscillatorInteractive.html"><span class="doc">nMassOscillatorInteractive.py</span></a></p></td>
+<td><p>Nonlinear oscillations interactive simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ObjectFFRFconvergenceTestBeam.html"><span class="doc">ObjectFFRFconvergenceTestBeam.py</span></a></p></td>
+<td><p>Test for meshing with NETGEN and import of FEM model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ObjectFFRFconvergenceTestHinge.html"><span class="doc">ObjectFFRFconvergenceTestHinge.py</span></a></p></td>
+<td><p>Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="objectFFRFreducedOrderNetgen.html"><span class="doc">objectFFRFreducedOrderNetgen.py</span></a></p></td>
+<td><p>Test for meshing with NETGEN and import of FEM model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="objectFFRFreducedOrderShowModes.html"><span class="doc">objectFFRFreducedOrderShowModes.py</span></a></p></td>
+<td><p>The eigenmodes of the rotor of testData/rotorDiscTest (mass and stiffness matrices from Abaqus) as an …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="openAIgymInterfaceTest.html"><span class="doc">openAIgymInterfaceTest.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a double pendulum example</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="openAIgymNLinkAdvanced.html"><span class="doc">openAIgymNLinkAdvanced.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a inverted quintuple pendulum example</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="openAIgymNLinkContinuous.html"><span class="doc">openAIgymNLinkContinuous.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a inverted quadruple pendulum example</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="openAIgymTriplePendulum.html"><span class="doc">openAIgymTriplePendulum.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a triple pendulum example</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="parallelMechanismActuatorLoads.html"><span class="doc">parallelMechanismActuatorLoads.py</span></a></p></td>
+<td><p>Inverse dynamics of a planar parallel mechanism (3-RPR) in the vertical plane: a triangular platform is held by three …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="parameterVariationExample.html"><span class="doc">parameterVariationExample.py</span></a></p></td>
+<td><p>This example performs a parameter variation of a simple mass-spring-damper system</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="particleClusters.html"><span class="doc">particleClusters.py</span></a></p></td>
+<td><p>test with clusters of spheres attached to rigid body</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="particlesSilo.html"><span class="doc">particlesSilo.py</span></a></p></td>
+<td><p>test with parallel computation and particles</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="particlesTest.html"><span class="doc">particlesTest.py</span></a></p></td>
+<td><p>test with parallel computation and particles</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="particlesTest3D.html"><span class="doc">particlesTest3D.py</span></a></p></td>
+<td><p>test with parallel computation and particles</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="particlesTest3D2.html"><span class="doc">particlesTest3D2.py</span></a></p></td>
+<td><p>test with parallel computation and particles</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pendulum.html"><span class="doc">pendulum.py</span></a></p></td>
+<td><p>Mathematical pendulum with constraint or spring-damper</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pendulum2Dconstraint.html"><span class="doc">pendulum2Dconstraint.py</span></a></p></td>
+<td><p>Mathematical pendulum with constraint</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pendulumGeomExactBeam2D.html"><span class="doc">pendulumGeomExactBeam2D.py</span></a></p></td>
+<td><p>Example for GeometricallyExactBeam2D, connected with 2D revolute joint</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pendulumGeomExactBeam2Dsimple.html"><span class="doc">pendulumGeomExactBeam2Dsimple.py</span></a></p></td>
+<td><p>Example for GeometricallyExactBeam2D, connected with 2D revolute joint</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pendulumIftommBenchmark.html"><span class="doc">pendulumIftommBenchmark.py</span></a></p></td>
+<td><p>Pendulum according to IFToMM multibody benchmarks …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="pendulumVerify.html"><span class="doc">pendulumVerify.py</span></a></p></td>
+<td><p>Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="performanceMultiThreadingNG.html"><span class="doc">performanceMultiThreadingNG.py</span></a></p></td>
+<td><p>Test performance of unconstrained bodies Uses NGsolve multi-threading tools</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="plotSensorExamples.html"><span class="doc">plotSensorExamples.py</span></a></p></td>
+<td><p>This example serves as demonstration for PlotSensor</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pymeshlabFileImport.html"><span class="doc">pymeshlabFileImport.py</span></a></p></td>
+<td><p>demo showing import of simple .obj file using specialized interface functions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="reevingSystem.html"><span class="doc">reevingSystem.py</span></a></p></td>
+<td><p>Example to calculate rope line of reeving system</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="reevingSystemOpen.html"><span class="doc">reevingSystemOpen.py</span></a></p></td>
+<td><p>Example to calculate rope line of reeving system</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rendererNOGLFWexample.html"><span class="doc">rendererNOGLFWexample.py</span></a></p></td>
+<td><p>An example for offline rendering and merging of images with a ball jumping on ground</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="renderWindowControls.html"><span class="doc">renderWindowControls.py</span></a></p></td>
+<td><p>Buttons and sliders in the render window (#3400): a mass hanging on a spring-damper, whose stiffness and damping are …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rigid3Dexample.html"><span class="doc">rigid3Dexample.py</span></a></p></td>
+<td><p>A chain of 3D rigid bodies is simulated rigid bodies are connected via spring-dampers (no joints!)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rigidBodyIMUtest.html"><span class="doc">rigidBodyIMUtest.py</span></a></p></td>
+<td><p>Rigid body example, which generates test data for IMU (local angular velocity and accelerations)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rigidPendulum.html"><span class="doc">rigidPendulum.py</span></a></p></td>
+<td><p>Example 2D rigid pendulum</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rigidRotor3DbasicBehaviour.html"><span class="doc">rigidRotor3DbasicBehaviour.py</span></a></p></td>
+<td><p>Example with 3D rotor, showing basic behaviour of rotor show COM, unbalance for low, critical and high rotation speeds</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rigidRotor3DFWBW.html"><span class="doc">rigidRotor3DFWBW.py</span></a></p></td>
+<td><p>Example with 3D rotor</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rigidRotor3Dnutation.html"><span class="doc">rigidRotor3Dnutation.py</span></a></p></td>
+<td><p>Example with 3D rotor, test nutation with point force</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rigidRotor3Drunup.html"><span class="doc">rigidRotor3Drunup.py</span></a></p></td>
+<td><p>Example with 3D rotor, showing runup</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rollerBearningModel.html"><span class="doc">rollerBearningModel.py</span></a></p></td>
+<td><p>Test for SphereSphereContact</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="scopeExample.html"><span class="doc">scopeExample.py</span></a></p></td>
+<td><p>The scopes of the render window (#3237): a double pendulum of two mass points, its heights over the last 5 seconds, the …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="shapeOptimization.html"><span class="doc">shapeOptimization.py</span></a></p></td>
+<td><p>Example for simple shape optimization with NGsolve/Netgen</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="simple4linkPendulumBing.html"><span class="doc">simple4linkPendulumBing.py</span></a></p></td>
+<td><p>4-link pendulum</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="simulateInteractively.html"><span class="doc">simulateInteractively.py</span></a></p></td>
+<td><p>Nonlinear oscillations interactive simulation</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SliderCrank.html"><span class="doc">SliderCrank.py</span></a></p></td>
+<td><p>Slider crank test model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive.html"><span class="doc">sliderCrank3DwithANCFbeltDrive.py</span></a></p></td>
+<td><p>Create slider-crank mechanism with belt drive modeled with ANCF cable elements</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="sliderCrank3DwithANCFbeltDrive2.html"><span class="doc">sliderCrank3DwithANCFbeltDrive2.py</span></a></p></td>
+<td><p>Create slider-crank mechanism with belt drive modeled with ANCF cable elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="slidercrankWithMassSpring.html"><span class="doc">slidercrankWithMassSpring.py</span></a></p></td>
+<td><p>Slider crank with additional mass and spring (flexible slidercrank)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solidFEMCantilever.html"><span class="doc">solidFEMCantilever.py</span></a></p></td>
+<td><p>A cantilever of nonlinear tetrahedra, ObjectSolidFEM (#3531), against a geometrically exact beam: a bar 2 x 0.2 x 0.2 …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solidFEMPlasticClip.html"><span class="doc">solidFEMPlasticClip.py</span></a></p></td>
+<td><p>Two C-shaped clips of steel bent open beyond the yield stress and released, side by side in one system: the left one …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solutionViewerMultipleSimulations.html"><span class="doc">solutionViewerMultipleSimulations.py</span></a></p></td>
+<td><p>Test for multiple static solutions merged into one solution file</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solutionViewerPreStepUserFunction.html"><span class="doc">solutionViewerPreStepUserFunction.py</span></a></p></td>
+<td><p>A ground object - a brick with its frame drawn - moves along a screw (a rotation about z and a translation along z), …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solutionViewerTest.html"><span class="doc">solutionViewerTest.py</span></a></p></td>
+<td><p>A chain of 100 rigid bodies, each turned against the previous one, linked by revolute joints and falling under gravity</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="solverFunctionsTestEigenvalues.html"><span class="doc">solverFunctionsTestEigenvalues.py</span></a></p></td>
+<td><p>Test of static solver, computing eigenvalues and showing eigenmodes</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="solverOutputInterpolation.html"><span class="doc">solverOutputInterpolation.py</span></a></p></td>
+<td><p>The sensor output between the time steps: a double pendulum of two rigid links in a regular (not chaotic) motion of two …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="SpringDamperMasspointSystem.html"><span class="doc">SpringDamperMasspointSystem.py</span></a></p></td>
+<td><p>The 3D movement of a point mass system is simulated</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SpringDamperMassUserFunction.html"><span class="doc">SpringDamperMassUserFunction.py</span></a></p></td>
+<td><p>The 2D movement of a point mass system is simulated</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="springDamperUserFunctionNumbaJIT.html"><span class="doc">springDamperUserFunctionNumbaJIT.py</span></a></p></td>
+<td><p>Test with user-defined load function and user-defined spring-damper function (Duffing oscillator)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="springMassFriction.html"><span class="doc">springMassFriction.py</span></a></p></td>
+<td><p>A simple mass-spring system with friction</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="springsDeactivateConnectors.html"><span class="doc">springsDeactivateConnectors.py</span></a></p></td>
+<td><p>Test with spring dampers and ‘activeConnector’</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="SpringWithConstraints.html"><span class="doc">SpringWithConstraints.py</span></a></p></td>
+<td><p>example of SpringDampers and CoordinateConstraints</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="stiffFlyballGovernor2.html"><span class="doc">stiffFlyballGovernor2.py</span></a></p></td>
+<td><p>Stiff flyball governor with rigid and compliant joints (IFToMM benchmark problem)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="stiffFlyballGovernorKT.html"><span class="doc">stiffFlyballGovernorKT.py</span></a></p></td>
+<td><p>Stiff flyball governor built with kinematic tree (IFToMM benchmark problem)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="stlFileImport.html"><span class="doc">stlFileImport.py</span></a></p></td>
+<td><p>demo showing import of simple STL file using specialized interface functions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="switchingConstraintsPendulum.html"><span class="doc">switchingConstraintsPendulum.py</span></a></p></td>
+<td><p>Rigid pendulum with tip mass The functionality mbs.SetPreStepUserFunction is used to deactivate a constraint after a …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolicSystemExportRobot.html"><span class="doc">symbolicSystemExportRobot.py</span></a></p></td>
+<td><p>The equations of motion of a robot exported as C++ and compiled (#3520): the Staubli TX2-90L as a user kinematic tree …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolicSystemRigidBodyPendulum.html"><span class="doc">symbolicSystemRigidBodyPendulum.py</span></a></p></td>
+<td><p>The equations of motion of a coupled 3D system as symbolic expressions (#3130): a rigid bar (6 coordinates, Tait-Bryan …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="symbolicSystemSpringDamper.html"><span class="doc">symbolicSystemSpringDamper.py</span></a></p></td>
+<td><p>The equations of motion of a system as symbolic expressions (#3130): two masses on a line, coupled by a linear …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="symbolicUserFunctionMasses.html"><span class="doc">symbolicUserFunctionMasses.py</span></a></p></td>
+<td><p>car with wheels modeled by ObjectConnectorRollingDiscPenalty</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TCPIPclientTest.html"><span class="doc">TCPIPclientTest.py</span></a></p></td>
+<td><p>Example for connecting two Python codes via TCP/IP See file TCPIPserverTest.py for running on the other Python instance</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="TCPIPexudynMatlab.html"><span class="doc">TCPIPexudynMatlab.py</span></a></p></td>
+<td><p>Example for connecting MATLAB with Exudyn/Python via TCP/IP See file TCPIPmatlab.slx for the according Simulink model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="TCPIPserverTest.html"><span class="doc">TCPIPserverTest.py</span></a></p></td>
+<td><p>Example for connecting two Python codes via TCP/IP See file TCPIPclientTest.py for running on the other Python instance</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="testGymCartpole.html"><span class="doc">testGymCartpole.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a cart-pole example Needs input file testGymCartpoleEnv.py which …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="testGymCartpoleEnv.html"><span class="doc">testGymCartpoleEnv.py</span></a></p></td>
+<td><p>This file serves as an input to testGymCartpole.py</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="testGymDoublePendulum.html"><span class="doc">testGymDoublePendulum.py</span></a></p></td>
+<td><p>This file shows integration with OpenAI gym by testing a double pendulum example Needs input file …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="testGymDoublePendulumEnv.html"><span class="doc">testGymDoublePendulumEnv.py</span></a></p></td>
+<td><p>This file serves as an input to testGymDoublePendulum.py</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="testHDF5loadSave.html"><span class="doc">testHDF5loadSave.py</span></a></p></td>
+<td><p>A test for HDF5 load and save functionality</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="texturesExample.html"><span class="doc">texturesExample.py</span></a></p></td>
+<td><p>Textures (#3033): a wooden floor from an image file and a spinning cylinder with a pattern painted by sin and cos</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="tippeTop.html"><span class="doc">tippeTop.py</span></a></p></td>
+<td><p>example of tippe top toy using GeneralContact, switching up-down after certain time</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="tutorialNeuralNetwork.html"><span class="doc">tutorialNeuralNetwork.py</span></a></p></td>
+<td><p>tutorial for machine learning with Exudyn</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="universalJoint.html"><span class="doc">universalJoint.py</span></a></p></td>
+<td><p>universal joint with rigid bodies and compared with analytical solution</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="xExudynConfigSpecial.html"><span class="doc">xExudynConfigSpecial.py</span></a></p></td>
+<td><p>A test for exudyn variables and functions, config, special,</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 
 
@@ -510,7 +673,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../../howTo/matplotlibExamples.html" class="btn btn-neutral float-left" title="Matplotlib notes for Exudyn results" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="3SpringsDistance.html" class="btn btn-neutral float-right" title="3SpringsDistance.py" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="demos/demosIndex.html" class="btn btn-neutral float-right" title="Demos" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

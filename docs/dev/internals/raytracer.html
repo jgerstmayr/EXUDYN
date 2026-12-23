@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The raytracer inside &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>The raytracer inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -27,7 +27,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="The curve markers inside" href="curves.html" />
-    <link rel="prev" title="The reaction forces of the constraints inside" href="constraintForces.html" /> 
+    <link rel="prev" title="The renderer inside" href="renderer.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -102,23 +104,31 @@
 <li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
 <li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
-<li class="toctree-l3"><a class="reference internal" href="solidTetrahedra.html">The solid tetrahedra inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
 <li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
 <li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">The raytracer inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
 <li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
@@ -147,7 +157,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -200,7 +210,7 @@ refraction, emission and fog. What a user sets and what each setting costs is <a
 <section id="one-image">
 <span id="2-one-image"></span><h2>2. One image<a class="headerlink" href="#one-image" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">SoftwareRenderer(viewID,</span> <span class="pre">...)</span></code> runs from the renderer thread or, for <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage(useRaytracer=True)</span></code>, from the
-Python thread; one image at a time (a global <code class="docutils literal notranslate"><span class="pre">Raytracer</span></code>).</p>
+Python thread; one image at a time per <code class="docutils literal notranslate"><span class="pre">Raytracer</span></code> (section 6: one per render window, one for the Python thread).</p>
 <ol class="arabic simple">
 <li><p><strong>Settings</strong>: <code class="docutils literal notranslate"><span class="pre">CopyVisSettings2RTS</span></code> copies and clamps the settings (section 7); the image has
 <code class="docutils literal notranslate"><span class="pre">A·W/f</span> <span class="pre">×</span> <span class="pre">A·H/f</span></code> pixels, W, H the window, A = <code class="docutils literal notranslate"><span class="pre">multiSampling</span></code>, f = <code class="docutils literal notranslate"><span class="pre">imageSizeFactor</span></code>.</p></li>
@@ -211,10 +221,12 @@ dynamic ones and in front of them; a ray stops at such a triangle and takes its 
 <li><p><strong>The grid</strong> over the bounding box of all of it (section 3), rebuilt for every image.</p></li>
 <li><p><strong>The shadow map</strong>, if a light casts soft shadows (section 5.2), at reduced resolution.</p></li>
 <li><p><strong>The final pass</strong>: one primary ray per pixel through <code class="docutils literal notranslate"><span class="pre">ComputePixelColor</span></code>, in tiles on the threads (section 6).</p></li>
-<li><p><strong>Overlays</strong> by rasterization into the image with its depths: lines and edges (<code class="docutils literal notranslate"><span class="pre">RasterizeLine</span></code>), texts
-(<code class="docutils literal notranslate"><span class="pre">DrawString</span></code>), scopes (<code class="docutils literal notranslate"><span class="pre">DrawScopes</span></code>).</p></li>
-<li><p><strong>Down-sampling</strong> by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is drawn into the window or
-stored for <code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>.</p></li>
+<li><p><strong>Overlays</strong> by rasterization into the image with its depths: lines and edges (<code class="docutils literal notranslate"><span class="pre">RasterizeLine</span></code>, in steps of at
+most one pixel, a line shorter than a pixel as its two end points), texts (<code class="docutils literal notranslate"><span class="pre">DrawString</span></code>), scopes and the buttons,
+sliders and labels (<code class="docutils literal notranslate"><span class="pre">DrawPixelGraphics</span></code>).</p></li>
+<li><p><strong>Down-sampling</strong> by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is kept as <code class="docutils literal notranslate"><span class="pre">LastImage</span></code>,
+which the window shows as a texture (<code class="docutils literal notranslate"><span class="pre">RaytraceBackend</span></code>, <code class="docutils literal notranslate"><span class="pre">ViewWindow::PresentImage</span></code>), or stored for
+<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>; the raytracer itself makes no OpenGL call.</p></li>
 </ol>
 </section>
 <section id="the-grid">
@@ -226,12 +238,14 @@ intersects (<code class="docutils literal notranslate"><span class="pre">AddItem
 <p><code class="docutils literal notranslate"><span class="pre">BuildFlatSearchTree</span></code> then stores the cells as one index array <code class="docutils literal notranslate"><span class="pre">binItems</span></code> with offsets <code class="docutils literal notranslate"><span class="pre">binOffsets</span></code> (CSR) and the
 triangles as <code class="docutils literal notranslate"><span class="pre">compactTriangles</span></code> (v0 and the two edges, 36 bytes), the input of the intersection test; the
 <code class="docutils literal notranslate"><span class="pre">GLTriangle</span></code> (128 bytes) is read only to shade a hit (#3474).</p>
-<p><code class="docutils literal notranslate"><span class="pre">TraverseGrid(origin,</span> <span class="pre">direction,</span> <span class="pre">cutOff,</span> <span class="pre">visit)</span></code> walks the cells along the ray (3D-DDA) and calls <code class="docutils literal notranslate"><span class="pre">visit(item)</span></code> for
+<p><code class="docutils literal notranslate"><span class="pre">TraverseGrid(origin,</span> <span class="pre">direction,</span> <span class="pre">cutOff,</span> <span class="pre">visit,</span> <span class="pre">tStart)</span></code> walks the cells along the ray (3D-DDA) and calls <code class="docutils literal notranslate"><span class="pre">visit(item)</span></code> for
 each item until it returns true. It is the one traversal of closest-hit and shadow rays:</p>
 <ul class="simple">
 <li><p><strong>Mailbox</strong>: the last 32 items by index modulo 32; an item that lies in several cells is tested once per ray.</p></li>
 <li><p><strong>Cut-off</strong>: it stops when the next cell begins beyond <code class="docutils literal notranslate"><span class="pre">cutOff</span></code> (the closest hit so far, or the distance of the
 light), with a relative margin of 1e-4 for the round-off of t.</p></li>
+<li><p><strong>Start</strong>: a camera ray begins at the near plane (<code class="docutils literal notranslate"><span class="pre">tStart</span></code> from <code class="docutils literal notranslate"><span class="pre">minDistanceZ</span></code>), so that the cells before it are not
+visited: a camera next to a dense mesh before its near plane tests none of its triangles (#4225).</p></li>
 <li><p>The <strong>triangle test</strong> (<code class="docutils literal notranslate"><span class="pre">IntersectRayWithTriangleGeometry</span></code>, Moeller-Trumbore) gives t, u, v only; <code class="docutils literal notranslate"><span class="pre">ShadeTriangleHit</span></code>
 (interpolated normal and colour, material, side) and the texture follow only for a hit closer than the closest one
 (#3468). A texture of type mask cuts the hit out where its alpha is &lt; 0.5. Spheres have a closed form
@@ -252,6 +266,9 @@ directly, <code class="docutils literal notranslate"><span class="pre">reflectio
 averaged; a ray into the surface takes the mirror direction (#3473).</p></li>
 <li><p><strong>Refraction</strong>: with alpha &lt; 1, up to <code class="docutils literal notranslate"><span class="pre">maxTransparencyDepth</span></code>, by <code class="docutils literal notranslate"><span class="pre">ior</span></code>; total internal reflection gives the
 background. The colour is <code class="docutils literal notranslate"><span class="pre">(local·(1-r)</span> <span class="pre">+</span> <span class="pre">reflected·r)·alpha</span> <span class="pre">+</span> <span class="pre">refracted·(1-alpha)</span></code>, then fog by the distance.</p></li>
+<li><p>A reflected or refracted ray starts 1e-4 along its direction from the hit and <code class="docutils literal notranslate"><span class="pre">secondaryRayOffset</span></code>, 1e-5 of the
+scene size, off the surface on the side it leaves to: at a grazing angle the offset along the ray alone lies within
+the round-off of the hit, and the ray hit the same surface again (#4026).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">weight</span></code> is the share of the ray in the pixel: the product of the reflectivities and of 1 - alpha passed, divided
 by the rays of a blurred reflection.</p></li>
 </ul>
@@ -322,6 +339,11 @@ the threads take one after the other; <code class="docutils literal notranslate"
 occluder cache, at most <code class="docutils literal notranslate"><span class="pre">maxNThreads</span></code> = 256. The shadow pass and the final pass run on tiles, the smoothing on blocks
 of rows; an exception of a thread is passed on after all threads ended. The rasterized overlays and the down-sampling
 run on the calling thread.</p>
+<p>Two raytracers exist: the backend of a render window owns one (<code class="docutils literal notranslate"><span class="pre">RaytraceBackend</span></code>), and the global <code class="docutils literal notranslate"><span class="pre">raytracer</span></code> serves
+the Python thread (<code class="docutils literal notranslate"><span class="pre">RedrawAndGetImage</span></code>, the images without a window), so that each is called from one thread only.
+<code class="docutils literal notranslate"><span class="pre">SoftwareRenderer</span></code> is given the settings it reads - the snapshot of the render thread, or the live settings of the
+main thread - and copies the view (<code class="docutils literal notranslate"><span class="pre">RenderState</span></code>) under the lock of the view, which the render thread holds while it
+draws a frame.</p>
 </section>
 <section id="the-settings-it-reads">
 <span id="7-the-settings-it-reads"></span><h2>7. The settings it reads<a class="headerlink" href="#the-settings-it-reads" title="Link to this heading"></a></h2>
@@ -425,7 +447,9 @@ well, not an effect of the map.</p>
 <section id="tests">
 <span id="10-tests"></span><h2>10. Tests<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">raytracerNOGLFWtest.py</span></code> (checksum of the benchmark scene, soft shadows, reflections, transparency),
-<code class="docutils literal notranslate"><span class="pre">raytracerGlossyReflectionTest.py</span></code> (#3473, #3486), <code class="docutils literal notranslate"><span class="pre">raytracerBackFaceTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">raytracerDuringSolveTest.py</span></code> (the own
+<code class="docutils literal notranslate"><span class="pre">raytracerGlossyReflectionTest.py</span></code> (#3473, #3486), <code class="docutils literal notranslate"><span class="pre">raytracerBackFaceTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">raytracerTransparentPlaneTest.py</span></code>
+(the transparent plane at a grazing angle, #4026), <code class="docutils literal notranslate"><span class="pre">raytracerShortLinesTest.py</span></code> (polylines without gaps, also of
+segments shorter than a pixel, #4091), <code class="docutils literal notranslate"><span class="pre">raytracerDuringSolveTest.py</span></code> (the own
 threads while a solver runs), <code class="docutils literal notranslate"><span class="pre">rendererMaterialsTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">scopeTest.py</span></code>; the low-resolution images of
 <code class="docutils literal notranslate"><span class="pre">python/testing/test_graphicsRegression.py</span></code> compare with reference PNGs within a tolerance (#2704).</p>
 </section>
@@ -435,7 +459,7 @@ threads while a solver runs), <code class="docutils literal notranslate"><span c
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="constraintForces.html" class="btn btn-neutral float-left" title="The reaction forces of the constraints inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="renderer.html" class="btn btn-neutral float-left" title="The renderer inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="curves.html" class="btn btn-neutral float-right" title="The curve markers inside" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

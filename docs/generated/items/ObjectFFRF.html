@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectFFRF &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectFFRF &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -29,7 +29,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="ObjectFFRFreducedOrder" href="ObjectFFRFreducedOrder.html" />
-    <link rel="prev" title="ObjectKinematicTree" href="ObjectKinematicTree.html" /> 
+    <link rel="prev" title="General info for all super elements" href="objectSuperElementGeneral.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -75,10 +77,11 @@
 <li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectSuperElementGeneral.html">General info for all super elements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectFFRF</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectFFRFreducedOrder.html">ObjectFFRFreducedOrder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectGenericODE2.html">ObjectGenericODE2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectKinematicTree.html">ObjectKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectReducedSolidForces.html">ObjectReducedSolidForces</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectSolidFEM.html">ObjectSolidFEM</a></li>
 </ul>
 </li>
@@ -125,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -346,9 +349,15 @@
 <td><p>NumpyMatrixI</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame!</p></td>
+<td><p>the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, … -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>showNodes</strong></p></td>
+<tr class="row-odd"><td><p><strong>faceColors</strong></p></td>
+<td><p>NumpyMatrix</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>showNodes</strong></p></td>
 <td><p>Bool</p></td>
 <td><p></p></td>
 <td><p>False</p></td>
@@ -360,7 +369,7 @@
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
 <p>Drawn as <a class="reference internal" href="objectSuperElementGeneral.html#sec-drawing-objectssuperelement"><span class="std std-ref">all super elements</span></a>; its <code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> on the nodes, deformed with <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, and with <code class="docutils literal notranslate"><span class="pre">showNodes</span></code> its nodes.</p>
-<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawNodesAsPoint</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
+<p>Settings beyond those of all super elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.defaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.drawSimplified</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.show</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.showNumbers</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsnodes"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodes.tiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsopengladvanced"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">openGL.advanced.initialMaxSceneSize</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -462,7 +471,7 @@ Additionally, the contour drawing of the object can make use the <code class="do
 </tr>
 <tr class="row-odd"><td><p>rigid body coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(\qv\indrigid = [\qv\indt\tp,\;\qv\indr\tp]\tp =  [q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\)</span></p></td>
-<td><p>rigid body coordinates in case of Euler parameters</p></td>
+<td><p>rigid body coordinates in case of Euler parameters; <span class="math notranslate nohighlight">\([q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2]\tp\)</span> for Tait-Bryan angles</p></td>
 </tr>
 <tr class="row-even"><td><p>reference frame (rigid body) position</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{0}{\pRef\cConfig} = \LU{0}{\qv_\mathrm{t,config}}+\LU{0}{\qv_\mathrm{t,ref}}\)</span></p></td>
@@ -482,7 +491,7 @@ Additionally, the contour drawing of the object can make use the <code class="do
 </tr>
 <tr class="row-even"><td><p>rotation coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(\ttheta\cCur = [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\cRef + [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\cCur\tp\)</span></p></td>
-<td><p>rigid body coordinates in case of Euler parameters</p></td>
+<td><p>rotation coordinates in case of Euler parameters; the three coordinates <span class="math notranslate nohighlight">\(\psi_0,\,\psi_1,\,\psi_2\)</span> for Tait-Bryan angles</p></td>
 </tr>
 <tr class="row-odd"><td><p>flexible coordinates</p></td>
 <td><p><span class="math notranslate nohighlight">\(\LU{b}{\qv\indf}\)</span></p></td>
@@ -509,8 +518,7 @@ This gives <span class="math notranslate nohighlight">\(n_c\)</span> total nodal
 \[n\indf = 3 \cdot n_\mathrm{nf} \, .\]</div>
 <p>The total number of equations (=coordinates) of the object is <span class="math notranslate nohighlight">\(n_c\)</span>.
 The first node <span class="math notranslate nohighlight">\(n_0\)</span> represents the rigid body motion of the underlying reference frame with <span class="math notranslate nohighlight">\(n_{c\indr} = n_{c_0}\)</span> coordinates  (e.g.,
-<span class="math notranslate nohighlight">\(n_{c\indr}=6\)</span> coordinates for Euler angles and <span class="math notranslate nohighlight">\(n_{c\indr}=7\)</span> coordinates in case of Euler parameters; currently only the Euler parameter
-case is implemented.).</p>
+<span class="math notranslate nohighlight">\(n_{c\indr}=6\)</span> coordinates for Tait-Bryan angles and <span class="math notranslate nohighlight">\(n_{c\indr}=7\)</span> coordinates in case of Euler parameters).</p>
 </section>
 <section id="kinematics">
 <h3>Kinematics<a class="headerlink" href="#kinematics" title="Link to this heading"></a></h3>
@@ -518,16 +526,16 @@ case is implemented.).</p>
 The kinematics of the <a class="reference internal" href="../abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a> is based on a splitting of
 translational (<span class="math notranslate nohighlight">\(\cv_t \in \Rcal^{n\indf}\)</span>), rotational (<span class="math notranslate nohighlight">\(\cv\indr \in \Rcal^{n\indf}\)</span>) and flexible (<span class="math notranslate nohighlight">\(\cv\indf \in \Rcal^{n\indf}\)</span>) nodal displacements,</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectffrf-coordinatessplitting">
-<span class="eqno">(60)<a class="headerlink" href="#equation-eq-objectffrf-coordinatessplitting" title="Link to this equation"></a></span>\[\LU{0}{\cv} = \LU{0}{\cv\indt} + \LU{0}{\cv\indr} + \LU{0}{\cv\indf} \, .\]</div>
-<p>which are written in global coordinates in <a class="reference internal" href="#equation-eq-objectffrf-coordinatessplitting">(60)</a> but will be transformed to other coordinates later on.</p>
+<span class="eqno">(57)<a class="headerlink" href="#equation-eq-objectffrf-coordinatessplitting" title="Link to this equation"></a></span>\[\LU{0}{\cv} = \LU{0}{\cv\indt} + \LU{0}{\cv\indr} + \LU{0}{\cv\indf} \, .\]</div>
+<p>which are written in global coordinates in <a class="reference internal" href="#equation-eq-objectffrf-coordinatessplitting">(57)</a> but will be transformed to other coordinates later on.</p>
 <p>In the present formulation of <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, we use the following set of object coordinates (unknowns)</p>
 <div class="math notranslate nohighlight">
 \[\qv = \left[\LU{0}{\qv\indt\tp} \;\; \ttheta\tp \;\; \LU{b}{\qv\indf\tp} \right]\tp \in \Rcal^{n_c}\]</div>
-<p>with <span class="math notranslate nohighlight">\(\LU{0}{\qv}\indt \in \Rcal^{3}\)</span>, <span class="math notranslate nohighlight">\(\ttheta \in \Rcal^{4}\)</span> and <span class="math notranslate nohighlight">\(\LU{b}{\qv}\indf \in \Rcal^{n\indf}\)</span>.
+<p>with <span class="math notranslate nohighlight">\(\LU{0}{\qv}\indt \in \Rcal^{3}\)</span>, <span class="math notranslate nohighlight">\(\ttheta \in \Rcal^{4}\)</span> for Euler parameters or <span class="math notranslate nohighlight">\(\ttheta \in \Rcal^{3}\)</span> for Tait-Bryan angles, and <span class="math notranslate nohighlight">\(\LU{b}{\qv}\indf \in \Rcal^{n\indf}\)</span>.
 Note that parts of the coordinates <span class="math notranslate nohighlight">\(\qv\)</span> can be already interpreted in specific coordinate systems, which is therefore added.</p>
 <p>With the relations</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectffrf-phit">
-<span class="eqno">(61)<a class="headerlink" href="#equation-eq-objectffrf-phit" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
+<span class="eqno">(58)<a class="headerlink" href="#equation-eq-objectffrf-phit" title="Link to this equation"></a></span>\[\begin{split}\begin{aligned}
 \tPhi\indt &amp;= \left[\ImThree ,\; \ldots ,\; \ImThree \right]\tp \in \Rcal^{n\indf \times 3} \, ,\\
 \LU{0}{\cv\indt} &amp;= \tPhi\indt \LU{0}{\qv\indt} \, ,\\
 \LU{0}{\cv\indr} &amp;= \left(\LU{0b}{\Am_{bd}} - \Im_{bd}\right) \LU{b}{\xv\cRef} \, ,\\
@@ -549,7 +557,7 @@ and the body-fixed nodal position vector (for node <span class="math notranslate
 \[\LU{b}{\pv} = \LU{b}{\xv\cRef} + \LU{b}{\qv\indf}, \quad \LU{b}{\pv^{(i)}} = \LU{b}{\xv^{(i)}\cRef} + \LU{b}{\qv_{\mathrm{f},i}^{(i)}}\]</div>
 <p>and the special tilde matrix for vectors <span class="math notranslate nohighlight">\(\pv \in \Rcal^{3 {n_\mathrm{nf}}}\)</span>,</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectffrf-specialtilde">
-<span class="eqno">(62)<a class="headerlink" href="#equation-eq-objectffrf-specialtilde" title="Link to this equation"></a></span>\[\LU{b}{\tilde \pv} = \vr{\LU{b}{\tilde\pv^{(i)}}}{\vdots}{\LU{b}{\tilde\pv^{(i)}}} \in \Rcal^{3{n_\mathrm{nf}} \times 3} \, .\]</div>
+<span class="eqno">(59)<a class="headerlink" href="#equation-eq-objectffrf-specialtilde" title="Link to this equation"></a></span>\[\LU{b}{\tilde \pv} = \vr{\LU{b}{\tilde\pv^{(i)}}}{\vdots}{\LU{b}{\tilde\pv^{(i)}}} \in \Rcal^{3{n_\mathrm{nf}} \times 3} \, .\]</div>
 <p>with the tilde operator for a <span class="math notranslate nohighlight">\(\pv^{(i)} \in \Rcal^{3}\)</span> defined in the common notations section.</p>
 </section>
 <section id="equations-of-motion">
@@ -572,13 +580,13 @@ V(\LU{0}{\qv\indf}) &amp;= \frac{1}{2}\LU{b}{\qv\indf\tp} \LU{b}{\Km}  \LU{b}{\q
 matrices defined in the body frame.</p>
 <p>Elementary differentiation rules of the Lagrange equations lead to</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectffrf-leq">
-<span class="eqno">(63)<a class="headerlink" href="#equation-eq-objectffrf-leq" title="Link to this equation"></a></span>\[\Lm\tp \Mm \Lm \ddot \qv + \Lm\tp \Mm \dot \Lm \dot \qv + \hat \Km \qv + \frac{\partial \gv}{\partial \qv\tp} \tlambda = \Lm\tp \fv\]</div>
-<p>with <span class="math notranslate nohighlight">\(\Mm = \LU{b}{\Mm}\)</span> and <span class="math notranslate nohighlight">\(\hat \Km\)</span> becoming obvious in <a class="reference internal" href="#equation-eq-objectffrf-eom">(64)</a>.
-Note that <a class="reference internal" href="#equation-eq-objectffrf-leq">(63)</a> is given in global coordinates for the translational part, in terms of rotation parameters
+<span class="eqno">(60)<a class="headerlink" href="#equation-eq-objectffrf-leq" title="Link to this equation"></a></span>\[\Lm\tp \Mm \Lm \ddot \qv + \Lm\tp \Mm \dot \Lm \dot \qv + \hat \Km \qv + \frac{\partial \gv}{\partial \qv\tp} \tlambda = \Lm\tp \fv\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Mm = \LU{b}{\Mm}\)</span> and <span class="math notranslate nohighlight">\(\hat \Km\)</span> becoming obvious in <a class="reference internal" href="#equation-eq-objectffrf-eom">(61)</a>.
+Note that <a class="reference internal" href="#equation-eq-objectffrf-leq">(60)</a> is given in global coordinates for the translational part, in terms of rotation parameters
 for the rotation part and in body-fixed coordinates for the flexible part of the equations.</p>
-<p>In case that <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">True</span></code>, <a class="reference internal" href="#equation-eq-objectffrf-leq">(63)</a> can be transformed into the equations of motion,</p>
+<p>In case that <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">True</span></code>, <a class="reference internal" href="#equation-eq-objectffrf-leq">(60)</a> can be transformed into the equations of motion,</p>
 <div class="math notranslate nohighlight" id="equation-eq-objectffrf-eom">
-<span class="eqno">(64)<a class="headerlink" href="#equation-eq-objectffrf-eom" title="Link to this equation"></a></span>\[\begin{split}\begin{gathered}
+<span class="eqno">(61)<a class="headerlink" href="#equation-eq-objectffrf-eom" title="Link to this equation"></a></span>\[\begin{split}\begin{gathered}
 \left(\Mm_{user}(mbs, t, i_N, \qv,\dot \qv) + \mr{\Mm\indtt}{\Mm\indtr}{\Mm\indtf} {}{\Mm\indrr}{\Mm\indrf}
 {\mathrm{sym.}}{}{\LU{b}{\Mm}} \right) \ddot \qv +
 \mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Dm}} \dot \qv + \mr{0}{0}{0} {0}{0}{0} {0}{0}{\LU{b}{\Km}} \qv \\
@@ -595,7 +603,7 @@ The mass terms are given as</p>
 \Mm\indrf &amp;= - \LU{b}{\Gm}\tp \LU{b}{\tilde \pv\tp} \LU{b}{\Mm} \, .
 \end{aligned}\end{split}\]</div>
 <p>In case that <code class="docutils literal notranslate"><span class="pre">computeFFRFterms</span> <span class="pre">=</span> <span class="pre">False</span></code>, the mass terms <span class="math notranslate nohighlight">\(\Mm\indtt, \Mm\indtr, \Mm\indtf, \Mm\indrr,
-\Mm\indrf, \LU{b}{\Mm}\)</span> in <a class="reference internal" href="#equation-eq-objectffrf-eom">(64)</a> are set to zero (and not computed) and
+\Mm\indrf, \LU{b}{\Mm}\)</span> in <a class="reference internal" href="#equation-eq-objectffrf-eom">(61)</a> are set to zero (and not computed) and
 the quadratic velocity vector <span class="math notranslate nohighlight">\(\fv_{v} = \Null\)</span>.
 Note that the user functions <span class="math notranslate nohighlight">\(\fv_{user}(mbs, t, i_N, \qv,\dot \qv)\)</span> and <span class="math notranslate nohighlight">\(\Mm_{user}(mbs, t, i_N, \qv,\dot \qv)\)</span> may be empty (=0).
 The detailed equations of motion for this element can be found in <a class="reference internal" href="../references.html#ref-zwoelfergerstmayr2020"><span class="std std-ref">ZwoelferGerstmayr2020</span></a>.</p>
@@ -716,7 +724,7 @@ A user function, which computes a mass matrix depending on current time and stat
 </tbody>
 </table>
 <p>A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see <a class="reference internal" href="../../manual/introductionBasics.html#sec-userfunctions"><span class="std std-ref">User functions</span></a>.</p>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest2.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest2.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py"><code class="docutils literal notranslate"><span class="pre">NGsolveFFRF.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest2.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFTest2.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFtaitBryanTest.py"><code class="docutils literal notranslate"><span class="pre">objectFFRFtaitBryanTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 </section>
@@ -725,7 +733,7 @@ A user function, which computes a mass matrix depending on current time and stat
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectKinematicTree.html" class="btn btn-neutral float-left" title="ObjectKinematicTree" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="objectSuperElementGeneral.html" class="btn btn-neutral float-left" title="General info for all super elements" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="ObjectFFRFreducedOrder.html" class="btn btn-neutral float-right" title="ObjectFFRFreducedOrder" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

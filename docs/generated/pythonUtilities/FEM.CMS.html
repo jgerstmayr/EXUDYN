@@ -1,0 +1,799 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module: FEM.CMS &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Module: FEM.stiffening" href="FEM.stiffening.html" />
+    <link rel="prev" title="Module: FEM.ngsolveInterface" href="FEM.ngsolveInterface.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="curves.html">Module: curves</a></li>
+<li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Module: FEM.CMS</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-fem-cmsobjectcomputenorm">Function: CMSObjectComputeNorm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-fem-interfacequadrature">Function: InterfaceQuadrature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-class-objectffrfreducedorderinterface">CLASS ObjectFFRFreducedOrderInterface (in module FEM.CMS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-class-hcbstaticmodeselection-enum">CLASS HCBstaticModeSelection(Enum) (in module FEM.CMS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-class-hcbframe-enum">CLASS HCBframe(Enum) (in module FEM.CMS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-fem-cms-class-femmodel">CLASS FEMmodel (methods in module FEM.CMS)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.settingsUtilities.html">Module: misc.settingsUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.advancedSolvers.html">Module: symbolics.advancedSolvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.codeExport.html">Module: symbolics.codeExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemModel.html">Module: symbolics.systemModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.systemExport.html">Module: symbolics.systemExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.solvers.html">Module: symbolics.solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.userItems.html">Module: symbolics.userItems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.utilities.html">Module: symbolics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interactive.html">Module: interactive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="kinematicTree.html">Module: kinematicTree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lieGroupBasics.html">Module: lieGroupBasics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="machines.html">Module: machines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materials.html">Module: materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc.mainSystemExtensions.html">Module: misc.mainSystemExtensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="particles.html">Module: particles</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html">Module: physics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot.html">Module: plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="processing.html">Module: processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.rosInterface.html">Module: robotics.rosInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.models.html">Module: robotics.models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.mobile.html">Module: robotics.mobile</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.motion.html">Module: robotics.motion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.navigation.html">Module: robotics.navigation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.special.html">Module: robotics.special</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.utilities.html">Module: robotics.utilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="robotics.urdfImport.html">Module: robotics.urdfImport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="shells.html">Module: shells</a></li>
+<li class="toctree-l2"><a class="reference internal" href="signalProcessing.html">Module: signalProcessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="solver.html">Module: solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="symbolics.kinematics.html">Module: symbolics.kinematics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systemUtilities.html">Module: systemUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Module: utilities</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="utilitiesIndex.html">Exudyn Python Modules</a></li>
+      <li class="breadcrumb-item active">Module: FEM.CMS</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/pythonUtilities/FEM.CMS.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-module-fem-cms">
+<span id="module-fem-cms"></span><span id="module-femcms"></span><h1>Module: FEM.CMS<a class="headerlink" href="#sec-module-fem-cms" title="Link to this heading"></a></h1>
+<p>Component mode synthesis: eigenmodes, Hurty-Craig-Bampton modes, postprocessing modes, gyroscopic matrix and
+Campbell diagram (the mixin _CMSMixin of FEMmodel); the reduced-order FFRF interface
+ObjectFFRFreducedOrderInterface.</p>
+<ul class="simple">
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)</p></li>
+</ul>
+<section id="sec-fem-cmsobjectcomputenorm">
+<span id="function-cmsobjectcomputenorm"></span><h2>Function: CMSObjectComputeNorm<a class="headerlink" href="#sec-fem-cmsobjectcomputenorm" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L34"><code class="docutils literal notranslate"><span class="pre">CMSObjectComputeNorm(mbs,</span> <span class="pre">objectNumber,</span> <span class="pre">outputVariableType,</span> <span class="pre">norm</span> <span class="pre">=</span> <span class="pre">'max',</span> <span class="pre">nodeNumberList</span> <span class="pre">=</span> <span class="pre">())</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: compute current (max, min, …) value for chosen ObjectFFRFreducedOrder object (CMSobject) or ObjectSolidFEM with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: MainSystem of objectNumber</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">objectNumber</span></code>: number of ObjectFFRFreducedOrder or ObjectSolidFEM in mbs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputVariableType</span></code>: an exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]; for ObjectSolidFEM every output variable of its mesh nodes (GetObjectOutputSuperElement), e.g. StressLocal, Displacement, Velocity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">norm</span></code>: string containing chosen norm to be computed, out of ‘Mises’, ‘maxNorm’, ‘min’, ‘max’; ‘max’ will return maximum of all components (component wise), ‘min’ does same but for minimum; ‘maxNorm’ computes np.linalg.norm for every node and then takes maximum of all norms; Mises computes von-Mises stress for every node and then takes maximum of all nodes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodeNumberList</span></code>: list of mesh node numbers (from FEMmodel; for ObjectSolidFEM the nodes of the object, in the order of its nodeNumbers); if empty [], all nodes are used; otherwise, only given nodes are evaluated</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: return value or list of values according to chosen norm as np.array</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py"><code class="docutils literal notranslate"><span class="pre">CMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModelSetsTest.py"><code class="docutils literal notranslate"><span class="pre">femModelSetsTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-fem-interfacequadrature">
+<span id="function-interfacequadrature"></span><h2>Function: InterfaceQuadrature<a class="headerlink" href="#sec-fem-interfacequadrature" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2433"><code class="docutils literal notranslate"><span class="pre">InterfaceQuadrature(sectionGeometry,</span> <span class="pre">interface,</span> <span class="pre">order</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">subdivisions</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">normalize</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">sectionGeometry</span></code>: an exudyn.BeamSectionGeometry, e.g. exudyn.materials.RectangularSection(…), CircularSection(…), TubeSection(…), or one with polygonalPoints; its y and z along the in-plane axes of the interface</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interface</span></code>: the dict of FEMmodel.GetInterface, for its length, the unit of u and v</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">order</span></code>: 1 for one point per triangle (its centroid), 2 for three (exact for quadratic polynomials); for a circle or tube the number of Gauss points along the radius, with 4<em>order</em>subdivisions along the circumference</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">subdivisions</span></code>: the subdivisions of each triangle edge, or of the radius and the circumference</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalize</span></code>: True: the weights have the sum 1, so that the stiffnesses of the layer are those of the whole layer;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">False</span></code>: the weights are areas</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict with ‘integrationPoints’ (n x 2, the coordinates (u, v)) and ‘integrationWeights’ (n), for ObjectConnectorInterfaceSpringDamper(…, **InterfaceQuadrature(…))</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.materials</span><span class="w"> </span><span class="kn">import</span> <span class="nf">RectangularSection</span>
+  <span class="n">interface</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">nodes</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+  <span class="n">quadrature</span> <span class="o">=</span> <span class="nf">InterfaceQuadrature</span><span class="p">(</span><span class="nf">RectangularSection</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">),</span> <span class="n">interface</span><span class="p">)</span>
+  <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectConnectorInterfaceSpringDamper</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">m0</span><span class="p">,</span> <span class="n">m1</span><span class="p">],</span> <span class="n">normalStiffness</span><span class="o">=</span><span class="mf">1e8</span><span class="p">,</span>
+                                                     <span class="n">tangentialStiffness</span><span class="o">=</span><span class="mf">1e8</span><span class="p">,</span> <span class="o">**</span><span class="n">quadrature</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceLayerTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceLayerTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-module-fem-class-objectffrfreducedorderinterface">
+<span id="class-objectffrfreducedorderinterface-in-module-fem-cms"></span><span id="class-objectffrfreducedorderinterface-in-module-femcms"></span><h2>CLASS ObjectFFRFreducedOrderInterface (in module FEM.CMS)<a class="headerlink" href="#sec-module-fem-class-objectffrfreducedorderinterface" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: compute terms necessary for ObjectFFRFreducedOrder class used internally in FEMmodel to compute ObjectFFRFreducedOrder dictionary this class holds all data for ObjectFFRFreducedOrder user functions</p>
+<section id="sec-fem-objectffrfreducedorderinterface-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L110"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">femInterface</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rigidBodyNodeType</span> <span class="pre">=</span> <span class="pre">'NodeType.RotationEulerParameters',</span> <span class="pre">roundMassMatrix</span> <span class="pre">=</span> <span class="pre">1e-13,</span> <span class="pre">roundStiffnessMatrix</span> <span class="pre">=</span> <span class="pre">1e-13)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: initialize ObjectFFRFreducedOrderInterface with FEMmodel class initializes the ObjectFFRFreducedOrderInterface with nodes, modes, surface description and reduced system matrices from FEMmodel data is then transferred to mbs object with classFunction AddObjectFFRFreducedOrderWithUserFunctions(…)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">femInterface</span></code>: a FEMmodel with modeBasis, nodes, surface, mass and stiffness matrix; if femInterface=None, an empty ObjectFFRFreducedOrderInterface instance is created which may be used to load data with LoadFromFile()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rigidBodyNodeType</span></code>: the rotation parameters of the rigid body node of the reference frame, an exu.NodeType or its string: ‘NodeType.RotationEulerParameters’, ‘NodeType.RotationRotationVector’ or ‘NodeType.RotationRxyz’; eulerParametersRef of the functions that add the object requires Euler parameters</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">roundMassMatrix</span></code>: use this value to set entries of reduced mass matrix to zero which are below the threshold</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">roundStiffnessMatrix</span></code>: use this value to set entries of reduced stiffness matrix to zero which are below the threshold</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-savetofile">
+<span id="class-function-savetofile"></span><h3>Class function: SaveToFile<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-savetofile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L280"><code class="docutils literal notranslate"><span class="pre">SaveToFile(self,</span> <span class="pre">fileName,</span> <span class="pre">fileVersion</span> <span class="pre">=</span> <span class="pre">1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: save all data to a data filename; can be used to avoid loading femInterface and FE data; the data include the geometric and parametric stiffening and the hyper-reduction, so that a loaded interface adds the reduced body with geometricStiffening, parametricStiffening or hyperReduction as the original one</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: string for path and file name; without ending, “.npz” is added</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileVersion</span></code>: the version of the file format stored with the data, an integer &gt; 0</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: stores file</p></li>
+</ul>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-loadfromfile">
+<span id="class-function-loadfromfile"></span><h3>Class function: LoadFromFile<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-loadfromfile" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L310"><code class="docutils literal notranslate"><span class="pre">LoadFromFile(self,</span> <span class="pre">fileName,</span> <span class="pre">mode</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: load all data (nodes, elements, …) from a data filename previously stored with SaveToFile(…). this function is much faster than the text-based import functions; the data of the file replace those of this interface</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: string for path and file name; without ending, “.npz” is assumed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code>: the file format, None (from the ending), ‘NPZ’, ‘PKL’ or ‘HDF5’</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder">
+<span id="class-function-addobjectffrfreducedorder"></span><h3>Class function: AddObjectFFRFreducedOrder<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L444"><code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder(self,</span> <span class="pre">mbs,</span> <span class="pre">positionRef</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">initialVelocity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">rotationMatrixRef</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">initialAngularVelocity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">massProportionalDamping</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">stiffnessProportionalDamping</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">(0.1,0.9,0.1,1.),</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">dampingRatios</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">dampingModes</span> <span class="pre">=</span> <span class="pre">'freeFree',</span> <span class="pre">geometricStiffening</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">parametricStiffening</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">hyperReduction</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(…); mbs.CreateFFRFReducedOrderObject(…) builds the body with this function and adds the markers of the boundary node sets</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: a MainSystem object</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">positionRef</span></code>: reference position of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialVelocity</span></code>: initial velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationMatrixRef</span></code>: reference rotation of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder); if [], it becomes the unit matrix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialAngularVelocity</span></code>: initial angular velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massProportionalDamping</span></code>: Rayleigh damping factor for mass proportional damping, added to floating frame/modal coordinates only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessProportionalDamping</span></code>: Rayleigh damping factor for stiffness proportional damping, added to floating frame/modal coordinates only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravity</span></code>: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: provided as list of 4 RGBA values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: name string for FFRFreducedOrder object, rigid body node is ‘NodeRigidBody:’+name, GenericODE2 node is ‘NodeGeneric:’+name</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dampingRatios</span></code>: modal damping of the modal coordinates, which gives each mode of dampingModes its damping ratio: one damping ratio for all modes, or a list with one per mode (in the order of their eigenfrequencies), None in the list for a mode that keeps the Rayleigh damping</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dampingModes</span></code>: the modes of dampingRatios: ‘freeFree’, the flexible modes of the free body, the frame with the modal coordinates, in the order of their eigenfrequencies, e.g. for damping ratios measured on the free body (FEMmodel.ComputeFreeFreeDampingRatios): every free-free mode gets its ratio, a mode with None the Rayleigh ratio alpha/(2 omega) + beta omega/2, and the modes stay uncoupled; ‘reduced’, the eigenmodes of the reduced mass and stiffness matrices, the Rayleigh damping corrected in them: the eigenmodes of the clamped body for Hurty-Craig-Bampton modes, whose static modes are mixed into them; modes of zero frequency keep the Rayleigh damping (exudyn.analysis.modal.ComputeModalDampingMatrix); both are the same for free-free eigenmodes as the basis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometricStiffening</span></code>: True: the stress stiffening of the centrifugal prestress, the matrices of FEMmodel.ComputeGeometricStiffeningMatrices of the FEMmodel of this interface as geometricStiffnessMatrices of the object, whose stiffness then grows with the products omega_i omega_j of the angular velocity of its frame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parametricStiffening</span></code>: True: the stiffness of a large centrifugal prestress fitted over the speed, the matrices, static offsets, reference speed and axis of FEMmodel.ComputeParametricStiffeningMatrices of the FEMmodel of this interface as the parametricStiffness parameters of the object, whose stiffness then follows the spin about the axis of the fit; not together with geometricStiffening</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hyperReduction</span></code>: True: the geometrically nonlinear elastic force of the sampled elements and weights of FEMmodel.TrainECSW of the FEMmodel of this interface, as an ObjectReducedSolidForces on the modal node with the materials of the training, and stiffnessMatrixReduced zero, as the item gives the whole elastic force; the damping matrix is computed with the linear reduced stiffness; not together with geometricStiffening and parametricStiffening, as the force contains the stiffening of a basis with the centrifugal shapes</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions">
+<span id="class-function-addobjectffrfreducedorderwithuserfunctions"></span><h3>Class function: AddObjectFFRFreducedOrderWithUserFunctions<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L558"><code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrderWithUserFunctions(self,</span> <span class="pre">exu,</span> <span class="pre">mbs,</span> <span class="pre">positionRef</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">initialVelocity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">rotationMatrixRef</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">initialAngularVelocity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">gravity</span> <span class="pre">=</span> <span class="pre">(0,0,0),</span> <span class="pre">UFforce</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">UFmassMatrix</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">massProportionalDamping</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">stiffnessProportionalDamping</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">color</span> <span class="pre">=</span> <span class="pre">(0.1,0.9,0.1,1.),</span> <span class="pre">eulerParametersRef</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: add the nodes and the object of an ObjectFFRFreducedOrder with the Python user functions UFforce and UFmassMatrix to MainSystem mbs; AddObjectFFRFreducedOrder adds the same body computed in C++, about 10 times faster</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">exu</span></code>: the exudyn module</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: a MainSystem object</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">positionRef</span></code>: reference position of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialVelocity</span></code>: initial velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationMatrixRef</span></code>: reference rotation of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder); if [], it becomes the unit matrix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">initialAngularVelocity</span></code>: initial angular velocity of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eulerParametersRef</span></code>: <strong>DEPRECATED</strong> (since 1.11.0, removed in 2029): use rotationMatrixRef. reference euler parameters of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravity</span></code>: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UFforce</span></code>: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; see example</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UFmassMatrix</span></code>: (OPTIONAL, computation is slower) provide a user function, which computes the mass matrix; see example</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">massProportionalDamping</span></code>: Rayleigh damping factor for mass proportional damping (multiplied with reduced mass matrix), added to floating frame/modal coordinates only</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stiffnessProportionalDamping</span></code>: Rayleigh damping factor for stiffness proportional damping, added to floating frame/modal coordinates only (multiplied with reduced stiffness matrix)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: provided as list of 4 RGBA values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: name string for FFRFreducedOrder object, rigid body node is ‘NodeRigidBody:’+name, GenericODE2 node is ‘NodeGeneric:’+name</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="c1">#example of a user function for forces:</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">UFforceFFRFreducedOrder</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemIndex</span><span class="p">,</span> <span class="n">qReduced</span><span class="p">,</span> <span class="n">qReduced_t</span><span class="p">):</span>
+      <span class="k">return</span> <span class="n">cms</span><span class="o">.</span><span class="nf">UFforceFFRFreducedOrder</span><span class="p">(</span><span class="n">exu</span><span class="p">,</span> <span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">qReduced</span><span class="p">,</span> <span class="n">qReduced_t</span><span class="p">)</span>
+  <span class="c1">#example of a user function for mass matrix:</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">UFmassFFRFreducedOrder</span><span class="p">(</span><span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">itemIndex</span><span class="p">,</span> <span class="n">qReduced</span><span class="p">,</span> <span class="n">qReduced_t</span><span class="p">):</span>
+      <span class="k">return</span> <span class="n">cms</span><span class="o">.</span><span class="nf">UFmassFFRFreducedOrder</span><span class="p">(</span><span class="n">exu</span><span class="p">,</span> <span class="n">mbs</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">qReduced</span><span class="p">,</span> <span class="n">qReduced_t</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-ufmassffrfreducedorder">
+<span id="class-function-ufmassffrfreducedorder"></span><h3>Class function: UFmassFFRFreducedOrder<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-ufmassffrfreducedorder" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L605"><code class="docutils literal notranslate"><span class="pre">UFmassFFRFreducedOrder(self,</span> <span class="pre">exu,</span> <span class="pre">mbs,</span> <span class="pre">t,</span> <span class="pre">qReduced,</span> <span class="pre">qReduced_t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: CMS mass matrix user function; qReduced and qReduced_t contain the coordinates of the rigid body node and the modal coordinates in one vector!</p></li>
+</ul>
+</section>
+<section id="sec-fem-objectffrfreducedorderinterface-ufforceffrfreducedorder">
+<span id="class-function-ufforceffrfreducedorder"></span><h3>Class function: UFforceFFRFreducedOrder<a class="headerlink" href="#sec-fem-objectffrfreducedorderinterface-ufforceffrfreducedorder" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L610"><code class="docutils literal notranslate"><span class="pre">UFforceFFRFreducedOrder(self,</span> <span class="pre">exu,</span> <span class="pre">mbs,</span> <span class="pre">t,</span> <span class="pre">qReduced,</span> <span class="pre">qReduced_t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: CMS force vector user function; qReduced and qReduced_t contain the coordinates of the rigid body node and the modal coordinates in one vector!</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourse.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py"><code class="docutils literal notranslate"><span class="pre">CMSexampleCourseNative.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py"><code class="docutils literal notranslate"><span class="pre">CMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py"><code class="docutils literal notranslate"><span class="pre">netgenSTLtest.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py"><code class="docutils literal notranslate"><span class="pre">NGsolveCMStutorial.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusImportTest.py"><code class="docutils literal notranslate"><span class="pre">abaqusImportTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py"><code class="docutils literal notranslate"><span class="pre">contactSphereDeformableSurfaceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorInterfaceMarkerTest.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorInterfaceMarkerTest.py</span></code></a> (TM), …</p>
+</section>
+</section>
+<section id="sec-module-fem-class-hcbstaticmodeselection-enum">
+<span id="class-hcbstaticmodeselection-enum-in-module-fem-cms"></span><span id="class-hcbstaticmodeselectionenum-in-module-femcms"></span><h2>CLASS HCBstaticModeSelection(Enum) (in module FEM.CMS)<a class="headerlink" href="#sec-module-fem-class-hcbstaticmodeselection-enum" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: helper class for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options: - allBoundaryNodes:     compute a single static mode for every boundary coordinate - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening) - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries) - noStaticModes:        no static modes, only the eigen modes of the inner nodes with the boundary nodes fixed (usually only for tests) - FlexibleIE:           the flexible interface element: RBE3 plus the polynomial fields of the interface (interfaceFields), each as a weighted projection of the interface displacements, the interface otherwise free; without fields RBE3 - PolynomialIE:         the polynomial interface element: the interface nodes follow exactly the rigid motion plus the polynomial fields (interfaceFields); without fields RBE2</p>
+</section>
+<section id="sec-module-fem-class-hcbframe-enum">
+<span id="class-hcbframe-enum-in-module-fem-cms"></span><span id="class-hcbframeenum-in-module-femcms"></span><h2>CLASS HCBframe(Enum) (in module FEM.CMS)<a class="headerlink" href="#sec-module-fem-class-hcbframe-enum" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: the frame of the modes of ComputeHurtyCraigBamptonModes, the reference frame of the reduced body (ObjectFFRFreducedOrder), see <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-referenceconditions"><span class="std std-ref">Reference conditions</span></a>: - firstInterface:   the frame attached to the first interface: its rigid motion is left out of the static modes, so that the frame follows it - meanAxis:         the mean-axis frame: the modes of firstInterface without their rigid-body part, mass-orthogonal to the rigid-body motions (the linearized Tisserand conditions, FEMmodel.CheckMeanAxisConditions); the same motions of the body as with firstInterface, as the span with the frame is the same, and the same linear results; suits a body without a natural reference interface, e.g. a free rotor disk - none:             all static modes, with the rigid-body motion of the body in them; the frame needs constraints on the modal coordinates of the reduced body, e.g. for a modal analysis of the basis</p>
+</section>
+<section id="sec-module-fem-cms-class-femmodel">
+<span id="class-femmodel-methods-in-module-fem-cms"></span><span id="class-femmodel-methods-in-module-femcms"></span><h2>CLASS FEMmodel (methods in module FEM.CMS)<a class="headerlink" href="#sec-module-fem-cms-class-femmodel" title="Link to this heading"></a></h2>
+<p>The methods of the class FEMmodel defined in this module; the class is described in <a class="reference internal" href="FEM.html#sec-module-fem-class-femmodel"><span class="std std-ref">CLASS FEMmodel (in module FEM)</span></a>.</p>
+<section id="sec-fem-femmodel-getgyroscopicmatrix">
+<span id="class-function-getgyroscopicmatrix"></span><h3>Class function: GetGyroscopicMatrix<a class="headerlink" href="#sec-fem-femmodel-getgyroscopicmatrix" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1182"><code class="docutils literal notranslate"><span class="pre">GetGyroscopicMatrix(self,</span> <span class="pre">rotationAxis</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">sparse</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the gyroscopic matrix G = X M of the mesh for a rotation about a global axis, with X the block diagonal of the skew matrices of the axis per node, as ComputeCampbellDiagram uses it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>: the axis of rotation, 0, 1 or 2 for x, y, z</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sparse</span></code>: True: a SciPy sparse CSR matrix; False: a dense numpy array</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) G, n x n with n the number of coordinates</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-curvesamples">
+<span id="class-function-curvesamples"></span><h3>Class function: CurveSamples<a class="headerlink" href="#sec-fem-femmodel-curvesamples" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1201"><code class="docutils literal notranslate"><span class="pre">CurveSamples(self,</span> <span class="pre">segments,</span> <span class="pre">sampleParameters,</span> <span class="pre">numberOfNodes</span> <span class="pre">=</span> <span class="pre">4)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the samples of a curve embedded in the mesh, for MarkerSuperElementCurve: each sample is the point of the curve at its parameter, as the weighted mean of the numberOfNodes mesh nodes nearest to it, with the affine weights of least norm that reproduce the point exactly (a single node where the point is a node); the curve and the mesh in the same coordinates, those of the mesh nodes (the body frame of an ObjectFFRFreducedOrder)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">segments</span></code>: the matrix of the curve, as exudyn.curves writes it, in the coordinates of the mesh</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sampleParameters</span></code>: the curve parameters of the samples, increasing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfNodes</span></code>: the number of mesh nodes of a sample, at least 4, not all in a plane near the sample</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict with sampleParameters, meshNodeNumbers, numberOfMeshNodes, weightingFactors and referenceSegments, the parameters of MarkerSuperElementCurve: MarkerSuperElementCurve(bodyNumber=body, **fem.CurveSamples(…))</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getinterface">
+<span id="class-function-getinterface"></span><h3>Class function: GetInterface<a class="headerlink" href="#sec-fem-femmodel-getinterface" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1247"><code class="docutils literal notranslate"><span class="pre">GetInterface(self,</span> <span class="pre">nodeList,</span> <span class="pre">weights</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">fields</span> <span class="pre">=</span> <span class="pre">())</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the data of an interface of the mesh for the interface elements of ComputeHurtyCraigBamptonModes: its frame, the coordinates (u, v) of its nodes and the polynomial fields of FlexibleIE and PolynomialIE; the fields are displacement fields of the interface nodes, orthogonal to the rigid motions and to each other in the inner product weighted by the node weights, with the norm 1, so that their amplitudes in a displacement are its weighted projection on them</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodeList</span></code>: the mesh node numbers of the interface, or the name of a node set (e.g. of a named face of MeshFromGeometry), whose nodes and weights are taken</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">weights</span></code>: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of the node set given by name, else those of GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights otherwise; normalized to the sum 1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fields</span></code>: the polynomial fields: a list of ‘stretch’ (the two in-plane stretches u along u and v along v), ‘shear’ (the in-plane shear), ‘warping’ (w = u v) and ‘bending’ (w = u^2 and w = v^2, the bending of the cross-section); or a degree d: all fields of the three components with the monomials u^a v^b, 1 &lt;= a + b &lt;= d; fields that depend on the others or on the rigid motions on these nodes are left out</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a dict with ‘nodes’, ‘weights’ (normalized), ‘center’ (the weighted mean of the nodes), ‘axes’ (3 x 3, the columns the in-plane principal axes of the weighted nodes, the larger second moment first, and the normal), ‘length’ (the radius of gyration about the center, the unit of u and v), ‘uv’ (n x 2, the coordinates of the nodes along the in-plane axes over length), ‘fields’ (3n x k, the k fields, x, y, z per node), ‘coefficients’ (3k x m: the fields as polynomials in (u, v), row 3 j + c the component c of field j, the columns the m monomials u^a v^(e-a) of the degrees e = 0, …, d in the order a = e, …, 0, d the degree of the fields (2 for the named ones); the weighted least-squares fit of the fields at the nodes, exact for a plane interface) and ‘projector’ ((6 + k) x 3n: the weighted least-squares translation, rotation and field amplitudes of a displacement of the interface nodes, the translation and rotation in global coordinates)</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computemassandstiffnessmatrices">
+<span id="class-function-computemassandstiffnessmatrices"></span><h3>Class function: ComputeMassAndStiffnessMatrices<a class="headerlink" href="#sec-fem-femmodel-computemassandstiffnessmatrices" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1370"><code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">numberOfIntegrationPoints</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">lumpedMass</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">enforceFullIntegration</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">prestressState</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">meanDilatation</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the mass and stiffness matrices of the mesh from the elements of one ObjectSolidFEM of all its types, with linear kinematics, at the reference configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the coordinates x, y, z of the nodes in the order of nodes[‘Position’]; the new matrices clear what was computed from the former ones - modeBasis, eigenValues, postProcessingModes, the stiffening matrices and the hyper-reduction -, as an assigned massMatrix or stiffnessMatrix does</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: a material item, e.g. MaterialSolidBasic(…), or its dict; or a dict {elementSet: material} with the names or indices of the element sets (GetSolidElements) for several regions; stored with SetMaterial, so that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial); the matrices are those of CreateSolidFEM with the materials stored: an element in several element sets has the material of the last, and every element needs one</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code>: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10; a mesh of tetrahedra and other types takes 0 only, as no rule is one of both</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lumpedMass</span></code>: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>: of the other types, as in ObjectSolidFEM: True for the full rule of each type, e.g. 3 x 3 x 3 points of Hex20, which a single Hex20 element or a row of them needs (CreateSolidFEM warns)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prestressState</span></code>: None: linear kinematics at the reference configuration; else the displacements of the mesh nodes at which the tangent is taken, as a vector x0, y0, z0, x1, … or an array of one row per node, in the order of nodes[‘Position’], e.g. the result of a static solve of the mesh in a system of CreateSolidFEM, np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodeNumbers]); the loads that hold this state are taken as dead loads, which add no stiffness; the mass matrix stays the one of the reference configuration; zero displacements give the linear stiffness matrix; the tangent comes from MeshEvaluator, for elastic materials</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">meanDilatation</span></code>: as in ObjectSolidFEM and ObjectSolidElement, for MaterialSolidMooneyRivlin; for the tangent of prestressState, as the linear kinematics have no mean dilatation</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [M, K]: the mass and the stiffness matrix as SciPy CSR matrices</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span> <span class="o">=</span> <span class="nc">FEMmodel</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.1</span><span class="p">,</span><span class="mf">0.1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">20</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Tet10'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeEigenmodes</span><span class="p">(</span><span class="n">nEigenModes</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">excludeRigidBodyModes</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+  <span class="c1">#the tangent at the displacements u0 of a static solve, e.g. of a plate stretched in its plane:</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="n">prestressState</span><span class="o">=</span><span class="n">u0</span><span class="p">)</span> <span class="c1">#the material stored before</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computeeigenmodes">
+<span id="class-function-computeeigenmodes"></span><h3>Class function: ComputeEigenmodes<a class="headerlink" href="#sec-fem-femmodel-computeeigenmodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1458"><code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes(self,</span> <span class="pre">nEigenModes,</span> <span class="pre">excludeRigidBodyModes</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">backend</span> <span class="pre">=</span> <span class="pre">'native',</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of ‘excludeRigidBodyModes’ rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">nEigenModes</span></code>: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">excludeRigidBodyModes</span></code>: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver, which adds them as constraints; backend=’ngsolve’ is always sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code>: the factorization of the sparse eigensolver: ‘native’ (the sparse LU factorization of scipy), ‘pardiso’: Intel MKL PARDISO with the ordering of METIS (exudyn.solver.SparseFactorization), in parallel and for large meshes many times faster (0.7 instead of 22 s for 53k coordinates of a Tet10 mesh), which needs MKL installed (pip install mkl), or ‘ngsolve’: the sparse Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for any mesh; ‘pardiso’ and ‘ngsolve’ are always sparse, the free mesh shifted on the negative axis, as its stiffness matrix is singular; the results agree with ‘native’ within the accuracy of the eigensolver (1e-8 relative for the free modes of 70000 coordinates, rounding with fixed nodes)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: print the eigenfrequencies</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: eigenmodes are stored internally in FEMmodel as ‘modeBasis’ and the abs(eigenvalues) of these modes as ‘eigenValues’, for both solvers and both backends; the sign of each mode is fixed (its first entry of at least half the largest magnitude is positive), so that the modes and the results computed from them do not depend on the solver or the platform, except for the orientation of the modes of a repeated eigenvalue within their space</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">CreateBlockMesh</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mf">0.1</span><span class="p">,</span><span class="mf">0.1</span><span class="p">],</span> <span class="n">divisions</span><span class="o">=</span><span class="p">[</span><span class="mi">40</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">4</span><span class="p">],</span> <span class="n">elementType</span><span class="o">=</span><span class="s1">'Tet10'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeMassAndStiffnessMatrices</span><span class="p">(</span><span class="nc">material</span><span class="o">=</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeEigenmodes</span><span class="p">(</span><span class="n">nEigenModes</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">excludeRigidBodyModes</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s1">'ngsolve'</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computeeigenmodeswithboundarynodes">
+<span id="class-function-computeeigenmodeswithboundarynodes"></span><h3>Class function: ComputeEigenmodesWithBoundaryNodes<a class="headerlink" href="#sec-fem-femmodel-computeeigenmodeswithboundarynodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1491"><code class="docutils literal notranslate"><span class="pre">ComputeEigenmodesWithBoundaryNodes(self,</span> <span class="pre">boundaryNodes,</span> <span class="pre">nEigenModes,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">boundaryNodes</span></code>: a list of boundary node indices, referring to ‘Position’ type nodes in FEMmodel; all coordinates of these nodes are fixed for the computation of the modes; if empty, the modes of the free mesh</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nEigenModes</span></code>: prescribe the number of modes to be computed; only nEigenModes with smallest abs(eigenvalues) are considered and stored</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: eigenmodes are stored internally in FEMmodel as ‘modeBasis’ (zero at the boundary nodes) and the abs(eigenvalues) of these modes as ‘eigenValues’</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computehurtycraigbamptonmodes">
+<span id="class-function-computehurtycraigbamptonmodes"></span><h3>Class function: ComputeHurtyCraigBamptonModes<a class="headerlink" href="#sec-fem-femmodel-computehurtycraigbamptonmodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1518"><code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes(self,</span> <span class="pre">interfaces,</span> <span class="pre">nEigenModes,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">computationMode</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">excludeRigidBodyMotion</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">RBE3secondMomentOfAreaWeighting</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">numberOfRigidBodyModes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">interfaceFields</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">backend</span> <span class="pre">=</span> <span class="pre">'native',</span> <span class="pre">frame</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute static and eigen modes based on Hurty-Craig-Bampton, for details see the theory part <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms"><span class="std std-ref">Modes and model order reduction</span></a>; for large meshes, backend=’pardiso’ or ‘ngsolve’ factorize faster than the default</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaces</span></code>: [interface0, interface1, …] the interfaces, each a set of ‘Position’ nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with ‘nodes’ and ‘weights’, e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own ‘type’, a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nEigenModes</span></code>: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: for more than approx. 500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">computationMode</span></code>: see class HCBstaticModeSelection for available modes; None (the default) computes RBE2 and warns (FEM.interfacesDefaultRBE2) if an interface has no ‘type’ of its own - pass the mode to choose it; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a ‘type’ of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">excludeRigidBodyMotion</span></code>: <strong>DEPRECATED</strong> (since 1.14.225, removed in 2031): use frame=HCBframe.firstInterface or HCBframe.none. deprecated, use frame; True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RBE3secondMomentOfAreaWeighting</span></code>: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfRigidBodyModes</span></code>: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (usually 6 in 3D)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the steps and their CPU times are printed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaceFields</span></code>: for computationMode FlexibleIE and PolynomialIE: the polynomial fields of every interface, as fields in GetInterface - a list of ‘stretch’, ‘shear’, ‘warping’ and ‘bending’, or a degree; without them, an interface given as a dict of GetInterface brings its own fields</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code>: the factorization of the static modes and of the eigensolver: ‘native’ (the sparse LU factorization of scipy), ‘pardiso’: Intel MKL PARDISO with the ordering of METIS (exudyn.solver.SparseFactorization), in parallel and for large meshes many times faster, which needs MKL installed (pip install mkl), or ‘ngsolve’: the sparse Cholesky factorization of NGsolve, in parallel and several times faster for large meshes; for all interface types and for any mesh; the eigenmodes by ARPACK with this factorization, so the results agree with ‘native’ to rounding; ‘pardiso’ and ‘ngsolve’ are always sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame</span></code>: the frame of the modes, the reference frame of the reduced body, a HCBframe or its name: firstInterface (the default), the frame attached to the first interface, whose rigid motion is left out of the static modes; meanAxis, the same modes without their rigid-body part, mass-orthogonal to the rigid-body motions; none, all static modes with the rigid-body motion; not for allBoundaryNodes, whose static modes keep the rigid-body motion</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: stores computed modes in self.modeBasis and the abs(eigenvalues) of its eigenmodes in self.eigenValues; for FlexibleIE and PolynomialIE the interfaces of GetInterface in self.interfaces (for interfaces of different types all of them, each with its ‘type’ as a name), the static modes of each interface ordered as its rows of ‘projector’, the rigid motion and then the fields (without the rigid motion of the first interface for the frames firstInterface and meanAxis)</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">left</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  <span class="n">right</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">interfaces</span><span class="o">=</span><span class="p">[</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">left</span><span class="p">)),</span>
+                                                <span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">right</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">right</span><span class="p">))],</span>
+                                    <span class="n">nEigenModes</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE3</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computeinertiareliefmodes">
+<span id="class-function-computeinertiareliefmodes"></span><h3>Class function: ComputeInertiaReliefModes<a class="headerlink" href="#sec-fem-femmodel-computeinertiareliefmodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1702"><code class="docutils literal notranslate"><span class="pre">ComputeInertiaReliefModes(self,</span> <span class="pre">loadVectors,</span> <span class="pre">appendToBasis</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the inertia-relief modes of load vectors: the static deformation of the free body under each load, balanced by the inertia of the rigid-body motion it causes, K x = P F with P F = F - M R (R^T M R)^-1 R^T F, R the rigid-body directions of GetRigidBodyDirections; the modes fulfill the mean-axis conditions R^T M x = 0 and do not depend on a support of the body; e.g. the deformation of a free body by a centrifugal field, by loads at its interfaces or at single nodes, for a basis of the mean-axis frame, see <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-referenceconditions"><span class="std std-ref">Reference conditions</span></a>; the ties of TieSurfaces are constraints</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">loadVectors</span></code>: the loads, n x k, one load vector of the n coordinates of the mesh per column (or one vector); a uniform acceleration such as gravity is balanced by the rigid-body inertia alone and refused</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">appendToBasis</span></code>: if True, the modes are appended to the columns of modeBasis, otherwise (or without a modeBasis) they become modeBasis, without eigenvalues; the modes must be independent of the columns of modeBasis, otherwise the reduced mass matrix is singular</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the modes, n x k, each scaled to the largest displacement 1</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeEigenmodes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">excludeRigidBodyModes</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+  <span class="n">omega</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.</span><span class="p">])</span>            <span class="c1">#the centrifugal field of a rotation about z</span>
+  <span class="n">loads</span> <span class="o">=</span> <span class="o">-</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetMassMatrix</span><span class="p">()</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="nf">cross</span><span class="p">(</span><span class="n">omega</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="nf">cross</span><span class="p">(</span><span class="n">omega</span><span class="p">,</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodePositionsAsArray</span><span class="p">()))</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeInertiaReliefModes</span><span class="p">(</span><span class="n">loads</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computestaticresponsemodes">
+<span id="class-function-computestaticresponsemodes"></span><h3>Class function: ComputeStaticResponseModes<a class="headerlink" href="#sec-fem-femmodel-computestaticresponsemodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1746"><code class="docutils literal notranslate"><span class="pre">ComputeStaticResponseModes(self,</span> <span class="pre">loadVectors,</span> <span class="pre">fixedNodes,</span> <span class="pre">appendToBasis</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the static response modes of load vectors: the static deformation of the mesh under each load with fixedNodes held in all directions, K x = F; e.g. the centrifugal stretch of a blade or an arm clamped at its root, with the loads of GetInertiaLoadVectors, for a basis of Hurty-Craig-Bampton modes with frame=’firstInterface’, whose first interface is clamped; for a free body see ComputeInertiaReliefModes; the ties of TieSurfaces are constraints</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">loadVectors</span></code>: the loads, n x k, one load vector of the n coordinates of the mesh per column (or one vector)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fixedNodes</span></code>: the mesh nodes held in all directions, a list or an interface of GetInterface; they must hold the mesh statically</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">appendToBasis</span></code>: if True, the modes are appended to the columns of modeBasis, otherwise (or without a modeBasis) they become modeBasis, without eigenvalues; the modes must be independent of the columns of modeBasis, otherwise the reduced mass matrix is singular</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the modes, n x k, each scaled to the largest displacement 1</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">root</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">root</span><span class="p">)],</span> <span class="mi">6</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE2</span><span class="p">,</span>
+                                    <span class="n">frame</span><span class="o">=</span><span class="s1">'firstInterface'</span><span class="p">)</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeStaticResponseModes</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInertiaLoadVectors</span><span class="p">()[:,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">root</span><span class="p">)</span> <span class="c1">#the stretch of a rotation about z</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-computefreeinterfacemodes">
+<span id="class-function-computefreeinterfacemodes"></span><h3>Class function: ComputeFreeInterfaceModes<a class="headerlink" href="#sec-fem-femmodel-computefreeinterfacemodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1782"><code class="docutils literal notranslate"><span class="pre">ComputeFreeInterfaceModes(self,</span> <span class="pre">interfaces,</span> <span class="pre">nEigenModes,</span> <span class="pre">computationMode</span> <span class="pre">=</span> <span class="pre">HCBstaticModeSelection.RBE3,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">interfaceFields</span> <span class="pre">=</span> <span class="pre">(),</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the free-interface modes of Herting and Rubin, for a reduced body in the mean-axis frame: the free-free eigenmodes without the six rigid-body modes, and the residual modes of the interfaces - the inertia-relief modes (ComputeInertiaReliefModes) of the unit loads of each interface, distributed to its nodes by the weights as the loads of a MarkerSuperElementRigid (RBE3) and, for FlexibleIE, of its fields, without their part in the eigenmodes; all modes are mass-orthonormal, stiffness-orthogonal and fulfill the mean-axis conditions, so that the free-free eigenfrequencies of the reduced body include those of the eigenmodes exactly; the interfaces stay free in all modes, which suits interfaces loaded by forces or soft joints, while the fixed-interface modes of ComputeHurtyCraigBamptonModes suit interfaces held by stiff joints, see <a class="reference internal" href="../../manual/FEMmodes.html#sec-theory-cms-referenceconditions"><span class="std std-ref">Reference conditions</span></a> The modes are stored in self.modeBasis, the eigenmodes first, then the residual modes, of which dependent ones are left out; the eigenvalues of the eigenmodes in self.eigenValues; for FlexibleIE the interfaces of GetInterface in self.interfaces.</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaces</span></code>: the interfaces as in ComputeHurtyCraigBamptonModes, node lists or dicts of GetInterface; may be empty, which gives the free-free eigenmodes alone</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nEigenModes</span></code>: the number of free-free eigenmodes, without the six rigid-body modes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">computationMode</span></code>: HCBstaticModeSelection.RBE3 (six residual modes per interface) or FlexibleIE (six plus one per field); a dict of interfaces may carry its own ‘type’ of these two</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: the eigenmodes by the sparse solver (the ties of TieSurfaces need it); the residual modes are always solved sparse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaceFields</span></code>: for FlexibleIE, the fields of every interface, as in ComputeHurtyCraigBamptonModes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the number of modes is printed</p></li>
+</ul>
+</li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">left</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  <span class="n">right</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetNodesInPlane</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeFreeInterfaceModes</span><span class="p">([</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">left</span><span class="p">),</span> <span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">right</span><span class="p">)],</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-checkmeanaxisconditions">
+<span id="class-function-checkmeanaxisconditions"></span><h3>Class function: CheckMeanAxisConditions<a class="headerlink" href="#sec-fem-femmodel-checkmeanaxisconditions" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1858"><code class="docutils literal notranslate"><span class="pre">CheckMeanAxisConditions(self,</span> <span class="pre">modes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: how far modes are from the mean-axis frame, whose linearized (Tisserand, Buckens) conditions R^T M x = 0 hold for each mode x, R the rigid-body directions of GetRigidBodyDirections: the largest cosine, in the inner product of the mass matrix, between a mode and the space of the rigid-body motions; 0 for the modes of ComputeFreeInterfaceModes and ComputeInertiaReliefModes, the free-free eigenmodes and the Hurty-Craig-Bampton modes in the mean-axis frame, larger for a frame attached to an interface, up to 1 for a rigid-body motion</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: the modes, n x m; None: those of modeBasis</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: float) the largest cosine, between 0 and 1, of round-off size if the mean-axis conditions hold</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-geteigenfrequencieshz">
+<span id="class-function-geteigenfrequencieshz"></span><h3>Class function: GetEigenFrequenciesHz<a class="headerlink" href="#sec-fem-femmodel-geteigenfrequencieshz" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1884"><code class="docutils literal notranslate"><span class="pre">GetEigenFrequenciesHz(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: return list of eigenvalues in Hz of previously computed eigenmodes</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getrigidbodydirections">
+<span id="class-function-getrigidbodydirections"></span><h3>Class function: GetRigidBodyDirections<a class="headerlink" href="#sec-fem-femmodel-getrigidbodydirections" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1890"><code class="docutils literal notranslate"><span class="pre">GetRigidBodyDirections(self,</span> <span class="pre">center</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the coordinate vectors of the six unit rigid-body motions of the mesh: the translations along x, y, z and the small rotations about x, y, z through center, the directions of ComputeModalMasses</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">center</span></code>: the point of the rotations; None: the center of mass of the mass matrix</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the directions, n x 6, n the number of coordinates</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computemodalmasses">
+<span id="class-function-computemodalmasses"></span><h3>Class function: ComputeModalMasses<a class="headerlink" href="#sec-fem-femmodel-computemodalmasses" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1910"><code class="docutils literal notranslate"><span class="pre">ComputeModalMasses(self,</span> <span class="pre">directions</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the participation factors and effective masses of the modes of modeBasis with the mass matrix of the mesh, by exudyn.analysis.modal.ComputeModalMasses; e.g. the share of the mass that the modes of a clamped body move</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">directions</span></code>: the coordinate vectors of unit motions, n x d; None: the rigid-body directions of GetRigidBodyDirections, translations along x, y, z and rotations about x, y, z through the center of mass</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) as exudyn.analysis.modal.ComputeModalMasses: ‘generalizedMasses’, ‘participationFactors’, ‘effectiveMasses’, ‘referenceMasses’, ‘effectiveMassRatios’ (cumulative over the modes)</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-checkmassorthogonality">
+<span id="class-function-checkmassorthogonality"></span><h3>Class function: CheckMassOrthogonality<a class="headerlink" href="#sec-fem-femmodel-checkmassorthogonality" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1926"><code class="docutils literal notranslate"><span class="pre">CheckMassOrthogonality(self,</span> <span class="pre">tolerance</span> <span class="pre">=</span> <span class="pre">1e-8)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the largest off-diagonal entry of the modal mass matrix of modeBasis, normalized; eigenmodes are orthogonal, Hurty-Craig-Bampton modes are not (their static modes couple); by exudyn.analysis.modal.CheckMassOrthogonality</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code>: the largest normalized off-diagonal entry for which the modes count as orthogonal</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘maxOffDiagonal’, ‘pair’ (i, j) of it, ‘orthogonal’ (maxOffDiagonal &lt;= tolerance)</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computemac">
+<span id="class-function-computemac"></span><h3>Class function: ComputeMAC<a class="headerlink" href="#sec-fem-femmodel-computemac" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1939"><code class="docutils literal notranslate"><span class="pre">ComputeMAC(self,</span> <span class="pre">modes</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the modal assurance criterion of the modes of modeBasis against other modes of the mesh, weighted with the mass matrix, by exudyn.analysis.modal.ComputeMAC; e.g. to compare the modes of two meshes, solvers or settings</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">modes</span></code>: the other modes, n x m; None: the auto-MAC of modeBasis</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: ArrayLike) the MAC values, one row per mode of modeBasis, one column per mode of modes</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computefreefreedampingratios">
+<span id="class-function-computefreefreedampingratios"></span><h3>Class function: ComputeFreeFreeDampingRatios<a class="headerlink" href="#sec-fem-femmodel-computefreefreedampingratios" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1952"><code class="docutils literal notranslate"><span class="pre">ComputeFreeFreeDampingRatios(self,</span> <span class="pre">measuredFrequenciesHz,</span> <span class="pre">measuredDampingRatios,</span> <span class="pre">measuredNodes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">measuredModes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">minimumMAC</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">frequencyTolerance</span> <span class="pre">=</span> <span class="pre">0.2,</span> <span class="pre">accuracyTolerance</span> <span class="pre">=</span> <span class="pre">0.05,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes=’freeFree’): the measured modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with the frame at the first interface, whose reduced matrices alone are those of the body held there, or in the mean-axis frame, free-interface modes, or free-free eigenmodes without the rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes); a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at most accuracyTolerance; a paired measured mode above the range gives a warning</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredFrequenciesHz</span></code>: the measured eigenfrequencies in Hz, k values, without the rigid-body modes, in any order</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredDampingRatios</span></code>: the measured damping ratios, k values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredNodes</span></code>: the mesh nodes of measuredModes, s node numbers</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">measuredModes</span></code>: the measured mode shapes, array 3 s x k, one mode per column: the displacements x, y, z of the nodes of measuredNodes in the coordinates of the mesh, nan for a direction that is not measured; None: paired by the frequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minimumMAC</span></code>: with measuredModes, a measured mode whose largest MAC to the remaining modes is below this value stays unpaired</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frequencyTolerance</span></code>: without measuredModes, a measured mode whose relative frequency deviation to every remaining mode is above this value stays unpaired</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">accuracyTolerance</span></code>: for a basis without eigenmodes, the largest relative frequency error, estimated from the residuals, of a free-free mode within the accurate range; the default 0.05 is about the uncertainty of measured damping ratios, which the decay of a mode inherits with its frequency error</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the table of the computed and measured frequencies is printed</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘dampingRatios’ [m], one per free-free mode, m the number of modes of modeBasis, None where no measured mode is paired; ‘eigenFrequenciesHz’ [m], the free-free eigenfrequencies of the reduced body; ‘order’ [k], the free-free mode per measured mode, -1 if unpaired; ‘MAC’ [k] (nan without measuredModes) and ‘frequencyDeviations’ [k], f_computed/f_measured - 1, of the pairs; ‘residuals’ [m], the relative residual r of each free-free mode x with omega in the full matrices, |K x - omega^2 M x| / |K x| in the energy norm, r^2/2 estimates the relative error of its frequency; ‘accurateFrequencyHz’, the highest eigenfrequency of the eigenmodes of the basis, or without eigenmodes the estimate from the residuals; ‘beyondAccurateRange’ [k], True for a measured mode above it</p></li>
+</ul>
+<p><em>example</em>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">interfaces</span><span class="p">,</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE3</span><span class="p">)</span>
+  <span class="n">damping</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeFreeFreeDampingRatios</span><span class="p">([</span><span class="mf">412.</span><span class="p">,</span> <span class="mf">1130.</span><span class="p">,</span> <span class="mf">1610.</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.004</span><span class="p">,</span> <span class="mf">0.006</span><span class="p">,</span> <span class="mf">0.009</span><span class="p">],</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateFFRFReducedOrderObject</span><span class="p">(</span><span class="s1">'body'</span><span class="p">,</span> <span class="n">fem</span><span class="p">,</span> <span class="n">dampingRatios</span><span class="o">=</span><span class="n">damping</span><span class="p">[</span><span class="s1">'dampingRatios'</span><span class="p">],</span> <span class="n">stiffnessProportionalDamping</span><span class="o">=</span><span class="mf">2e-6</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="sec-fem-femmodel-checkstaticresponse">
+<span id="class-function-checkstaticresponse"></span><h3>Class function: CheckStaticResponse<a class="headerlink" href="#sec-fem-femmodel-checkstaticresponse" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2054"><code class="docutils literal notranslate"><span class="pre">CheckStaticResponse(self,</span> <span class="pre">forces,</span> <span class="pre">fixedNodes,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the static displacements of the mesh under nodal forces with fixedNodes held, by the full stiffness matrix and in the span of modeBasis (its combinations that hold the fixed nodes, as the reduced body held by a joint): how well the modes represent a static load case, e.g. loads on an interface whose static modes are in the basis</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">forces</span></code>: the nodal forces, n values (the coordinates, x, y, z per node)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fixedNodes</span></code>: the mesh nodes held in all directions; they must hold the mesh statically</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: True: the sparse factorization; False: dense; the ties of TieSurfaces need the sparse one</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (type: dict) ‘full’ and ‘reduced’, the displacements (n values, zero at the fixed nodes), and ‘relativeError’, the norm of their difference over the norm of ‘full’</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computepostprocessingmodes">
+<span id="class-function-computepostprocessingmodes"></span><h3>Class function: ComputePostProcessingModes<a class="headerlink" href="#sec-fem-femmodel-computepostprocessingmodes" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2142"><code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes(self,</span> <span class="pre">material</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">outputVariableType</span> <span class="pre">=</span> <span class="pre">exu.OutputVariableType.StressLocal,</span> <span class="pre">numberOfThreads</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">backend</span> <span class="pre">=</span> <span class="pre">'native')</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, of one material at a node of several, the first of them in metaData[‘materials’] (as ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cFEM.MeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">material</span></code>: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; a dict {elementSet: material} with the names or indices of the element sets, which cover all elements; None: the materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputVariableType</span></code>: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfThreads</span></code>: the threads over the modes, 0 (or -1) for all cores; not used by backend=’ngsolve’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code>: ‘native’ or ‘ngsolve’: the strains or stresses of each mode set into the nodal (H1) space of the finite element space of ImportMeshFromNGsolve by NGsolve, at a node of several materials averaged over the elements of all of them, which needs a mesh imported by ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with the names of the materials of the NGsolve mesh</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the modes are stored in postProcessingModes, a dictionary with ‘matrix’ (the rows the mesh nodes, the six Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and ‘outputVariableType’</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-getcircumferentialharmonics">
+<span id="class-function-getcircumferentialharmonics"></span><h3>Class function: GetCircumferentialHarmonics<a class="headerlink" href="#sec-fem-femmodel-getcircumferentialharmonics" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2240"><code class="docutils literal notranslate"><span class="pre">GetCircumferentialHarmonics(self,</span> <span class="pre">displacements,</span> <span class="pre">rotationAxis</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">maxHarmonic</span> <span class="pre">=</span> <span class="pre">3)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the circumferential harmonic n and the turning sense s of modes of a mesh of revolution about a global axis: the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings of nodes about the axis, n = |k|; for the time factor exp(i omega t) the wave turns positively about the axis (s = 1) for k &lt; 0; a mode at the frequency f in a frame turning with the speed Omega has |f + s n Omega/(2 pi)| in the fixed frame</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">displacements</span></code>: the modes, the columns of a matrix of 3 rows per node, complex (e.g. the eigenvectors of the first-order system) or real</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxHarmonic</span></code>: the largest harmonic distinguished, at most half the number of nodes of the largest ring minus one; harmonics above it are taken for lower ones</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: (n, s): two integer arrays, one entry per mode; s = 0 for n = 0</p></li>
+</ul>
+</section>
+<section id="sec-fem-femmodel-computecampbelldiagram">
+<span id="class-function-computecampbelldiagram"></span><h3>Class function: ComputeCampbellDiagram<a class="headerlink" href="#sec-fem-femmodel-computecampbelldiagram" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2261"><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(self,</span> <span class="pre">terminalFrequency,</span> <span class="pre">nEigenfrequencies</span> <span class="pre">=</span> <span class="pre">10,</span> <span class="pre">frequencySteps</span> <span class="pre">=</span> <span class="pre">25,</span> <span class="pre">rotationAxis</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">plotDiagram</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">verbose</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useCorotationalFrame</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">useSparseSolver</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">trackModes</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">reduced</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">geometricStiffening</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">parametricStiffening</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed Omega, from the linear equations of the frame turning with it, M q’’ + 2 Omega X M q’ + (K - Omega^2 M_perp) q = 0, with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions are left out; with reduced=True the same equations projected on modeBasis, q = Psi zeta, the free reduced body of CreateFFRFReducedOrderObject with its frame turning with the speed; with geometricStiffening=True the reduced body gets the stress stiffening of the centrifugal prestress, Omega^2 Kbar of the products omega_i omega_j of ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; with parametricStiffening=True the stiffness Kbar_0 + p Kbar_1 + … + p^d Kbar_d, p = (Omega/Omega_ref)^2, of the large prestress of ComputeParametricStiffeningMatrices; the mesh itself has no stress stiffening here: its prestressed tangent at a speed comes from ComputeMassAndStiffnessMatrices(prestressState=…)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">terminalFrequency</span></code>: the largest speed in Hz</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nEigenfrequencies</span></code>: the number of eigenfrequencies per speed, the lowest ones (one per pair +-i omega)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frequencySteps</span></code>: the number of steps of the speed, frequencySteps+1 speeds from 0 to terminalFrequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotationAxis</span></code>: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plotDiagram</span></code>: if True, the diagram is plotted with the speed line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code>: if True, the speeds are printed; if 2, also the eigenfrequencies</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useCorotationalFrame</span></code>: if False, the frequencies of the fixed frame, for a mesh of revolution about the axis: each mode of the turning frame, of the circumferential harmonic n and the turning sense s of GetCircumferentialHarmonics, at |f + s n Omega/(2 pi)|, so that the free translations normal to the axis are zero; if True, the frequencies of the turning frame, for any mesh, the free translations normal to the axis at the speed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">useSparseSolver</span></code>: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for large meshes; if False, dense, for up to about 1000 coordinates</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trackModes</span></code>: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reduced</span></code>: if True, the reduced body of modeBasis, a dense eigenproblem of 2m per speed (useSparseSolver is not used); the modes of the mesh Psi zeta decide the harmonics and the tracking; with frame=’none’ of the Hurty-Craig-Bampton modes the rigid motions are in the basis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">geometricStiffening</span></code>: if True, with reduced=True, the geometric stiffening matrices of the load case ‘omegaSquared’ of fem.geometricStiffening, computed for modeBasis; the basis should contain the centrifugal deformation about the axis (ComputeInertiaReliefModes)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parametricStiffening</span></code>: if True, with reduced=True, the reduced stiffness fitted over the speed, fem.parametricStiffening of ComputeParametricStiffeningMatrices about the same axis, computed for modeBasis; not together with geometricStiffening</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.ngsolveInterface.html" class="btn btn-neutral float-left" title="Module: FEM.ngsolveInterface" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEM.stiffening.html" class="btn btn-neutral float-right" title="Module: FEM.stiffening" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

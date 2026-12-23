@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFslidingJoint2D.py](https://g
 #
 # Details:  ANCF Cable2D element with sliding joint test
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-09-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -115,7 +116,7 @@ for i in range(len(nodeList)):
 #mANCFLast = mbs.AddMarker(MarkerNodePosition(nodeNumber=nLast)) #force
 #mbs.AddLoad(Force(markerNumber = mANCFLast, loadVector = [0, -1e8, 0])) #will be changed in load steps
 
-#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localPosition=[lElem,0,0])) #local position L = beam tip
+#mANCFrigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elem, localHT=exu.HT(translation=[lElem,0,0]))) #local position L = beam tip
 #mbs.AddLoad(Torque(markerNumber = mANCFrigid, loadVector = [0, 0, E*I*1*mypi]))
 
 #mANCFnode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nLast)) #local position L = beam tip
@@ -231,8 +232,10 @@ SC.visualizationSettings.bodies.showNumbers = False
 SC.visualizationSettings.nodes.defaultSize = 0.01
 SC.visualizationSettings.markers.defaultSize = 0.01
 SC.visualizationSettings.connectors.defaultSize = 0.01
-SC.visualizationSettings.contact.contactPointsDefaultSize = 0.005
-SC.visualizationSettings.connectors.showContact = 1
+SC.visualizationSettings.contact.pointsSize = 0.005
+SC.visualizationSettings.contact.show.curves = 1
+SC.visualizationSettings.contact.show.circles = 1
+SC.visualizationSettings.contact.show.points = 1
 
 simulationSettings.solution.file.information = "ANCF cable with imposed curvature or applied tip force/torque"
 

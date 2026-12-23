@@ -14,7 +14,8 @@ You can view and download this file on Github: [addRevoluteJoint.py](https://git
 #
 # Model:    N-link chain of rigid bodies connected with revolute joints
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-07-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -44,7 +45,7 @@ g = [0,-9.81,0]
 
 ## create ground and ground marker
 oGround=mbs.AddObject(ObjectGround(referencePosition= [-0.5*L,0,0])) 
-mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, localPosition=[0,0,0]))
+mPosLast = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 A0 = np.eye(3)
 Alast = A0 #previous marker
 bodyLast = oGround
@@ -98,8 +99,8 @@ for i in range(4):
     #                         axisRadius=0.6*d, axisLength=1.2*d)
 
     # alternative: with markers and ObjectJointRevoluteZ
-    # mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [-0.5*L,0,0]))
-    # mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localPosition = [ 0.5*L,0,0]))
+    # mPos0 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[-0.5*L,0,0])))
+    # mPos1 = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oRB, localHT=exu.HT(translation=[ 0.5*L,0,0])))
     # useGenericJoint = False #for comparison
     # mbs.AddObject(ObjectJointRevoluteZ(markerNumbers = [mPosLast, mPos0], 
     #                                   rotationMarker0=Alist[i],
@@ -132,7 +133,7 @@ simulationSettings.timeIntegration.generalizedAlpha.computeInitialAccelerations=
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 
 SC.visualizationSettings.nodes.show = True
-SC.visualizationSettings.nodes.drawNodesAsPoint  = False
+SC.visualizationSettings.nodes.drawSimplified  = False
 SC.visualizationSettings.nodes.showBasis = True
 SC.visualizationSettings.nodes.basisSize = 0.015
 SC.visualizationSettings.connectors.showJointAxes = True

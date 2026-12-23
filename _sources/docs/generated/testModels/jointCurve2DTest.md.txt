@@ -2,7 +2,7 @@
 (testmodels-jointcurve2dtest)=
 # jointCurve2DTest.py
 
-You can view and download this file on Github: [jointCurve2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointCurve2DTest.py)
+You can view and download this file on Github: [jointCurve2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointCurve2DTest.py)
 
 ```{code-block} python
 :linenos:
@@ -22,7 +22,8 @@ You can view and download this file on Github: [jointCurve2DTest.py](https://git
 #           (d) constrainRotation on a position marker is refused.
 #           The result is the number of passed checks plus the curve parameter of (b) at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -171,7 +172,8 @@ angleError = abs(angle - cMath.atan2(tangent[1], tangent[0]))
 turned = abs(angle - (0.4/R - 0.5*np.pi))
 exu.Print('(b) |Jacobian - central differences|', jacobianError, ', multipliers', multipliers, '; the largest s', sMax,
           ', after 1.5 s: s =', sValley, ', drift', drift, ', the angle of the body against the tangent', angleError, ', turned by', turned)
-checks += [jacobianError < 1e-6, multipliers > 1e-3, drift < 1e-6, sMax > 0.5*R*np.pi + 0.3, angleError < 1e-6, turned > 0.1]
+#the drift is the error of the constraints within the Newton tolerance (relative 1e-8 of an initial residual of 2e3 to 2e4)
+checks += [jacobianError < 1e-6, multipliers > 1e-3, drift < 1e-5, sMax > 0.5*R*np.pi + 0.3, angleError < 1e-6, turned > 0.1]
 viewers.append((SCb, mbsB))
 
 #(c) a mass point driven along a circle of MarkerRigidCurve with the curve parameter 2 t

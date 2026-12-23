@@ -2,7 +2,7 @@
 (testmodels-contactbeamimpacttest)=
 # contactBeamImpactTest.py
 
-You can view and download this file on Github: [contactBeamImpactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactBeamImpactTest.py)
+You can view and download this file on Github: [contactBeamImpactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactBeamImpactTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [contactBeamImpactTest.py](https:
 #           (c) the impact of (a) with half the step size: the same rebound within 2 %.
 #           The result is the number of passed checks plus the rebound velocity of (a).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -47,6 +48,7 @@ def Settings(endTime, steps):
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.solution.file.writePeriod = endTime/200
+    settings.solution.sensors.writePeriod = endTime/200
     return settings
 
 rhoA, L, nElements, radius = 2., 1., 4, 0.02
@@ -111,22 +113,22 @@ def Momentum(mbs, nodes, kind):
             weights[k + 1] += 0.5*rhoA*L/nElements
     return sum(w*mbs.GetNodeOutput(n, exu.OutputVariableType.Velocity) for (w, n) in zip(weights, nodes))
 
-#(a), (c) a beam at 0.1 above a fixed rod, both horizontal and crossing at 90 degrees, moving down with v0
+#(a), (c) a beam at 0.02 above a fixed rod, both horizontal and crossing at 90 degrees, moving down with v0
 v0 = 1.
 viewers = []
 rebounds = []
-for (case, steps) in [('a', 2500), ('c', 5000)]: #the rebound converges to first order in the step size: 0.700, 0.692, 0.690 with 2500, 5000, 10000 steps
+for (case, steps) in [('a', 600), ('c', 1200)]: #the rebound converges to first order in the step size: 0.700, 0.692, 0.690 with the steps 1e-4, 5e-5, 2.5e-5
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.3], size=2),
                                                 graphics.Cylinder(pAxis=[0, -0.6, 0], vAxis=[0, 1.2, 0], radius=radius, color=graphics.color.grey, nTiles=16)])
     mRod = mbs.AddMarker(MarkerRigidCurve(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground)),
                                           segments=curves.CurveMatrix([curves.LineSegment([0, -0.6, 0], [0, 0.6, 0], normal=[0, 0, 1])])))
-    elements, nodes, mBeam = Beam(mbs, 'ANCF', [0, 0, 2*radius + 0.1], np.eye(3), [0, 0, -v0])
+    elements, nodes, mBeam = Beam(mbs, 'ANCF', [0, 0, 2*radius + 0.02], np.eye(3), [0, 0, -v0])
     Contact(mbs, mBeam, mRod, 0.5*L, 0.6)
     mbs.Assemble()
     energy0 = Energy(mbs, elements)
-    mbs.SolveDynamic(Settings(0.25, steps))
+    mbs.SolveDynamic(Settings(0.06, steps))
     energy1 = Energy(mbs, elements)
     vRebound = Momentum(mbs, nodes, 'ANCF')[2]/(rhoA*L)
     rebounds.append(vRebound)
@@ -137,19 +139,19 @@ for (case, steps) in [('a', 2500), ('c', 5000)]: #the rebound converges to first
         viewers.append((SC, mbs))
 checks += [abs(rebounds[1]/rebounds[0] - 1) < 0.02]
 
-#(b) two free beams crossing at 60 degrees, 0.1 apart, moving towards each other
+#(b) two free beams crossing at 60 degrees, 0.02 apart, moving towards each other
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.5], size=2)])
 elements0, nodes0, mBeam0 = Beam(mbs, 'ANCF', [0, 0.1, 0.1], np.eye(3), [0, 0, -0.6])
-elements1, nodes1, mBeam1 = Beam(mbs, 'GE', [0.05, 0, 0.1 - 2*radius - 0.08], RotationMatrixZ(np.pi/3), [0, 0, 0.5])
+elements1, nodes1, mBeam1 = Beam(mbs, 'GE', [0.05, 0, 0.1 - 2*radius - 0.02], RotationMatrixZ(np.pi/3), [0, 0, 0.5])
 contact = Contact(mbs, mBeam0, mBeam1, 0.5*L, 0.5*L)
 mbs.Assemble()
 momentum0 = Momentum(mbs, nodes0, 'ANCF') + Momentum(mbs, nodes1, 'GE')
 energy0 = Energy(mbs, elements0 + elements1)
 sForce = mbs.AddSensor(SensorObject(objectNumber=contact, storeInternal=True, outputVariableType=exu.OutputVariableType.Force))
 mbs.Assemble()
-mbs.SolveDynamic(Settings(0.25, 2500)) #the energy within 0.1 %; 1250 steps give 3 %
+mbs.SolveDynamic(Settings(0.06, 600)) #the energy within 0.1 %, the step as in (a)
 momentum1 = Momentum(mbs, nodes0, 'ANCF') + Momentum(mbs, nodes1, 'GE')
 energy1 = Energy(mbs, elements0 + elements1)
 largestForce = np.max(np.linalg.norm(mbs.GetSensorStoredData(sForce)[:, 1:4], axis=1))

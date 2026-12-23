@@ -1,0 +1,1351 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modes and model order reduction &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/js/rtd_search_config.js"></script>
+      <script src="../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Solid finite elements" href="FEMsolids.html" />
+    <link rel="prev" title="Finite elements" href="FEM.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="FEM.html">Finite elements</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Modes and model order reduction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-a-reduced-body-needs">What a reduced body needs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#eigenmodes">Eigenmodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-hurty-craig-bampton-modes">Hurty-Craig-Bampton modes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-referenceconditions">Reference conditions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-reducedbody">The reduced body</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-interfaces">Interfaces and boundaries</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-nodeweighting">Node weighting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-interfacerotation">The rotation of an interface in joints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-modaltools">Checking modes and modal damping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-theory-cms-stresses">Computation of stresses and strains for CMS modes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="FEMsolids.html">Solid finite elements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html#the-modules">The modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html#sec-fem-femmodel">The FEMmodel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html#sec-fem-matrices">The matrices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.html#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="FEM.html">Finite elements</a></li>
+      <li class="breadcrumb-item active">Modes and model order reduction</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/docs/manual/FEMmodes.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="sec-theory-cms">
+<span id="modes-and-model-order-reduction"></span><h1>Modes and model order reduction<a class="headerlink" href="#sec-theory-cms" title="Link to this heading"></a></h1>
+<p>A flexible body of small deformation in large motion is modelled by the floating frame of reference formulation
+(<a class="reference internal" href="../generated/abbreviations.html#ffrf"><span class="std std-ref">FFRF</span></a>) with model order reduction, also denoted as component mode synthesis (<a class="reference internal" href="../generated/abbreviations.html#cms"><span class="std std-ref">CMS</span></a>): the
+motion of the body is that of a reference frame, and its deformation relative to the frame a combination of a few
+modes of the mesh. This page describes the modes that a <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> computes, the reduced body
+<a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a> built from them, its interfaces to joints, its damping and its stresses. The mesh,
+its sets and its matrices are described in <a class="reference internal" href="FEM.html#sec-fem"><span class="std std-ref">Finite elements</span></a>.</p>
+<section id="what-a-reduced-body-needs">
+<h2>What a reduced body needs<a class="headerlink" href="#what-a-reduced-body-needs" title="Link to this heading"></a></h2>
+<p>A standard input data (SID) has been defined for flexible bodies in multibody systems <a class="reference internal" href="../generated/references.html#ref-schwertassek1999"><span class="std std-ref">Schwertassek1999</span></a>. The FFRF
+of displacement-based solid finite elements <a class="reference internal" href="../generated/references.html#ref-zwoelfergerstmayr2021"><span class="std std-ref">ZwoelferGerstmayr2021</span></a> needs much less:</p>
+<ul class="simple">
+<li><p>the reference positions of the nodes, <code class="docutils literal notranslate"><span class="pre">nodes['Position']</span></code>, with three displacement coordinates per node,</p></li>
+<li><p>the mass matrix <code class="docutils literal notranslate"><span class="pre">massMatrix</span></code> and the stiffness matrix <code class="docutils literal notranslate"><span class="pre">stiffnessMatrix</span></code>,</p></li>
+<li><p>the modes, <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code>.</p></li>
+</ul>
+<p>The elements are needed only for the drawing (the <code class="docutils literal notranslate"><span class="pre">surface</span></code>), for the stress modes and to compute the matrices; the
+formulation is independent of the element technology - the order, the integration - of the finite element program
+that computed the matrices.</p>
+</section>
+<section id="eigenmodes">
+<h2>Eigenmodes<a class="headerlink" href="#eigenmodes" title="Link to this heading"></a></h2>
+<figure class="align-default" id="id1">
+<span id="fig-hingepartmesh"></span><a class="reference internal image-reference" href="../../_images/HCBhingeMesh.png"><img alt="../../_images/HCBhingeMesh.png" src="../../_images/HCBhingeMesh.png" width="400" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 15 </span><span class="caption-text">Test model and mesh for hinge created with Netgen (linear tetrahedral elements).</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>As an example, we consider a part denoted as ‘hinge’ in the following, see <a class="reference internal" href="#fig-hingepartmesh"><span class="std std-numref">Fig. 15</span></a>. The model is
+the example <code class="docutils literal notranslate"><span class="pre">python/Examples/NGsolveCMStutorial.py</span></code>; <code class="docutils literal notranslate"><span class="pre">python/Examples/CMStutorial.py</span></code> is the same model without
+NGsolve, meshed by <code class="docutils literal notranslate"><span class="pre">CreateExtrudedMesh</span></code>.</p>
+<p>With the mass and stiffness matrices of the mesh, <code class="docutils literal notranslate"><span class="pre">fem.ComputeEigenmodes(...)</span></code> computes the eigenmodes
+<code class="docutils literal notranslate"><span class="pre">fem.modeBasis</span></code> and the eigenvalues <code class="docutils literal notranslate"><span class="pre">fem.eigenValues</span></code>, and <code class="docutils literal notranslate"><span class="pre">fem.GetEigenFrequenciesHz()</span></code> gives the eigenfrequencies
+in Hz, of the linear, undamped mechanical system</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-eom">
+<span class="eqno">(1)<a class="headerlink" href="#equation-theory-eigenmodes-eom" title="Link to this equation"></a></span>\[  \Mm \ddot \qv(t) + \Km \qv(t) = \fv(t) \, .\]</div>
+<p>Here, the total number of coordinates of the system is <span class="math notranslate nohighlight">\(n\)</span>,
+thus having the vector of system coordinates <span class="math notranslate nohighlight">\(\qv \in \Rcal^n\)</span>,
+vector of applied forces <span class="math notranslate nohighlight">\(\fv \in \Rcal^n\)</span>,
+mass matrix <span class="math notranslate nohighlight">\(\Mm \in \Rcal^{n \times n}\)</span> and stiffness matrix <span class="math notranslate nohighlight">\(\Km \in \Rcal^{n \times n}\)</span>.
+If we are interested in free vibrations of the system, without any boundary conditions or interconnections to other bodies, <a class="reference internal" href="#equation-theory-eigenmodes-eom">(1)</a> can be converted to a generalized eigenvalue problem. Using the approach
+<span class="math notranslate nohighlight">\(\qv(t) = \vv \mathrm{e}^{\mathrm{i} \omega t}\)</span> in <a class="reference internal" href="#equation-theory-eigenmodes-eom">(1)</a>, and thus <span class="math notranslate nohighlight">\(\ddot \qv(t) = -\omega^2 \qv(t)\)</span>, we obtain</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-harmonicequation">
+<span class="eqno">(2)<a class="headerlink" href="#equation-theory-eigenmodes-harmonicequation" title="Link to this equation"></a></span>\[    \left[ \left(-\omega^2 \Mm + \Km \right) \vv \right] \mathrm{e}^{i\omega t} = \Null \, .\]</div>
+<p>Assuming that <a class="reference internal" href="#equation-theory-eigenmodes-harmonicequation">(2)</a> is valid for all times, the <strong>generalized eigenvalue problem</strong> follows that</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-gep">
+<span class="eqno">(3)<a class="headerlink" href="#equation-theory-eigenmodes-gep" title="Link to this equation"></a></span>\[  \left(-\omega^2 \Mm + \Km \right) \vv = \Null \, ,\]</div>
+<p>which can be rewritten as</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-gep2">
+<span class="eqno">(4)<a class="headerlink" href="#equation-theory-eigenmodes-gep2" title="Link to this equation"></a></span>\[  \det \left(-\omega^2 \Mm + \Km \right) = 0 \, ,\]</div>
+<p>and which defines the eigenvalues <span class="math notranslate nohighlight">\(\omega_i^2\)</span> of the linear system, where <span class="math notranslate nohighlight">\(i \in \{0, \ldots, n-1\}\)</span>. Note that in this case, the eigenvalues are the squared eigenfrequencies (in rad/s).
+We can use eigenvalue algorithms to compute the eigenvalues <span class="math notranslate nohighlight">\(\omega_i^2\)</span> and according eigenvectors <span class="math notranslate nohighlight">\(\vv_i\)</span> from Python.
+<code class="docutils literal notranslate"><span class="pre">fem.ComputeEigenmodes(...)</span></code> solves it by default with ARPACK, <code class="docutils literal notranslate"><span class="pre">eigsh(...)</span></code> of <code class="docutils literal notranslate"><span class="pre">scipy.sparse.linalg</span></code> in the
+shift-invert mode, with the factorization chosen by <code class="docutils literal notranslate"><span class="pre">backend</span></code> (<a class="reference internal" href="FEM.html#sec-fem-matrices"><span class="std std-ref">The matrices</span></a>), and for
+small dense problems (<code class="docutils literal notranslate"><span class="pre">useSparseSolver=False</span></code>) with <code class="docutils literal notranslate"><span class="pre">eigh(...)</span></code> of <code class="docutils literal notranslate"><span class="pre">scipy.linalg</span></code>.
+As an output, we obtain the smallest <code class="docutils literal notranslate"><span class="pre">nEigenModes</span></code> eigenvectors (=eigenmodes) (Eigenvectors are the result of the eigenvalue algorithm, such as the QR algorithm. The mechanical interpretation of eigenvectors are eigenmodes, that can be visualized as shown in the figures of this section.) of the system.
+Here, we will also use synonymously the terms ‘eigenmodes’ and ‘normal modes’, which result from an eigenvalue/eigenvector computation using certain (or even no) boundary conditions.</p>
+<figure class="align-default" id="id2">
+<span id="fig-hingepartfreefreemodes"></span><a class="reference internal image-reference" href="../../_images/freeFreeModesStress.png"><img alt="../../_images/freeFreeModesStress.png" src="../../_images/freeFreeModesStress.png" width="800" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 16 </span><span class="caption-text">Lowest 8 free-free modes for hinge finite element model, contour plot for <span class="math notranslate nohighlight">\(xx\)</span>-stress component.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Clearly, if there are no supports included in the stiffness matrix, the resulting eigenmodes will contain 6 rigid body modes and we will also call this case for the computation of eigenmodes the free-free case, in analogy to a simply supported beam.
+This rigid body modes, which are usually not needed (=unwanted) in the succeeding computation, can be excluded with an according option in
+<code class="docutils literal notranslate"><span class="pre">fem.ComputeEigenmodes(excludeRigidBodyModes</span> <span class="pre">=</span> <span class="pre">...)</span></code></p>
+<p>For our test example, 8 eigenmodes are shown in <a class="reference internal" href="#fig-hingepartfreefreemodes"><span class="std std-numref">Fig. 16</span></a>, where the 6 rigid body modes have been excluded (so in total, 14 eigenvectors were computed).
+The 8 eigenfrequencies for the chosen coarse mesh with mesh size <span class="math notranslate nohighlight">\(h=0.01\)</span> and 1216 nodes result as</p>
+<div class="math notranslate nohighlight">
+\[  f_{0..7} = [ 671.59, 707.17, 1298.50, 1929.97, 1971.76, 3141.47, 3595.34, 4317.51] Hz\]</div>
+<p>Note, that a computation with a finer mesh, using mesh size <span class="math notranslate nohighlight">\(h=0.002\)</span> and 100224 nodes, leads to significantly different eigenfrequencies, starting with <span class="math notranslate nohighlight">\(f_0=371.50\,\)</span>Hz. This shows that quadratic finite elements would be more appropriate for this case.</p>
+<p>After the computation of modes, it is always a good idea to visualize and/or animate these modes. We can do this, using the function <code class="docutils literal notranslate"><span class="pre">AnimateModes(...)</span></code> available in <code class="docutils literal notranslate"><span class="pre">exudyn.interactive</span></code>, which allows us to inspect and animate modes and to create animations for these modes, see the mentioned example.</p>
+<p>Clearly, the free-free modes in <a class="reference internal" href="#fig-hingepartfreefreemodes"><span class="std std-numref">Fig. 16</span></a> are not well suited for the modeling of the deformations within the hinge, if the bolt and the bushing shall be fixed to ground or to another part.
+Therefore, we can use modes based on ideas of Hurty <a class="reference internal" href="../generated/references.html#ref-hurty1965"><span class="std std-ref">Hurty1965</span></a> and Craig-Bampton <a class="reference internal" href="../generated/references.html#ref-craigbampton1968"><span class="std std-ref">CraigBampton1968</span></a>, as shown in the following.</p>
+</section>
+<section id="sec-hurty-craig-bampton-modes">
+<span id="hurty-craig-bampton-modes"></span><h2>Hurty-Craig-Bampton modes<a class="headerlink" href="#sec-hurty-craig-bampton-modes" title="Link to this heading"></a></h2>
+<p>This section will describe the computation of static and eigen (normal) modes using FEMmodel.
+The theory is based on Hurty <a class="reference internal" href="../generated/references.html#ref-hurty1965"><span class="std std-ref">Hurty1965</span></a> and Craig-Bampton <a class="reference internal" href="../generated/references.html#ref-craigbampton1968"><span class="std std-ref">CraigBampton1968</span></a>, but often only attributed to Craig-Bampton.
+Furthermore, boundaries are also called interfaces (Here, and in the description of various Python functions, we will use boundary and interface often synonymously, as flexible bodies can be either connected to ground in the sense of a classical ‘support-type’ boundary condition, or they can represent the boundary of the flexible body as an interface to joints (via markers).), as they either represent surface sections of our finite element model which are connected to the ground or they represent interfaces to joints and are connected to other bodies.</p>
+<p>The computation of so-called static and normal modes follows a simple concept based on finite element mass and stiffness matrices.
+The final goal of the computation of modes is to approximate the solution <span class="math notranslate nohighlight">\(\qv \in \Rcal^n\)</span>
+by means of a reduction basis <span class="math notranslate nohighlight">\(\tPsi \in \Rcal^{n \times m}\)</span>
+and a reduced set of coordinates <span class="math notranslate nohighlight">\(\pv \in \Rcal^m\)</span>, for which we assume <span class="math notranslate nohighlight">\(m \ll n\)</span>.</p>
+<p>In order to include boundary/interface effects, we separate our nodes and the nodal coordinates into</p>
+<ul class="simple">
+<li><p>a) boundary nodes <span class="math notranslate nohighlight">\(\qv_b \in \Rcal^{n_b}\)</span> and</p></li>
+<li><p>b) internal or inner nodes <span class="math notranslate nohighlight">\(\qv_i \in \Rcal^{n_i}\)</span>.</p></li>
+</ul>
+<p>We assume that internal nodes are not exposed to boundary/interface conditions or to forces.</p>
+<p>Therefore, we may rewrite <a class="reference internal" href="#equation-theory-eigenmodes-eom">(1)</a> as follows</p>
+<div class="math notranslate nohighlight" id="equation-eq-guyanirons">
+<span class="eqno">(5)<a class="headerlink" href="#equation-eq-guyanirons" title="Link to this equation"></a></span>\[  \mp{\Mm_{bb}}{\Mm_{bi}}{\Mm_{ib}}{\Mm_{ii}} \vp{\ddot{\qv}_b}{\ddot{\qv}_i} + \mp{\Km_{bb}}{\Km_{bi}}{\Km_{ib}}{\Km_{ii}} \vp{\qv_b}{\qv_i} =   \vp{\fv_b}{\Null}\]</div>
+<p>or, equivalently,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+  \Mm_{bb} \ddot{\qv}_b + \Mm_{bi} \ddot{\qv}_i +\Km_{bb}  {\qv}_b + \Km_{bi}  {\qv}_i  = {\fv}_b \\
+  \Mm_{ib} \ddot{\qv}_b + \Mm_{ii} \ddot{\qv}_i +\Km_{ib}  {\qv}_b + \Km_{ii}  {\qv}_i  = \Null \, .
+\end{aligned}\end{split}\]</div>
+<p>A pure static condensation follows from <a class="reference internal" href="#equation-eq-guyanirons">(5)</a> with the assumption that inertia terms are neglected,
+leading to the static result for internal nodes,</p>
+<div class="math notranslate nohighlight">
+\[  {\qv}_{i,stat}=-\Km_{ii}^{-1} \Km_{ib} {\qv}_{b} \, .\]</div>
+<p>A pure static condensation, also denoted as Guyan-Irons method, keeps boundary coordinates but removes all internal modes, using the approximation</p>
+<div class="math notranslate nohighlight" id="equation-eq-guans-red">
+<span class="eqno">(6)<a class="headerlink" href="#equation-eq-guans-red" title="Link to this equation"></a></span>\[  \vp{\qv_b}{\qv_i} \approx \vp{\Im}{-\Km_{ii}^{-1} \Km_{ib}}  \qv_b = \tPsi^{GI} \qv_b \, ,\]</div>
+<p>which leads to no approximations (‘exact’) results for the static case, but poor performance in highly dynamic problems.</p>
+<p>Significant improvement result from the Hurty-Craig-Bampton method, which adds eigenmodes of the internal coordinates (internal nodes).
+We assume that <span class="math notranslate nohighlight">\(\tPsi_{ii}\)</span> is the matrix of eigenvectors as a solution to the eigenvalue problem</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-gepii">
+<span class="eqno">(7)<a class="headerlink" href="#equation-theory-eigenmodes-gepii" title="Link to this equation"></a></span>\[  \left(-\omega^2 \Mm_{ii} + \Km_{ii} \right) \vv = \Null \, ,\]</div>
+<p>Hereafter, we will only keep the lowest (or other appropriate) <span class="math notranslate nohighlight">\(m\)</span> eigenmodes in a reduced eigenmode matrix,</p>
+<div class="math notranslate nohighlight">
+\[  \tPsi^{(red)}_{ii} = \left[\tPsi_{ii,0}, \ldots, \tPsi_{ii,m-1} \right]\]</div>
+<p>Combining these ‘fixed-fixed’ eigenvectors with the Guyan-Irons reduction <a class="reference internal" href="#equation-eq-guans-red">(6)</a>, we obtain the
+Hurty-Craig-Bampton modes as</p>
+<div class="math notranslate nohighlight">
+\[  \vp{\qv_b}{\qv_i} \approx \vp{\Im}{-\Km_{ii}^{-1} \Km_{ib}}  \qv_b  +  \vp{\Null}{\tPsi_{r,i}}  \pv_{r} \, ,\]</div>
+<p>or in matrix form</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-hcb">
+<span class="eqno">(8)<a class="headerlink" href="#equation-theory-eigenmodes-hcb" title="Link to this equation"></a></span>\[  \vp{\qv_b}{\qv_i} \approx \mp{\Im}{\Null}{-\Km_{ii}^{-1} \Km_{ib}}{\tPsi_{r,i}}   \vp{\qv_b}{\pv_r} = \tPsi^{HCB} \pv^{HCB} \, .\]</div>
+<p>The disadvantage of <a class="reference internal" href="#equation-theory-eigenmodes-hcb">(8)</a> is evident by the fact that there may be a large number of boundary/interface nodes, leading to a huge number of static modes (100s or 1000s) and thus making the model reduction inefficient. Therefore, we can switch to other interfaces, as described in the following.</p>
+<section id="definition-of-rbe2-rbe3-interfaces">
+<span id="definition-of-rbe2--rbe3-interfaces"></span><h3>Definition of RBE2 / RBE3 interfaces<a class="headerlink" href="#definition-of-rbe2-rbe3-interfaces" title="Link to this heading"></a></h3>
+<p>A powerful extension, which is available in many finite element as well as flexible multibody codes, is the definition of special boundary/interface conditions, based on pure rigid body motion.
+The so-called RBE2 boundaries are defined such that they are firmly connected to a rigid frame, thus the boundary or interface can only undergo rigid body motion.
+The advantage of this procedure is that, in comparison to <a class="reference internal" href="#equation-theory-eigenmodes-hcb">(8)</a>, the number of boundary/interface modes is given by 6 <em>rigid body</em> modes, which allow simple integration into standard joints of multibody systems, e.g., the <code class="docutils literal notranslate"><span class="pre">GenericJoint</span></code>.
+The disadvantage is that such modes usually lead to artificial stiffening and stresses close to the boundary.</p>
+<p>For so-called RBE3 boundaries, the kinematics is significantly different. The displacement of RBE3 boundaries is the (weighted) average displacement of all boundary nodes. The resulting forces at the RBE3 boundary are equally distributed, again using node-weighting.
+The (linearized) rotation of RBE3 boundaries is computed as the weighted displacements of the boundaries and including the distance to the rotation axes.
+Forces due to torques at RBE3 boundaries are computed according to the weighting, again considering the distance to the rotation axes, see the according formulas later on. The computation of RBE3 boundaries widely follows the formulation of the <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>, see <a class="reference internal" href="../generated/items/MarkerSuperElementRigid.html#sec-item-markersuperelementrigid"><span class="std std-ref">MarkerSuperElementRigid</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeHurtyCraigBamptonModes</span></code> takes the type of the interfaces from <code class="docutils literal notranslate"><span class="pre">computationMode</span></code>, or from the <code class="docutils literal notranslate"><span class="pre">'type'</span></code>
+of an interface dict: <code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.RBE2</span></code>, <code class="docutils literal notranslate"><span class="pre">RBE3</span></code>, or the interface elements <code class="docutils literal notranslate"><span class="pre">FlexibleIE</span></code> and <code class="docutils literal notranslate"><span class="pre">PolynomialIE</span></code>
+of <a class="reference internal" href="#sec-theory-cms-interfaceelements"><span class="std std-ref">Interface elements between RBE2 and RBE3</span></a>. RBE2 suits an interface that is rigid in the real part, e.g. a flange
+bolted to a stiff part; a free body, a shaft in its bearing seats or the cut between two reduced bodies take RBE3 or
+FlexibleIE, as RBE2 stiffens them (see the next sections). Without <code class="docutils literal notranslate"><span class="pre">computationMode</span></code>, the interfaces without a type of
+their own are RBE2 and a warning (<code class="docutils literal notranslate"><span class="pre">FEM.interfacesDefaultRBE2</span></code>) recalls the choice;
+<code class="docutils literal notranslate"><span class="pre">computationMode=HCBstaticModeSelection.RBE2</span></code> keeps them rigid without it.</p>
+</section>
+<section id="computation-of-hurty-craig-bampton-modes-with-rbe2-interfaces">
+<h3>Computation of Hurty-Craig-Bampton modes with RBE2 interfaces<a class="headerlink" href="#computation-of-hurty-craig-bampton-modes-with-rbe2-interfaces" title="Link to this heading"></a></h3>
+<p>In the following section, we show the procedure for the computation of static modes for the RBE2 rigid-body interfaces.
+Note that eigenmodes directly follow from matrices <span class="math notranslate nohighlight">\(\Mm_{ii}\)</span> and <span class="math notranslate nohighlight">\(\Km_{ii}\)</span> as described in <a class="reference internal" href="#sec-hurty-craig-bampton-modes"><span class="std std-ref">Hurty-Craig-Bampton modes</span></a>.
+The implementation is given in <code class="docutils literal notranslate"><span class="pre">fem.ComputeHurtyCraigBamptonModes(...)</span></code>, see <a class="reference internal" href="../generated/pythonUtilities/FEM.CMS.html#sec-fem-femmodel-computehurtycraigbamptonmodes"><span class="std std-ref">Class function: ComputeHurtyCraigBamptonModes</span></a>.</p>
+<p>First, we use the index <span class="math notranslate nohighlight">\(j\)</span> here as a node index, having the clear correspondence to the coordinate index <span class="math notranslate nohighlight">\(i\)</span>, that node <span class="math notranslate nohighlight">\(j\)</span> has coordinates
+<span class="math notranslate nohighlight">\([3\cdot j,\; 3\cdot j+1,\; 3\cdot j+2]\)</span>.
+Furthermore, nodes are split into boundary and internal nodes, which then leads to according internal and boundary coordinates.
+We shall note that this sorting is never done in the finite element model or matrices, but just some indexing (referencing) lists are generated and used throughout, using valuable features of <code class="docutils literal notranslate"><span class="pre">numpy.linalg</span></code> and <code class="docutils literal notranslate"><span class="pre">scipy.sparse</span></code>.</p>
+<p>For a certain boundary node set <span class="math notranslate nohighlight">\(B=[j_0, \; j_1, \; j_2, \; ...] \in \Ncal^{n_b}\)</span> with certain <span class="math notranslate nohighlight">\(n_b\)</span> node indices <span class="math notranslate nohighlight">\(j_0, ...\)</span>, we define one boundary set. The following transformations need to be performed for every set of boundary node lists. We also assume that weighting of all boundary nodes is equal, which may not be appropriate in all cases.</p>
+<p>If we assume that there may only occur rigid body translation and rotation for the whole boundary node set, which is according to the idea of so-called RBE2 boundary conditions, it follows that the translation of all boundary nodes is given by</p>
+<div class="math notranslate nohighlight">
+\[  \Tm_t = \vr{ \Im }{ \vdots}{ \Im} \in \Rcal^{3 n_b \times 3}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Im \in \Rcal^{3\times 3}\)</span> identity matrices.
+The nodal translation coordinates on boundary <span class="math notranslate nohighlight">\(B\)</span> are denoted as <span class="math notranslate nohighlight">\(\qv_{B,t} \in \Rcal^3\)</span>. The translation of the boundary/interface is mapped to the boundary coordinates as follows (assuming only one boundary <span class="math notranslate nohighlight">\(B\)</span>),</p>
+<div class="math notranslate nohighlight">
+\[  \qv_{b,t} = \Tm_t \, \qv_{B,t}\]</div>
+<p>The nodal rotation coordinates on boundary <span class="math notranslate nohighlight">\(B\)</span> are denoted as <span class="math notranslate nohighlight">\(\qv_{B,r} \in \Rcal^3\)</span>. The rotation of the boundary/interface is mapped to the boundary coordinates as follows (assuming only one boundary <span class="math notranslate nohighlight">\(B\)</span>),</p>
+<div class="math notranslate nohighlight">
+\[  \qv_{b,r} = \Tm_r \, \qv_{B,r}\]</div>
+<p>The computation of matrix <span class="math notranslate nohighlight">\(\Tm_r\)</span> is more involved. It is based on nodal (reference) position vectors <span class="math notranslate nohighlight">\(\rv^{(0)}_j\)</span>, <span class="math notranslate nohighlight">\(j \in B\)</span>,
+the midpoint of all boundary nodes,</p>
+<div class="math notranslate nohighlight">
+\[  \rv^{(m)} = \frac{1}{n_b} \sum_{j=0}^{n_b-1} \rv^{(0)}_j\]</div>
+<p>and the position relative to the midpoint, denoted as</p>
+<div class="math notranslate nohighlight">
+\[  \rv_j = \rv^{(0)}_j - \rv^{(m)} \, .\]</div>
+<p>Note that the coordinate system refers to the system used in the underlying finite element mesh.
+The transformation for rotation follows from</p>
+<div class="math notranslate nohighlight">
+\[  \Tm_r = \vr{ \tilde \rv_0 }{ \vdots}{ \tilde \rv_{n_b-1}} \in \Rcal^{3 n_b \times 3} \, .\]</div>
+<p>The total nodal coordinates at the boundary, representing translations and rotations, follow as</p>
+<div class="math notranslate nohighlight">
+\[  \qv_{B} = \vp{\qv_{B,t}}{\qv_{B,r}} \, ,\]</div>
+<p>and the transformation matrix for the translation and rotation simply reads</p>
+<div class="math notranslate nohighlight">
+\[  \Tm = [\Tm_t \quad \Tm_r] \in \Rcal^{3n_b \times 6} \, ,\]</div>
+<p>which provides the total mapping of boundary rigid body motion</p>
+<div class="math notranslate nohighlight">
+\[  \qv_{b} = \Tm \, \qv_{B} \, ,\]</div>
+<p>which is the sum of translation and rotation.</p>
+<p>As an example, having the boundary nodes sorted for two boundary node set <span class="math notranslate nohighlight">\(B_0\)</span> and <span class="math notranslate nohighlight">\(B_1\)</span>, we obtain the following transformation for the Hurty-Craig-Bampton method with only 6 modes per boundary node set,</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-hcbrbe2">
+<span class="eqno">(9)<a class="headerlink" href="#equation-theory-eigenmodes-hcbrbe2" title="Link to this equation"></a></span>\[  \vp{\qv_b}{\qv_i} \approx \mr{ \Tm_0}{\Null}{\Null} {\Null}{\Tm_1}{\Null}
+                            {-\Km_{ii}^{-1} \Km_{ib}\vp{\Tm_0}{\Null} }{-\Km_{ii}^{-1} \Km_{ib}\vp{\Null}{\Tm_1} }{\tPsi_{r,i}}
+  \vr{\qv_{B_0}}{\qv_{B_1}}{\pv_r} \, .\]</div>
+<p>with the new boundary node vector <span class="math notranslate nohighlight">\(\qv_b = [\qv_{B_0}\tp \quad \qv_{B_1}\tp]\tp\)</span>.</p>
+<p><strong>Notes</strong>:</p>
+<ul class="simple">
+<li><p>The inverse <span class="math notranslate nohighlight">\(\Km_{ii}^{-1} \)</span> is not computed, but this matrix is LU-factorized using sparse techniques.</p></li>
+<li><p>The factorization only needs to be applied to six vectors for every relevant boundary node set.</p></li>
+<li><p>One set of boundary nodes can be omitted from the final static modes in <a class="reference internal" href="#equation-theory-eigenmodes-hcbrbe2">(9)</a>, because keeping all boundary modes, would introduce six rigid body motions to our mode basis, what is usually not wanted nor needed.</p></li>
+</ul>
+<p>Using again the examples given in <a class="reference internal" href="#fig-hingepartmesh"><span class="std std-numref">Fig. 15</span></a>, we now obtain a set of modified modes using the function <code class="docutils literal notranslate"><span class="pre">fem.ComputeHurtyCraigBamptonModes(...)</span></code>.
+<a class="reference internal" href="#fig-hingepartstaticmodesa"><span class="std std-numref">Fig. 17</span></a> shows the first 6 rigid body modes. Note that these modes are automatically removed in the function <code class="docutils literal notranslate"><span class="pre">fem.ComputeHurtyCraigBamptonModes(...)</span></code> with default settings.
+<a class="reference internal" href="#fig-hingepartstaticmodesb"><span class="std std-numref">Fig. 18</span></a> shows the second set of 6 rigid body modes.
+Finally, 8 eigenmodes have been computed for the fixed-fixed case (where all boundary/interfaces nodes are fixed),
+see <a class="reference internal" href="#fig-hingepartfixedfixedmodes"><span class="std std-numref">Fig. 19</span></a>.
+The eigenfrequencies for this case now are significantly higher than in the free-free case, reading</p>
+<div class="math notranslate nohighlight">
+\[  f_{0..7} = [1277.35, 1469.86, 3336.91, 3584.28, ...]\]</div>
+<figure class="align-default" id="id3">
+<span id="fig-hingepartstaticmodesa"></span><a class="reference internal image-reference" href="../../_images/HCBmodesHingeStaticA.png"><img alt="../../_images/HCBmodesHingeStaticA.png" src="../../_images/HCBmodesHingeStaticA.png" width="800" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 17 </span><span class="caption-text">Static modes for bolt rigid body interface, using Hurty-Craig-Bampton method; top three images show (x,y,z)-translation modes, bottom three images show (x,y,z)-rotation modes; contour color represents norm of displacements.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id4">
+<span id="fig-hingepartstaticmodesb"></span><a class="reference internal image-reference" href="../../_images/HCBmodesHingeStaticB.png"><img alt="../../_images/HCBmodesHingeStaticB.png" src="../../_images/HCBmodesHingeStaticB.png" width="800" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 18 </span><span class="caption-text">Static modes for bushing rigid body interface, using Hurty-Craig-Bampton method; top three images show (x,y,z)-translation modes, bottom three images show (x,y,z)-rotation modes; contour color represents norm of displacements.</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id5">
+<span id="fig-hingepartfixedfixedmodes"></span><a class="reference internal image-reference" href="../../_images/HCBmodesHingeEigenmode.png"><img alt="../../_images/HCBmodesHingeEigenmode.png" src="../../_images/HCBmodesHingeEigenmode.png" width="800" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 19 </span><span class="caption-text">Eigenmodes for fixed-fixed case, resulting from Hurty-Craig-Bampton method; contour color represents norm of displacements.</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="computation-of-hurty-craig-bampton-modes-with-rbe3-interfaces">
+<h3>Computation of Hurty-Craig-Bampton modes with RBE3 interfaces<a class="headerlink" href="#computation-of-hurty-craig-bampton-modes-with-rbe3-interfaces" title="Link to this heading"></a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">computationMode</span> <span class="pre">=</span> <span class="pre">HCBstaticModeSelection.RBE3</span></code> and interfaces with weights, the six static modes of an
+interface follow the weighted mean motion of its nodes (RBE3) instead of a rigid motion of all of them (RBE2): the
+interface deforms, and the weights - usually the surface areas of the nodes, <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetNodeWeightsFromSurfaceAreas</span></code> -
+distribute the forces of a joint on it.</p>
+<p>With the number of eigenmodes, the static modes and the eigenmodes with the interfaces fixed span all displacements
+that the interface conditions allow: with RBE3 every displacement of the mesh, so that the free-free modes of the
+basis converge to those of the free mesh; with RBE2 only those in which the interface nodes move rigidly, so that they
+converge to the mesh with rigid interfaces, not to the free mesh. On the coarse free rotor of
+<a class="reference download internal" download="" href="../../_downloads/250a6016652a432fa8101818a6c2e222/femReducedCampbellTest.py"><span class="xref download myst">femReducedCampbellTest.py</span></a> (Hex20, the bearing seats of
+0.04 m as interfaces, <code class="docutils literal notranslate"><span class="pre">frame='none'</span></code>) the conical free-free mode is 649.35 Hz with RBE3 and 8 eigenmodes and 648.66 Hz
+with 32, against 648.58 Hz of the mesh; with RBE2 it is 667.14 Hz with 8 and 666.65 Hz with 32 eigenmodes, near the
+666.63 Hz of the mesh with rigid seats, 2.8 percent stiff. With three times as many shaft elements the rigid seats
+stiffen it by 1.4e-3. A body whose interfaces are not rigid - a free body, a shaft in its bearing seats - takes RBE3
+or FlexibleIE interfaces, or the free-free eigenmodes of <code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code>.</p>
+</section>
+<section id="sec-theory-cms-interfaceelements">
+<span id="interface-elements-between-rbe2-and-rbe3"></span><h3>Interface elements between RBE2 and RBE3<a class="headerlink" href="#sec-theory-cms-interfaceelements" title="Link to this heading"></a></h3>
+<p>RBE2 makes an interface rigid and stiffens the body near it; RBE3 averages the interface and leaves it free, so that two
+reduced bodies joined by their RBE3 interfaces deform independently at the cut - too soft, as the warping of an open
+cross-section shows. The interface elements add polynomial <strong>fields</strong> of the interface to the six rigid motions:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.FlexibleIE</span></code> (flexible interface element, RBE3-like): besides the weighted mean displacement and
+rotation, the weighted projections <span class="math notranslate nohighlight">\(a_j = \sum_i w_i \tPhi_j^{(i)} \cdot \uv^{(i)}\)</span> of the interface displacements on
+the fields <span class="math notranslate nohighlight">\(\tPhi_j\)</span> are constraints of the static modes - one static mode per field, the interface otherwise free;
+the eigenmodes leave all amplitudes zero. Without fields it is RBE3.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HCBstaticModeSelection.PolynomialIE</span></code> (polynomial interface element, RBE2-like): the interface nodes follow the rigid
+motions plus the fields exactly, one static mode per field. Without fields it is RBE2.</p></li>
+</ul>
+<p>The fields come from <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetInterface(nodeList,</span> <span class="pre">weights,</span> <span class="pre">fields)</span></code>: the principal axes of the weighted nodes
+give the in-plane axes and the normal of the interface and the coordinates <span class="math notranslate nohighlight">\((u, v)\)</span> of its nodes; <code class="docutils literal notranslate"><span class="pre">fields</span></code> is a list of
+<code class="docutils literal notranslate"><span class="pre">'stretch'</span></code> (<span class="math notranslate nohighlight">\(u\)</span> along <span class="math notranslate nohighlight">\(u\)</span>, <span class="math notranslate nohighlight">\(v\)</span> along <span class="math notranslate nohighlight">\(v\)</span>), <code class="docutils literal notranslate"><span class="pre">'shear'</span></code>, <code class="docutils literal notranslate"><span class="pre">'warping'</span></code> (<span class="math notranslate nohighlight">\(w = u v\)</span> along the normal) and <code class="docutils literal notranslate"><span class="pre">'bending'</span></code>
+(<span class="math notranslate nohighlight">\(w = u^2\)</span>, <span class="math notranslate nohighlight">\(w = v^2\)</span>), or a degree <span class="math notranslate nohighlight">\(d\)</span> for all monomials <span class="math notranslate nohighlight">\(u^a v^b\)</span>, <span class="math notranslate nohighlight">\(1 \le a + b \le d\)</span>, of the three components. The
+fields are made orthonormal to the rigid motions and to each other in the inner product weighted by the node weights,
+so that a rigid motion has no field amplitudes. <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes(...,</span> <span class="pre">computationMode=FlexibleIE,</span> <span class="pre">interfaceFields=...)</span></code> computes them for each interface and keeps them in <code class="docutils literal notranslate"><span class="pre">FEMmodel.interfaces</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">'warping'</span></code> is the warping of a doubly symmetric section; for an open section whose warping refers to its shear center,
+such as a C profile, a degree of 2 or 3 captures it. On a C profile of Tet10, clamped and twisted by an end moment and cut
+in the middle into two reduced bodies, the twist over that of the one body is 0.58 with RBE2 at the cut, 1.045 with
+RBE3, 1.019 and 1.004 with FlexibleIE of degree 2 and 3, and 0.73 with PolynomialIE of degree 2 - FlexibleIE converges
+to the one body with the degree, PolynomialIE stays on the stiff side.</p>
+<p>The types can be mixed in one basis: an interface dict carries its own <code class="docutils literal notranslate"><span class="pre">'type'</span></code>, which replaces <code class="docutils literal notranslate"><span class="pre">computationMode</span></code> for
+it, e.g. a rigid RBE2 flange and an averaging RBE3 or FlexibleIE cut,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">([</span><span class="nb">dict</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">flange</span><span class="p">),</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'RBE2'</span><span class="p">),</span>
+                                   <span class="nb">dict</span><span class="p">(</span><span class="n">fem</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">cut</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'FlexibleIE'</span><span class="p">)],</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The nodes of the RBE2 and PolynomialIE interfaces are prescribed - by their rigid motion and fields in their own static
+modes, fixed in all others - and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates; one sparse
+saddle-point solve gives all static modes and the eigenmodes. A node of a rigid interface may not be in another
+interface. <code class="docutils literal notranslate"><span class="pre">FEMmodel.interfaces</span></code> then holds all interfaces, each with its <code class="docutils literal notranslate"><span class="pre">'type'</span></code>.</p>
+</section>
+<section id="sec-theory-cms-interfacetie">
+<span id="joining-reduced-bodies-at-an-interface"></span><h3>Joining reduced bodies at an interface<a class="headerlink" href="#sec-theory-cms-interfacetie" title="Link to this heading"></a></h3>
+<p>Two <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> of the parts of a body, each with the modes of FlexibleIE and the same fields at the cut,
+are joined by <code class="docutils literal notranslate"><span class="pre">ObjectConnectorInterfaceSpringDamper</span></code> on a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> at the cut of each: the marker gives the
+pose of a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> on the interface nodes plus the field amplitudes <span class="math notranslate nohighlight">\(\av = \Am \qv_m\)</span>, linear in the
+modal coordinates. The spring-damper is a layer over the interface: at its nodes, or at points given, the relative
+displacement of the two sides - each point moved by the pose and by the fields, which the marker evaluates anywhere
+through their coefficients - gives a traction by a normal and a tangential stiffness, or by a user function per point
+(nonlinear laws, a gap that opens), and the forces follow from its integral; a stiff layer is a penalty joint.
+<code class="docutils literal notranslate"><span class="pre">InterfaceQuadrature(sectionGeometry,</span> <span class="pre">interface)</span></code> gives the points and weights of a simplified section - a rectangle,
+a polygon, a circle or a tube - in the coordinates of the interface, whose moments are those of the area, while the
+weights of the nodes follow the mesh (<code class="docutils literal notranslate"><span class="pre">TestModels/ffrf/interfaceLayerTest.py</span></code>). Built from the same nodes, <code class="docutils literal notranslate"><span class="pre">GetInterface</span></code> gives the two sides the same frame and fields:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">interfaceA</span> <span class="o">=</span> <span class="n">femA</span><span class="o">.</span><span class="nf">GetInterface</span><span class="p">(</span><span class="n">cutA</span><span class="p">,</span> <span class="n">femA</span><span class="o">.</span><span class="nf">GetNodeWeightsFromSurfaceAreas</span><span class="p">(</span><span class="n">cutA</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">mA</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerSuperElementInterface</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oA</span><span class="p">,</span> <span class="n">meshNodeNumbers</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'nodes'</span><span class="p">],</span>
+                   <span class="n">weightingFactors</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'weights'</span><span class="p">],</span> <span class="n">interfaceFields</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'fields'</span><span class="p">],</span>
+                   <span class="n">interfaceFieldCoefficients</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'coefficients'</span><span class="p">],</span> <span class="n">interfaceAxes</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'axes'</span><span class="p">],</span>
+                   <span class="n">interfaceLength</span><span class="o">=</span><span class="n">interfaceA</span><span class="p">[</span><span class="s1">'length'</span><span class="p">]))</span>
+<span class="c1">#mB in the same way on the other body</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectConnectorInterfaceSpringDamper</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mA</span><span class="p">,</span> <span class="n">mB</span><span class="p">],</span> <span class="n">normalStiffness</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">tangentialStiffness</span><span class="o">=</span><span class="n">k</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>With FlexibleIE of degree 3, the joined C profile twists as the one reduced body to 0.5 percent, statically in the linear
+range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>), and its twist after
+a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
+(<code class="docutils literal notranslate"><span class="pre">TestModels/ffrf/interfaceSpringDamperFFRFTest.py</span></code>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectJointInterface</span></code> joins the same markers by Lagrange multipliers instead of a penalty: equal positions, the
+skew-symmetric part of the relative rotation zero and equal amplitudes, <span class="math notranslate nohighlight">\(6 + k\)</span> equations for <span class="math notranslate nohighlight">\(k\)</span> fields. Equal
+amplitudes make the displacements of the two interfaces equal in the space of the fields, weakly as a mortar method
+does, not node by node, which would over-constrain the reduced bodies. The joined C profile twists as with the stiff
+spring-damper to 1e-4, its joint carries the end moment in its multipliers, and a rigid body joined to a reduced end
+holds the fields of the interface at zero (<code class="docutils literal notranslate"><span class="pre">TestModels/ffrf/interfaceJointFFRFTest.py</span></code>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectJointInterface</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mA</span><span class="p">,</span> <span class="n">mB</span><span class="p">]))</span>
+</pre></div>
+</div>
+<p>On <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, which has no frame, <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> with <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> BestFit gives the amplitudes
+of the displacements relative to the best-fit rigid motion of the interface, so that the spring-damper or the joint joins a reduced body to the
+geometrically nonlinear part of a body: the C profile with its clamped half reduced and its loaded half as
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad. The same holds
+for <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>, e.g. a linear FE body of <code class="docutils literal notranslate"><span class="pre">FEMmodel.CreateLinearFEMObjectGenericODE2</span></code>, whose mesh nodes are
+its nodes: two blocks joined at a cut bend and stretch as one block to 0.4 percent
+(<a class="reference download internal" download="" href="../../_downloads/9daa853dae78bdb8b1c2f705d8bd2028/interfaceGenericODE2Test.py"><span class="xref download myst">interfaceGenericODE2Test.py</span></a>). <code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code> is not supported, as
+its mesh nodes move with its frame.</p>
+</section>
+</section>
+<section id="sec-theory-cms-referenceconditions">
+<span id="reference-conditions"></span><h2>Reference conditions<a class="headerlink" href="#sec-theory-cms-referenceconditions" title="Link to this heading"></a></h2>
+<p>The modes of an <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> must not contain a rigid body motion, otherwise its mass matrix is singular.
+Which deformations the modes leave out defines the reference frame of the body, its reference conditions. In the
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, an <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateVector</span></code> constrains the coordinates of the mesh to a Tisserand frame.</p>
+<ul>
+<li><p><strong>The frame attached to an interface</strong>: <code class="docutils literal notranslate"><span class="pre">frame=HCBframe.firstInterface</span></code> of <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code>, the
+default, leaves out the rigid motion of the first interface, which then moves with the frame. <code class="docutils literal notranslate"><span class="pre">frame=HCBframe.none</span></code>
+keeps it, with the rigid body motion in the modes.</p></li>
+<li><p><strong>The mean-axis frame</strong>: modes <span class="math notranslate nohighlight">\(\tPsi\)</span> that are mass-orthogonal to the six rigid body motions <span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_r\)</span>,
+the linearized Tisserand (Buckens) conditions</p>
+<div class="math notranslate nohighlight">
+\[    \boldsymbol{\Phi}_r^T \Mm \tPsi = \Null \, .\]</div>
+<p>The conditions are linear in the modal coordinates, so the frame keeps them in every deformation, and they do not
+depend on the point about which the rotations are taken. The free-free eigenmodes without the rigid ones
+(<code class="docutils literal notranslate"><span class="pre">ComputeEigenmodes</span></code> with <code class="docutils literal notranslate"><span class="pre">excludeRigidBodyModes=6</span></code>), the modes of <code class="docutils literal notranslate"><span class="pre">ComputeInertiaReliefModes</span></code> and of
+<code class="docutils literal notranslate"><span class="pre">ComputeFreeInterfaceModes</span></code> fulfill them, and the Hurty-Craig-Bampton modes with <code class="docutils literal notranslate"><span class="pre">frame=HCBframe.meanAxis</span></code>: the
+modes of the frame at the first interface without their rigid body part. The reduced body with them moves in the
+same space as with the frame at the first interface, so its linear results are the same, e.g. its eigenfrequencies,
+free and in joints, and the eigenmodes of its reduced matrices alone are the free-free modes.
+<code class="docutils literal notranslate"><span class="pre">CheckMeanAxisConditions</span></code> gives the largest cosine, in the inner product
+of <span class="math notranslate nohighlight">\(\Mm\)</span>, between a mode and the rigid body motions: of round-off size in the mean-axis frame, almost 1 for the
+Hurty-Craig-Bampton modes with the frame at an interface, whose static modes move against the frame.</p>
+</li>
+<li><p><strong>Modes with rigid body motions</strong>, kept or imported from elsewhere, need constraints of the frame, e.g., an
+<code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateVector</span></code> on the <code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code> of the <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, which are left to the user.</p></li>
+</ul>
+<p><strong>Inertia relief.</strong> A load <span class="math notranslate nohighlight">\(\fv\)</span> on a free body accelerates it as a rigid body; the inertia of this motion balances
+the part <span class="math notranslate nohighlight">\(\Mm \boldsymbol{\Phi}_r (\boldsymbol{\Phi}_r^T \Mm \boldsymbol{\Phi}_r)^{-1} \boldsymbol{\Phi}_r^T \fv\)</span> of
+the load, and the rest deforms the body:</p>
+<div class="math notranslate nohighlight">
+\[  \Km \xv = \Pm \fv, \quad \Pm = \Im - \Mm \boldsymbol{\Phi}_r (\boldsymbol{\Phi}_r^T \Mm \boldsymbol{\Phi}_r)^{-1} \boldsymbol{\Phi}_r^T, \quad \boldsymbol{\Phi}_r^T \Mm \xv = \Null \, .\]</div>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeInertiaReliefModes</span></code> solves this with the six rows <span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_r^T \Mm\)</span> as constraints in one sparse
+saddle-point system, so the result does not depend on a support of the body; with any statically determinate
+support and the rigid part removed afterwards it is the same. A uniform acceleration such as gravity is balanced
+completely and does not deform the free body. Typical loads are a centrifugal field, loads at interfaces or at single
+nodes.</p>
+<p><strong>Free-interface modes.</strong> <code class="docutils literal notranslate"><span class="pre">ComputeFreeInterfaceModes</span></code> gives the bases of Herting and Rubin: the free-free eigenmodes
+<span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_n\)</span> without the rigid ones, and the residual modes of the interfaces - the inertia-relief modes of
+the unit forces and moments of each interface, distributed to its nodes by the weights as the loads of a
+<code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> (RBE3), and of the fields of a FlexibleIE interface, without their part in
+<span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_n\)</span>. The residual attachment modes of Rubin differ from the inertia-relief modes of Herting only by
+a part in the span of <span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_n\)</span>, so both give the same basis. All modes are mass-orthonormal and
+stiffness-orthogonal, so the reduced body has the free-free eigenfrequencies of <span class="math notranslate nohighlight">\(\boldsymbol{\Phi}_n\)</span> exactly, and they
+fulfill the mean-axis conditions.</p>
+<p><strong>Which basis.</strong> The fixed-interface modes of Hurty-Craig-Bampton contain the deformation of the body held at its
+interfaces, the free-interface modes that of the free body and, by the residual modes, the static response to the
+loads of its interfaces. In <a class="reference download internal" download="" href="../../_downloads/d7abc4330eabe774417422e8f88336f9/freeInterfaceModesTest.py"><span class="xref download myst">freeInterfaceModesTest.py</span></a>, a block of
+<span class="math notranslate nohighlight">\(0.06 \times 0.1 \times 1\)</span> with RBE3 interfaces at both ends, 4 eigenmodes and 12 residual modes give the first 4
+free-free frequencies of the mesh exactly and the 5th 9 percent too high, and, with one interface clamped by a joint,
+the first 4 frequencies to <span class="math notranslate nohighlight">\(2 \cdot 10^{-6}\)</span>; Hurty-Craig-Bampton modes with 4 eigenmodes and the frame at the first
+interface give 0.9 to 2.5 percent free and up to 1.5 percent clamped. The free-interface modes need no reference
+interface, e.g., for a free rotor disk; the Hurty-Craig-Bampton modes need no free-free eigenmodes, whose computation
+needs more time for a large mesh.</p>
+</section>
+<section id="sec-theory-cms-reducedbody">
+<span id="the-reduced-body"></span><h2>The reduced body<a class="headerlink" href="#sec-theory-cms-reducedbody" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(name,</span> <span class="pre">fem,</span> <span class="pre">...)</span></code> (<a class="reference internal" href="../generated/cInterface/MainSystem.html#sec-mainsystemextensions-createffrfreducedorderobject"><span class="std std-ref">Function: CreateFFRFReducedOrderObject</span></a>) adds
+the reduced body of the <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code> of a <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> to a system: the rigid body node of the floating frame, a
+<code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code> of the modal coordinates, the object <a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a>, whose mass matrix and
+quadratic velocity vector of the FFRF are computed in C++, and a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> on each boundary node set
+of the modes, named <code class="docutils literal notranslate"><span class="pre">name:boundaryName</span></code>, for the joints. Its arguments are the reference position, rotation and
+velocities of the frame, gravity and the damping, section <a class="reference internal" href="#sec-theory-cms-modaltools"><span class="std std-ref">Checking modes and modal damping</span></a>.
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrderInterface</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.CMS</span></code> builds the same body in steps, also with Python user functions.</p>
+<p>The markers of the superelements act on the mesh nodes of the body: <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> on a node or on a
+point inside the mesh (<code class="docutils literal notranslate"><span class="pre">GetEmbeddedPoint</span></code>), <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> on a node set (section
+<a class="reference internal" href="#sec-theory-cms-interfacerotation"><span class="std std-ref">The rotation of an interface in joints</span></a>), <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code> on an interface with fields (section
+<a class="reference internal" href="#sec-theory-cms-interfacetie"><span class="std std-ref">Joining reduced bodies at an interface</span></a>) and <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code> on faces, e.g. for a surface pressure.
+<code class="docutils literal notranslate"><span class="pre">SensorSuperElement</span></code> gives the displacements, velocities and, with the stress modes of section
+<a class="reference internal" href="#sec-theory-cms-stresses"><span class="std std-ref">Computation of stresses and strains for CMS modes</span></a>, the stresses and strains at the mesh nodes.</p>
+<p>The reduced body is linear in its deformation relative to the frame. The stiffening of a rotating body by its
+centrifugal prestress is added by the matrices of section <a class="reference internal" href="#sec-theory-cms-stiffening"><span class="std std-ref">The stiffening of rotating bodies</span></a>; other prestresses and
+large deformations are not in it. For these, the mesh or a part of it is modelled by the nonlinear solid elements of
+<a class="reference internal" href="FEMsolids.html#sec-theory-solids"><span class="std std-ref">Solid finite elements</span></a>; a reduced body is joined to such a part at an interface, section
+<a class="reference internal" href="#sec-theory-cms-interfacetie"><span class="std std-ref">Joining reduced bodies at an interface</span></a>.</p>
+</section>
+<section id="sec-theory-cms-interfaces">
+<span id="interfaces-and-boundaries"></span><h2>Interfaces and boundaries<a class="headerlink" href="#sec-theory-cms-interfaces" title="Link to this heading"></a></h2>
+<p>An important part of component mode synthesis is the definition of the boundaries or interfaces of a body: surface
+areas by which it is fixed to the ground or connected to other bodies by joints. Boundary and interface are used
+synonymously here; they separate the boundary (b) from the internal (i) nodes of the modes.</p>
+<p>An interface is a node set, with weights for the averaging and for the distribution of forces, section
+<a class="reference internal" href="#sec-theory-cms-nodeweighting"><span class="std std-ref">Node weighting</span></a>. The node sets come from the imports and the generators, or from the geometric
+queries and the surface patches of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> (<a class="reference internal" href="FEM.html#sec-fem-femmodel"><span class="std std-ref">The FEMmodel</span></a>); <code class="docutils literal notranslate"><span class="pre">GetInterface(nodes,</span> <span class="pre">weights,</span> <span class="pre">fields)</span></code>
+gives the dict of an interface for <code class="docutils literal notranslate"><span class="pre">ComputeHurtyCraigBamptonModes</span></code>. The weights by the surface areas need the surface
+of the mesh, <code class="docutils literal notranslate"><span class="pre">VolumeToSurfaceElements</span></code>.</p>
+</section>
+<section id="sec-theory-cms-nodeweighting">
+<span id="node-weighting"></span><h2>Node weighting<a class="headerlink" href="#sec-theory-cms-nodeweighting" title="Link to this heading"></a></h2>
+<p>As mentioned in the literature <a class="reference internal" href="../generated/references.html#ref-heirmandesmet2010"><span class="std std-ref">HeirmanDesmet2010</span></a>, there are certain advantages to use regular meshes on boundaries/interfaces.
+However, industrial relevant geometries often cannot be meshed by regular hexahedral meshes which leads to unstructured tetrahedral elements with (nearly) arbitrary triangular surfaces.
+While being a more general approach, an according nodal weighting is inevitable for unstructured surface meshes.
+As a drawback, accurate nodal weighting for application of forces or for computation of average displacements or rotations requires the information of underlying finite element interpolation functions, which are avoided in the present approach.
+A simplified, first order accurate functionality is provided by <code class="docutils literal notranslate"><span class="pre">GetNodeWeightsFromSurfaceAreas</span></code>, which reconstructs nodal weights for a set of node numbers from a given triangulated surface in <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>.
+After identification of surface triangles and computation of according triangle areas, the weight <span class="math notranslate nohighlight">\(w_i\)</span> of every node <span class="math notranslate nohighlight">\(i\)</span> is built upon the according area of all connected triangles <span class="math notranslate nohighlight">\(j\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[  w_i = \frac{1}{3 A_B} \sum_{j} A_j  \, , \quad \mathrm{and} \quad \sum_i w_i = 1\]</div>
+<p>using the total area <span class="math notranslate nohighlight">\(A_B\)</span> of the boundary.
+This weighting leads to nearly constant strain distribution along the cross section of a fixed bar with equally distributed axial forces.
+On a quadratic (Tet10) mesh, the faces are 6-node triangles, for every source of the mesh. The consistent integral of
+their shape functions vanishes at the corners and cannot be used for averaging; instead, each triangle <span class="math notranslate nohighlight">\(j\)</span> gives its
+lumped (HRZ) mass scaled to its area,</p>
+<div class="math notranslate nohighlight">
+\[  \frac{A_j}{19} \quad \mathrm{to\ each\ corner}, \qquad \frac{16 A_j}{57} \quad \mathrm{to\ each\ mid\ node} ,\]</div>
+<p>so that every node of the interface carries weight; the sum of each triangle is <span class="math notranslate nohighlight">\(A_j\)</span> and its weighted centroid is the
+centroid of the triangle.</p>
+</section>
+<section id="sec-theory-cms-interfacerotation">
+<span id="the-rotation-of-an-interface-in-joints"></span><h2>The rotation of an interface in joints<a class="headerlink" href="#sec-theory-cms-interfacerotation" title="Link to this heading"></a></h2>
+<p>A joint or a torque acts on an interface through a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>, whose <code class="docutils literal notranslate"><span class="pre">rotationMode</span></code> decides how the
+rotation of the interface follows from the displacements of its nodes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Alternative</span></code> (the default): the rotation vector <span class="math notranslate nohighlight">\(\ttheta = \Wm^{-1} \sum_i w_i \tilde \pv_i \uv_i\)</span> of the node
+displacements, weighted by the inertia <span class="math notranslate nohighlight">\(\Wm = -\sum_i w_i \tilde \pv_i \tilde \pv_i\)</span> of the node set, and the rotation
+<span class="math notranslate nohighlight">\(\exp(\ttheta)\)</span> relative to the frame of the body, with its exact rate as angular velocity. A linear modal body bends
+a face by linear displacements; the alternative approach reads them as the rotation the reduced body was built for.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BestFit</span></code>: the rotation <span class="math notranslate nohighlight">\(\Rm\)</span> of the polar decomposition <span class="math notranslate nohighlight">\(\Hm = \Rm \Sm\)</span> of
+<span class="math notranslate nohighlight">\(\Hm = \sum_i w_i (\xv_i - \bar \xv) \pv_i\tp\)</span>, the rotation that fits the weighted nodes best, for rotations of any
+size; its angular velocity is the exact rate of <span class="math notranslate nohighlight">\(\Rm\)</span>. With <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> it is computed from <span class="math notranslate nohighlight">\(3 \times 3\)</span>
+matrices of the modes, at about the cost of the alternative approach.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Standard</span></code> (deprecated): weights the displacements by the squared distances of the nodes, which gives half the
+bending rotation of a flat face.</p></li>
+</ul>
+<p>In short: <strong><code class="docutils literal notranslate"><span class="pre">Alternative</span></code> for bodies with a reference frame</strong> (<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>), where an
+interface turns little relative to the frame of its body, and <strong><code class="docutils literal notranslate"><span class="pre">BestFit</span></code> for superelements without a reference frame</strong>
+(<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code>), where the marker carries the whole rotation of the interface. The two
+comparisons below show why, and how large deformations change the results of RBE2 and RBE3 interfaces.</p>
+<section id="interfaces-without-a-reference-frame-a-cantilever-with-an-end-moment">
+<h3>Interfaces without a reference frame: a cantilever with an end moment<a class="headerlink" href="#interfaces-without-a-reference-frame-a-cantilever-with-an-end-moment" title="Link to this heading"></a></h3>
+<p>The test model <code class="docutils literal notranslate"><span class="pre">markerSuperElementRigidSolidTest.py</span></code>: a cantilever of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> (TET10, length 1, square
+<span class="math notranslate nohighlight">\(0.05 \times 0.05\)</span>, <span class="math notranslate nohighlight">\(E = 10^7\)</span>, <span class="math notranslate nohighlight">\(\nu = 0\)</span>), clamped at one end; a <code class="docutils literal notranslate"><span class="pre">LoadTorqueVector</span></code> <span class="math notranslate nohighlight">\(M = \varphi E I / L\)</span> on a
+<code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> of the nodes of the other end face (weights by area) bends it into a circular arc with the end
+rotation <span class="math notranslate nohighlight">\(\varphi\)</span> (the elastica); static solution in 20 load steps. The rotation of the end face, measured by a second,
+unloaded <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> marker on the same nodes, as a fraction of <span class="math notranslate nohighlight">\(\varphi\)</span>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(\varphi\)</span> (rad)</p></th>
+<th class="head"><p>0.1</p></th>
+<th class="head"><p>0.5</p></th>
+<th class="head"><p>1.0</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\pi/2\)</span></p></th>
+<th class="head"><p>2.5</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BestFit</span></code></p></td>
+<td><p>-</p></td>
+<td><p>1.020</p></td>
+<td><p>1.021</p></td>
+<td><p>1.023</p></td>
+<td><p>1.028</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Alternative</span></code></p></td>
+<td><p>1.015</p></td>
+<td><p>0.92</p></td>
+<td><p>0.76</p></td>
+<td><p>0.61</p></td>
+<td><p>0.46</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Standard</span></code></p></td>
+<td><p>0.51</p></td>
+<td><p>0.50</p></td>
+<td><p>0.46</p></td>
+<td><p>0.41</p></td>
+<td><p>0.34</p></td>
+</tr>
+</tbody>
+</table>
+<p>The 2-3 percent of <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> are the discretization of the mesh. The alternative approach is right for small rotations;
+beyond, the moment loses its effect - roughly it is scaled by <span class="math notranslate nohighlight">\(\cos\varphi\)</span> -, since the rotation vector and its
+Jacobian are those of the reference geometry. The standard approach weights by the polar moment of the node set, which
+is twice the moment of inertia of a flat face about its bending axis.</p>
+</section>
+<section id="interfaces-of-reduced-bodies-two-parts-in-joints-against-tetrahedra">
+<h3>Interfaces of reduced bodies: two parts in joints, against tetrahedra<a class="headerlink" href="#interfaces-of-reduced-bodies-two-parts-in-joints-against-tetrahedra" title="Link to this heading"></a></h3>
+<p>The study <code class="docutils literal notranslate"><span class="pre">tools/benchmarks/markerSuperElementRigidInterfaceStudy.py</span></code> (the test model
+<code class="docutils literal notranslate"><span class="pre">markerSuperElementRigidBeamTest.py</span></code> runs three of its setups, short and coarse in the test suite, in full when run
+directly) builds structures of two parts, each an <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> with Hurty-Craig-Bampton modes - the static
+modes of its interfaces with RBE3 or RBE2 conditions, and 8 eigen modes. The first part is clamped at one interface, the
+parts are connected by an <code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code> between <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> markers of their interfaces, and the load acts
+on the free end of the second part.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>setup</p></th>
+<th class="head"><p>parts</p></th>
+<th class="head"><p>interfaces; joint</p></th>
+<th class="head"><p>reference nodes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>beam</p></td>
+<td><p>2 boxes <span class="math notranslate nohighlight">\(1 \times 0.2 \times 0.2\)</span></p></td>
+<td><p>flat, square, 25 nodes; rigid</p></td>
+<td><p>525 + 525</p></td>
+</tr>
+<tr class="row-odd"><td><p>tube</p></td>
+<td><p>2 tubes, length 1, radii 0.1 and 0.06</p></td>
+<td><p>flat, annular, 87 nodes; rigid</p></td>
+<td><p>5612 + 5612</p></td>
+</tr>
+<tr class="row-even"><td><p>Lshape</p></td>
+<td><p>2 legs of 1.2, square 0.2</p></td>
+<td><p>flat, 25 nodes; rigid</p></td>
+<td><p>625 + 625</p></td>
+</tr>
+<tr class="row-odd"><td><p>hinge</p></td>
+<td><p>2 lapped plates <span class="math notranslate nohighlight">\(1 \times 0.2 \times 0.1\)</span></p></td>
+<td><p>the eye bores, about 300 nodes; revolute</p></td>
+<td><p>1855 + 2001</p></td>
+</tr>
+</tbody>
+</table>
+<p>The interfaces have RBE3 modes; beamRBE2 and hingeRBE2 are the beam and the hinge with RBE2 modes. All parts have <span class="math notranslate nohighlight">\(E = 10^7\)</span>, <span class="math notranslate nohighlight">\(\nu = 0.3\)</span>, <span class="math notranslate nohighlight">\(\rho = 1000\)</span>; the boxes are meshed by blocks of cells 0.1, the tubes and the
+plates by NGsolve. The second leg of the L shape runs along <span class="math notranslate nohighlight">\(y\)</span>, with the joint on the side face of the first leg. The
+plates of the hinges are lapped and have an eye each; their revolute joint is an <code class="docutils literal notranslate"><span class="pre">ObjectJointGeneric</span></code> with the rotation about
+the axis of the eyes free, and a torsional spring.</p>
+<ul class="simple">
+<li><p><strong>The reference</strong> is the same two parts as meshes of nonlinear tetrahedra (<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, TET10) with the same
+joints. An RBE3 interface of the reference is a <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> marker on the nodes of the interface. An RBE2 interface is a
+light rigid body (a cube of 0.05) that holds every node of the interface by a spherical joint; the joints, the clamp,
+the load and the sensor act on that body.</p></li>
+<li><p><strong>The load</strong> rises within a tenth of the first period and then stays: a force at the tip (bending) and a couple
+(twist, 0.375 of the bending rotation; not in the L shape, whose force twists the first leg). The couple is two forces
+of constant direction, 0.1 apart, at the translations of <code class="docutils literal notranslate"><span class="pre">localHT</span></code> of two markers on the tip interface, which turn
+with the interface; so the load is conservative.</p></li>
+<li><p><strong>The level</strong> is the linear static tip rotation of the load: 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7 and 1 rad (the
+hinges 0.01, 0.1, 0.3, 1).</p></li>
+<li><p><strong>Time integration</strong>: generalized-<span class="math notranslate nohighlight">\(\alpha\)</span> with <span class="math notranslate nohighlight">\(\rho_\infty = 0.8\)</span>, 100 steps per period of the first eigenmode;
+2 periods compared with the reference, 100 periods for the stability of the reduced models.</p></li>
+</ul>
+<p><a class="reference internal" href="#tab-interface-errors"><span class="std std-numref">Table 1</span></a> compares the three modes of <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> in the reduced models with the
+reference. Its last three columns are <strong>errors, not results</strong>: the largest distance between the tip of the reduced
+model and the tip of the reference over 2 periods, divided by the largest tip displacement of the reference - 0.002 is
+0.2 percent of the amplitude, 0.93 is 93 percent. The column <em>rotation</em> is a result of the reference, its largest tip
+rotation, and shows how large the deformation at that level is.</p>
+<table class="docutils align-default" id="tab-interface-errors">
+<caption><span class="caption-number">Table 1 </span><span class="caption-text">The relative tip errors of the reduced models against the tetrahedral reference, per setup, level and mode of the interface markers</span><a class="headerlink" href="#tab-interface-errors" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>setup</p></th>
+<th class="head"><p>level</p></th>
+<th class="head"><p>rotation of the reference (rad)</p></th>
+<th class="head"><p>error <code class="docutils literal notranslate"><span class="pre">Standard</span></code></p></th>
+<th class="head"><p>error <code class="docutils literal notranslate"><span class="pre">Alternative</span></code></p></th>
+<th class="head"><p>error <code class="docutils literal notranslate"><span class="pre">BestFit</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>beam</p></td>
+<td><p>0.01</p></td>
+<td><p>0.023</p></td>
+<td><p>0.93</p></td>
+<td><p>0.002</p></td>
+<td><p>0.002</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>0.1</p></td>
+<td><p>0.23</p></td>
+<td><p>0.93</p></td>
+<td><p>0.023</p></td>
+<td><p>0.060</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.65</p></td>
+<td><p>0.90</p></td>
+<td><p>0.076</p></td>
+<td><p>0.35</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>1</p></td>
+<td><p>1.52</p></td>
+<td><p>0.54</p></td>
+<td><p>0.26</p></td>
+<td><p>0.60</p></td>
+</tr>
+<tr class="row-even"><td><p>beamRBE2</p></td>
+<td><p>0.01</p></td>
+<td><p>0.019</p></td>
+<td><p>0.92</p></td>
+<td><p>0.024</p></td>
+<td><p>0.024</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.55</p></td>
+<td><p>0.90</p></td>
+<td><p>0.058</p></td>
+<td><p>0.28</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>1</p></td>
+<td><p>1.39</p></td>
+<td><p>0.66</p></td>
+<td><p>0.24</p></td>
+<td><p>0.63</p></td>
+</tr>
+<tr class="row-odd"><td><p>tube</p></td>
+<td><p>0.01</p></td>
+<td><p>0.020</p></td>
+<td><p>0.95</p></td>
+<td><p>0.002</p></td>
+<td><p>0.002</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.56</p></td>
+<td><p>0.94</p></td>
+<td><p>0.063</p></td>
+<td><p>0.30</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>0.7</p></td>
+<td><p>1.13</p></td>
+<td><p>0.81</p></td>
+<td><p>0.24</p></td>
+<td><p>0.64</p></td>
+</tr>
+<tr class="row-even"><td><p>Lshape</p></td>
+<td><p>0.01</p></td>
+<td><p>0.017</p></td>
+<td><p>0.87</p></td>
+<td><p>0.003</p></td>
+<td><p>0.003</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.48</p></td>
+<td><p>0.82</p></td>
+<td><p>0.10</p></td>
+<td><p>0.22</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>1</p></td>
+<td><p>1.21</p></td>
+<td><p>0.56</p></td>
+<td><p>0.28</p></td>
+<td><p>0.48</p></td>
+</tr>
+<tr class="row-odd"><td><p>hinge</p></td>
+<td><p>0.01</p></td>
+<td><p>0.025</p></td>
+<td><p>0.75</p></td>
+<td><p>0.002</p></td>
+<td><p>0.003</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.70</p></td>
+<td><p>0.66</p></td>
+<td><p>0.091</p></td>
+<td><p>0.36</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>1</p></td>
+<td><p>1.59</p></td>
+<td><p>0.40</p></td>
+<td><p>0.36</p></td>
+<td><p>0.59</p></td>
+</tr>
+<tr class="row-even"><td><p>hingeRBE2</p></td>
+<td><p>0.01</p></td>
+<td><p>0.023</p></td>
+<td><p>0.80</p></td>
+<td><p>0.050</p></td>
+<td><p>0.051</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p>0.3</p></td>
+<td><p>0.65</p></td>
+<td><p>0.70</p></td>
+<td><p>0.13</p></td>
+<td><p>0.40</p></td>
+</tr>
+<tr class="row-even"><td><p></p></td>
+<td><p>1</p></td>
+<td><p>1.52</p></td>
+<td><p>0.42</p></td>
+<td><p>0.41</p></td>
+<td><p>0.64</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>Small deformation</strong> (up to about 0.03 rad): <code class="docutils literal notranslate"><span class="pre">Alternative</span></code> and <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> agree, within 0.2 to 0.3 percent of the
+amplitude with RBE3 interfaces and 2.4 to 5 percent with RBE2 interfaces - the difference between the RBE2 modes of the reduced
+body and the nodes held by spherical joints in the reference. <code class="docutils literal notranslate"><span class="pre">Standard</span></code> is 75 to 95 percent off: the parts are too
+stiff, as each interface transmits half its bending rotation.</p></li>
+<li><p><strong>Large deformation</strong>: from about 0.1 rad on, <code class="docutils literal notranslate"><span class="pre">Alternative</span></code> is the closest to the reference in every setup; <code class="docutils literal notranslate"><span class="pre">BestFit</span></code>
+has 2 to 4 times its error. A linear modal body bends a face by linear displacements, which the alternative approach
+reads as the rotation <span class="math notranslate nohighlight">\(\exp(\ttheta)\)</span>, as the reduced body was built; the best fit reads them as the rotation of a
+stretched node set. At 1 rad all reduced models are 25 to 40 percent off: there each part bends by about half the tip
+rotation relative to its floating frame, beyond what its linear modes represent.</p></li>
+<li><p><strong>Stability</strong>: all three modes run 100 periods in all 40 cases with 4 to 10 Newton iterations per step; the amplitude
+after 100 periods stays within 0.83 to 1.04 of the first period with <code class="docutils literal notranslate"><span class="pre">Alternative</span></code> and <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> (below 1 also by the
+beat of bending and twist).</p></li>
+<li><p><strong>Cost</strong>: the reduced models take 2 to 16 s for 100 periods; <code class="docutils literal notranslate"><span class="pre">BestFit</span></code> with <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> costs 0 to 60
+percent more than <code class="docutils literal notranslate"><span class="pre">Alternative</span></code>, the best fit from the mesh nodes (<code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span> <span class="pre">=</span> <span class="pre">False</span></code>) 8 times more for
+interfaces of 25 nodes, 25 times for 87 and 60 times for 300. The references take 4 to 950 s for 2 periods, the hinge
+with RBE3 160 to 6500 s - its joint couples two interfaces of about 300 nodes.</p></li>
+</ul>
+</section>
+<section id="what-does-not-work-and-what-to-watch-for">
+<h3>What does not work, and what to watch for<a class="headerlink" href="#what-does-not-work-and-what-to-watch-for" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>An angular velocity that is not the rate of the rotation.</strong> If the angular velocity and the rotation Jacobian of a
+marker are not the exact rate of its rotation - for <span class="math notranslate nohighlight">\(\exp(\ttheta)\)</span> the tangent operator must be the transposed one in
+the frame of the body -, the reaction moment of a joint does work on the marker. With such an operator the amplitude
+of the beam at level 0.3 grows from 0.89 m to 1.73 m in 70 periods and Newton fails; 13 of the 40 cases failed. All
+modes of <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> use the exact rate.</p></li>
+<li><p><strong>A reference of one continuous mesh.</strong> A reduced model of two parts with rigidly joined RBE3 interfaces differs from
+one uncut mesh by about 13 percent of the amplitude even for small deformation, since the two RBE3 faces of the cut let
+the section warp, which the continuous mesh does not; against a reference cut in the same way the difference is 0.3
+percent. A reference for the coupling of interfaces must be cut like the reduced model.</p></li>
+<li><p><strong>A <code class="docutils literal notranslate"><span class="pre">LoadTorqueVector</span></code> of constant direction</strong> does work on a body that turns about two axes: the amplitude of the
+tube at level 0.1 grows by a factor 1.3 (<code class="docutils literal notranslate"><span class="pre">Standard</span></code>), 1.4 (<code class="docutils literal notranslate"><span class="pre">Alternative</span></code>) and 2.8 (<code class="docutils literal notranslate"><span class="pre">BestFit</span></code>) in 100 periods. A
+couple of two forces of constant direction is conservative; its points are given by the translations of <code class="docutils literal notranslate"><span class="pre">localHT</span></code> of
+the markers, which turn with the interface. With points that did not turn with the elastic rotation of the interface,
+the hinge at level 0.01 differed by 2.9 percent instead of 0.2 percent - reference and reduced model got different
+loads.</p></li>
+<li><p><strong>The material of the reference.</strong> <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code> (Saint Venant-Kirchhoff) loses stability in compression below
+a principal stretch of <span class="math notranslate nohighlight">\(1/\sqrt{3}\)</span>: the reference of the beam fails at levels 0.7 and 1 after 0.6 and 0.4 periods, at
+the corner of the free face of the clamp. <code class="docutils literal notranslate"><span class="pre">MaterialSolidNeoHooke</span></code> with the same <span class="math notranslate nohighlight">\(E\)</span> and <span class="math notranslate nohighlight">\(\nu\)</span> agrees with it for small
+strains (static tip rotations within 0.6 percent up to level 1) and runs these cases; the tube at level 1 fails also
+with Neo-Hooke after 0.83 periods, as its thin wall buckles, so it compares up to that time.</p></li>
+<li><p><strong>The cost of many interface nodes</strong> on <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>: a joint on a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> is differentiated
+over the coordinates of the interface nodes, about 1.3 s per Jacobian for 300 nodes, and grows with their number. On
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> with <code class="docutils literal notranslate"><span class="pre">precomputeMarkerModes</span></code> the cost does not depend on the number of nodes.</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-theory-cms-modaltools">
+<span id="checking-modes-and-modal-damping"></span><h2>Checking modes and modal damping<a class="headerlink" href="#sec-theory-cms-modaltools" title="Link to this heading"></a></h2>
+<p>The modes of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code> are checked against the mass and stiffness matrices of the mesh with the methods of the
+<code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code>, which call the functions of <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.modal</span></code> on them:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeModalMasses(directions=None)</span></code>: participation factors and effective masses
+<span class="math notranslate nohighlight">\(m_{\mathrm{eff},ik} = (\boldsymbol{\phi}_i^T \Mm \rv_k)^2 / (\boldsymbol{\phi}_i^T \Mm \boldsymbol{\phi}_i)\)</span> for the unit motions <span class="math notranslate nohighlight">\(\rv_k\)</span>, by
+default the rigid-body directions of <code class="docutils literal notranslate"><span class="pre">GetRigidBodyDirections()</span></code> (translations along <span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(y\)</span>, <span class="math notranslate nohighlight">\(z\)</span> and small
+rotations about the center of mass). The cumulative <code class="docutils literal notranslate"><span class="pre">'effectiveMassRatios'</span></code> show how much of the mass the modes of
+a clamped body move, e.g. above 0.9 in each excited direction for a base excitation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CheckMassOrthogonality(tolerance)</span></code>: eigenmodes are mass orthogonal; Hurty-Craig-Bampton modes are not, as their
+static modes couple with the eigenmodes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeMAC(modes)</span></code>: the modal assurance criterion, weighted with <span class="math notranslate nohighlight">\(\Mm\)</span>, of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code> against other modes of the
+mesh, e.g. of another solver or setting.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CheckStaticResponse(forces,</span> <span class="pre">fixedNodes)</span></code>: the static displacements under nodal forces with the fixed nodes held,
+by the full stiffness matrix and in the span of the modes; <code class="docutils literal notranslate"><span class="pre">'relativeError'</span></code> tells whether the basis represents
+this load case - loads on an interface are represented by its static modes, a load elsewhere needs the static
+response as a mode of its own.</p></li>
+</ul>
+<p>The reduced body is damped by the Rayleigh damping <span class="math notranslate nohighlight">\(\alpha \Mm_{\mathrm{r}} + \beta \Km_{\mathrm{r}}\)</span>
+(<code class="docutils literal notranslate"><span class="pre">massProportionalDamping</span></code> and <code class="docutils literal notranslate"><span class="pre">stiffnessProportionalDamping</span></code> of <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>), which damps every mode with the ratio
+<span class="math notranslate nohighlight">\(\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2\)</span>, and <code class="docutils literal notranslate"><span class="pre">dampingRatios</span></code> with <code class="docutils literal notranslate"><span class="pre">dampingModes='reduced'</span></code> correct it in the eigenmodes
+<span class="math notranslate nohighlight">\(\boldsymbol{\phi}_i\)</span> with <span class="math notranslate nohighlight">\(\omega_i\)</span> of the reduced matrices <span class="math notranslate nohighlight">\(\Mm_{\mathrm{r}}\)</span>, <span class="math notranslate nohighlight">\(\Km_{\mathrm{r}}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[  \Dm_{\mathrm{r}} = \alpha \Mm_{\mathrm{r}} + \beta \Km_{\mathrm{r}} + \Mm_{\mathrm{r}} \left(\sum_i \frac{2 (\zeta_i - \zeta_{\mathrm{R},i}) \omega_i}{\mu_i} \boldsymbol{\phi}_i \boldsymbol{\phi}_i^T \right) \Mm_{\mathrm{r}}, \quad \mu_i = \boldsymbol{\phi}_i^T \Mm_{\mathrm{r}} \boldsymbol{\phi}_i\]</div>
+<p>gives each eigenmode its damping ratio <span class="math notranslate nohighlight">\(\zeta_i\)</span> exactly, one value for all or one per mode; a mode with <code class="docutils literal notranslate"><span class="pre">None</span></code> in the
+list, and a mode of zero frequency, keeps the Rayleigh damping
+(<a class="reference download internal" download="" href="../../_downloads/ffe886eef0b3a33810507d3cf23ed6ed/modalDampingTest.py"><span class="xref download myst">modalDampingTest.py</span></a>); <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeModalDampingMatrix</span></code>
+computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampton modes with the frame at the first
+interface (<code class="docutils literal notranslate"><span class="pre">HCBframe.firstInterface</span></code>) these are the eigenmodes of the body held there, into which the static modes are
+mixed; in the mean-axis frame they are the free-free modes
+(<a class="reference download internal" download="" href="../../_downloads/89d841f0b730344228a7351207989ccd/femModalToolsTest.py"><span class="xref download myst">femModalToolsTest.py</span></a>).</p>
+<p>Damping ratios are usually measured on the free body, hung on soft strings, and its modes are not the eigenmodes of
+the reduced matrices. The free-free modes <span class="math notranslate nohighlight">\(\bar{\boldsymbol{\phi}}_i\)</span> of the reduced body are the flexible eigenmodes
+of its six rigid-body motions <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> (<code class="docutils literal notranslate"><span class="pre">GetRigidBodyDirections</span></code>), which the floating frame represents, together
+with the modes <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}\)</span> of the basis, which have no rigid-body motion:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}  \bar{\Mm} = \left[\begin{array}{cc} \mathbf{R}^T \Mm \mathbf{R} &amp; \mathbf{R}^T \Mm \boldsymbol{\Psi} \\ \boldsymbol{\Psi}^T \Mm \mathbf{R} &amp; \Mm_{\mathrm{r}} \end{array}\right], \quad
+  \bar{\Km} = \left[\begin{array}{cc} \mathbf{0} &amp; \mathbf{0} \\ \mathbf{0} &amp; \Km_{\mathrm{r}} \end{array}\right]\end{split}\]</div>
+<p>Its six rigid-body modes have no modal part. With <code class="docutils literal notranslate"><span class="pre">dampingModes='freeFree'</span></code>, the default of <code class="docutils literal notranslate"><span class="pre">AddObjectFFRFreducedOrder</span></code>
+and <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>, <code class="docutils literal notranslate"><span class="pre">dampingRatios</span></code> are those of the free-free modes, in the order of their
+frequencies, and the damping matrix of the modal coordinates is</p>
+<div class="math notranslate nohighlight">
+\[  \Dm_{\mathrm{r}} = \sum_i \frac{2 \zeta_i \omega_i}{\mu_i} \mathbf{b}_i \mathbf{b}_i^T, \quad \mathbf{b}_i \text{ the modal part of } \bar{\Mm} \bar{\boldsymbol{\phi}}_i, \quad \mu_i = \bar{\boldsymbol{\phi}}_i^T \bar{\Mm} \bar{\boldsymbol{\phi}}_i\]</div>
+<p>which gives every free-free mode its ratio and keeps the modes uncoupled; a mode with <code class="docutils literal notranslate"><span class="pre">None</span></code> gets the Rayleigh ratio
+<span class="math notranslate nohighlight">\(\zeta_{\mathrm{R},i}\)</span>, and the rigid-body motion is not damped. For a basis of free-free eigenmodes both kinds of
+modes are the same. <code class="docutils literal notranslate"><span class="pre">fem.ComputeFreeFreeDampingRatios(measuredFrequenciesHz,</span> <span class="pre">measuredDampingRatios)</span></code> pairs the
+measured modes with the free-free modes of <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code> by the frequency or, with mode shapes measured at some nodes
+(<code class="docutils literal notranslate"><span class="pre">measuredNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">measuredModes</span></code>), by the MAC (<code class="docutils literal notranslate"><span class="pre">exudyn.analysis.PairModes</span></code>), so that the measured modes may come in
+any order. It returns the <code class="docutils literal notranslate"><span class="pre">dampingRatios</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code> for the modes without a measured one, and the table of the computed
+against the measured frequencies with their deviations and MAC values:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fem</span><span class="o">.</span><span class="nf">ComputeHurtyCraigBamptonModes</span><span class="p">(</span><span class="n">interfaces</span><span class="p">,</span> <span class="n">nEigenModes</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">computationMode</span><span class="o">=</span><span class="nc">HCBstaticModeSelection</span><span class="o">.</span><span class="n">RBE3</span><span class="p">)</span>
+<span class="n">damping</span> <span class="o">=</span> <span class="n">fem</span><span class="o">.</span><span class="nf">ComputeFreeFreeDampingRatios</span><span class="p">(</span><span class="n">measuredHz</span><span class="p">,</span> <span class="n">measuredZeta</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1">#prints the table</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">CreateFFRFReducedOrderObject</span><span class="p">(</span><span class="s1">'body'</span><span class="p">,</span> <span class="n">fem</span><span class="p">,</span> <span class="n">dampingRatios</span><span class="o">=</span><span class="n">damping</span><span class="p">[</span><span class="s1">'dampingRatios'</span><span class="p">],</span> <span class="n">dampingModes</span><span class="o">=</span><span class="s1">'freeFree'</span><span class="p">,</span>
+                                 <span class="n">stiffnessProportionalDamping</span><span class="o">=</span><span class="n">beta</span><span class="p">)</span> <span class="c1">#Rayleigh for the modes not measured</span>
+</pre></div>
+</div>
+<p>The free-free modes of Hurty-Craig-Bampton modes are accurate up to about the highest eigenfrequency of the
+fixed-interface modes kept, <code class="docutils literal notranslate"><span class="pre">'accurateFrequencyHz'</span></code>; a paired measured mode above it gives a warning, and more
+eigenmodes extend the range. A basis of static modes only has no such frequency: the range is estimated from the
+residual of each free-free mode <span class="math notranslate nohighlight">\(\mathbf{x}_j\)</span> with <span class="math notranslate nohighlight">\(\omega_j\)</span> in the full matrices, in the energy norm,</p>
+<div class="math notranslate nohighlight">
+\[  r_j^2 = \frac{\mathbf{f}_j^T (\Km + \sigma \Mm)^{-1} \mathbf{f}_j}{\mathbf{x}_j^T \Km \mathbf{x}_j}, \quad \mathbf{f}_j = \Km \mathbf{x}_j - \omega_j^2 \Mm \mathbf{x}_j\]</div>
+<p>with <span class="math notranslate nohighlight">\(\sigma\)</span> the square of the lowest <span class="math notranslate nohighlight">\(\omega_j\)</span> (and the ties of <code class="docutils literal notranslate"><span class="pre">TieSurfaces</span></code> as constraints); the error of an
+approximate mode lies mostly in the higher modes, so <span class="math notranslate nohighlight">\(r_j^2/2\)</span> estimates the relative error of its frequency, and
+the range ends at the last of the lowest modes estimated within <code class="docutils literal notranslate"><span class="pre">accuracyTolerance</span></code>, by default 5 percent, about the
+uncertainty of measured damping ratios. The residuals of all free-free modes are returned as <code class="docutils literal notranslate"><span class="pre">'residuals'</span></code>. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
+percent in the higher modes of the test (<a class="reference download internal" download="" href="../../_downloads/feffa42683e5160054c39f9936b69394/freeFreeDampingTest.py"><span class="xref download myst">freeFreeDampingTest.py</span></a>).
+The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
+free body of the test up to almost four times the measured damping ratios.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code> of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> gives the eigenfrequencies of the free mesh over the speed about a global
+axis, one per pair of eigenvalues <span class="math notranslate nohighlight">\(\pm \mathrm{i}\omega\)</span>, without the zero ones of rigid body motions, sorted at
+each speed or with <code class="docutils literal notranslate"><span class="pre">trackModes=True</span></code> following the modes. It solves the equations of the frame turning with the mesh
+below, without bearings (<span class="math notranslate nohighlight">\(\Km_b = \mathbf{0}\)</span>); by default it maps each mode to the fixed frame by its
+circumferential harmonic (<code class="docutils literal notranslate"><span class="pre">GetCircumferentialHarmonics</span></code>), which needs a mesh of revolution about the axis, and with
+<code class="docutils literal notranslate"><span class="pre">useCorotationalFrame=True</span></code> it gives the frequencies of the turning frame, for any mesh, where the free translations
+normal to the axis turn at the speed. The tilts of a free mesh normal to the axis come out at low frequencies that grow
+with the speed, as the linear kinematics lack the centrifugal moment on a tilted section (below). It calls <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeCampbellDiagramFromMatrices</span></code>, which also gives the whirl directions, damping
+ratios and the MAC of the tracking. Campbell diagrams of rotors modelled in a <code class="docutils literal notranslate"><span class="pre">MainSystem</span></code> are computed by
+<code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeCampbellDiagram</span></code>; a spinning reduced body is linearized about its steady motion, deformed by
+its centrifugal loads, with <code class="docutils literal notranslate"><span class="pre">steadyMotion=True</span></code> (<code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeSteadyMotion</span></code>,
+<a class="reference download internal" download="" href="../../_downloads/4cd1774ac003b60ed2cbdc8b5fc16e06/flexibleRotorSteadyMotionTest.py"><span class="xref download myst">flexibleRotorSteadyMotionTest.py</span></a>); the stiffening
+of the prestress of the deformed body is in the reduced body only with the matrices of the next section.</p>
+<section id="sec-theory-cms-stiffening">
+<span id="the-stiffening-of-rotating-bodies"></span><h3>The stiffening of rotating bodies<a class="headerlink" href="#sec-theory-cms-stiffening" title="Link to this heading"></a></h3>
+<p>A body spinning with <span class="math notranslate nohighlight">\(\Omega\)</span> is loaded by its centrifugal forces, and their prestress changes its stiffness. Three
+effects act on the modes of the body:</p>
+<ul class="simple">
+<li><p><strong>Spin softening and the gyroscopic coupling</strong> come from the kinetic energy of the turning frame and are always in
+the reduced body: the centrifugal force grows with the displacement normal to the axis, which lowers the
+stiffness by <span class="math notranslate nohighlight">\(\Omega^2\Mm_\perp\)</span>, and the Coriolis forces couple the modes and split the whirl of a rotor into a
+forward and a backward branch. Alone, the spin softening lets a blade spun beyond its first in-plane bending
+frequency become unstable (Kane, Ryan, Banerjee 1987).</p></li>
+<li><p><strong>Stress stiffening</strong> is the stiffness <span class="math notranslate nohighlight">\(\Km_G(\boldsymbol{\sigma}_0)\)</span> of the tension of the centrifugal
+prestress, which comes from the strain energy at second order and is not in the linear reduced body: a blade
+stiffens in bending as <span class="math notranslate nohighlight">\(\omega^2 = \omega_0^2 + S\,\Omega^2\)</span> with the Southwell coefficient <span class="math notranslate nohighlight">\(S\)</span>, more than the
+spin softening takes away; the umbrella mode of a disk rises with the speed; and the hoop and radial stresses of a
+tilted disk give the centrifugal moment on the tilted section that the linear kinematics lack, which raises the
+conical whirl of a rotor with a disk towards that of a beam with rigid sections.</p></li>
+<li><p><strong>A large prestress</strong> (a soft or thin blade or disk, strains of percents) makes the stiffening nonlinear in
+<span class="math notranslate nohighlight">\(\Omega^2\)</span>: the tangent grows faster, the mode shapes change with the speed, and the static stretch of the body is no
+longer proportional to <span class="math notranslate nohighlight">\(\Omega^2\)</span>.</p></li>
+</ul>
+<p>The reduced body takes the stress stiffening in one of two forms, both computed by the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> for the mode basis
+and passed to <a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-item-objectffrfreducedorder"><span class="std std-ref">ObjectFFRFreducedOrder</span></a> by <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject</span></code>
+(<a class="reference internal" href="../generated/cInterface/MainSystem.html#sec-mainsystemextensions-createffrfreducedorderobject"><span class="std std-ref">Function: CreateFFRFReducedOrderObject</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>geometric stiffening</p></th>
+<th class="head"><p>parametric stiffening</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>computed by</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeGeometricStiffeningMatrices</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeParametricStiffeningMatrices</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>stored in</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fem.geometricStiffening</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fem.parametricStiffening</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>the body</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject(...,</span> <span class="pre">geometricStiffening=True)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject(...,</span> <span class="pre">parametricStiffening=True)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>object parameters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code>, <code class="docutils literal notranslate"><span class="pre">parametricStiffnessOffsets</span></code>, <code class="docutils literal notranslate"><span class="pre">parametricStiffnessReferenceSpeed</span></code>, <code class="docutils literal notranslate"><span class="pre">parametricStiffnessAxis</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Campbell diagram</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(reduced=True,</span> <span class="pre">geometricStiffening=True)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(reduced=True,</span> <span class="pre">parametricStiffening=True)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>stiffness</p></td>
+<td><p><span class="math notranslate nohighlight">\(\bar{\Km} + \sum_k p_k\bar{\Km}_k\)</span>, <span class="math notranslate nohighlight">\(p_k\)</span> the six products <span class="math notranslate nohighlight">\(\omega_i\omega_j\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\bar{\Km}_0 + \sum_k p^k\bar{\Km}_k\)</span>, <span class="math notranslate nohighlight">\(p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>speed</p></td>
+<td><p>the angular velocity of the frame about all axes</p></td>
+<td><p>the spin <span class="math notranslate nohighlight">\(\omega_\mathrm{a}\)</span> about one body axis</p></td>
+</tr>
+<tr class="row-odd"><td><p>static state</p></td>
+<td><p>the linear stretch of the static shape in the basis</p></td>
+<td><p>the nonlinear stretch of the mesh, by the static offsets <span class="math notranslate nohighlight">\(\fv_k\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>for</p></td>
+<td><p>a small prestress: the derivative of the stiffness at zero prestress, linear in <span class="math notranslate nohighlight">\(\Omega^2\)</span>; a body turning about several axes</p></td>
+<td><p>a large prestress, fitted over the speed; a rotor or blade spinning about its axis, tilting slowly</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both contain the stiffening of the spin about the axis and are not used together. Neither contains the prestress of
+the angular and translational accelerations of the frame, nor the stiffening of other loads. The matrices belong to
+the basis they are computed for, and a new basis clears them: a body with all its data computed in its own basis does
+not depend on the signs of its modes - in
+<a class="reference download internal" download="" href="../../_downloads/b3b46cd9ef792242916366f41c695b6f/ffrfParametricStiffeningRotorTest.py"><span class="xref download myst">ffrfParametricStiffeningRotorTest.py</span></a> a rotor
+with three modes flipped moves the same to 1e-13 -, while stiffening matrices of another basis, even of a second
+eigensolution of the same mesh, whose modes may differ in sign or, for a repeated eigenvalue, in their orientation,
+change its motion by percents.</p>
+<p><strong>Geometric stiffening.</strong> The linear reduced body has the spin softening and the gyroscopic terms of a spinning
+frame, but not the stiffness of the centrifugal prestress. <code class="docutils literal notranslate"><span class="pre">GetInertiaLoadVectors</span></code> gives the nodal loads of the unit
+load parameters of a moving frame - the six products <span class="math notranslate nohighlight">\(\omega_i\omega_j\)</span> of its angular velocity, its angular and its
+translational acceleration -, and <code class="docutils literal notranslate"><span class="pre">ComputeGeometricStiffeningMatrices</span></code> the stiffness of the prestress of each,
+projected on the mode basis, <span class="math notranslate nohighlight">\(\bar{\Km}_k = \boldsymbol{\Psi}\tp (\partial\Km_T/\partial\uv \cdot \uv_k)
+\boldsymbol{\Psi}\)</span>, with <span class="math notranslate nohighlight">\(\uv_k\)</span> the linear static response to the unit load and the derivative of the tangent of
+the mesh from the element formulas of the solid elements with nonlinear kinematics (<code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code>), for all element types, exact for
+St. Venant-Kirchhoff. The stiffness of the body spinning with <span class="math notranslate nohighlight">\(\Omega\)</span> about <span class="math notranslate nohighlight">\(z\)</span> is then
+<span class="math notranslate nohighlight">\(\bar{\Km} + \Omega^2\bar{\Km}_3\)</span>. The support of <span class="math notranslate nohighlight">\(\uv_k\)</span> follows the frame of the basis: the first interface
+clamped for Hurty-Craig-Bampton modes with <code class="docutils literal notranslate"><span class="pre">frame='firstInterface'</span></code> (a blade or an arm), inertia relief otherwise (a
+rotor or a free body). The basis should hold the static shape of the rotation, <code class="docutils literal notranslate"><span class="pre">ComputeInertiaReliefModes</span></code> of the
+column of <code class="docutils literal notranslate"><span class="pre">GetInertiaLoadVectors</span></code> for a free body, <code class="docutils literal notranslate"><span class="pre">ComputeStaticResponseModes</span></code> with the root clamped for a blade,
+else the reduced body misses the centrifugal stretch and its
+stresses (a warning if it misses that of every axis). The matrices are stored in <code class="docutils literal notranslate"><span class="pre">geometricStiffening</span></code>, saved with
+the file and cleared by a new basis. In <a class="reference download internal" download="" href="../../_downloads/1dd52c52c2f125296a0f5f7890ae8a18/femGeometricStiffeningTest.py"><span class="xref download myst">femGeometricStiffeningTest.py</span></a>
+a clamped blade gets the Southwell coefficient 1.20 of its flapwise bending (Euler-Bernoulli 1.193), and the umbrella
+mode of the disk of a rotor rises by 3 percent at 1500 rad/s. In the simulation the stiffness of the reduced body
+becomes <span class="math notranslate nohighlight">\(\bar{\Km} + \sum_k p_k\bar{\Km}_k\)</span> with <span class="math notranslate nohighlight">\(p_k\)</span> the products <span class="math notranslate nohighlight">\(\omega_i\omega_j\)</span> of the angular velocity
+of its frame in body coordinates: <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(...,</span> <span class="pre">geometricStiffening=True)</span></code> passes the six
+matrices of the <span class="math notranslate nohighlight">\(\omega_i\omega_j\)</span> to <code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code> of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>, whose Jacobian
+contains them and their derivatives by the rotation of the frame, see
+<a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-objectffrfreducedorder-geometricstiffening"><span class="std std-ref">Geometric stiffening</span></a>. In
+<a class="reference download internal" download="" href="../../_downloads/d4231f43dc816407b90bc70d01326055/ffrfGeometricStiffeningTest.py"><span class="xref download myst">ffrfGeometricStiffeningTest.py</span></a> a beam spun up
+beyond its first bending frequency follows <code class="docutils literal notranslate"><span class="pre">ObjectBeamGeometricallyExact2D</span></code>, where the linear reduced body
+diverges - in <a class="reference download internal" download="" href="../../_downloads/ae786724f3e1dec4b62fdb66c2e1fcf1/ffrfSpinUpSolidTest.py"><span class="xref download myst">ffrfSpinUpSolidTest.py</span></a> it follows
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of the same mesh in the frame of the hub (<code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> of type <code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code>) within 0.5
+percent of the largest tip deflection -, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
+backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s; the rotor struck sideways moves
+alike with frame <code class="docutils literal notranslate"><span class="pre">'none'</span></code>, the tilt in the modes, and in the mean-axis frame, the tilt in the frame, with the
+stiffening, but not without it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(reduced=True)</span></code> gives the diagram of the free reduced body: the equations of the turning frame
+projected on <code class="docutils literal notranslate"><span class="pre">modeBasis</span></code>, a dense eigenproblem of size <span class="math notranslate nohighlight">\(2m\)</span> per speed, mapped to the fixed frame by the harmonics of
+the modes of the mesh; <code class="docutils literal notranslate"><span class="pre">geometricStiffening=True</span></code> adds <span class="math notranslate nohighlight">\(\Omega^2\bar{\Km}_k\)</span> of the square of the speed about the
+axis, the stiffness of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> with <code class="docutils literal notranslate"><span class="pre">geometricStiffnessMatrices</span></code>. The mesh itself has no stiffening
+there; its tangent at the centrifugal state of one speed comes from <code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices(prestressState=...)</span></code>.
+In <a class="reference download internal" download="" href="../../_downloads/250a6016652a432fa8101818a6c2e222/femReducedCampbellTest.py"><span class="xref download myst">femReducedCampbellTest.py</span></a> a free rotor with 16 free-free
+modes and the inertia-relief mode follows the full mesh within 2e-4 without stiffening and the prestressed full mesh
+within 3e-3 with it at 1500 rad/s, where the stiffening raises the bending modes by 3.5 to 12 percent; in the
+turning frame the diagram has the eigenvalues of the linearized object.</p>
+<p><strong>Large prestress.</strong> The geometric stiffening matrices are the derivative of the stiffness at zero prestress; a soft
+or thin blade or disk stretches so far that its tangent grows faster than <span class="math notranslate nohighlight">\(\Omega^2\)</span> and its mode shapes change with
+the speed. <code class="docutils literal notranslate"><span class="pre">ComputeParametricStiffeningMatrices(speeds)</span></code> solves the nonlinear static centrifugal state
+<span class="math notranslate nohighlight">\(\uv_0(\Omega_s)\)</span> of the mesh at each speed - the centrifugal load at the deformed position, the support that of the
+basis, as in <code class="docutils literal notranslate"><span class="pre">ComputeGeometricStiffeningMatrices</span></code> -, takes the tangent <span class="math notranslate nohighlight">\(\Km_T(\uv_0(\Omega_s))\)</span> there without the
+spin softening, which comes from the kinetic energy of the reduced body, and fits the reduced stiffness as a
+polynomial of the degree <span class="math notranslate nohighlight">\(d\)</span> (<code class="docutils literal notranslate"><span class="pre">degree</span></code>, default 3) in <span class="math notranslate nohighlight">\(p = (\Omega/\Omega_{\rm ref})^2\)</span>, <span class="math notranslate nohighlight">\(\Omega_{\rm ref}\)</span> the
+largest speed (<code class="docutils literal notranslate"><span class="pre">referenceSpeed</span></code>),</p>
+<div class="math notranslate nohighlight">
+\[  \bar{\Km}(p) = \bar{\Km}_0 + p\,\bar{\Km}_1 + \ldots + p^d\,\bar{\Km}_d \, ,\]</div>
+<p><span class="math notranslate nohighlight">\(\bar{\Km}_0\)</span> the reduced linear stiffness, <span class="math notranslate nohighlight">\(\bar{\Km}_1, \ldots, \bar{\Km}_d\)</span> the least-squares fit of
+<span class="math notranslate nohighlight">\((\bar{\Km}_T(p_s) - \bar{\Km}_0)/p_s\)</span>; <span class="math notranslate nohighlight">\(d\)</span> speeds give the interpolation. For a small prestress the higher terms are
+negligible and <span class="math notranslate nohighlight">\(\bar{\Km}_1/\Omega_{\rm ref}^2\)</span> is the geometric stiffening matrix of the axis; one speed gives the
+secant <span class="math notranslate nohighlight">\((\bar{\Km}_T(\Omega_1) - \bar{\Km}_0)/\Omega_1^2\)</span> of Holzinger et al. The tangent alone misses the static
+state: <span class="math notranslate nohighlight">\(\bar{\Km}(p)\,\qv\)</span> is stiffer than the secant of the mesh, and the steady stretch of the reduced body is
+percents short. The static offset <span class="math notranslate nohighlight">\(\fv(p) = p\,\fv_1 + \ldots + p^d\fv_d\)</span> (<code class="docutils literal notranslate"><span class="pre">offsets</span></code>) is fitted the same way from
+<span class="math notranslate nohighlight">\(\bar{\Km}(p_s)\,\qv_{0,s} - \tPsi^T\fv_{\rm int}(\uv_0(\Omega_s))\)</span>, <span class="math notranslate nohighlight">\(\qv_{0,s}\)</span> the reduced static state, so that the
+reduced elastic force <span class="math notranslate nohighlight">\(\bar{\Km}(p)\,\qv - \fv(p)\)</span> is that of the mesh at its static state. The
+reference stays the undeformed mesh: the static states are added to the basis where they are not in its span, and
+for a basis with the rigid body motions also their rotations, so that the rigid motions of the deformed mesh stay
+zero modes. As the modes change with the speed, <code class="docutils literal notranslate"><span class="pre">basisFunction</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">fem:</span> <span class="pre">fem.ComputeHurtyCraigBamptonModes(interfaces,</span> <span class="pre">8,</span> <span class="pre">computationMode=HCBstaticModeSelection.RBE2,</span> <span class="pre">frame='firstInterface')</span></code>,
+is called with the linear stiffness and with the tangent of each speed, and the basis becomes the leading part of
+the singular value decomposition of all these modes, weighted by their mass and by <span class="math notranslate nohighlight">\(1/\omega\)</span>. The result is stored in
+<code class="docutils literal notranslate"><span class="pre">parametricStiffening</span></code>, saved with the file and cleared by a new basis; <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram(reduced=True,</span> <span class="pre">parametricStiffening=True)</span></code> takes it. In
+<a class="reference download internal" download="" href="../../_downloads/6ca1f217f293118af824619d4a4d2ee6/femParametricStiffeningTest.py"><span class="xref download myst">femParametricStiffeningTest.py</span></a> a blade stretched by 6
+percent follows the full mesh with the tangent at its static state within 6e-4 at four speeds with a global basis of
+25 modes and the degree 2, within 9e-5 with the degree 3, where the geometric stiffening matrices are 18 percent low
+and a basis of 16 Hurty-Craig-Bampton modes of the linear stiffness with the fitted stiffness 18 percent high; the
+degree 3 through three speeds is closer than the degree 2 also between and beyond them, by 4 to 10 times on this
+blade.</p>
+<p>In the simulation <code class="docutils literal notranslate"><span class="pre">mbs.CreateFFRFReducedOrderObject(...,</span> <span class="pre">parametricStiffening=True)</span></code> passes the fit to
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>: <span class="math notranslate nohighlight">\(\bar{\Km}_1, \ldots, \bar{\Km}_d\)</span> stacked to <code class="docutils literal notranslate"><span class="pre">parametricStiffnessMatrices</span></code> (<span class="math notranslate nohighlight">\(\bar{\Km}_0\)</span>
+is its <code class="docutils literal notranslate"><span class="pre">stiffnessMatrixReduced</span></code>), <span class="math notranslate nohighlight">\(\fv_1, \ldots, \fv_d\)</span> as the rows of <code class="docutils literal notranslate"><span class="pre">parametricStiffnessOffsets</span></code>,
+<span class="math notranslate nohighlight">\(\Omega_{\rm ref}\)</span> as <code class="docutils literal notranslate"><span class="pre">parametricStiffnessReferenceSpeed</span></code> and the axis of the fit as the unit vector
+<code class="docutils literal notranslate"><span class="pre">parametricStiffnessAxis</span></code> in body coordinates. The elastic force of the modal coordinates becomes
+<span class="math notranslate nohighlight">\(\bar{\Km}(p)\,\qv - \fv(p)\)</span> with <span class="math notranslate nohighlight">\(p = (\omega_\mathrm{a}/\Omega_{\rm ref})^2\)</span> and <span class="math notranslate nohighlight">\(\omega_\mathrm{a}\)</span> the spin about the
+body axis, the component of the angular velocity of the frame in body coordinates along it; the Jacobian of the object
+contains <span class="math notranslate nohighlight">\(\bar{\Km}(p)\)</span> and the derivative by the rotation parameters and their velocities through <span class="math notranslate nohighlight">\(p\)</span>, see
+<a class="reference internal" href="../generated/items/ObjectFFRFreducedOrder.html#sec-objectffrfreducedorder-parametricstiffening"><span class="std std-ref">Parametric stiffening</span></a>. The angular velocity across the axis, of a tilting or nutating
+rotor, does not change the stiffness; the geometric stiffening is the form for a body turning fast about several
+axes. In <a class="reference download internal" download="" href="../../_downloads/6ca1f217f293118af824619d4a4d2ee6/femParametricStiffeningTest.py"><span class="xref download myst">femParametricStiffeningTest.py</span></a> the steady motion
+of the blade has the static state of the mesh within 1e-4 (without the offsets it is 4.4 percent short), linearized
+there the eigenvalues of the reduced Campbell diagram. In
+<a class="reference download internal" download="" href="../../_downloads/b3b46cd9ef792242916366f41c695b6f/ffrfParametricStiffeningRotorTest.py"><span class="xref download myst">ffrfParametricStiffeningRotorTest.py</span></a> a disk rotor
+of steel and a soft bladed rotor on spring bearings, unbalanced, spin, nutate and whirl; tilted by 30 degrees about
+<span class="math notranslate nohighlight">\(x\)</span> and 20 degrees about <span class="math notranslate nohighlight">\(y\)</span> - the frame tilted, or the mesh tilted in the body frame with the axis of the stiffening
+along the tilted axis - they move as the rotors along <span class="math notranslate nohighlight">\(z\)</span>, turned, to 1e-11; without the stiffening the modal
+coordinates of the disk rotor differ by half their size and those of the soft rotor by ten times.</p>
+<p>A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
+the rigid motions (<code class="docutils literal notranslate"><span class="pre">frame='none'</span></code>), on bearings at the interfaces - has its modal coordinates in the rotating frame,
+and so have the eigenvalues of <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedMotion</span></code> and <code class="docutils literal notranslate"><span class="pre">ComputeCampbellDiagram</span></code>: a mode of the circumferential
+harmonic <span class="math notranslate nohighlight">\(n\)</span> (1 for the bending modes, 0 for the axial, torsional and umbrella modes) that turns with <span class="math notranslate nohighlight">\(s = \pm 1\)</span> at
+<span class="math notranslate nohighlight">\(f\)</span> in the rotating frame has <span class="math notranslate nohighlight">\(|f + s\,n\,\Omega/(2\pi)|\)</span> in the fixed frame;
+<code class="docutils literal notranslate"><span class="pre">exudyn.analysis.ComputeCampbellDiagram(...,</span> <span class="pre">rotatingFrameBody=oBody)</span></code> gives the diagram of the fixed frame, with <span class="math notranslate nohighlight">\(n\)</span>
+from the mesh displacements of each mode and the whirl in the fixed frame. The equations are those of the full
+mesh in the rotating frame,</p>
+<div class="math notranslate nohighlight">
+\[  \Mm\ddot\qv + 2\Omega\,\mathbf{X}\Mm\dot\qv + (\Km + \Km_b - \Omega^2\Mm_\perp)\qv = \mathbf{0} \, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\mathbf{X}\Mm\)</span> of <code class="docutils literal notranslate"><span class="pre">GetGyroscopicMatrix</span></code>, the bearing springs <span class="math notranslate nohighlight">\(\Km_b\)</span> on the weighted averages of the seat nodes,
+the spin softening <span class="math notranslate nohighlight">\(\Mm_\perp\)</span> (the mass matrix of the displacements normal to the axis) and without the stress
+stiffening of the centrifugal prestress; the bearings are isotropic, as orthotropic bearings turn in the rotating frame and make the equations periodic. The
+linear kinematics have no centrifugal moment on a tilted section, which the stress stiffening gives: the gyroscopic
+splitting of a disk is right to first order in the speed, and at higher speeds the whirl frequencies fall below those
+of a beam with rigid sections, by a quarter for the backward whirl of a thin disk at 225 m/s at its rim, and the
+umbrella mode of the disk does not rise with the speed
+(<a class="reference download internal" download="" href="../../_downloads/0d71f346b50d5862e54bb9aed49d4afd/ffrfRotorCampbellTest.py"><span class="xref download myst">ffrfRotorCampbellTest.py</span></a>).</p>
+<p><strong>The rotors of Holzinger et al.</strong> The three rotors of Holzinger, Zwoelfer, Trainotti and Gerstmayr (Multibody System
+Dynamics 68, 2026) are examples on the Ansys meshes of the paper, with the bearings, unbalances and sensors of its
+scripts: the high-speed rotor with two disks on soft bearings and the rotor with a thick disk in
+<a class="reference download internal" download="" href="../../_downloads/6f2b30e0dce52ff09dddb4bbcc3d66fe/ffrfRotorWithDisks.py"><span class="xref download myst">ffrfRotorWithDisks.py</span></a>, the three-bladed rotor with a damaged bearing in
+<a class="reference download internal" download="" href="../../_downloads/b6a6162689113e3fb75c567481f241e7/ffrfBladedRotor.py"><span class="xref download myst">ffrfBladedRotor.py</span></a>. Each compares the reduced body without stiffening, the
+reduced body with the secant stiffness of the speed of the paper’s tangent stiffness
+(<code class="docutils literal notranslate"><span class="pre">ComputeParametricStiffeningMatrices</span></code> with one speed and the degree 1, the approach of the paper) and the full mesh
+with nonlinear kinematics in the frame turning with the speed: <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> of type
+<code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code>, or with the centrifugal and Coriolis forces of the mass matrix in an <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code> for the
+bladed rotor, whose bearings and gravity turn in that frame. Bearings fixed in space are seen from the turning frame
+with the damping of the fixed frame, <span class="math notranslate nohighlight">\(-d\,(\dot\uv + \Omega\,\mathbf{e}_z \times \uv)\)</span>, a circulatory stiffness
+<span class="math notranslate nohighlight">\(d\,\Omega\)</span>; for isotropic bearings the steady whirl of an unbalance is the static solution in that frame, a few
+seconds per speed for the full mesh. In time, the full mesh in the turning frame follows the same mesh turning in the
+fixed frame, at about half the cost per step
+(<a class="reference download internal" download="" href="../../_downloads/12c4f1ab2390b02ba9894a985d57ad19/solidFEMRotorTurningFrameTest.py"><span class="xref download myst">solidFEMRotorTurningFrameTest.py</span></a>). Its angle about
+the axis is held by two opposite nodes whose tangential displacements are equal (a <code class="docutils literal notranslate"><span class="pre">CoordinateConstraint</span></code> between
+them), which leaves the lateral motion free. A single node with its tangential displacement fixed in the turning frame
+gives the same static solution, but ties the lateral motion of the node to the angle: the polar inertia then acts in
+one lateral direction only, as in an anisotropic rotor, and above the rigid-body critical speeds the transient grows
+(an eigenvalue with a positive real part at the static equilibrium). The Hex8 elements of the meshes are converted to Hex20 where Exudyn’s Hex8 are
+too stiff in bending - the blades, one element thick, would give the first mode at 107 Hz instead of 18 Hz. The references are the results of the
+paper’s scripts and Ansys data, computed with a newer Exudyn on the original files. With the stiffening the reduced
+bodies follow the full mesh: the critical speed of the two-disk rotor is 935 Hz for the full mesh and 940 Hz for the
+reduced body (Ansys 937 Hz), 900 Hz without the stiffening, and the steady deflection agrees within 12 percent over
+the speed; the rotor with the thick disk has its critical speeds at 38 Hz in both and at 415 Hz (full mesh) and 425 Hz
+(reduced body; paper 37 and 422 Hz), up to 300 Hz within 15 percent, while at the second resonance, at 2.5 times the
+reference speed, the reduced body gives 1.8 times the peak deflection of the full mesh; without the stiffening it diverges from 300 Hz. In the bladed rotor at 20 Hz
+the stiffening brings the axial deflection of the blade tips from 1.1 mm to 2.36 mm, that of Ansys 2.37 mm. The steady
+whirl of the two-disk rotor is tested in
+<a class="reference download internal" download="" href="../../_downloads/61960a022d395f2073534469cf81c530/ffrfRotorTwoDisksTest.py"><span class="xref download myst">ffrfRotorTwoDisksTest.py</span></a>, the import of its mesh in
+<a class="reference download internal" download="" href="../../_downloads/d51343f650ebdb6c9c01df747df02634/ansysTextMeshRotorTest.py"><span class="xref download myst">ansysTextMeshRotorTest.py</span></a>.</p>
+</section>
+<section id="sec-theory-cms-enrichedbasis">
+<span id="the-enriched-basis-of-a-geometrically-nonlinear-body"></span><h3>The enriched basis of a geometrically nonlinear body<a class="headerlink" href="#sec-theory-cms-enrichedbasis" title="Link to this heading"></a></h3>
+<p>At large deflections the elastic force of the mesh, <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv)\)</span>
+with nonlinear kinematics, needs shapes that a linear basis lacks: a bent beam shortens, and a solid couples its
+bending to axial and thickness shapes; an interface that turns by <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> moves its nodes by
+<span class="math notranslate nohighlight">\((\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})\,\mathbf{r}\)</span>, which the linear rotation <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\times\mathbf{r}\)</span>
+of a constraint mode misses by a strain of <span class="math notranslate nohighlight">\(\theta^2/2\)</span>. The basis is enriched by these shapes and stays constant, so
+that the mass matrix, the quadratic velocity vector and the markers of the reduced body stay exact:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.ComputeModalDerivatives</span></code> gives the static modal derivatives of the modes <span class="math notranslate nohighlight">\(\boldsymbol{\psi}_i\)</span>,
+<span class="math notranslate nohighlight">\(\boldsymbol{\psi}_j\)</span> of the basis, <span class="math notranslate nohighlight">\(\Km_0\boldsymbol{\theta}_{ij} = -(\partial\Km_T/\partial\uv\cdot\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i\)</span>,
+with the interfaces clamped or by inertia relief for a free body, from one factorization of <span class="math notranslate nohighlight">\(\Km_0\)</span>;
+<span class="math notranslate nohighlight">\(\boldsymbol{\theta}_{ii}/2\)</span> is the second-order displacement of the load that gives <span class="math notranslate nohighlight">\(\boldsymbol{\psi}_i\)</span> linearly;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeNonlinearSnapshots</span></code> gives nonlinear static states of the mesh: the interfaces turned as rigid surfaces in
+the six directions with both signs and in pairs, the first interface clamped, and the states of given loads; the
+support is that of the body in its model - a basis clamped at its first interface takes snapshots with this
+interface clamped, as by default, since snapshots by inertia relief (<code class="docutils literal notranslate"><span class="pre">interfaces=[]</span></code>) would put its rigid-body
+motion into the basis as soft modes, for which a warning is given;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EnrichBasis</span></code> removes the part of the shapes in the span of the basis, compresses the rest by the singular value
+decomposition in the mass metric and appends it, mass-orthonormal, with the existing columns unchanged.</p></li>
+</ul>
+<p>In <a class="reference download internal" download="" href="../../_downloads/1fdfade4223f61640d120f91eaceeaf5/femEnrichedBasisTest.py"><span class="xref download myst">femEnrichedBasisTest.py</span></a> a TET10 cantilever of
+St. Venant-Kirchhoff material bends under a tip load to 35 percent of its length; with the force of the mesh projected
+on the basis, the tip displacement has an error of 84 percent with six eigenmodes, 0.55 percent with the ten modal
+derivatives of the lowest four and 0.05 percent with the snapshots of three tip loads as well. The forces and tangents
+come from <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear.MeshEvaluator</span></code>; <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code> itself has the linear reduced stiffness.</p>
+</section>
+<section id="sec-theory-cms-hyperreduction">
+<span id="the-hyper-reduced-elastic-force"></span><h3>The hyper-reduced elastic force<a class="headerlink" href="#sec-theory-cms-hyperreduction" title="Link to this heading"></a></h3>
+<p>The projected force <span class="math notranslate nohighlight">\(\boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv)\)</span> evaluates every element of
+the mesh. Energy-conserving sampling and weighting (ECSW, Farhat et al.) evaluates a few sampled elements <span class="math notranslate nohighlight">\(e\)</span> with
+positive weights <span class="math notranslate nohighlight">\(\xi_e\)</span> instead,</p>
+<div class="math notranslate nohighlight">
+\[  \boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv) \approx \sum_{e} \xi_e\, \boldsymbol{\Psi}_e^\mathrm{T}\fv_e(\boldsymbol{\Psi}_e\qv) ,\]</div>
+<p><span class="math notranslate nohighlight">\(\boldsymbol{\Psi}_e\)</span> the rows of the basis of the nodes of element <span class="math notranslate nohighlight">\(e\)</span>. The sampled force is the gradient of
+<span class="math notranslate nohighlight">\(\sum_e \xi_e U_e\)</span>, so that its tangent is symmetric and a time integration conserves the energy as with the mesh; it
+serves every elastic material of the solid elements, and the whole elastic force is sampled, the linear part included:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.TrainECSW</span></code> selects the elements and their weights by non-negative least squares on training states, the
+projected element forces of each state scaled by their sum over the mesh, stopped when the residual falls below a
+tolerance; elements of equal benefit, the mirror images of a symmetric mesh, are taken in a fixed order, so that the
+sampling is the same on every platform; with <code class="docutils literal notranslate"><span class="pre">linearStiffness=True</span></code> the entries of the reduced linear stiffness are
+trained as well, each relative to its diagonal, so that the linear frequencies of the sampled model follow those of
+the basis; a mesh larger than <code class="docutils literal notranslate"><span class="pre">memoryLimit</span></code> allows is trained in blocks of elements; the result is stored in
+<code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code>, saved with the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> and cleared by a new basis;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MeshEvaluator.ProjectedElementForces(Psi,</span> <span class="pre">Q,</span> <span class="pre">elementNumbers)</span></code> gives the projected forces of the sampled elements, and
+with their weights the sampled force;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputeReducedSVKTensors</span></code> gives the reduced force of St. Venant-Kirchhoff material as the exact cubic polynomial
+<span class="math notranslate nohighlight">\(f_i = K^{(1)}_{ij}q_j + K^{(2)}_{ijk}q_jq_k + K^{(3)}_{ijkl}q_jq_kq_l\)</span>, the reference that separates the error of the
+sampling from that of the basis, for a small number of modes.</p></li>
+</ul>
+<p>The training states are those of the application, e.g. the load steps of <code class="docutils literal notranslate"><span class="pre">ComputeNonlinearSnapshots</span></code>; the sample depends
+on the basis and the tolerance rather than on the mesh. In
+<a class="reference download internal" download="" href="../../_downloads/0e8707afc6f52e4df9768f45da41888b/femHyperReducedForceTest.py"><span class="xref download myst">femHyperReducedForceTest.py</span></a> the cantilever with four modes
+and three modal derivatives is trained on four tip loads: 23 of its 60 elements are sampled at the tolerance <span class="math notranslate nohighlight">\(10^{-3}\)</span>;
+the static tip displacement under two loads apart from the training is within 3 percent of the full mesh, as with the
+force of all elements. On a mesh of 480 elements with 22 modes, 100
+elements are sampled at <span class="math notranslate nohighlight">\(10^{-3}\)</span> and 158 at <span class="math notranslate nohighlight">\(10^{-4}\)</span>, the tip within <span class="math notranslate nohighlight">\(10^{-3}\)</span> of the mesh, the linear frequencies
+within <span class="math notranslate nohighlight">\(8.5\cdot10^{-4}\)</span> and <span class="math notranslate nohighlight">\(3\cdot10^{-4}\)</span>.</p>
+<p>In a system, <code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject(...,</span> <span class="pre">hyperReduction=True)</span></code> adds the reduced body with the sampled force: the
+item <code class="docutils literal notranslate"><span class="pre">ObjectReducedSolidForces</span></code> acts on the modal coordinates (the <code class="docutils literal notranslate"><span class="pre">NodeGenericODE2</span></code>) of <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>,
+whose <code class="docutils literal notranslate"><span class="pre">stiffnessMatrixReduced</span></code> is then zero, and evaluates the sampled elements of <code class="docutils literal notranslate"><span class="pre">fem.hyperReduction</span></code> in C++ with the
+materials of the training, St. Venant-Kirchhoff or hyperelastic; its Jacobian is the analytic, symmetric tangent
+<span class="math notranslate nohighlight">\(\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e\)</span> - 12 to 150 microseconds per sampled
+element and the main cost of a step - and its output <code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code> the sampled strain energy. The interface markers
+of <code class="docutils literal notranslate"><span class="pre">CreateFFRFReducedOrderObject</span></code> take the rotation of the best fit of the interface nodes
+(<code class="docutils literal notranslate"><span class="pre">MarkerRotationMode.BestFit</span></code>), as the deformation of a large deflection is no longer small. The damping is computed
+from the linear reduced stiffness. Geometric and parametric stiffening are not combined with it: the sampled force
+contains them. In <a class="reference download internal" download="" href="../../_downloads/80ff24d91555e1b4228abc61f8609494/femReducedSolidForcesTest.py"><span class="xref download myst">femReducedSolidForcesTest.py</span></a> the item
+gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> at a tenth of its CPU time, as the Python evaluation does through a <code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> of
+<code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code>; in
+<a class="reference download internal" download="" href="../../_downloads/ae786724f3e1dec4b62fdb66c2e1fcf1/ffrfSpinUpSolidTest.py"><span class="xref download myst">ffrfSpinUpSolidTest.py</span></a> the spin-up beam with 55 of 60 elements
+sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does. In
+<a class="reference download internal" download="" href="../../_downloads/d2696fb154facee75ddb8dd7b10499ac/ffrfHyperReducedLinkTest.py"><span class="xref download myst">ffrfHyperReducedLinkTest.py</span></a> a link between two joints,
+its basis enriched by the snapshots of its second interface moved in pairs of directions, is bent by 1 rad and twisted
+by 0.5 rad while its frame turns by 90 degrees: the end follows the full mesh within 0.7 percent of the length and the
+joint torque within 6 percent; with the markers in <code class="docutils literal notranslate"><span class="pre">MarkerRotationMode.Alternative</span></code> the errors are 14 percent and
+three times the torque. Bent further with the same basis, trained at 1 rad, the error of the end stays below 2.5
+percent up to 3 rad and is 5 percent at 3.5 rad, the error of the torque grows to 23 percent; the markers in
+<code class="docutils literal notranslate"><span class="pre">MarkerRotationMode.Alternative</span></code> are within one percent only up to about 0.25 rad and are far off beyond 2 rad. All
+elements instead of the sampled ones give the same errors: they are those of the basis, and snapshots at larger
+amplitudes do not reduce them.</p>
+</section>
+</section>
+<section id="sec-theory-cms-stresses">
+<span id="computation-of-stresses-and-strains-for-cms-modes"></span><h2>Computation of stresses and strains for CMS modes<a class="headerlink" href="#sec-theory-cms-stresses" title="Link to this heading"></a></h2>
+<p>The computation of stresses and strains is not directly possible if only knowing nodal displacements, stiffness matrix and mass matrix.
+In the following, we assume that we have a vector of nodal displacements <span class="math notranslate nohighlight">\(\qv\)</span>, reduced coordinates <span class="math notranslate nohighlight">\(\pv^{R}\)</span>, as well as a reduction matrix <span class="math notranslate nohighlight">\(\tPsi^{R}\)</span>, compare <a class="reference internal" href="#equation-theory-eigenmodes-hcb">(8)</a>,</p>
+<div class="math notranslate nohighlight" id="equation-theory-eigenmodes-hcb2">
+<span class="eqno">(10)<a class="headerlink" href="#equation-theory-eigenmodes-hcb2" title="Link to this equation"></a></span>\[  \qv \approx \tPsi^{R} \pv^{R} \, .\]</div>
+<p>Knowing all nodal displacements of a finite element allows to compute displacement, stress, and strain field within the element. This procedure is usually done within the finite element codes.
+In particular, one should know that stress and strain quantities are having a lower order of accuracy than displacements and they may be more accurate in certain points, e.g., integration points. Furthermore, stress and strain quantities may have jumps along element boundaries, which is why they are usually post-processed in order to at least look smoother but in general also are more accurate.</p>
+<p>In Exudyn, we have the option to pre-compute stress or strain components at finite element nodes, see the options below.
+Due to the fact that the FFRF / CMS formulation is assuming small (linearized) strains only, we are able to superimpose stress and strain for each mode. Independently of the quantity we intend to compute (stress, strain or similar), we use post-processing modes, which allow to represent special output variables.</p>
+<p>Having a modal coordinate <span class="math notranslate nohighlight">\(\pv^{R}_k\)</span>, we define a post-processing mode (pm) such that</p>
+<div class="math notranslate nohighlight">
+\[  \sv_k^{\mathrm{pm}} = \tPsi^{\mathrm{pm}}_k \pv^{R}_k \, ,\]</div>
+<p>in which <span class="math notranslate nohighlight">\(\sv_k^{\mathrm{pm}}\)</span> represents for example the stress component <span class="math notranslate nohighlight">\(\sigma_\mathrm{xx}\)</span> for the mode <span class="math notranslate nohighlight">\(k\)</span>.
+Putting together all stress modes for <span class="math notranslate nohighlight">\(\sigma_\mathrm{xx}\)</span>, <span class="math notranslate nohighlight">\(\sigma_\mathrm{yy}\)</span>, <span class="math notranslate nohighlight">\(\sigma_\mathrm{zz}\)</span>, <span class="math notranslate nohighlight">\(\sigma_\mathrm{yz}\)</span>, <span class="math notranslate nohighlight">\(\sigma_\mathrm{xz}\)</span>, and <span class="math notranslate nohighlight">\(\sigma_\mathrm{xy}\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[  \tPsi^{\sigma_\mathrm{xx}} = \left[\tPsi^{\sigma_\mathrm{xx}}_0, \tPsi^{\sigma_\mathrm{xx}}_1, \ldots,
+               \tPsi^{\sigma_\mathrm{xx}}_{m-1}\right] \, ,\]</div>
+<p>we are able to compute <span class="math notranslate nohighlight">\(\sigma_\mathrm{xx}\)</span> for all nodes from the relation</p>
+<div class="math notranslate nohighlight">
+\[  \sv^{\sigma_\mathrm{xx}} = \tPsi^{\sigma_\mathrm{xx}} \pv^{R}\]</div>
+<p>Using the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> member <code class="docutils literal notranslate"><span class="pre">postProcessingModes</span></code>, the <code class="docutils literal notranslate"><span class="pre">FEM</span></code> module, we can define the <code class="docutils literal notranslate"><span class="pre">matrix</span></code> as <span class="math notranslate nohighlight">\(\tPsi^{\sigma_\mathrm{ij}}\)</span> for every node of the finite element mesh. In particular, one has to store all stress (or strain) components consecutively for each mode, which means that for mode <span class="math notranslate nohighlight">\(k\)</span>, <span class="math notranslate nohighlight">\(\tPsi\)</span> contains the columns</p>
+<div class="math notranslate nohighlight">
+\[  \tPsi^{\sigma}_k = \left[\tPsi^{\sigma_\mathrm{xx}}_k, \tPsi^{\sigma_\mathrm{yy}}_k,
+                           \tPsi^{\sigma_\mathrm{zz}}_k, \tPsi^{\sigma_\mathrm{yz}}_k,
+                           \tPsi^{\sigma_\mathrm{xz}}_k, \tPsi^{\sigma_\mathrm{xy}}_k\right] \, ,\]</div>
+<p>For more details, see the <code class="docutils literal notranslate"><span class="pre">FEM</span></code> module in <a class="reference internal" href="../generated/pythonUtilities/FEM.html#sec-fem-femmodel-init"><span class="std std-ref">Class function: init</span></a>, function <code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes</span></code>.</p>
+<p>The post-processing modes are obtained in one of three ways:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes</span></code> computes the stresses or strains of each mode with the element formulas of
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> in C++, parallel over the modes (<code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.MeshNodalOutputs</span></code>),
+for all element types, averaged at the nodes, with the material of the mesh or of each element set (<code class="docutils literal notranslate"><span class="pre">material=None</span></code>
+takes the materials stored by <code class="docutils literal notranslate"><span class="pre">SetMaterial</span></code>).</p></li>
+<li><p>For meshes of <code class="docutils literal notranslate"><span class="pre">ImportMeshFromNGsolve</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes(...,</span> <span class="pre">backend='ngsolve')</span></code> sets the strains or stresses into the nodal space of NGsolve; the modes agree with those of the first option to rounding, which computes them faster.</p></li>
+<li><p>You can compute the post-processing modes within your finite element tool, such as Ansys or Simulia(ABAQUS) and import them manually. There exists no functionality in Exudyn to do so.</p></li>
+</ul>
+<p>In general, one should know that the size of postprocessing modes may be huge. If you have <span class="math notranslate nohighlight">\(200\,000\)</span> nodes and 100 modes, the matrix <span class="math notranslate nohighlight">\(\tPsi^{\sigma}\)</span> would have the size <span class="math notranslate nohighlight">\(200\,000 \times (6 \cdot 100)\)</span>, thus leading to <span class="math notranslate nohighlight">\(120\,000\,000\)</span> components, close to 1GB of memory. In other words, it could make sense to consider computation of stresses in a post-computing phase.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="FEM.html" class="btn btn-neutral float-left" title="Finite elements" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="FEMsolids.html" class="btn btn-neutral float-right" title="Solid finite elements" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

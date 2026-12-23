@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ObjectContactFrictionCircleCable2D &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>ObjectContactFrictionCircleCable2D &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="ObjectContactSphereSphere" href="ObjectContactSphereSphere.html" />
-    <link rel="prev" title="ObjectContactCircleCable2D" href="ObjectContactCircleCable2D.html" /> 
+    <link rel="next" title="ObjectContactPrimitiveConvex" href="ObjectContactPrimitiveConvex.html" />
+    <link rel="prev" title="ObjectContactCylinderTriangle" href="ObjectContactCylinderTriangle.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -82,27 +84,29 @@
 <li class="toctree-l2 current"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="objectContactGeneral.html">General info for all contacts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectConnectorRollingDiscPenalty.html">ObjectConnectorRollingDiscPenalty</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCable2D.html">ObjectContactCircleCable2D</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactFrictionCircleCable2D</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCircleCurve.html">ObjectContactCircleCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeCone.html">ObjectContactConeCone</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConeTriangle.html">ObjectContactConeTriangle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexConvex.html">ObjectContactConvexConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactConvexRoll.html">ObjectContactConvexRoll</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCoordinate.html">ObjectContactCoordinate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCircles.html">ObjectContactCurveCircles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveCurve.html">ObjectContactCurveCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveSurface.html">ObjectContactCurveSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCurveTriangle.html">ObjectContactCurveTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderCylinder.html">ObjectContactCylinderCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactCylinderTriangle.html">ObjectContactCylinderTriangle</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectContactFrictionCircleCable2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactPrimitiveConvex.html">ObjectContactPrimitiveConvex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCurve.html">ObjectContactSphereCurve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereCylinder.html">ObjectContactSphereCylinder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSphere.html">ObjectContactSphereSphere</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereSurface.html">ObjectContactSphereSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTorus.html">ObjectContactSphereTorus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSphereTriangle.html">ObjectContactSphereTriangle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectContactSurfaceSurface.html">ObjectContactSurfaceSurface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectJournalBearing.html">ObjectJournalBearing</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
@@ -142,7 +146,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -307,15 +311,15 @@
 <td><p>Float4</p></td>
 <td><p>4</p></td>
 <td><p>[-1.,-1.,-1.,-1.]</p></td>
-<td><p>RGBA connector color; if R==-1, use default color</p></td>
+<td><p>RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="objectContactGeneral.html#sec-drawing-objectscontact"><span class="std std-ref">all contacts</span></a>; with <code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code>, the circle (<code class="docutils literal notranslate"><span class="pre">showContactCircle</span></code>, 4 times <code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code> segments), the contact points of the cable, colored by stick and slip, and with <code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code> the contact forces.</p>
-<p>Settings beyond those of all contacts: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsconnectors"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">connectors.showContact</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactForcesFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.contactPointsDefaultSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.showContactForces</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.showContactForcesValues</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.rendererPrecision</span></code></span></a>.</p>
+<p>Drawn as <a class="reference internal" href="objectContactGeneral.html#sec-drawing-objectscontact"><span class="std std-ref">all contacts</span></a>; the circle with <code class="docutils literal notranslate"><span class="pre">contact.show.circles</span></code> (if <code class="docutils literal notranslate"><span class="pre">showContactCircle</span></code>, 4 times <code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code> segments), the contact points of the cable with <code class="docutils literal notranslate"><span class="pre">contact.show.points</span></code>, with <code class="docutils literal notranslate"><span class="pre">contact.show.curves</span></code> its segments as lines, in contact red for stick and orange or yellow for slip, cyan in an undefined state, otherwise in <code class="docutils literal notranslate"><span class="pre">contact.color.curves</span></code>, and with <code class="docutils literal notranslate"><span class="pre">contact.show.forces</span></code> the contact forces.</p>
+<p>Settings beyond those of all contacts: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactcolor"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.color.curves</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.forcesFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontact"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.pointsSize</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.circles</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.curves</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.forces</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.forceValues</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontactshow"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contact.show.points</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.circleTiling</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsgeneral"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">general.rendererPrecision</span></code></span></a>.</p>
 </section>
 <section id="output-variables">
 <h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
@@ -385,7 +389,7 @@
 <span id="fig-objectcontactfrictioncirclecable2d-sketch"></span><a class="reference internal image-reference" href="../../../_images/ContactFrictionCircleCable2D.svg"><img alt="../../../_images/ContactFrictionCircleCable2D.svg" src="../../../_images/ContactFrictionCircleCable2D.svg" width="600" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 60 </span><span class="caption-text">Sketch of cable, contact segments and circle; showing case without contact, <span class="math notranslate nohighlight">\(|\mathbf{d}_{g1}| &gt; r\)</span>, while contact occurs with <span class="math notranslate nohighlight">\(|\mathbf{d}_{g1}| \le r\)</span>; the shortest distance vector <span class="math notranslate nohighlight">\(\mathbf{d}_{g1}\)</span> is related to segment <span class="math notranslate nohighlight">\(s_1\)</span> (which is perpendicular to the the segment line) and <span class="math notranslate nohighlight">\(\mathbf{d}_{g2}\)</span> is the shortest distance to the end point of segment <span class="math notranslate nohighlight">\(s_2\)</span>, not being perpendicular</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 61 </span><span class="caption-text">Sketch of cable, contact segments and circle; showing case without contact, <span class="math notranslate nohighlight">\(|\mathbf{d}_{g1}| &gt; r\)</span>, while contact occurs with <span class="math notranslate nohighlight">\(|\mathbf{d}_{g1}| \le r\)</span>; the shortest distance vector <span class="math notranslate nohighlight">\(\mathbf{d}_{g1}\)</span> is related to segment <span class="math notranslate nohighlight">\(s_1\)</span> (which is perpendicular to the the segment line) and <span class="math notranslate nohighlight">\(\mathbf{d}_{g2}\)</span> is the shortest distance to the end point of segment <span class="math notranslate nohighlight">\(s_2\)</span>, not being perpendicular</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 </section>
@@ -411,7 +415,7 @@ we find the relative position <span class="math notranslate nohighlight">\(\rho\
 segment, which runs from 0 to 1 if lying on the segment, as</p>
 <div class="math notranslate nohighlight">
 \[\rho = \frac{n}{d}\]</div>
-<p>We distinguish 3 cases (see also <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 60</span></a> for cases 1 and 2):</p>
+<p>We distinguish 3 cases (see also <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 61</span></a> for cases 1 and 2):</p>
 <ol class="arabic simple">
 <li><p>If <span class="math notranslate nohighlight">\(\rho \le 0\)</span>, the shortest distance would be the distance to point <span class="math notranslate nohighlight">\(\pv_p=\pv_i\)</span>, reading</p></li>
 </ol>
@@ -431,7 +435,7 @@ segment, which runs from 0 to 1 if lying on the segment, as</p>
 <div class="math notranslate nohighlight">
 \[d_g = |\dv_g| = \sqrt{\vv_p\tp \vv_p - (n^2)/d}\]</div>
 <p>Here, the shortest distance vector for every segment results from the projected point <span class="math notranslate nohighlight">\(\pv_p\)</span>
-of the above mentioned cases, see also <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 60</span></a>,
+of the above mentioned cases, see also <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 61</span></a>,
 with the relation</p>
 <div class="math notranslate nohighlight">
 \[\dv_g = \dv_{g,s_i}= \pv_{m0} - \pv_p \, .\]</div>
@@ -467,20 +471,20 @@ which compares the traditional LuGre friction model <a class="reference internal
 <span id="fig-objectcontactfrictioncirclecable2d-stickingpos"></span><a class="reference internal image-reference" href="../../../_images/ContactFrictionCircleCable2DstickingPos.svg"><img alt="../../../_images/ContactFrictionCircleCable2DstickingPos.svg" src="../../../_images/ContactFrictionCircleCable2DstickingPos.svg" width="600" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 61 </span><span class="caption-text">Calculation of last sticking position; blue parts mark the sticking position calculated as <span class="math notranslate nohighlight">\(x^*_{curStick}\)</span>.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 62 </span><span class="caption-text">Calculation of last sticking position; blue parts mark the sticking position calculated as <span class="math notranslate nohighlight">\(x^*_{curStick}\)</span>.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Because there is the chance to wind/unwind relative to the (last) sticking position without slipping,
 the following strategy is used.
 In case of sliding (which could be the last time sliding before sticking),
-we compute the <strong>current sticking position</strong>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-stickingpos"><span class="std std-numref">Fig. 61</span></a>, as the sum of the relative position at the segment <span class="math notranslate nohighlight">\(s\)</span></p>
+we compute the <strong>current sticking position</strong>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-stickingpos"><span class="std std-numref">Fig. 62</span></a>, as the sum of the relative position at the segment <span class="math notranslate nohighlight">\(s\)</span></p>
 <div class="math notranslate nohighlight">
 \[x_{s,curStick} = \rho \cdot L_{seg}\]</div>
 <p>in which <span class="math notranslate nohighlight">\(\rho \in [0,1]\)</span> denotes the relative position of contact at the segment with reference length <span class="math notranslate nohighlight">\(L_{seg}=\frac{L}{n_{cs}}\)</span>.
 The relative position at the circle <span class="math notranslate nohighlight">\(c\)</span> is</p>
 <div class="math notranslate nohighlight">
 \[x_{c,curStick} = \alpha \cdot r\]</div>
-<p>We immediately see, that under pure rolling (neglecting the effects of small penetration, usually much smaller than shown for visibility in <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-stickingpos"><span class="std std-numref">Fig. 61</span></a>.),</p>
+<p>We immediately see, that under pure rolling (neglecting the effects of small penetration, usually much smaller than shown for visibility in <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-stickingpos"><span class="std std-numref">Fig. 62</span></a>.),</p>
 <div class="math notranslate nohighlight">
 \[x_{s,curStick} + x_{c,curStick}  = \mathrm{const}.\]</div>
 <p>Note that the <code class="docutils literal notranslate"><span class="pre">verticalOffset</span></code> from the cable center line, as defined in the related <code class="docutils literal notranslate"><span class="pre">MarkerBodyCable2DShape</span></code>,
@@ -617,19 +621,19 @@ the <code class="docutils literal notranslate"><span class="pre">PostNewtonStep<
 contact forces <span class="math notranslate nohighlight">\(\fv_i\)</span> with <span class="math notranslate nohighlight">\(i \in [0,n_{cs}]\)</span> – these are <span class="math notranslate nohighlight">\((n_{cs}+1)\)</span> forces – are applied at the points <span class="math notranslate nohighlight">\(p_i\)</span>, and they are computed for every contact segments (i.e., two segments may contribute to contact forces of one point).
 For every contact computation, first all contact forces at segment points are set to zero.
 We distinguish two cases SN and PWN. If <code class="docutils literal notranslate"><span class="pre">useSegmentNormals==True</span></code>, we use the SN case, while otherwise the PWN case is used,
-compare <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-normals"><span class="std std-numref">Fig. 62</span></a>.</p>
+compare <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-normals"><span class="std std-numref">Fig. 63</span></a>.</p>
 <figure class="align-default" id="id3">
 <span id="fig-objectcontactfrictioncirclecable2d-normals"></span><a class="reference internal image-reference" href="../../../_images/ContactFrictionCircleCable2Dnormals.svg"><img alt="../../../_images/ContactFrictionCircleCable2Dnormals.svg" src="../../../_images/ContactFrictionCircleCable2Dnormals.svg" width="700" />
 </a>
 <figcaption>
-<p><span class="caption-number">Fig. 62 </span><span class="caption-text">Choice of normals and tangent vectors for calculation of normal contact forces and tangential (friction) forces; note that the <code class="docutils literal notranslate"><span class="pre">useSegmentNormals=False</span></code> is not appropriate for this setup and would produce highly erroneous forces.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+<p><span class="caption-number">Fig. 63 </span><span class="caption-text">Choice of normals and tangent vectors for calculation of normal contact forces and tangential (friction) forces; note that the <code class="docutils literal notranslate"><span class="pre">useSegmentNormals=False</span></code> is not appropriate for this setup and would produce highly erroneous forces.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <p>Segment normals (=SN) lead to always good approximations for normal directions, irrespectively of short or extremely long segments as compared to the circle. However, in case of segments that are short as compared to the circle radius, normals computed from the center of the circle to the segment points (=PWN) are more consistent and produce tangents only in circumferential direction, which may improve behavior in some applications. The equations for the two cases read:</p>
 <ul class="simple">
 <li><p><strong>CASE SN</strong>: use <strong>S</strong>egment <strong>N</strong>ormals</p></li>
 </ul>
-<p>If there is contact in a segment <span class="math notranslate nohighlight">\(s_i\)</span>, i.e., gap state <span class="math notranslate nohighlight">\(x_{gap} \le 0\)</span>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 60</span></a>(right), contact forces <span class="math notranslate nohighlight">\(\fv_{s_i}\)</span> are computed per segment,</p>
+<p>If there is contact in a segment <span class="math notranslate nohighlight">\(s_i\)</span>, i.e., gap state <span class="math notranslate nohighlight">\(x_{gap} \le 0\)</span>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 61</span></a>(right), contact forces <span class="math notranslate nohighlight">\(\fv_{s_i}\)</span> are computed per segment,</p>
 <div class="math notranslate nohighlight">
 \[\fv_{s_i} = f_n \cdot \nv_{s_i} + f_t \tv_{s_i}\]</div>
 <p>and added to every force at segment points according to</p>
@@ -641,7 +645,7 @@ compare <a class="reference internal" href="#fig-objectcontactfrictioncirclecabl
 <ul class="simple">
 <li><p><strong>CASE PWN</strong>: use <strong>P</strong>oint <strong>W</strong>ise <strong>N</strong>ormals (at segment points)</p></li>
 </ul>
-<p>If there is contact in a segment <span class="math notranslate nohighlight">\(s_i\)</span>, i.e., gap <span class="math notranslate nohighlight">\(x_{gap} \le 0\)</span>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 60</span></a>(right), intermediate contact forces <span class="math notranslate nohighlight">\(\fv^{l,r}_{i}\)</span> are computed per segment point,</p>
+<p>If there is contact in a segment <span class="math notranslate nohighlight">\(s_i\)</span>, i.e., gap <span class="math notranslate nohighlight">\(x_{gap} \le 0\)</span>, see <a class="reference internal" href="#fig-objectcontactfrictioncirclecable2d-sketch"><span class="std std-numref">Fig. 61</span></a>(right), intermediate contact forces <span class="math notranslate nohighlight">\(\fv^{l,r}_{i}\)</span> are computed per segment point,</p>
 <div class="math notranslate nohighlight">
 \[\fv^l = f_n \cdot \nv_{l,s_i} + f_t \tv_{l,s_i}, \quad
 \fv^r = f_n \cdot \nv_{r,s_i} + f_t \tv_{r,s_i}\]</div>
@@ -679,7 +683,7 @@ circle’s marker are set to zero.</p>
                         <span class="n">numberOfElements</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">beamTemplate</span><span class="o">=</span><span class="n">cable</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
                         <span class="n">groundConstraintsStart</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
 <span class="n">nodes</span><span class="p">,</span> <span class="n">elements</span> <span class="o">=</span> <span class="n">beamInfo</span><span class="p">[</span><span class="s1">'nodes'</span><span class="p">],</span> <span class="n">beamInfo</span><span class="p">[</span><span class="s1">'elements'</span><span class="p">]</span>
-<span class="n">mCircle</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mf">0.8</span><span class="p">,</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">mCircle</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyRigid</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">oGround</span><span class="p">,</span> <span class="nf">localHT</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">HT</span><span class="p">(</span><span class="n">translation</span><span class="o">=</span><span class="p">[</span><span class="mf">0.8</span><span class="p">,</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span><span class="mi">0</span><span class="p">])))</span>
 <span class="n">nSegments</span> <span class="o">=</span> <span class="mi">4</span>
 <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">elements</span><span class="p">:</span>
     <span class="n">mShape</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerBodyCable2DShape</span><span class="p">(</span><span class="n">bodyNumber</span><span class="o">=</span><span class="n">e</span><span class="p">,</span> <span class="n">numberOfSegments</span><span class="o">=</span><span class="n">nSegments</span><span class="p">))</span>
@@ -697,7 +701,7 @@ circle’s marker are set to zero.</p>
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py"><code class="docutils literal notranslate"><span class="pre">beltDriveALE.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">beltDriveReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py"><code class="docutils literal notranslate"><span class="pre">beltDrivesComparison.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive.py"><code class="docutils literal notranslate"><span class="pre">sliderCrank3DwithANCFbeltDrive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py"><code class="docutils literal notranslate"><span class="pre">sliderCrank3DwithANCFbeltDrive2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFcontactFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFmovingRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidBodyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFslidingAndALEjointTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingAndALEjointTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">contactCircleCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactFrictionCircleCable2DnoFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactFrictionCircleCable2DnoFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewton2Test.py"><code class="docutils literal notranslate"><span class="pre">explicitSolversPostNewton2Test.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py"><code class="docutils literal notranslate"><span class="pre">beltDriveALE.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py"><code class="docutils literal notranslate"><span class="pre">beltDriveReevingSystem.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py"><code class="docutils literal notranslate"><span class="pre">beltDrivesComparison.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive.py"><code class="docutils literal notranslate"><span class="pre">sliderCrank3DwithANCFbeltDrive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py"><code class="docutils literal notranslate"><span class="pre">sliderCrank3DwithANCFbeltDrive2.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFcontactFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFcontactFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFmovingRigidBodyTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFmovingRigidBodyTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFslidingAndALEjointTest.py"><code class="docutils literal notranslate"><span class="pre">ANCFslidingAndALEjointTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCircleCable2DTest.py"><code class="docutils literal notranslate"><span class="pre">contactCircleCable2DTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactFrictionCircleCable2DnoFrictionTest.py"><code class="docutils literal notranslate"><span class="pre">contactFrictionCircleCable2DnoFrictionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitSolversPostNewton2Test.py"><code class="docutils literal notranslate"><span class="pre">explicitSolversPostNewton2Test.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -705,8 +709,8 @@ circle’s marker are set to zero.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ObjectContactCircleCable2D.html" class="btn btn-neutral float-left" title="ObjectContactCircleCable2D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="ObjectContactSphereSphere.html" class="btn btn-neutral float-right" title="ObjectContactSphereSphere" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="ObjectContactCylinderTriangle.html" class="btn btn-neutral float-left" title="ObjectContactCylinderTriangle" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectContactPrimitiveConvex.html" class="btn btn-neutral float-right" title="ObjectContactPrimitiveConvex" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

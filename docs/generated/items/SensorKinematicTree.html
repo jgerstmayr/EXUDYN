@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SensorKinematicTree &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>SensorKinematicTree &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,8 +28,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="SensorMarker" href="SensorMarker.html" />
-    <link rel="prev" title="SensorSuperElement" href="SensorSuperElement.html" /> 
+    <link rel="next" title="SensorLoad" href="SensorLoad.html" />
+    <link rel="prev" title="SensorBody" href="SensorBody.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -84,13 +86,13 @@
 <li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="sensorIndex.html">Sensor</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="sensorGeneral.html">General info for all sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorKinematicTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
+<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorNode.html">SensorNode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorObject.html">SensorObject</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorBody.html">SensorBody</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorSuperElement.html">SensorSuperElement</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">SensorKinematicTree</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorMarker.html">SensorMarker</a></li>
-<li class="toctree-l3"><a class="reference internal" href="SensorLoad.html">SensorLoad</a></li>
 <li class="toctree-l3"><a class="reference internal" href="SensorUserFunction.html">SensorUserFunction</a></li>
 </ul>
 </li>
@@ -128,7 +130,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -213,6 +215,18 @@
 <td><p>False</p></td>
 <td><p>true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available</p></td>
 </tr>
+<tr class="row-even"><td><p><strong>componentNames</strong></p></td>
+<td><p>StringList</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>names of the sensor values, one per value, as the legends of the scopes and <code class="docutils literal notranslate"><span class="pre">PlotSensor</span></code> show them, e.g. <code class="docutils literal notranslate"><span class="pre">['mu','h0','eps']</span></code>; empty: the names follow from the output variable, as X, Y, Z or [0], [1], …; a number of names different from the number of values is an error at the start of a simulation</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>jointReaction</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity</p></td>
+</tr>
 <tr class="row-even"><td><p><strong>visualization</strong></p></td>
 <td><p>VSensorKinematicTree</p></td>
 <td><p></p></td>
@@ -260,6 +274,17 @@
 <p><code class="docutils literal notranslate"><span class="pre">outputVariableType</span></code> is one of the output variables the kinematic tree provides for a link, as its
 page lists them under the output variables of <code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code> - e.g. the position, velocity or
 rotation of that point of the link.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Force</span></code> and <code class="docutils literal notranslate"><span class="pre">Torque</span></code>, global, and <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code> and <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code>, in the frame of the link, measure with
+<code class="docutils literal notranslate"><span class="pre">jointReaction=True</span></code> the force <span class="math notranslate nohighlight">\(\fv\)</span> and the torque the parent link (or the ground) transmits to the link through
+its joint - what a force sensor in the joint measures: the recursive Newton-Euler forces of the link and its
+descendants with the current accelerations, less the forces of the loads, connectors and constraints on their
+markers <code class="docutils literal notranslate"><span class="pre">MarkerKinematicTreeRigid</span></code>, each taken as a force and a torque by the Jacobians of a rigid motion of these
+links. Its component along the joint axis is the joint force - the control, <code class="docutils literal notranslate"><span class="pre">jointForceVector</span></code>, the
+<code class="docutils literal notranslate"><span class="pre">forceUserFunction</span></code> -, the others are the reaction of the joint. With <code class="docutils literal notranslate"><span class="pre">jointReaction=False</span></code> they measure the
+external force on the link: the items on its markers, its <code class="docutils literal notranslate"><span class="pre">linkForces</span></code> and <code class="docutils literal notranslate"><span class="pre">linkTorques</span></code> and its weight. The torque
+is taken about the point <code class="docutils literal notranslate"><span class="pre">localPosition</span></code>, by default the origin of the link on its joint axis. A tree with a
+floating base has no joint reaction, and an item with a marker of the tree between its first and its last marker,
+whose part of the force is not known, is refused; a <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> is not included.</p>
 </section>
 </section>
 <section id="miniexample-sensorkinematictree">
@@ -272,7 +297,7 @@ rotation of that point of the link.</p>
                                           <span class="n">jointOffsets</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Vector3DList</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]]),</span>
                                           <span class="n">linkInertiasCOM</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Matrix3DList</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)]),</span>
                                           <span class="n">linkCOMs</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">Vector3DList</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]]),</span> <span class="n">linkMasses</span><span class="o">=</span><span class="p">[</span><span class="mf">2.</span><span class="p">]))</span>
-<span class="n">mLink</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerKinematicTreeRigid</span><span class="p">(</span><span class="n">objectNumber</span><span class="o">=</span><span class="n">oTree</span><span class="p">,</span> <span class="n">linkNumber</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">mLink</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerKinematicTreeRigid</span><span class="p">(</span><span class="n">objectNumber</span><span class="o">=</span><span class="n">oTree</span><span class="p">,</span> <span class="n">linkNumber</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
 <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadForceVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mLink</span><span class="p">,</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
 <span class="n">sLink</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddSensor</span><span class="p">(</span><span class="nc">SensorKinematicTree</span><span class="p">(</span><span class="n">objectNumber</span><span class="o">=</span><span class="n">oTree</span><span class="p">,</span> <span class="n">linkNumber</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span>
                                           <span class="n">outputVariableType</span><span class="o">=</span><span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="nf">Position</span><span class="p">,</span>
@@ -285,7 +310,7 @@ rotation of that point of the link.</p>
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetSensorValues</span><span class="p">(</span><span class="n">sLink</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#0.75</span>
 </pre></div>
 </div>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeConstraintTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeJointForceTest.py"><code class="docutils literal notranslate"><span class="pre">kinematicTreeJointForceTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotJointForces.py"><code class="docutils literal notranslate"><span class="pre">serialRobotJointForces.py</span></code></a> (Ex)</p>
 </section>
 </section>
 
@@ -293,8 +318,8 @@ rotation of that point of the link.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="SensorSuperElement.html" class="btn btn-neutral float-left" title="SensorSuperElement" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="SensorMarker.html" class="btn btn-neutral float-right" title="SensorMarker" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="SensorBody.html" class="btn btn-neutral float-left" title="SensorBody" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="SensorLoad.html" class="btn btn-neutral float-right" title="SensorLoad" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

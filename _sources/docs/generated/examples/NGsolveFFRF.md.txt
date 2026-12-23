@@ -13,7 +13,8 @@ You can view and download this file on Github: [NGsolveFFRF.py](https://github.c
 # Details:  Test for FFRF with Netgen/NGsolve, using OpenCascade (OCC) geometry;
 #           this example also makes use of boundary conditions (BC) and multi-domain materials
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-06-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -40,7 +41,7 @@ fileName = OutputFilePath('solution/netgenFFRF2', 'NGsolveFFRF') #generated outp
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.12 #height/width of beam
 b = a*0.75
@@ -144,7 +145,7 @@ print("nNodes=",fem.NumberOfNodes())
 
 print("compute HCB modes... ")
 start_time = time.time()
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList, 
+fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryNodesList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
@@ -156,16 +157,15 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
 if True:
-    #mat = KirchhoffMaterial( **materials['default'] ) #same material for all domains
-    mat = KirchhoffMaterial(materials=materials, fes=fes) #use multi-domain materials
+    mat = None #the materials of the regions, as ImportMeshFromNGsolve stored them; or one material for all regions
     varType = exu.OutputVariableType.StressLocal
     #for strain-computation:
     # mat = 0
     # varType = exu.OutputVariableType.StrainLocal
     print("ComputePostProcessingModes ... (may take a while)")
     start_time = time.time()
-    fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                   outputVariableType=varType)
+    fem.ComputePostProcessingModes(material=mat,
+                                   outputVariableType=varType, backend='ngsolve')
     print("   ... needed %.3f seconds" % (time.time() - start_time))
     SC.visualizationSettings.contour.reduceRange=True
     SC.visualizationSettings.contour.outputVariable = varType
@@ -256,7 +256,7 @@ mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 
 SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
 
 SC.visualizationSettings.nodes.show = False

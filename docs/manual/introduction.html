@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overview on Exudyn &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Overview on Exudyn &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -67,6 +67,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#markers">Markers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#loads">Loads</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sensors">Sensors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-overview-items-handles">Item numbers and handles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-items-coordinates">Reference coordinates and displacements</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-overview-ltgmapping">Mapping between local and global coordinate indices</a></li>
 </ul>
@@ -79,10 +80,12 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -118,7 +121,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,7 +151,7 @@
 <li><p>Coordinates: reference coordinates and displacements</p></li>
 <li><p>Nodes, Objects, Markers and Loads</p></li>
 </ul>
-<p>For an introduction to the solvers, see <a class="reference internal" href="solver.html#sec-solvers"><span class="std std-ref">Solvers and system equations</span></a>.</p>
+<p>For an introduction to the solvers, see <a class="reference internal" href="solver.html#sec-solvers"><span class="std std-ref">System, solvers and analysis</span></a>.</p>
 <figure class="align-default" id="id1">
 <span id="fig-exudyn-candpython"></span><a class="reference internal image-reference" href="../../_images/overviewExudynModules.svg"><img alt="../../_images/overviewExudynModules.svg" src="../../_images/overviewExudynModules.svg" width="350" />
 </a>
@@ -174,6 +177,7 @@ Python parts, see <a class="reference internal" href="#fig-exudyn-candpython"><s
 </li>
 <li><p><strong>Python parts</strong> (this list is continuously extended, see <a class="reference internal" href="../generated/pythonUtilities/utilitiesIndex.html#sec-pythonutilityfunctions"><span class="std std-ref">Exudyn Python Modules</span></a>):</p>
 <ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.analysis</span></code>: the analysis methods of a model; <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.nonlinear</span></code> the analysis of nonlinear dynamics - bifurcation diagrams over a parameter by simulation, the largest Lyapunov exponent, the continuation of static equilibria with their limit, branch and Hopf points, periodic solutions by shooting and by harmonic balance with their Floquet multipliers and their continuation; <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.linear</span></code> the state space, frequency response and random response, <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.modal</span></code> the modal tools, <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.rotordynamics</span></code> Campbell diagrams, critical speeds, stability thresholds and unbalance responses, <code class="docutils literal notranslate"><span class="pre">exudyn.analysis.comfort</span></code> the ride comfort by ISO 2631-1, see <a class="reference internal" href="solver.html#sec-solver-analysis"><span class="std std-ref">Analysis of a system</span></a></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.artificialIntelligence</span></code>: interface to stablebaselines, interface to pytorch training (coming soon)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.basicUtilities</span></code>: contains basic helper classes, without importing numpy</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.beams</span></code>: helper functions for creation of beams along straight lines and curves, sliding joints, etc.</p></li>
@@ -188,7 +192,7 @@ Python parts, see <a class="reference internal" href="#fig-exudyn-candpython"><s
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.processing</span></code>: methods for optimization, parameter variation, sensitivity analysis, etc.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.rigidBodyUtilities</span></code>: contains important helper classes for creation of rigid body inertia, rigid bodies, and rigid body joints; includes helper functions for rotation parameterization, rotation matrices, homogeneous transformations, etc.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.robotics</span></code>: submodule containing several helper modules related to manipulators (<code class="docutils literal notranslate"><span class="pre">robotics</span></code>, <code class="docutils literal notranslate"><span class="pre">robotics.models</span></code>), mobile robots (<code class="docutils literal notranslate"><span class="pre">robotics.mobile</span></code>), trajectory generation (<code class="docutils literal notranslate"><span class="pre">robotics.motion</span></code>), etc.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.signalProcessing</span></code>: filters, FFT, etc.; interfaces to scipy and numpy methods</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exudyn.signalProcessing</span></code>: filters, FFT, the 0-1 test for chaos, etc.; interfaces to scipy and numpy methods</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.solver</span></code>: functions imported when loading <code class="docutils literal notranslate"><span class="pre">exudyn</span></code>, containing main solvers</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.symbolics.kinematics</span></code>: rotation matrices, G matrices and their conversions for symbolic user functions, the same functions as <code class="docutils literal notranslate"><span class="pre">exudyn.cUtilities</span></code> with an argument <code class="docutils literal notranslate"><span class="pre">functions</span></code> (<code class="docutils literal notranslate"><span class="pre">exudyn.symbolic</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">math</span></code> or <code class="docutils literal notranslate"><span class="pre">exudyn.cMath</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">exudyn.utilities</span></code>: constains helper classes in Python and includes Exudyn main modules <code class="docutils literal notranslate"><span class="pre">basicUtilities</span></code>, <code class="docutils literal notranslate"><span class="pre">rigidBodyUtilities</span></code>, <code class="docutils literal notranslate"><span class="pre">graphics</span></code>, and <code class="docutils literal notranslate"><span class="pre">itemInterface</span></code>, which is recommended to be loaded at beginning of your model file in order to have most necessary functionality at hand</p></li>
@@ -294,6 +298,72 @@ As a benefit, the constraint or load does not need to know whether it is applied
 <h3>Sensors<a class="headerlink" href="#sensors" title="Link to this heading"></a></h3>
 <p>Sensors are only used to measure output variables (values) in order to simpler generate the requested output quantities.
 They have a very weak influence on the system, because they are only evaluated after certain solver steps as requested by the user.</p>
+<section id="sec-overview-sensors-forces">
+<span id="the-forces-on-a-body"></span><h4>The forces on a body<a class="headerlink" href="#sec-overview-sensors-forces" title="Link to this heading"></a></h4>
+<p>The force that acts on a body is measured, computed from the current state when the sensor is evaluated:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>sensor</p></th>
+<th class="head"><p>body</p></th>
+<th class="head"><p>output variables</p></th>
+<th class="head"><p>what is measured</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SensorBody</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectMassPoint</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectMassPoint2D</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectMass1D</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Force</span></code></p></td>
+<td><p>the sum of the forces on the body</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SensorBody</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectRigidBody</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectRigidBody2D</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Force</span></code>, <code class="docutils literal notranslate"><span class="pre">Torque</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code></p></td>
+<td><p>the sum of the forces and their moment about the reference point of the body, global or in the body frame</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SensorBody</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectFFRF</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectFFRFreducedOrder</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Force</span></code>, <code class="docutils literal notranslate"><span class="pre">Torque</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceCoordinates</span></code></p></td>
+<td><p>the same for the reference frame; the generalized forces on all coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SensorBody</span></code></p></td>
+<td><p>superelements, as <code class="docutils literal notranslate"><span class="pre">ObjectGenericODE2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ForceCoordinates</span></code></p></td>
+<td><p>the generalized forces on all coordinates</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code></p></td>
+<td><p>a link of <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Force</span></code>, <code class="docutils literal notranslate"><span class="pre">Torque</span></code>, <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code></p></td>
+<td><p>with <code class="docutils literal notranslate"><span class="pre">jointReaction=True</span></code> the force and the torque in the joint of the link, as a force sensor in the joint measures them; with <code class="docutils literal notranslate"><span class="pre">False</span></code> the external force on the link</p></td>
+</tr>
+</tbody>
+</table>
+<p>The forces are those of the connectors, the constraints (with their current Lagrange multipliers), the loads and the
+contacts of a <code class="docutils literal notranslate"><span class="pre">GeneralContact</span></code> (except for a kinematic tree) on the coordinates of the body; <code class="docutils literal notranslate"><span class="pre">forceSources</span></code> of <code class="docutils literal notranslate"><span class="pre">SensorBody</span></code> selects them. The inertia
+forces, and the elastic forces of a flexible body, are not part of them. The joint force of a kinematic tree has the
+drive torque or force as its component along the joint axis and the bearing loads as the others; the example
+<code class="docutils literal notranslate"><span class="pre">serialRobotJointForces.py</span></code> of <code class="docutils literal notranslate"><span class="pre">Examples/robotics</span></code> plots both for a serial robot. The item pages of the sensors give
+the reference points, the frames and the cases that are refused.</p>
+</section>
+</section>
+<section id="sec-overview-items-handles">
+<span id="item-numbers-and-handles"></span><h3>Item numbers and handles<a class="headerlink" href="#sec-overview-items-handles" title="Link to this heading"></a></h3>
+<p>Every item has a number, counted from 0 for each kind. <code class="docutils literal notranslate"><span class="pre">mbs.AddObject(...)</span></code> returns it as an <code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code>
+(<code class="docutils literal notranslate"><span class="pre">NodeIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">LoadIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">SensorIndex</span></code>, <code class="docutils literal notranslate"><span class="pre">MaterialIndex</span></code> for the other kinds), and a function that
+expects an object number takes this index or a plain <code class="docutils literal notranslate"><span class="pre">int</span></code>. The index that the system returns - from <code class="docutils literal notranslate"><span class="pre">mbs.Add...</span></code>,
+the <code class="docutils literal notranslate"><span class="pre">mbs.Create...</span></code> functions, <code class="docutils literal notranslate"><span class="pre">mbs.Get...Number</span></code> and the parameters that hold indices - is in addition a <strong>handle</strong>:
+it knows its system and gives access to the item:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">oMass</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateMassPoint</span><span class="p">(</span><span class="n">referencePosition</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="n">mass</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">gravity</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mf">9.81</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">oSpring</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">CreateSpringDamper</span><span class="p">(</span><span class="n">itemNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">oGround</span><span class="p">,</span> <span class="n">oMass</span><span class="p">],</span> <span class="n">stiffness</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+<span class="n">oMass</span><span class="o">.</span><span class="n">mass</span> <span class="o">=</span> <span class="mi">2</span>                     <span class="c1">#the same as mbs.SetObjectParameter(oMass, 'mass', 2)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">oSpring</span><span class="o">.</span><span class="n">stiffness</span><span class="p">)</span>           <span class="c1">#mbs.GetObjectParameter(oSpring, 'stiffness')</span>
+<span class="n">m1</span> <span class="o">=</span> <span class="n">oSpring</span><span class="o">.</span><span class="n">markerNumbers</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>      <span class="c1">#the indices in a parameter are handles as well</span>
+<span class="n">oSpring</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">show</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1">#the visualization parameters, 'Vshow' of mbs.SetObjectParameter</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">oMass</span><span class="p">))</span>                 <span class="c1">#the attributes of the handle; oMass.GetItemDict() is mbs.GetObject(oMass)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">oMass</span><span class="o">.</span><span class="n">createInfo</span><span class="p">)</span>            <span class="c1">#what CreateMassPoint added besides the body: node, marker and load of gravity</span>
+</pre></div>
+</div>
+<p>The functions of the handle, the parameter IDs (<code class="docutils literal notranslate"><span class="pre">ObjectMassPoint.parameterIDs.mass</span></code>), <code class="docutils literal notranslate"><span class="pre">createInfo</span></code> of each Create
+function, and what happens to a handle after <code class="docutils literal notranslate"><span class="pre">mbs.Reset()</span></code> or a deletion: <a class="reference internal" href="../generated/cInterface/ItemIndices.html#sec-itemindex"><span class="std std-ref">Item index</span></a>.</p>
 </section>
 <section id="sec-overview-items-coordinates">
 <span id="reference-coordinates-and-displacements"></span><h3>Reference coordinates and displacements<a class="headerlink" href="#sec-overview-items-coordinates" title="Link to this heading"></a></h3>

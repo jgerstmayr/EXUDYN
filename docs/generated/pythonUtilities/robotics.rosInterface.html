@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: robotics.rosInterface &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: robotics.rosInterface &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -71,6 +73,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -78,6 +85,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -102,6 +129,13 @@
 <li class="toctree-l2"><a class="reference internal" href="rigidBodyUtilities.html">Module: rigidBodyUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="robotics.html">Module: robotics</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Module: robotics.rosInterface</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rosinterface-timetostamp">Function: TimeToStamp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-rosinterface-stamptotime">Function: StampToTime</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-rostopic">CLASS ROSTopic (in module robotics.rosInterface)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-jointtrajectorycommand-rostopic">CLASS JointTrajectoryCommand(ROSTopic) (in module robotics.rosInterface)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-velocitycommand-rostopic">CLASS VelocityCommand(ROSTopic) (in module robotics.rosInterface)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-jointstatereceiver-rostopic">CLASS JointStateReceiver(ROSTopic) (in module robotics.rosInterface)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-odometryreceiver-rostopic">CLASS OdometryReceiver(ROSTopic) (in module robotics.rosInterface)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-module-robotics-rosinterface-class-rosinterface">CLASS ROSInterface (in module robotics.rosInterface)</a></li>
 </ul>
 </li>
@@ -149,7 +183,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -171,155 +205,453 @@
   <!-- GENERATED by tools/generators/utilityDocsEmitter.py from the docstrings of python/exudyn - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-module-robotics-rosinterface">
 <span id="module-robotics-rosinterface"></span><span id="module-roboticsrosinterface"></span><h1>Module: robotics.rosInterface<a class="headerlink" href="#sec-module-robotics-rosinterface" title="Link to this heading"></a></h1>
-<p>This interface collects interfaces and functionality for ROS comunication
-This library is under construction (2023-05);
-To make use of this libraries, you need to
-install ROS (ROS1 noetic) including rospy
-Please consider following workflow:
-make sure to have a working ROS1-NOETIC installation, ROS2 is not supported yet
-tested only with ROS1-NOETIC, ubuntu 20.04, and Python 3.8.10
-you find all ROS1 installation steps on:
-http://wiki.ros.org/noetic/Installation/Ubuntu
-Step 1.4 we recommend to install: (sudo apt install ros-noetic-desktop)
-Check the installation of the turtlesim package (rosrun turtlesim turtlesim_node )
-if not installed: sudo apt install ros-noetic-turtlesim
-use a catkin workspace and build a ROS1 Package
-Follow instructions on:
-http://wiki.ros.org/ROS/Tutorials (recommend go trough step 1 to 6)
-Minimal example to use:
-create catkin workspace:
-mkdir -p ~/catkin_ws/src
-cd ~/catkin_ws
-catkin_make
-source devel/setup.bash
-build ROS package:
-cd ~/catkin_ws/src
-catkin_create_pkg my_pkg_name rospy roscpp std_msgs geometry_msgs sensor_msgs
-build catkin workspace and sourcing setup file
-cd ~/catkin_ws
-cakin_make
-source ~/catkin_ws/devel/setup.bash
-for more functionality see also: ROSExampleMassPoint.py, ROSExampleBringup.launch, ROSExampleControlVelocity.py</p>
+<p>The interface between Exudyn and ROS 2, by rclpy: one ROS 2 node per ROSInterface, with publishers and
+subscriptions on the standard topics of ROS 2 - joint states, joint trajectories, the pose of a tool, cmd_vel
+and odometry of a mobile base, a laser scan by the general contact, a camera image by the raytracer, tf and
+the clock. Three cases share these topics: a robot simulated in Exudyn, published and commanded by ROS 2 (A);
+Exudyn as planner or digital twin, commanding a robot reached by ROS 2 (B); a real robot in place of the
+simulated one, with the same topics (C). The messages are stamped with the simulation time. rclpy is not on
+PyPI: it comes with an installation of ROS 2, on the system or in a conda environment by RoboStack, see the
+section ROS of the robotics manual.
+An earlier version of this module, for ROS 1 by rospy, was written by Martin Sereinig and Peter Manzl (2023).</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Martin Sereinig, Peter Manzl</p></li>
-<li><p><strong>Date</strong>: 2023-05-31 (created)</p></li>
+<li><p><strong>Author</strong>: Martin Sereinig, Peter Manzl (Original implementation for ROS 1), Johannes Gerstmayr (Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
+<li><p><strong>Date</strong>: 2026-12-05</p></li>
 </ul>
+<section id="sec-rosinterface-timetostamp">
+<span id="function-timetostamp"></span><h2>Function: TimeToStamp<a class="headerlink" href="#sec-rosinterface-timetostamp" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L72"><code class="docutils literal notranslate"><span class="pre">TimeToStamp(t)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the simulation time t in seconds as builtin_interfaces/Time, the stamp of a header</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time in seconds, &gt;= 0</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: a builtin_interfaces.msg.Time</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-stamptotime">
+<span id="function-stamptotime"></span><h2>Function: StampToTime<a class="headerlink" href="#sec-rosinterface-stamptotime" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L85"><code class="docutils literal notranslate"><span class="pre">StampToTime(stamp)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the time in seconds of a builtin_interfaces/Time or Duration</p></li>
+</ul>
+</section>
+<section id="sec-module-robotics-rosinterface-class-rostopic">
+<span id="class-rostopic-in-module-robotics-rosinterface"></span><span id="class-rostopic-in-module-roboticsrosinterface"></span><h2>CLASS ROSTopic (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-rostopic" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a publisher or a subscription of a ROSInterface, as its Add… functions return it; the last message published or received is message, at the simulation time time, and count counts them</p>
+<section id="sec-rosinterface-rostopic-publish">
+<span id="class-function-publish"></span><h3>Class function: Publish<a class="headerlink" href="#sec-rosinterface-rostopic-publish" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L173"><code class="docutils literal notranslate"><span class="pre">Publish(self,</span> <span class="pre">message)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: publish message on the topic now</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-module-robotics-rosinterface-class-jointtrajectorycommand-rostopic">
+<span id="class-jointtrajectorycommand-rostopic-in-module-robotics-rosinterface"></span><span id="class-jointtrajectorycommandrostopic-in-module-roboticsrosinterface"></span><h2>CLASS JointTrajectoryCommand(ROSTopic) (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-jointtrajectorycommand-rostopic" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a publisher of trajectory_msgs/JointTrajectory, as AddJointTrajectoryPublisher returns it</p>
+<section id="sec-rosinterface-jointtrajectorycommand-rostopic-send">
+<span id="class-function-send"></span><h3>Class function: Send<a class="headerlink" href="#sec-rosinterface-jointtrajectorycommand-rostopic-send" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L194"><code class="docutils literal notranslate"><span class="pre">Send(self,</span> <span class="pre">times,</span> <span class="pre">positions,</span> <span class="pre">velocities</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">startTime</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: send a joint trajectory: the joints of jointNames move through positions[i] at times[i] after its start</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">times</span></code>: the times of the points after the start, in seconds, increasing and &gt; 0</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">positions</span></code>: per point the positions of the joints, a list of lists or a 2D array</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">velocities</span></code>: None, or per point the velocities of the joints; the receiver interpolates cubically with them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code>: None to start when it is received, else the start in the time of the receiver (with the clock of ROSInterface, the simulation time)</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sec-rosinterface-jointtrajectorycommand-rostopic-sendtrajectory">
+<span id="class-function-sendtrajectory"></span><h3>Class function: SendTrajectory<a class="headerlink" href="#sec-rosinterface-jointtrajectorycommand-rostopic-sendtrajectory" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L219"><code class="docutils literal notranslate"><span class="pre">SendTrajectory(self,</span> <span class="pre">trajectory,</span> <span class="pre">sampleTime</span> <span class="pre">=</span> <span class="pre">0.1)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: send an exudyn.robotics.motion.Trajectory, sampled with its velocities every sampleTime seconds</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">trajectory</span></code>: the Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt] and GetTimes())</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sampleTime</span></code>: the interval of the points</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="sec-module-robotics-rosinterface-class-velocitycommand-rostopic">
+<span id="class-velocitycommand-rostopic-in-module-robotics-rosinterface"></span><span id="class-velocitycommandrostopic-in-module-roboticsrosinterface"></span><h2>CLASS VelocityCommand(ROSTopic) (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-velocitycommand-rostopic" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a publisher of geometry_msgs/Twist on cmd_vel, as AddVelocityPublisher returns it</p>
+<section id="sec-rosinterface-velocitycommand-rostopic-send">
+<span id="id1"></span><span id="class-function-send-1"></span><h3>Class function: Send<a class="headerlink" href="#sec-rosinterface-velocitycommand-rostopic-send" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L234"><code class="docutils literal notranslate"><span class="pre">Send(self,</span> <span class="pre">forward,</span> <span class="pre">turnRate,</span> <span class="pre">sideways</span> <span class="pre">=</span> <span class="pre">0.)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: send the velocity of a mobile base, in the frame of the base</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">forward</span></code>: the velocity along x, in m/s</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">turnRate</span></code>: the angular velocity about z, in rad/s</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sideways</span></code>: the velocity along y, of a holonomic base, in m/s</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="sec-module-robotics-rosinterface-class-jointstatereceiver-rostopic">
+<span id="class-jointstatereceiver-rostopic-in-module-robotics-rosinterface"></span><span id="class-jointstatereceiverrostopic-in-module-roboticsrosinterface"></span><h2>CLASS JointStateReceiver(ROSTopic) (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-jointstatereceiver-rostopic" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a subscription of sensor_msgs/JointState, as AddJointStateSubscriber returns it</p>
+<section id="sec-rosinterface-jointstatereceiver-rostopic-positions">
+<span id="class-function-positions"></span><h3>Class function: Positions<a class="headerlink" href="#sec-rosinterface-jointstatereceiver-rostopic-positions" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L253"><code class="docutils literal notranslate"><span class="pre">Positions(self,</span> <span class="pre">jointNames</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the last received positions of jointNames (default: those of AddJointStateSubscriber, else all received), a numpy array; None before the first message</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-jointstatereceiver-rostopic-velocities">
+<span id="class-function-velocities"></span><h3>Class function: Velocities<a class="headerlink" href="#sec-rosinterface-jointstatereceiver-rostopic-velocities" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L258"><code class="docutils literal notranslate"><span class="pre">Velocities(self,</span> <span class="pre">jointNames</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the last received velocities, as Positions</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-module-robotics-rosinterface-class-odometryreceiver-rostopic">
+<span id="class-odometryreceiver-rostopic-in-module-robotics-rosinterface"></span><span id="class-odometryreceiverrostopic-in-module-roboticsrosinterface"></span><h2>CLASS OdometryReceiver(ROSTopic) (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-odometryreceiver-rostopic" title="Link to this heading"></a></h2>
+<p><strong>class description</strong>: a subscription of nav_msgs/Odometry, as AddOdometrySubscriber returns it</p>
+<section id="sec-rosinterface-odometryreceiver-rostopic-pose">
+<span id="class-function-pose"></span><h3>Class function: Pose<a class="headerlink" href="#sec-rosinterface-odometryreceiver-rostopic-pose" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L273"><code class="docutils literal notranslate"><span class="pre">Pose(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the last received planar pose [x, y, heading], a numpy array; None before the first message</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-odometryreceiver-rostopic-velocity">
+<span id="class-function-velocity"></span><h3>Class function: Velocity<a class="headerlink" href="#sec-rosinterface-odometryreceiver-rostopic-velocity" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L281"><code class="docutils literal notranslate"><span class="pre">Velocity(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: the last received velocity [forward, sideways, turn rate] in the frame of the base; None before the first message</p></li>
+</ul>
+</section>
+</section>
 <section id="sec-module-robotics-rosinterface-class-rosinterface">
 <span id="class-rosinterface-in-module-robotics-rosinterface"></span><span id="class-rosinterface-in-module-roboticsrosinterface"></span><h2>CLASS ROSInterface (in module robotics.rosInterface)<a class="headerlink" href="#sec-module-robotics-rosinterface-class-rosinterface" title="Link to this heading"></a></h2>
-<p><strong>class description</strong>: interface super class to establish a ROS Exudyn interface see specific class functions which can be used and extended by inheritance with class MyClass(ROSInterface)</p>
-<ul class="simple">
-<li><p><strong>author</strong>: Martin Sereinig, Peter Manzl</p></li>
-<li><p><strong>notes</strong>: some inspiration can be taken from</p></li>
-</ul>
-<section id="sec-rosinterface-rosinterface-initpublisher">
-<span id="class-function-initpublisher"></span><h3>Class function: InitPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-initpublisher" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L117"><code class="docutils literal notranslate"><span class="pre">InitPublisher(self,</span> <span class="pre">pubTopicName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">pubType</span> <span class="pre">=</span> <span class="pre">Empty,</span> <span class="pre">queueSize</span> <span class="pre">=</span> <span class="pre">10)</span></code></a></p>
-<ul class="simple">
-<li><p><strong>class function description</strong>: function to create a publisher</p></li>
-<li><p><strong>input</strong>:</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">pubTopicName</span></code>: topic name to publish, actual topic will be /exudyn/pubTopicName</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pubType</span></code>: data type used in topic</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">queSize</span></code>: length of queue to hold messages, should be as small as sending frequency (= simulation sample time)</p></li>
-</ul>
-</li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: find msgs types here http://docs.ros.org/en/melodic/api/std_msgs/html/index-msg.html</p></li>
-</ul>
+<p><strong>class description</strong>: a ROS 2 node for a simulation in Exudyn, with publishers and subscriptions on the standard topics of ROS 2: - a robot in Exudyn (case A): AddJointStatePublisher, AddPosePublisher (the tool), AddJointTrajectorySubscriber, AddJointCommandSubscriber (e.g. a gripper), AddToolPoseSubscriber, AddMobileBase (cmd_vel, odom, tf), AddLaserScanPublisher, AddCameraPublisher; - Exudyn commanding a robot reached by ROS 2 (case B): AddJointTrajectoryPublisher, AddJointStateSubscriber (also as the digital twin of the robot), AddVelocityPublisher, AddOdometrySubscriber; - any other message: AddPublisher, AddSubscriber. AddToSystem(mbs) lets the solver call SpinOnce in each step, which receives the messages, applies the commands to the model and publishes at the periods of the publishers; with a PreStepUserFunction of its own, the model calls SpinOnce(mbs, t) in it. The messages are stamped with the simulation time; publishClock publishes it on /clock, for the nodes with use_sim_time. Topics given by relative names go into the namespace. A real robot (case C) has the topics of the simulated one: the commands of case B reach either. A robot commanded by the interface follows its commanded joint coordinates by the PD control of its links, and with gravityCompensation=True (the default of the functions that command it) the interface adds the joint torques that hold it against gravity there, -KinematicChain.StaticTorques of the commanded coordinates with Robot.gravity, as the controller of a real robot does: it holds its pose instead of sagging by the static torque over the P gain. They go into jointForceVector of the KinematicTree, added to the joint forces of the model: what the model writes into jointForceVector, before the simulation or in its PreStepUserFunction before SpinOnce, is kept and the compensation added to it; jointForceVector is written only when the compensation or these forces change.</p>
 <p><em>example</em>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">publisher</span> <span class="k">for</span> <span class="n">poses</span><span class="p">,</span> <span class="n">pubType</span> <span class="o">=</span> <span class="n">PoseStamped</span><span class="p">,</span>
-  <span class="n">publisher</span> <span class="k">for</span> <span class="n">system</span> <span class="n">data</span><span class="p">,</span> <span class="n">pubType</span> <span class="o">=</span> <span class="n">Float64MultiArray</span><span class="p">,</span>
-  <span class="n">publisher</span> <span class="k">for</span> <span class="n">filtered</span> <span class="n">force</span><span class="p">,</span> <span class="n">pubType</span> <span class="o">=</span> <span class="n">WrenchStamped</span><span class="p">,</span>
-  <span class="n">publisher</span> <span class="k">for</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">pubType</span> <span class="o">=</span> <span class="nc">Twist</span><span class="p">,</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">ros</span> <span class="o">=</span> <span class="nc">ROSInterface</span><span class="p">(</span><span class="n">nodeName</span><span class="o">=</span><span class="s1">'exudyn'</span><span class="p">,</span> <span class="n">namespace</span><span class="o">=</span><span class="s1">'robot1'</span><span class="p">)</span>
+  <span class="n">ros</span><span class="o">.</span><span class="nf">AddJointStatePublisher</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">jointNames</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+  <span class="n">ros</span><span class="o">.</span><span class="nf">AddJointTrajectorySubscriber</span><span class="p">(</span><span class="n">robot</span><span class="p">)</span>
+  <span class="n">ros</span><span class="o">.</span><span class="nf">AddToSystem</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>
+  <span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+  <span class="n">ros</span><span class="o">.</span><span class="nf">Shutdown</span><span class="p">()</span>
 </pre></div>
 </div>
-</section>
-<section id="sec-rosinterface-rosinterface-exucallbackgeneric">
-<span id="class-function-exucallbackgeneric"></span><h3>Class function: ExuCallbackGeneric<a class="headerlink" href="#sec-rosinterface-rosinterface-exucallbackgeneric" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L140"><code class="docutils literal notranslate"><span class="pre">ExuCallbackGeneric(self,</span> <span class="pre">subTopicName,</span> <span class="pre">data)</span></code></a></p>
+<section id="sec-rosinterface-rosinterface-init">
+<span id="class-function-init"></span><h3>Class function: <strong>init</strong><a class="headerlink" href="#sec-rosinterface-rosinterface-init" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L495"><code class="docutils literal notranslate"><span class="pre">__init__(self,</span> <span class="pre">nodeName</span> <span class="pre">=</span> <span class="pre">'exudyn',</span> <span class="pre">namespace</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">publishClock</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">clockPeriod</span> <span class="pre">=</span> <span class="pre">0.01,</span> <span class="pre">qosDepth</span> <span class="pre">=</span> <span class="pre">10)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: function to create a generic callback function for a subscriber</p></li>
+<li><p><strong>class function description</strong>: create the ROS 2 node; rclpy.init() if it was not called before</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: topic name generated by init Subscriber</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: data structure for regarding individual topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodeName</span></code>: the name of the node</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">namespace</span></code>: the namespace of the node and its relative topics, e.g. ‘robot1’; ‘’ for none</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">publishClock</span></code>: True: publish the simulation time on /clock (rosgraph_msgs/Clock), for nodes run with use_sim_time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clockPeriod</span></code>: the interval of /clock in simulation time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qosDepth</span></code>: the depth of the history of the publishers and subscriptions (reliable, volatile)</p></li>
 </ul>
 </li>
-<li><p><strong>author</strong>: Peter Manzl</p></li>
 </ul>
 </section>
-<section id="sec-rosinterface-rosinterface-initsubscriber">
-<span id="class-function-initsubscriber"></span><h3>Class function: InitSubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-initsubscriber" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L151"><code class="docutils literal notranslate"><span class="pre">InitSubscriber(self,</span> <span class="pre">subTopicNameSpace,</span> <span class="pre">subTopicName,</span> <span class="pre">subType)</span></code></a></p>
+<section id="sec-rosinterface-rosinterface-addpublisher">
+<span id="class-function-addpublisher"></span><h3>Class function: AddPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addpublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L527"><code class="docutils literal notranslate"><span class="pre">AddPublisher(self,</span> <span class="pre">messageType,</span> <span class="pre">topic,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">function</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: function to create a subscriber</p></li>
+<li><p><strong>class function description</strong>: a publisher of any message type: published by Publish(message) of the returned ROSTopic, or periodically</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">subTopicNameSpace</span></code>: topic namespace: ‘exudyn/’</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">subTopicName</span></code>: topic name to subscribe</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">subType</span></code>: data type for topic to subscribe</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">messageType</span></code>: the message class, or its name as ‘package/Name’, e.g. ‘std_msgs/String’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic, relative to the namespace unless it starts with ‘/’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: None, or the interval of publishing in simulation time (0: in each step)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">function</span></code>: with period, function(mbs, t) returning the message to publish (or None for none)</p></li>
 </ul>
 </li>
-<li><p><strong>author</strong>: Peter Manzl</p></li>
-<li><p><strong>notes</strong>: callback function will be automatic generated for each subscriber, depending on subTopicName. Data will be found under self.subTopicName</p></li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
 </ul>
 </section>
-<section id="sec-rosinterface-rosinterface-checkrosversion">
-<span id="class-function-checkrosversion"></span><h3>Class function: CheckROSversion<a class="headerlink" href="#sec-rosinterface-rosinterface-checkrosversion" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L168"><code class="docutils literal notranslate"><span class="pre">CheckROSversion(self)</span></code></a></p>
+<section id="sec-rosinterface-rosinterface-addsubscriber">
+<span id="class-function-addsubscriber"></span><h3>Class function: AddSubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addsubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L545"><code class="docutils literal notranslate"><span class="pre">AddSubscriber(self,</span> <span class="pre">messageType,</span> <span class="pre">topic,</span> <span class="pre">callback</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: check the current used ROS version</p></li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: just supports ROS1, ROS2 support will be given in future releases</p></li>
-</ul>
-</section>
-<section id="sec-rosinterface-rosinterface-publishposeupdate">
-<span id="class-function-publishposeupdate"></span><h3>Class function: PublishPoseUpdate<a class="headerlink" href="#sec-rosinterface-rosinterface-publishposeupdate" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L184"><code class="docutils literal notranslate"><span class="pre">PublishPoseUpdate(self,</span> <span class="pre">mbs,</span> <span class="pre">tExu,</span> <span class="pre">getData</span> <span class="pre">=</span> <span class="pre">'node')</span></code></a></p>
-<ul class="simple">
-<li><p><strong>class function description</strong>: Example method to be called once per frame/control cycle in Exudyn PreStepUserFunction</p></li>
+<li><p><strong>class function description</strong>: a subscription of any message type: the last message is in message of the returned ROSTopic</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tExu</span></code>: tExu (float), elapsed time since simulation start</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">getData</span></code>: getData (string), get pose information from ‘node’ or from ‘sensor’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">messageType</span></code>: the message class, or its name as ‘package/Name’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic, relative to the namespace unless it starts with ‘/’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">callback</span></code>: None, or callback(message), called in SpinOnce for each received message</p></li>
 </ul>
 </li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: reads sensor values, creates message, publish and subscribe to ROS publishing each and every step is too much, this would slow down the connection thus: publish every few seconds, only furthermore, as vrInterface is only updating the graphics with f=60Hz, we don’t have to update system state every 1ms, so with f=1000Hz. Instead f=60Hz equivalents to update every 1/60=17ms timing variable to know when to send new command to robot or when to publish new mbs system state update</p></li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
 </ul>
 </section>
-<section id="sec-rosinterface-rosinterface-publishtwistupdate">
-<span id="class-function-publishtwistupdate"></span><h3>Class function: PublishTwistUpdate<a class="headerlink" href="#sec-rosinterface-rosinterface-publishtwistupdate" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L247"><code class="docutils literal notranslate"><span class="pre">PublishTwistUpdate(self,</span> <span class="pre">mbs,</span> <span class="pre">tExu,</span> <span class="pre">getData</span> <span class="pre">=</span> <span class="pre">'node')</span></code></a></p>
+<section id="sec-rosinterface-rosinterface-publishtransforms">
+<span id="class-function-publishtransforms"></span><h3>Class function: PublishTransforms<a class="headerlink" href="#sec-rosinterface-rosinterface-publishtransforms" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L567"><code class="docutils literal notranslate"><span class="pre">PublishTransforms(self,</span> <span class="pre">transforms,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: Example method to be called once per frame/control cycle in Exudyn PreStepUserFunction</p></li>
+<li><p><strong>class function description</strong>: publish frames on tf (tf2_msgs/TFMessage)</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tExu</span></code>: tExu (float), elapsed time since simulation start</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">getData</span></code>: getData (string), get pose information from ‘node’ or from ‘sensor’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transforms</span></code>: a list of (parentFrameId, childFrameId, position, rotationMatrix), the child frame in the parent frame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the time of the stamp; None: the time of the last SpinOnce</p></li>
 </ul>
 </li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: reads sensor values, creates message, publish and subscribe to ROS</p></li>
 </ul>
 </section>
-<section id="sec-rosinterface-rosinterface-publishsystemstateupdate">
-<span id="class-function-publishsystemstateupdate"></span><h3>Class function: PublishSystemStateUpdate<a class="headerlink" href="#sec-rosinterface-rosinterface-publishsystemstateupdate" title="Link to this heading"></a></h3>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L291"><code class="docutils literal notranslate"><span class="pre">PublishSystemStateUpdate(self,</span> <span class="pre">mbs,</span> <span class="pre">tExu)</span></code></a></p>
+<section id="sec-rosinterface-rosinterface-addjointstatepublisher">
+<span id="class-function-addjointstatepublisher"></span><h3>Class function: AddJointStatePublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addjointstatepublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L598"><code class="docutils literal notranslate"><span class="pre">AddJointStatePublisher(self,</span> <span class="pre">robot,</span> <span class="pre">jointNames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['jointStates'],</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.02)</span></code></a></p>
 <ul class="simple">
-<li><p><strong>class function description</strong>: method to be send system state data once per frame/control cycle in Exudyn PreStepUserFunction</p></li>
+<li><p><strong>class function description</strong>: publish the joints of a robot as sensor_msgs/JointState: positions, velocities and as effort the joint forces of the PD control and of jointForceVector</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tExu</span></code>: tExu (float),  simulation time</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">systemStateData</span></code>: systemStateData (list), full Exudyn SystemState</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a Robot whose model was created by CreateKinematicTree</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointNames</span></code>: the names of the joints, one per link; None: ‘joint1’, ‘joint2’, … until names are given; the names of a robot are given once, before the first function that refers to joints by name</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the interval in simulation time</p></li>
 </ul>
 </li>
-<li><p><strong>author</strong>: Martin Sereinig</p></li>
-<li><p><strong>notes</strong>: collects important exudyn system data and send it to ros-topic</p></li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
 </ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addposepublisher">
+<span id="class-function-addposepublisher"></span><h3>Class function: AddPosePublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addposepublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L621"><code class="docutils literal notranslate"><span class="pre">AddPosePublisher(self,</span> <span class="pre">mbs,</span> <span class="pre">marker,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">'tool_pose',</span> <span class="pre">frameId</span> <span class="pre">=</span> <span class="pre">'world',</span> <span class="pre">childFrameId</span> <span class="pre">=</span> <span class="pre">'tool0',</span> <span class="pre">localHT</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">publishTF</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: publish the frame of a rigid marker, e.g. the tool (TCP) of a robot, as geometry_msgs/PoseStamped and on tf</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem of the marker</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">marker</span></code>: a rigid marker, e.g. MarkerKinematicTreeRigid at the last link of a robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic of the pose</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frameId</span></code>: the frame of the global coordinates of Exudyn in ROS</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">childFrameId</span></code>: the name of the frame of the marker on tf</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">localHT</span></code>: None, or the frame relative to the marker as HT (e.g. the tool of a Robot, robot.tool.HT)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the interval in simulation time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">publishTF</span></code>: True: also publish the frame on tf</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addjointtrajectorysubscriber">
+<span id="class-function-addjointtrajectorysubscriber"></span><h3>Class function: AddJointTrajectorySubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addjointtrajectorysubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L651"><code class="docutils literal notranslate"><span class="pre">AddJointTrajectorySubscriber(self,</span> <span class="pre">robot,</span> <span class="pre">jointNames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['jointTrajectory'],</span> <span class="pre">gravityCompensation</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: command the joints of a robot by trajectory_msgs/JointTrajectory, as the joint_trajectory_controller of ros2_control: a new trajectory replaces the motion of its joints, starting from their commanded coordinates at the stamp of its header (or at once, with a zero stamp); between its points the joints move linearly, or cubically if the points have velocities; the joints follow by the PD control of the robot, with gravityCompensation held against gravity at the commanded coordinates</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointNames</span></code>: the names of the joints, given once per robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravityCompensation</span></code>: True: the robot compensates gravity at its commanded joint coordinates, as the controller of a real robot does (see ROSInterface); the same value for all functions that command a robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addjointcommandsubscriber">
+<span id="class-function-addjointcommandsubscriber"></span><h3>Class function: AddJointCommandSubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addjointcommandsubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L688"><code class="docutils literal notranslate"><span class="pre">AddJointCommandSubscriber(self,</span> <span class="pre">robot,</span> <span class="pre">jointNames,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">'forward_position_controller/commands',</span> <span class="pre">duration</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">gravityCompensation</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: command joints of a robot by std_msgs/Float64MultiArray, as the forward_command_controller of ros2_control, e.g. the fingers of a gripper on ‘gripper_controller/commands’: the values are the positions of jointNames</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointNames</span></code>: the names of the commanded joints, in the order of the values; the robot must have them</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: 0: the commanded positions jump to the values; &gt; 0: they move there linearly in duration seconds</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravityCompensation</span></code>: True: the robot compensates gravity at its commanded joint coordinates, as the controller of a real robot does (see ROSInterface); the same value for all functions that command a robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addtoolposesubscriber">
+<span id="class-function-addtoolposesubscriber"></span><h3>Class function: AddToolPoseSubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addtoolposesubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L718"><code class="docutils literal notranslate"><span class="pre">AddToolPoseSubscriber(self,</span> <span class="pre">robot,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">'target_pose',</span> <span class="pre">ikRobot</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">jointIndices</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">duration</span> <span class="pre">=</span> <span class="pre">2.,</span> <span class="pre">gravityCompensation</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: command the tool (TCP) of a robot by geometry_msgs/PoseStamped: the joints move linearly in duration seconds to the solution of the numerical inverse kinematics nearest to their commanded coordinates; the pose is in the frame of the global coordinates of ikRobot (its base frame, if base.HT is the identity)</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ikRobot</span></code>: None: robot, which must be serial; else a serial Robot for the inverse kinematics, e.g. the arm of a mobile manipulator with its base at the mount of the arm, whose joints are jointIndices of robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointIndices</span></code>: the indices of the joints of ikRobot in robot; None: all</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration</span></code>: the time of the motion, in seconds</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravityCompensation</span></code>: True: the robot compensates gravity at its commanded joint coordinates, as the controller of a real robot does (see ROSInterface); the same value for all functions that command a robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addmobilebase">
+<span id="class-function-addmobilebase"></span><h3>Class function: AddMobileBase<a class="headerlink" href="#sec-rosinterface-rosinterface-addmobilebase" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L752"><code class="docutils literal notranslate"><span class="pre">AddMobileBase(self,</span> <span class="pre">robot,</span> <span class="pre">poseJoints</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">1,</span> <span class="pre">2),</span> <span class="pre">wheelJoints</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">wheelRadius</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">track</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">holonomic</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">cmdVelTopic</span> <span class="pre">=</span> <span class="pre">standardTopics['cmdVel'],</span> <span class="pre">odomTopic</span> <span class="pre">=</span> <span class="pre">standardTopics['odom'],</span> <span class="pre">odomFrameId</span> <span class="pre">=</span> <span class="pre">'odom',</span> <span class="pre">baseFrameId</span> <span class="pre">=</span> <span class="pre">'base_link',</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.02,</span> <span class="pre">publishTF</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">timeout</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">gravityCompensation</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a mobile base by the joints x, y and heading of a robot (prismatic, prismatic, revolute about z, as in a planar model of a mobile robot): commanded by geometry_msgs/Twist on cmd_vel - the commanded pose is the integral of the commanded velocity, followed by the PD control -, the pose and the velocity of the model published as nav_msgs/Odometry on odom and as the frame odom - base_link on tf</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">poseJoints</span></code>: the indices of the joints x, y and heading</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wheelJoints</span></code>: None, or the indices of the joints of the left and right wheel of a differential drive, which turn with the commanded velocity</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wheelRadius</span></code>: the radius of the wheels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">track</span></code>: the distance of the wheels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">holonomic</span></code>: True: the base also moves sideways, by linear.y of cmd_vel (e.g. on mecanum wheels)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cmdVelTopic</span></code>: the topic of the velocity commands</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">odomTopic</span></code>: the topic of the odometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">odomFrameId</span></code>: the frame of odometry and tf</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baseFrameId</span></code>: the frame of the base in odometry and tf</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the interval of odometry in simulation time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">publishTF</span></code>: True: publish the frame of the base on tf</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code>: the base stops if no command came for timeout seconds; 0: it keeps the last command</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravityCompensation</span></code>: True: the robot compensates gravity at its commanded joint coordinates, as the controller of a real robot does (see ROSInterface); the same value for all functions that command a robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic of the subscription of cmd_vel and the ROSTopic of odometry</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addlaserscanpublisher">
+<span id="class-function-addlaserscanpublisher"></span><h3>Class function: AddLaserScanPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addlaserscanpublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L808"><code class="docutils literal notranslate"><span class="pre">AddLaserScanPublisher(self,</span> <span class="pre">mbs,</span> <span class="pre">generalContactIndex,</span> <span class="pre">marker,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['scan'],</span> <span class="pre">frameId</span> <span class="pre">=</span> <span class="pre">'laser',</span> <span class="pre">angleMin</span> <span class="pre">=</span> <span class="pre">-0.75*np.pi,</span> <span class="pre">angleMax</span> <span class="pre">=</span> <span class="pre">0.75*np.pi,</span> <span class="pre">numberOfRays</span> <span class="pre">=</span> <span class="pre">271,</span> <span class="pre">rangeMin</span> <span class="pre">=</span> <span class="pre">0.05,</span> <span class="pre">rangeMax</span> <span class="pre">=</span> <span class="pre">10.,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.1,</span> <span class="pre">worldFrameId</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a laser scanner (lidar) at a rigid marker, publishing sensor_msgs/LaserScan: the rays lie in the x-y plane of the marker, at angles about its z axis from its x axis, and measure the distance to the geometry of a GeneralContact (e.g. of CreateDistanceSensorGeometry) by ShortestDistanceAlongLine; no return within rangeMax is inf, as ROS 2 has it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generalContactIndex</span></code>: the number of the GeneralContact with the geometry</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">marker</span></code>: the rigid marker of the scanner</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frameId</span></code>: the frame of the scan</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleMin</span></code>: the angle of the first ray, in radians</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angleMax</span></code>: the angle of the last ray, in radians</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numberOfRays</span></code>: the number of rays, &gt; 1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rangeMin</span></code>: the smallest range of the scanner, in m</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rangeMax</span></code>: the largest range of the scanner, in m</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the interval in simulation time, also the scan_time of the message</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">worldFrameId</span></code>: None, or the frame of the global coordinates, in which the frame of the scanner is published on tf</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addcamerapublisher">
+<span id="class-function-addcamerapublisher"></span><h3>Class function: AddCameraPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addcamerapublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L854"><code class="docutils literal notranslate"><span class="pre">AddCameraPublisher(self,</span> <span class="pre">SC,</span> <span class="pre">marker,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['image'],</span> <span class="pre">frameId</span> <span class="pre">=</span> <span class="pre">'camera',</span> <span class="pre">viewID</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">size</span> <span class="pre">=</span> <span class="pre">(320,</span> <span class="pre">240),</span> <span class="pre">fieldOfView</span> <span class="pre">=</span> <span class="pre">60.,</span> <span class="pre">period</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">mbsNumber</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">worldFrameId</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">nearDistance</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a camera at a rigid marker, publishing sensor_msgs/Image (rgb8): the view along the x axis of the marker, with its z axis up, rendered by the raytracer without a window, in the view viewID of the renderer, which the camera takes over (its window size, camera settings and model view); view 0, the main view, stays as it is; graphics around the camera hide the view - also the box of its inertia that mbs.CreateRigidBody draws for a body without graphicsDataList -, unless nearDistance leaves them out</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">SC</span></code>: the SystemContainer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">marker</span></code>: the rigid marker of the camera</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frameId</span></code>: the frame of the image</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">viewID</span></code>: the view of the renderer for the camera, 1, 2 or 3</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: [width, height] of the image in pixels</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fieldOfView</span></code>: the vertical angle of view, in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: the interval in simulation time</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbsNumber</span></code>: the number of the MainSystem of the marker in SC</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">worldFrameId</span></code>: None, or the frame of the global coordinates, in which the frame of the camera is published on tf</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nearDistance</span></code>: None for the automatic near plane, or the distance from the camera within which nothing is drawn, such as the graphics of the body that carries the camera; it sets camera.nearFarPlaneOffset, with the far plane at 10 times the size of the scene</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the ROSTopic</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addjointtrajectorypublisher">
+<span id="class-function-addjointtrajectorypublisher"></span><h3>Class function: AddJointTrajectoryPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addjointtrajectorypublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L923"><code class="docutils literal notranslate"><span class="pre">AddJointTrajectoryPublisher(self,</span> <span class="pre">jointNames,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['jointTrajectory'])</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a publisher of trajectory_msgs/JointTrajectory for the joints jointNames of a robot reached by ROS 2</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointNames</span></code>: the names of the joints of the robot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic of its joint trajectory controller</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the JointTrajectoryCommand, with Send and SendTrajectory</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addjointstatesubscriber">
+<span id="class-function-addjointstatesubscriber"></span><h3>Class function: AddJointStateSubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addjointstatesubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L937"><code class="docutils literal notranslate"><span class="pre">AddJointStateSubscriber(self,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['jointStates'],</span> <span class="pre">jointNames</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">robot</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">gravityCompensation</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a subscription of sensor_msgs/JointState of a robot reached by ROS 2; with robot, a digital twin: the joints of the model of robot follow the received positions and velocities by its PD control</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jointNames</span></code>: the names of the joints; None: those of the messages (or, with robot, those of the robot)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot</span></code>: None, or a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gravityCompensation</span></code>: with robot, True: the model compensates gravity at the received joint coordinates (see ROSInterface); the same value for all functions that command the robot</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the JointStateReceiver, with Positions and Velocities</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addvelocitypublisher">
+<span id="class-function-addvelocitypublisher"></span><h3>Class function: AddVelocityPublisher<a class="headerlink" href="#sec-rosinterface-rosinterface-addvelocitypublisher" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L964"><code class="docutils literal notranslate"><span class="pre">AddVelocityPublisher(self,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['cmdVel'])</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a publisher of geometry_msgs/Twist for the cmd_vel of a mobile base reached by ROS 2</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic of the velocity commands</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the VelocityCommand, with Send</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addodometrysubscriber">
+<span id="class-function-addodometrysubscriber"></span><h3>Class function: AddOdometrySubscriber<a class="headerlink" href="#sec-rosinterface-rosinterface-addodometrysubscriber" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L975"><code class="docutils literal notranslate"><span class="pre">AddOdometrySubscriber(self,</span> <span class="pre">topic</span> <span class="pre">=</span> <span class="pre">standardTopics['odom'])</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: a subscription of nav_msgs/Odometry of a mobile base reached by ROS 2</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">topic</span></code>: the topic of the odometry</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the OdometryReceiver, with Pose and Velocity</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-spinonce">
+<span id="class-function-spinonce"></span><h3>Class function: SpinOnce<a class="headerlink" href="#sec-rosinterface-rosinterface-spinonce" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L987"><code class="docutils literal notranslate"><span class="pre">SpinOnce(self,</span> <span class="pre">mbs</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">t</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: receive the messages, apply the commands to the models of the robots and publish what is due at time t; called in each step by AddToSystem, or by the PreStepUserFunction of the model</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mbs</span></code>: the MainSystem; None: only receive, and publish the clock</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t</span></code>: the simulation time; None: the time of the last call</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: True</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-addtosystem">
+<span id="class-function-addtosystem"></span><h3>Class function: AddToSystem<a class="headerlink" href="#sec-rosinterface-rosinterface-addtosystem" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1014"><code class="docutils literal notranslate"><span class="pre">AddToSystem(self,</span> <span class="pre">mbs)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: set the PreStepUserFunction of mbs to SpinOnce; a model with a PreStepUserFunction of its own calls SpinOnce(mbs, t) in it instead</p></li>
+</ul>
+</section>
+<section id="sec-rosinterface-rosinterface-shutdown">
+<span id="class-function-shutdown"></span><h3>Class function: Shutdown<a class="headerlink" href="#sec-rosinterface-rosinterface-shutdown" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1019"><code class="docutils literal notranslate"><span class="pre">Shutdown(self)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>class function description</strong>: destroy the node; rclpy.shutdown() if this interface called rclpy.init()</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2CommandRobot.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROS2CommandRobot.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2DifferentialDrive.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROS2DifferentialDrive.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2MobileManipulator.py"><code class="docutils literal notranslate"><span class="pre">robotics/ROS2MobileManipulator.py</span></code></a> (Ex)</p>
 </section>
 </section>
 </section>

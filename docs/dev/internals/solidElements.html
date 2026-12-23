@@ -1,0 +1,700 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The solid elements inside &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ObjectContactCurveCircles and roller chain drives" href="contactCurveCircles.html" />
+    <link rel="prev" title="The superelements inside" href="superElements.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="jointAxisFeatures.html">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">The solid elements inside</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/solidElements.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="the-solid-elements-inside">
+<h1>The solid elements inside<a class="headerlink" href="#the-solid-elements-inside" title="Link to this heading"></a></h1>
+<p>How <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> (a mesh of one or several element types), <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> (one tetrahedron) and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> (one
+hexahedron, wedge or pyramid) compute: the shared element kernel, the integration, the materials and their history,
+the outputs, the faces and the pressure on them, the parallel tasks, the heat equation of the mesh, the element types beyond the
+tetrahedra and meshes of several types, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
+<a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids"><span class="std std-ref">Solid finite elements</span></a>, the parameters are on the item pages, the materials are items of their own
+(<code class="docutils literal notranslate"><span class="pre">definitions/itemDefsMaterials.py</span></code>).</p>
+<section id="files-and-objects">
+<span id="1-files-and-objects"></span><h2>1. Files and objects<a class="headerlink" href="#files-and-objects" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidKernel.h</span></code></p></td>
+<td><p>namespace <code class="docutils literal notranslate"><span class="pre">Solids</span></code> (alias <code class="docutils literal notranslate"><span class="pre">SolidTetrahedron</span></code>): reference data, the element forces and their analytic Jacobian (with <code class="docutils literal notranslate"><span class="pre">AddGeometricStiffness</span></code>, the geometric stiffness of a stress, which <code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code> shares), the numerical Jacobian, the strain energy, J2 plasticity and Maxwell branches, the outputs, heat conduction, the distributed loads; includes the four headers below</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidElementTypes.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SolidElementType</span></code> and per type a <code class="docutils literal notranslate"><span class="pre">SolidElementInfo</span></code> (<code class="docutils literal notranslate"><span class="pre">ElementInfo(nNodes)</span></code>, raising for a number of nodes without a type): the natural coordinates of the nodes, the four corners of the orientation, the faces S1, S2, …, the point counts of the forces (the default rule, the reduced one of Hex20 and the full one of the others, and the full rule) and of the mass, the allowed point counts, whether plasticity and history are allowed; the sizes <code class="docutils literal notranslate"><span class="pre">typeMaxNodes</span> <span class="pre">=</span> <span class="pre">20</span></code>, <code class="docutils literal notranslate"><span class="pre">typeMaxFaceNodes</span> <span class="pre">=</span> <span class="pre">8</span></code>, from which the kernel takes <code class="docutils literal notranslate"><span class="pre">maxNodes</span></code>, <code class="docutils literal notranslate"><span class="pre">maxCoordinates</span> <span class="pre">=</span> <span class="pre">60</span></code>, <code class="docutils literal notranslate"><span class="pre">maxPoints</span> <span class="pre">=</span> <span class="pre">27</span></code> and its local arrays; the seven types in <code class="docutils literal notranslate"><span class="pre">solidElementTypes</span></code>, the order of the tables of the shape functions and rules; <code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.ElementTypeInfo(numberOfNodes)</span></code> gives a table to Python</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidShapeFunctions.h</span></code></p></td>
+<td><p>the shape functions, the natural coordinates of the nodes, the shape functions at the integration points; bound in <code class="docutils literal notranslate"><span class="pre">exudyn.cFEM</span></code> by <code class="docutils literal notranslate"><span class="pre">src/Pymodules/PySolidShapeFunctions.h</span></code> with the Newton inverse map <code class="docutils literal notranslate"><span class="pre">LocalPosition</span></code>, which <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetEmbeddedPoint</span></code> uses</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidIntegrationRules.h</span></code></p></td>
+<td><p>the integration rules, keyed by the type (its number of nodes) and the number of points; the number of points of <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> and <code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidFaces.h</span></code></p></td>
+<td><p>the face nodes and shape functions, the face mass matrix, the forces of a pressure and their stiffness; the shape functions bound as <code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.FaceShapeFunctions</span></code> with the closest point <code class="docutils literal notranslate"><span class="pre">FaceClosestPoint</span></code>, which <code class="docutils literal notranslate"><span class="pre">FEMmodel.TieSurfaces</span></code> uses</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidObjects.h</span></code></p></td>
+<td><p>what the two objects share and that does not depend on the object: the material item, the context of a user law, its user functions</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CMaterialSolid.h</span></code></p></td>
+<td><p>the solid laws as free functions on <code class="docutils literal notranslate"><span class="pre">CMaterial</span></code>: St. Venant-Kirchhoff (<code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code>) in closed form, Neo-Hooke and Mooney-Rivlin through the derivatives of <span class="math notranslate nohighlight">\(\psi(I_1, I_2, I_3)\)</span>, one routine for <span class="math notranslate nohighlight">\(\Sm\)</span> and <span class="math notranslate nohighlight">\(\mathbb{D}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectSolidFEM.cpp</span></code></p></td>
+<td><p>the mesh: a <code class="docutils literal notranslate"><span class="pre">CObjectSuperElement</span></code> on NodePoint nodes, the element matrix <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code>, tasks, triplets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectSolidTetrahedron.cpp</span></code></p></td>
+<td><p>one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block; the data node of the history</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectSolidElement.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>, one element of the types beyond the tetrahedra (Hex8, Hex20, Wedge6, Wedge15, Pyramid5), as <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> without history; <code class="docutils literal notranslate"><span class="pre">src/Pymodules/PySolidMeshOutputs.h</span></code> gives the nodal outputs of a mesh of any of the seven types</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/Solids/SolidSingleElement.h</span></code></p></td>
+<td><p>namespace <code class="docutils literal notranslate"><span class="pre">SolidObjects</span></code>: the single element as templates on the object - reference data, forces, Jacobians, mass, loads, outputs, drawing -, shared by <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/Pymodules/PySolidMeshEvaluator.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exudyn.cFEM.MeshEvaluator</span></code>: the kernel on a mesh of one type without a system - the reference data once, then the forces, the tangent, its directional derivative (central difference of the element tangents), the geometric stiffness of given point stresses, the projected element forces, the strain energy; the CSR pattern of the 3 x 3 blocks of the node neighbours, the elements greedily colored so that the elements of a color share no node and are assembled in parallel without locks, the colors in order, so that the sums do not depend on the threads; <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear.MeshEvaluator</span></code> holds one per type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/FEM/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FEMmodel.CreateBlockMesh</span></code> (<code class="docutils literal notranslate"><span class="pre">meshGenerators.py</span></code>), <code class="docutils literal notranslate"><span class="pre">GetSolidElements</span></code>, <code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces</span></code> (<code class="docutils literal notranslate"><span class="pre">mesh.py</span></code>); <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">InitialStressFromFunction</span></code> (<code class="docutils literal notranslate"><span class="pre">nonlinear.py</span></code>, imported as <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both objects call the same kernel functions with the same parameters, so that a mesh and the same mesh of single
+elements agree to round-off (<code class="docutils literal notranslate"><span class="pre">solidFEMTest.py</span></code>). TET4 and TET10 are one object each; the number of nodes decides
+(Abaqus C3D4/C3D10 order, the mid nodes on the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3).</p>
+<p><strong>The single element as a view.</strong> With <code class="docutils literal notranslate"><span class="pre">activeElement</span> <span class="pre">=</span> <span class="pre">False</span></code> an <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> adds nothing to the
+equations, while its outputs, markers, sensors and drawing work on the coordinates of its nodes - the nodes and the
+data node of an element of a mesh. A view gives a point inside the mesh (<code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">SensorBody</span></code>); it does
+not refer to the mesh, the two objects stay independent (a view with other parameters shows another stress).
+<code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code> copies the parameters of the mesh once: nodes, data node, temperatures, initial stress
+of the element. The system skips an inactive body everywhere it contributes - residual, Jacobian, mass matrix, M q_tt
+per body, the mass inverse of the explicit solvers -, while loads on it act (#3527).</p>
+</section>
+<section id="kinematics-forces-jacobian">
+<span id="2-kinematics-forces-jacobian"></span><h2>2. Kinematics, forces, Jacobian<a class="headerlink" href="#kinematics-forces-jacobian" title="Link to this heading"></a></h2>
+<p>Total Lagrangian on the reference positions <span class="math notranslate nohighlight">\(\mathbf{X}_i\)</span> (NodePoint reference coordinates) and the displacements <span class="math notranslate nohighlight">\(\uv_i\)</span>
+(the NodePoint coordinates): <span class="math notranslate nohighlight">\(\Hm = \sum_i \uv_i \otimes \nabla_X N_i\)</span>, <span class="math notranslate nohighlight">\(\Fm = \Im + \Hm\)</span>,
+<span class="math notranslate nohighlight">\(\Em = \frac{1}{2}(\Fm\tp\Fm - \Im) = \frac{1}{2}(\Hm + \Hm\tp + \Hm\tp\Hm)\)</span>, computed in the last form
+(<code class="docutils literal notranslate"><span class="pre">MaterialSolid::GreenLagrangeStrain</span></code>), and the hyperelastic laws with <span class="math notranslate nohighlight">\(J - 1\)</span> and <span class="math notranslate nohighlight">\(\ln J\)</span> of <span class="math notranslate nohighlight">\(\Hm\)</span> and
+<span class="math notranslate nohighlight">\(\Im - \Cm^{-1} = 2\Cm^{-1}\Em\)</span>, so that the round-off of the stress scales with the strain (#4151),
+<span class="math notranslate nohighlight">\(\Sm\)</span> and <span class="math notranslate nohighlight">\(\mathbb{D} = \partial\Sm/\partial\Em\)</span> from the law, the forces <span class="math notranslate nohighlight">\(\fv_i = \int_{V_0}\Fm\Sm\nabla_X N_i\,dV\)</span>
+on the left-hand side and the tangent
+<span class="math notranslate nohighlight">\(\Km_{ij} = \int_{V_0}(\nabla_X N_i\tp\Sm\nabla_X N_j\,\Im + \Bm_i\tp\mathbb{D}\Bm_j)\,dV\)</span> (Voigt order xx, yy, zz,
+yz, xz, xy, engineering shear strains). The elements compute with the displacements, not with differences of
+positions: the positions left a round-off residual of 5e-8 of the weight of a steel block, above the Newton tolerance;
+<span class="math notranslate nohighlight">\(\frac{1}{2}(\Fm\tp\Fm - \Im)\)</span> left one of <span class="math notranslate nohighlight">\(10^{-16}\)</span> of the Young’s modulus in the stress at any strain, a floor of the
+residual in the stiff columns of an enriched reduced basis.
+With <code class="docutils literal notranslate"><span class="pre">linearKinematics</span></code> the strain is <span class="math notranslate nohighlight">\(\mathrm{sym}(\nabla_X\uv)\)</span> and the law the linear elasticity of its small-strain
+limit. For a material without history and user law (<code class="docutils literal notranslate"><span class="pre">MaterialIsLinearForLinearStrain</span></code>) <code class="docutils literal notranslate"><span class="pre">CObjectSolidFEM</span></code> then computes
+<span class="math notranslate nohighlight">\(\Km_e\)</span>, <span class="math notranslate nohighlight">\(\Dm_e\)</span> and the forces <span class="math notranslate nohighlight">\(\fv_{0,e}\)</span> at <span class="math notranslate nohighlight">\(\uv = \dot\uv = 0\)</span> of each element once in <code class="docutils literal notranslate"><span class="pre">PreCompute</span></code>
+(<code class="docutils literal notranslate"><span class="pre">PreComputeConstantStiffness</span></code>, serial, before the parallel loops) and evaluates <span class="math notranslate nohighlight">\(\fv_{0,e} + \Km_e\uv_e + \Dm_e\dot\uv_e\)</span>;
+<code class="docutils literal notranslate"><span class="pre">numericalJacobian</span></code> keeps the evaluation at the points.</p>
+<ul class="simple">
+<li><p><strong>Rules</strong> (<code class="docutils literal notranslate"><span class="pre">IntegrationRule</span></code>): forces with 1 point (TET4 default), 4 points of degree 2 (TET10 default, exact for the
+linear stiffness, as Abaqus C3D10), 5 points of degree 3; the mass with 4 points (TET4) or 14 points of degree 5
+(TET10, exact for straight edges).</p></li>
+<li><p><strong>Reference data</strong> (<code class="docutils literal notranslate"><span class="pre">ReferenceData</span></code>, once, again after a change of the parameters or the material counter): per point
+the gradients <span class="math notranslate nohighlight">\(\nabla_X N_i\)</span> and the weight times <span class="math notranslate nohighlight">\(\det\Jm_0\)</span>, per element the nodal mass matrix and <span class="math notranslate nohighlight">\(\int\rho N_i\,dV\)</span>.</p></li>
+<li><p><strong>Lumped mass</strong>: the diagonal of the consistent matrix scaled to the element mass (HRZ); row sums would give zero
+corner masses for TET10.</p></li>
+<li><p><strong>Damping</strong> (Rayleigh group of the material): <span class="math notranslate nohighlight">\(\alpha\Mm\dot\qv\)</span> and the viscous stress <span class="math notranslate nohighlight">\(\beta\,\mathbb{D}_0\dot\Em\)</span>
+of the linear elasticity tensor, zero for a rigid motion; its velocity part in the Jacobian by <code class="docutils literal notranslate"><span class="pre">factorODE2_t</span></code>.</p></li>
+<li><p><strong>Jacobian</strong>: analytic for every law; <code class="docutils literal notranslate"><span class="pre">numericalJacobian</span></code> differentiates each element by central differences inside
+the object (60 element residuals for TET10), as a check - not the system, which would cost a residual of the whole mesh
+per coordinate.</p></li>
+</ul>
+</section>
+<section id="materials-and-history">
+<span id="3-materials-and-history"></span><h2>3. Materials and history<a class="headerlink" href="#materials-and-history" title="Link to this heading"></a></h2>
+<p>The object takes one or more material items (<code class="docutils literal notranslate"><span class="pre">materialNumbers</span></code>) with a solid law, refused at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> otherwise, and
+the index of the material of each element (<code class="docutils literal notranslate"><span class="pre">elementMaterials</span></code>, empty for the first); <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> gives a mesh with
+materials per element set one object. Every loop over the elements takes the material of the element: the constant
+stiffness needs all materials linear, a data node of the history has the size of its element’s material (zero
+coordinates without history), the capacities of the heat equation are summed per node in <code class="docutils literal notranslate"><span class="pre">PreCompute</span></code>. The nodal outputs
+average over the elements of the node’s material, the first of its elements in <code class="docutils literal notranslate"><span class="pre">materialNumbers</span></code> (<code class="docutils literal notranslate"><span class="pre">NodeMaterialIndex</span></code>),
+the same in <code class="docutils literal notranslate"><span class="pre">MeshNodalOutputs</span></code>. The material items
+themselves - the category, the active groups, the change counter - are in <a class="reference internal" href="materials.html"><span class="std std-doc">materials.md</span></a>.</p>
+<ul class="simple">
+<li><p><strong>Thermal expansion</strong>: nodal <code class="docutils literal notranslate"><span class="pre">temperature</span></code>, interpolated at the points; <span class="math notranslate nohighlight">\(\Fm = \vartheta\Fm_e\)</span> with
+<span class="math notranslate nohighlight">\(\vartheta = 1 + \alpha_T(T - T_0)\)</span>, <span class="math notranslate nohighlight">\(\Sm = \vartheta\,\Sm(\Fm_e)\)</span>, <span class="math notranslate nohighlight">\(\mathbb{D} = \mathbb{D}(\Fm_e)/\vartheta\)</span>, the energy
+<span class="math notranslate nohighlight">\(\vartheta^3\psi(\Fm_e)\)</span>; with <code class="docutils literal notranslate"><span class="pre">linearKinematics</span></code> the strain minus <span class="math notranslate nohighlight">\((\vartheta - 1)\Im\)</span>. The outputs give total
+strains. A changed temperature recomputes the reference data (#3533).</p></li>
+<li><p><strong>Mean dilatation</strong> (<code class="docutils literal notranslate"><span class="pre">meanDilatation</span></code>, #3544): the volumetric energy <span class="math notranslate nohighlight">\(U = \frac{K}{2}(\theta - 1)^2\)</span> with the element
+volume ratio <span class="math notranslate nohighlight">\(\theta = v/V\)</span>, the isochoric part at the points; needs <code class="docutils literal notranslate"><span class="pre">MaterialSolidMooneyRivlin</span></code>, whose parts are apart.</p></li>
+<li><p><strong>History</strong>: one <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> per element (<code class="docutils literal notranslate"><span class="pre">dataNodeNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">dataNodeNumbers</span></code> aligned with the rows
+of <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code>), nPoints x nHistory data coordinates, the size from the material and checked at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>. The
+residual reads the history of the start of the step and performs the local update, so that it stays a function of
+the coordinates, safe in the threads; <code class="docutils literal notranslate"><span class="pre">PostNewtonStepBody</span></code> repeats the update with the converged coordinates and
+writes the current data coordinates, returning 0 for the built-in laws (the nonlinearity is in the residual) and the
+largest error of the <code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> of a <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>. A rejected step restores the data
+coordinates with the state.</p></li>
+<li><p><strong>The user law</strong> (<code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code>, #3688-#3691): <code class="docutils literal notranslate"><span class="pre">MaterialSolid::UserStress</span></code> (evaluateUserFunctions.cpp) calls
+<code class="docutils literal notranslate"><span class="pre">stressUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">X,</span> <span class="pre">E,</span> <span class="pre">E_t,</span> <span class="pre">h0,</span> <span class="pre">h,</span> <span class="pre">parameters)</span></code> for <span class="math notranslate nohighlight">\([\Sm,\, \hv_1]\)</span> and its two tangents by
+<span class="math notranslate nohighlight">\(\Em\)</span> and <span class="math notranslate nohighlight">\(\dot\Em\)</span> - of a recording by its Jacobian, of a Python function by central differences. <span class="math notranslate nohighlight">\(\hv_0\)</span> is the
+history of the start of the step, <span class="math notranslate nohighlight">\(\hv\)</span> the current one, <span class="math notranslate nohighlight">\(\hv_1\)</span> the update written by the residual as for J2. A
+<code class="docutils literal notranslate"><span class="pre">SymbolicEvaluationScope</span></code> puts the values of the integration point (<code class="docutils literal notranslate"><span class="pre">UserLawPointValues</span></code>: temperature, position,
+displacement, velocity) into the context of the thread, which <code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputBody(itemNumber,</span> <span class="pre">type,</span> <span class="pre">X)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mbs.systemData.GetTime</span></code> read in a recording. A Python law runs in the main thread only (the object is then
+serial). <code class="docutils literal notranslate"><span class="pre">postNewtonUserFunction</span></code> is called in <code class="docutils literal notranslate"><span class="pre">PostNewtonStepBody</span></code>, serially, with <span class="math notranslate nohighlight">\(\hv\)</span> of the converged solve,
+returns <span class="math notranslate nohighlight">\([\varepsilon_{PN},\, \Delta t_{rec},\, \hv_{new}]\)</span>, and <span class="math notranslate nohighlight">\(\hv_{new}\)</span> replaces the current history. The
+output <code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code> gives the history at the points and nodes.</p></li>
+<li><p><strong>J2 plasticity</strong> (<code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>, #3545): additive in the Green-Lagrange strain, <span class="math notranslate nohighlight">\(\Em = \Em_e + \Em_p\)</span>, linear
+isotropic hardening, radial return with the consistent tangent; 7 values per point (<span class="math notranslate nohighlight">\(\Em_p\)</span>, the equivalent plastic
+strain); only with <code class="docutils literal notranslate"><span class="pre">MaterialSolidBasic</span></code>, without temperature and mean dilatation. A point within 1e-10 of the yield
+surface counts as elastic (round-off of the stress, #3570). Valid for small strains with large rotations.</p></li>
+<li><p><strong>Generalized Maxwell</strong> (<code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>, #3551): up to 8 deviatoric branches <span class="math notranslate nohighlight">\(2G_k(\mathrm{dev}\,\Em -
+\Em_{v,k})\)</span>, backward Euler of <span class="math notranslate nohighlight">\(\tau_k\dot\Em_{v,k} = \mathrm{dev}\,\Em - \Em_{v,k}\)</span>, 6 values per branch and point;
+not with plasticity, temperature or mean dilatation.</p></li>
+<li><p><strong>Initial stress</strong> (<code class="docutils literal notranslate"><span class="pre">initialStress</span></code>, #3597): <span class="math notranslate nohighlight">\(\Sm = \Sm_{law} + \Sm_0\)</span> per point, <span class="math notranslate nohighlight">\(\mathbb{D}\)</span> unchanged, so that the
+geometric stiffness carries the stress stiffening; in J2 the trial stress includes <span class="math notranslate nohighlight">\(\Sm_0\)</span>; the energy adds
+<span class="math notranslate nohighlight">\(\Sm_0:\Em\)</span> so that <code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code> stays the potential of the forces; a rigid rotation turns <span class="math notranslate nohighlight">\(\Sm_0\)</span> with the body.
+Stored per integration point (48 bytes per point), the form all codes read (Abaqus <code class="docutils literal notranslate"><span class="pre">SIGINI</span></code>); other forms are Python
+helpers that write it. Not through a load: the term depends on <span class="math notranslate nohighlight">\(\Fm\)</span> and would lose the geometric stiffness. A
+stress out of equilibrium is brought there by <code class="docutils literal notranslate"><span class="pre">SolveStatic</span></code> first, as Abaqus <code class="docutils literal notranslate"><span class="pre">*GEOSTATIC</span></code>.</p></li>
+</ul>
+</section>
+<section id="outputs">
+<span id="4-outputs"></span><h2>4. Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>At a local position of the element (<code class="docutils literal notranslate"><span class="pre">GetObjectOutputBody</span></code>): evaluated at the position, from the displacements.</p></li>
+<li><p>At a mesh node (<code class="docutils literal notranslate"><span class="pre">GetObjectOutputSuperElement</span></code>, contour colors): each element of the node evaluated at the node,
+averaged over these elements (<code class="docutils literal notranslate"><span class="pre">nodeElementsStart</span></code>, <code class="docutils literal notranslate"><span class="pre">nodeElements</span></code>).</p></li>
+<li><p>Values that exist only at the integration points are taken at a position as the linear field fitted to the points
+by least squares (<code class="docutils literal notranslate"><span class="pre">PointFieldAt</span></code>: through the 4 points of TET10, the one value of TET4): the plastic strain (#3596),
+the initial stress, and with plastic history the stresses (<code class="docutils literal notranslate"><span class="pre">StrainOrStressAt</span></code>, #3598). The mean of the points gave
+too low values at a surface; the stress of the strain at a node minus the fitted plastic strain is no elastic strain
+of the material and exceeded the yield stress at higher loads (a refined clip: 399 MPa at nodes against 343 MPa at
+the points; with the field of the point stresses 363 MPa, the extrapolation to the corners).</p></li>
+<li><p>At the integration points (<code class="docutils literal notranslate"><span class="pre">mbs.GetObjectOutputIntegrationPoints</span></code>, <code class="docutils literal notranslate"><span class="pre">GetOutputVariableIntegrationPoints</span></code> of
+<code class="docutils literal notranslate"><span class="pre">CObjectBody</span></code>): positions, displacements, strains and stresses of the points themselves, also the initial stress of
+another model on the same mesh.</p></li>
+</ul>
+</section>
+<section id="the-faces-and-the-pressure-on-them">
+<span id="5-the-faces-and-the-pressure-on-them"></span><h2>5. The faces and the pressure on them<a class="headerlink" href="#the-faces-and-the-pressure-on-them" title="Link to this heading"></a></h2>
+<p>The faces of the elements are those of Abaqus (S1, S2, … as 0, 1, …), from the table of the type
+(<code class="docutils literal notranslate"><span class="pre">SolidElementInfo</span></code>, <code class="docutils literal notranslate"><span class="pre">FaceNodes</span></code>): the corners ordered so that the normal points out of a positively oriented element,
+then the mid nodes of the face edges 0-1, 1-2, …; <code class="docutils literal notranslate"><span class="pre">FEMmodel.GetSolidElementFaces</span></code> and <code class="docutils literal notranslate"><span class="pre">GetSolidElementFaceNodes</span></code>
+take the same table in Python (<code class="docutils literal notranslate"><span class="pre">_solidElementFaces</span></code> of <code class="docutils literal notranslate"><span class="pre">mesh.py</span></code>). <code class="docutils literal notranslate"><span class="pre">src/Solids/SolidFaces.h</span></code> has what is computed on
+them, for faces of 3, 4, 6 and 8 nodes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FaceShapeFunctions</span></code>: the triangle on the edges 0-1 and 0-2, the bilinear and the serendipity quadrilateral on
+<span class="math notranslate nohighlight">\([-1, 1]^2\)</span>, the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, 2-3, 3-0;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FaceMassMatrix</span></code>, <span class="math notranslate nohighlight">\(\int N_i N_j\, dA\)</span> of the convection (section 9);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FacePressureForces</span></code>, <span class="math notranslate nohighlight">\(\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta\)</span> with 1 point (3-node face),
+6 points (6-node face, degree 4), 2x2 or 3x3 Gauss points (4- and 8-node quadrilaterals, whose integrand is of
+degree 2 and 5 in each direction), exact also for warped and curved faces, and the follower stiffness from
+<span class="math notranslate nohighlight">\(d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}\)</span>.</p></li>
+</ul>
+<p>The solid objects have no pressure parameters: a pressure is the load <code class="docutils literal notranslate"><span class="pre">LoadSurfacePressure</span></code> on a surface marker, and
+both surface markers that give it call <code class="docutils literal notranslate"><span class="pre">FacePressureForces</span></code>, the one place of the face integration and its follower
+stiffness. The load, its modes and its path through the system are in <a class="reference internal" href="surfaces.html"><span class="std std-doc">surfaces.md</span></a> section 7.</p>
+</section>
+<section id="the-mesh-in-the-parallel-loops">
+<span id="6-the-mesh-in-the-parallel-loops"></span><h2>6. The mesh in the parallel loops<a class="headerlink" href="#the-mesh-in-the-parallel-loops" title="Link to this heading"></a></h2>
+<p>One mesh of <span class="math notranslate nohighlight">\(10^5\)</span> elements is one item; it gives the system several tasks instead (#3530):
+<code class="docutils literal notranslate"><span class="pre">CObject::NumberOfTasks</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeODE2LHSTask</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2Task</span></code>, <code class="docutils literal notranslate"><span class="pre">CObjectBody::ComputeMassMatrixTask</span></code>, one
+task per <code class="docutils literal notranslate"><span class="pre">elementsPerTask</span></code> elements (default 64; in a mesh of several types the cost of that many elements of the
+mean cost, points x nodes^2 each), put into the task lists of <a class="reference internal" href="parallelRegions.html"><span class="doc">The parallel regions of the solvers</span></a> like items. The
+Jacobian and the mass matrix are appended as element triplets (900 per TET10), not summed into a fixed pattern: the
+factorization costs 60-80 percent of a step and the Jacobian 2-7 percent, so a pattern did not pay. Single elements
+are items of the loops as they are.</p>
+<p>The block of <code class="docutils literal notranslate"><span class="pre">perfSolidFEM.py</span></code> with finer meshes, 10 steps of the generalized-alpha method, EigenSparse, Ryzen 9
+9950X:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head text-right"><p>1 thread</p></th>
+<th class="head text-right"><p>8 threads</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>TET4, 24 000 elements, 14 883 coordinates: step / residuals / Jacobian</p></td>
+<td class="text-right"><p>2.58 s / 0.59 s / 0.125 s</p></td>
+<td class="text-right"><p>1.84 s / 0.10 s / 0.032 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>TET10, 3000 elements, 14 883 coordinates: step / residuals / Jacobian</p></td>
+<td class="text-right"><p>1.78 s / 0.29 s / 0.122 s</p></td>
+<td class="text-right"><p>1.06 s / 0.059 s / 0.035 s</p></td>
+</tr>
+</tbody>
+</table>
+<p>A residual of TET4 costs 0.8 µs per element. A superelement marker on mesh nodes depends on the coordinates of these
+nodes only, so a load or a connector on it is differentiated by them, not by all coordinates of the object.</p>
+</section>
+<section id="markers-loads-and-the-body">
+<span id="7-markers-loads-and-the-body"></span><h2>7. Markers, loads and the body<a class="headerlink" href="#markers-loads-and-the-body" title="Link to this heading"></a></h2>
+<p>As a body the mesh has the position and velocity of its center of mass; <code class="docutils literal notranslate"><span class="pre">MarkerBodyMass</span></code> and <code class="docutils literal notranslate"><span class="pre">LoadMassProportional</span></code>
+act with the mass integrals of the mesh nodes; <code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> are refused (a view gives a
+point inside an element); the superelement markers act on the mesh nodes through the base-class sums of
+<a class="reference internal" href="superElements.html"><span class="doc">The superelements inside</span></a>, on the coordinates of their mesh nodes only:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementPosition</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>: a weighted mean of mesh nodes, its position and its
+rotation;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementInterface</span></code>: the pose of a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> plus the amplitudes of the polynomial fields
+of an interface (<code class="docutils literal notranslate"><span class="pre">FEMmodel.GetInterface</span></code>), for <code class="docutils literal notranslate"><span class="pre">ObjectConnectorInterfaceSpringDamper</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementSurface</span></code>: a surface of the faces of the tetrahedra, flat on Tet4 and curved on Tet10, evaluated
+at the parameters of a patch, for contact and joints on the surface;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarkerSuperElementCurve</span></code>: a curvature-continuous curve through samples, each a weighted mean of mesh nodes, as
+<code class="docutils literal notranslate"><span class="pre">MarkerBeamCurve</span></code> along a beam.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code> on <code class="docutils literal notranslate"><span class="pre">MarkerBodyMass</span></code> (#3600): <code class="docutils literal notranslate"><span class="pre">CSystem::ComputeODE2SingleLoad</span></code> hands the body a <code class="docutils literal notranslate"><span class="pre">DistributedLoadField</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/System/CLoad.h</span></code>: the load, the system, the time, the load number) and <code class="docutils literal notranslate"><span class="pre">ComputeDistributedLoad</span></code> of the solids
+calls the kernel’s <code class="docutils literal notranslate"><span class="pre">AddDistributedLoad</span></code> per element, at the points of the mass rule (4 or 14), the same points as the
+mass integrals, so that <code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> equals <code class="docutils literal notranslate"><span class="pre">LoadMassProportional</span></code> to round-off. The field returns its derivatives by
+the position and the velocity - analytic for <code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> and <code class="docutils literal notranslate"><span class="pre">Centrifugal</span></code>, central differences at the point for a
+Python or symbolic user function -, and <code class="docutils literal notranslate"><span class="pre">ComputeDistributedLoadJacobian</span></code> adds <span class="math notranslate nohighlight">\(\sum_g w_g N_i N_j\, \partial\bv/\partial\xv\)</span>
+as element triplets. <code class="docutils literal notranslate"><span class="pre">CSystem::JacobianODE2Loads</span></code> takes these triplets for such a load instead of differentiating it by
+all coordinates of the body; with the sign and the load factor of the numerical path. The load is computed in the serial
+or the parallel loop of the loads, not in the tasks of the mesh. Bodies without <code class="docutils literal notranslate"><span class="pre">HasDistributedLoad</span></code> are refused by
+<code class="docutils literal notranslate"><span class="pre">MainLoadDistributed::CheckPreAssembleConsistency</span></code>; on a marker with a position the field is evaluated once at the
+marker with <code class="docutils literal notranslate"><span class="pre">pointWeight</span></code> and applied as a force.</p>
+<p>The field of a user function is not scaled by the load factor, as for every load with a user function, and
+<code class="docutils literal notranslate"><span class="pre">GetLoadVector</span></code> (<code class="docutils literal notranslate"><span class="pre">mbs.GetLoadValues</span></code>, <code class="docutils literal notranslate"><span class="pre">SensorLoad</span></code>) gives the acceleration of the type <code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> only. Not built:
+the rigid body with points and weights, the beams and the meshes of nodes, the Euler and Coriolis forces of a rotating
+frame, an exact Jacobian of a symbolic field (<code class="docutils literal notranslate"><span class="pre">loadJacobianUserFunction</span></code>), the fields of <code class="docutils literal notranslate"><span class="pre">exudyn.physics</span></code>, the
+evaluation of a field in the parallel tasks of the mesh.</p>
+</section>
+<section id="verification">
+<span id="8-verification"></span><h2>8. Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test model</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidTetrahedronTest.py</span></code></p></td>
+<td><p>the patch test (uniaxial tension, the exact homogeneous solution) for the laws, TET4 and TET10, Cauchy stress and Almansi strain, the analytic against the numerical Jacobian, the free block in rigid motion</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidFEMTest.py</span></code></p></td>
+<td><p>mesh equal to single elements (residual, Jacobian, mass, dynamic run: 0.0); the tangent at the reference configuration equal to the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 and 3e-15; eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 percent of ObjectBeamGeometricallyExact</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidThermalExpansionTest.py</span></code></p></td>
+<td><p>free expansion to 3e-16, the clamped stress in closed form, a bar bent by a linear temperature</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidHeatEquationTest.py</span></code></p></td>
+<td><p>the heat equation: a cosine mode of an insulated bar against the analytic decay (amplitude 1.5e-3 TET4, 2.5e-3 TET10), a uniform heat source to 6e-13, the steady state with convection against the linear profile to 3e-12, the expansion by the computed temperature to round-off, the Jacobians ODE2-ODE1 and ODE1-ODE1 against system-wide differences (6e-8), 4 threads equal to 1, the refusals</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidFEMMaterialsTest.py</span></code></p></td>
+<td><p>two materials as one object against one object per material on the same nodes (motion and plastic history of one material to 3e-16, nodal stresses per material to round-off), the nodal stresses against <code class="docutils literal notranslate"><span class="pre">MeshNodalOutputs</span></code> (8e-12), steady conduction through two conductivities against the piecewise linear profile (5e-12), <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code>, <code class="docutils literal notranslate"><span class="pre">DeleteMaterial</span></code>, the refusals</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidMeanDilatationTest.py</span></code></p></td>
+<td><p>the Jacobian, the forces as the derivative of the energy, a nearly incompressible cantilever against beam theory</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidPlasticityJ2Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidFEMPlasticityTest.py</span></code></p></td>
+<td><p>uniaxial loading and unloading against the analytic curve, the Jacobian at a plastic state, rejected steps leave no history, the release in one Newton step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidViscoelasticMaxwellTest.py</span></code></p></td>
+<td><p>relaxation against the backward Euler solution of the branches, the Jacobian with a history</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidPlasticStrainNodesTest.py</span></code></p></td>
+<td><p>the nodal plastic strain and stress as the field of the points</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidInitialStressTest.py</span></code></p></td>
+<td><p>relaxation of a free cube, the stress stiffening of a clamped bar against the Rayleigh quotient, the hoop stress of a ring, yield with <span class="math notranslate nohighlight">\(\Sm_0\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidPressureTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidFEMPressureTest.py</span></code></p></td>
+<td><p>uniaxial stress exactly, the load-factor ramp, follower against reference faces, the follower stiffness, a closed surface in equilibrium, a thick-walled cylinder 0.2 percent from Lamé</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loadDistributedTest.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">LoadDistributed</span></code>: a mass point in the centrifugal field at the node and the body marker, analytic; <code class="docutils literal notranslate"><span class="pre">Acceleration</span></code> against <code class="docutils literal notranslate"><span class="pre">LoadMassProportional</span></code> (1e-12), the tetrahedra against the mesh; a rotating annular disc in plane strain 0.1 percent from the analytic solution; the Jacobians of the built-in field and of user functions of the position and the velocity against differences of the right-hand side; a symbolic user function</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materialItemsTest.py</span></code></p></td>
+<td><p>the material items: their groups, defaults, refusals and the dictionaries</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">materialSolidUserTest.py</span></code></p></td>
+<td><p>user laws against the built-in laws, symbolic and Python, in threads, the temperature of the point, the Jacobian</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materialSolidUserHistoryTest.py</span></code></p></td>
+<td><p>J2 and Maxwell as user laws with a history against the built-in laws</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">materialSolidUserPostNewtonTest.py</span></code></p></td>
+<td><p>a stick/slip element of the postNewtonUserFunction against <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidPiezoPatchTest.py</span></code></p></td>
+<td><p>a piezo patch of a user law against <code class="docutils literal notranslate"><span class="pre">initialStress</span></code> and the bimetal beam theory, the charge density as history</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NGsolveTetrahedraImportTest.py</span></code></p></td>
+<td><p>the NGsolve import of TET10 in the C3D10 order, one element set per material</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidElementHex8Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidElementHex20Test.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidElementWedgeTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidElementPyramidTest.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> per type: the patch test on distorted elements with each rule, a rigid rotation, the analytic against the numerical Jacobian, the mass of an affine element, the zero-energy modes, bending eigenfrequencies of <code class="docutils literal notranslate"><span class="pre">CreateBlockMesh</span></code> against TET10</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidElementReducedIntegrationTest.py</span></code>, <code class="docutils literal notranslate"><span class="pre">solidElementOutputsTest.py</span></code></p></td>
+<td><p>the default, full and reduced rules of each type and their zero-energy modes; every output of each type and rule against a homogeneous deformation, <code class="docutils literal notranslate"><span class="pre">MeshNodalOutputs</span></code> per type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">femModelElementTypesTest.py</span></code></p></td>
+<td><p>a <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> of Hex8, Wedge6 and Pyramid5 blocks merged: the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> as one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of the types</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">solidFEMMixedMeshDataTest.py</span></code></p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of seven separate blocks, one per type, against one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> per type: the heat equation with convection faces and thermal expansion, the initial stress, the data nodes of plastic tetrahedra, the outputs at the points and nodes, identical (0.0); the steady conduction through bars of Hex8+Wedge6+Pyramid5 and Hex20+Wedge15 against the linear profile (4e-12)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">solidFEMMixedMeshSolversTest.py</span></code></p></td>
+<td><p>a mesh of several types (Hex8+Wedge6+Pyramid5+Tet4, Hex20+Wedge15+Tet10) as one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> against one per type on shared nodes: static and generalized-alpha (1e-14), RK44 with the lumped mass and <code class="docutils literal notranslate"><span class="pre">computeMassMatrixInversePerBody</span></code> against the system inverse (5e-15), the inverse per body refused for the objects per type, DOPRI5 against the trapezoidal rule, the lumped mass, the deflection against the same cells of one type</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">femMixedMeshImportTest.py</span></code></p></td>
+<td><p>a block of hexahedra, wedges and pyramids imported from Abaqus and gmsh against its all-Hex8 counterpart and a Hex20 reference (section 10)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">femMeshEvaluatorTest.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MeshEvaluator</span></code> for the seven types: the forces against the energy, the tangent against the forces and its directional derivative against the tangent by differences, the tangent against the Jacobian of a system of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> (round-off), the point stresses, K_G and the material part K_T - K_G against closed forms of linear fields, the projected element forces; the mixed mesh with two laws; a Newton solve against the static solver (9e-12)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-heat-equation-of-the-mesh">
+<span id="9-the-heat-equation-of-the-mesh"></span><h2>9. The heat equation of the mesh<a class="headerlink" href="#the-heat-equation-of-the-mesh" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> with <code class="docutils literal notranslate"><span class="pre">temperatureNodeNumber</span></code> (#3916): the temperatures of the mesh nodes are the coordinates of one
+<code class="docutils literal notranslate"><span class="pre">NodeGenericODE1</span></code> (reference coordinate plus coordinate), the object’s ODE1 coordinates after its data nodes;
+<code class="docutils literal notranslate"><span class="pre">ElementTemperatures</span></code> takes them in the configuration asked for, instead of the prescribed <code class="docutils literal notranslate"><span class="pre">temperature</span></code>, which must
+then be empty.</p>
+<ul class="simple">
+<li><p><strong>Equations</strong>: <code class="docutils literal notranslate"><span class="pre">ComputeHeatEquation</span></code> assembles per element the conduction matrix (<code class="docutils literal notranslate"><span class="pre">ConductionMatrix</span></code> of the kernel,
+the gradients and weights of the forces’ rule at the offsets of the element), per convection face
+<span class="math notranslate nohighlight">\(h \int N_i N_j\, dA\)</span> (<code class="docutils literal notranslate"><span class="pre">FaceMassMatrix</span></code>: six points on a triangle, 2 x 2 or 3 x 3 Gauss points on a quadrilateral,
+on the reference positions; the face nodes by the type of its element) and the source <span class="math notranslate nohighlight">\(q V_i\)</span>, and divides by
+the lumped capacity <span class="math notranslate nohighlight">\(\rho c V_i\)</span>. <code class="docutils literal notranslate"><span class="pre">nodalVolumes</span></code> are the HRZ-lumped volumes (<code class="docutils literal notranslate"><span class="pre">LumpedVolumes</span></code>, the lumped mass with
+density 1), computed in <code class="docutils literal notranslate"><span class="pre">PreCompute</span></code>. The ODE1 form of the system has no mass matrix of ODE1 coordinates, so the
+capacity is lumped; a uniform field heats exactly, a field across an element of a coarse cross-section deviates a
+little from the consistent capacity. All of it is written with the node count of the element, so it holds for every
+type and for a mesh of several types (#4080).</p></li>
+<li><p><strong>Jacobians</strong>: the system’s ODE1 part was dense per object (<code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE1RHS</span></code> into local matrices); a mesh
+needs sparse blocks, so <code class="docutils literal notranslate"><span class="pre">CObject</span></code> has <code class="docutils literal notranslate"><span class="pre">AppendJacobianODE1RHS</span></code> (the heat equation by the temperatures, as triplets in
+the system indices) and <code class="docutils literal notranslate"><span class="pre">AppendJacobianODE2_ODE1</span></code> (the forces by the temperatures, per task), used by
+<code class="docutils literal notranslate"><span class="pre">CSystem::JacobianODE1RHS</span></code> and, for a sparse container, by the ODE2 Jacobian, serially and in the tasks; an object with
+tasks and ODE1 dependencies must give the latter (<code class="docutils literal notranslate"><span class="pre">PreComputeItemLists</span></code>). The derivative of the forces is
+<span class="math notranslate nohighlight">\(\partial \fv / \partial T_j = \sum_g w_g \Bm\tp \partial\Sm/\partial\vartheta\, \alpha_T N_j\)</span> from <code class="docutils literal notranslate"><span class="pre">ElementForces</span></code>
+(<code class="docutils literal notranslate"><span class="pre">jacobianT</span></code>): <span class="math notranslate nohighlight">\(\partial\Sm/\partial\vartheta = (\Sm - \mathbb{D}(2\Em + \Im))/\vartheta\)</span> for the nonlinear laws,
+with the term of <span class="math notranslate nohighlight">\(\mathbb{D}_t\)</span> for a user law, and <span class="math notranslate nohighlight">\(-\mathbb{D}_0\Im\)</span> in a linear element. It evaluates the element
+forces with the Jacobian again; the ODE1 right-hand side is computed serially.</p></li>
+<li><p><strong>Constant stiffness</strong> (#3857) is off with a temperature node and thermal expansion: <span class="math notranslate nohighlight">\(\fv_0\)</span> would depend on the
+temperatures.</p></li>
+<li><p><strong>Checks</strong> at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>: the node type and size, an active <code class="docutils literal notranslate"><span class="pre">thermalCapacity</span></code> and a density, <code class="docutils literal notranslate"><span class="pre">heatSource</span></code>,
+<code class="docutils literal notranslate"><span class="pre">convectionFaces</span></code> and their coefficients only with the node. <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code> refuses a mesh with the
+heat equation: a single element takes no temperature node.</p></li>
+<li><p><strong>Not built</strong>:</p>
+<ul>
+<li><p>the thermoelastic heating <span class="math notranslate nohighlight">\(-T \beta_T\, \mathrm{tr}(\dot \Em)\)</span> and the plastic dissipation as sources: they make the
+heat equation depend on the velocities and the history, with the Jacobian blocks ODE1-ODE2 and ODE1-ODE2_t;</p></li>
+<li><p>a temperature node of the single elements <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>, and one temperature
+node shared by several <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> on common nodes: each object has its own node, so separate objects conduct
+no heat across their interface (a mesh of several materials in one object of <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> conducts across them);</p></li>
+<li><p>radiation on faces (nonlinear in <span class="math notranslate nohighlight">\(T\)</span>), a prescribed surface temperature (a constraint on ODE1 coordinates) and a
+heat flux load;</p></li>
+<li><p>a consistent capacity matrix, which needs a mass matrix of ODE1 coordinates in the system;</p></li>
+<li><p>the cost of the forces evaluated again for <code class="docutils literal notranslate"><span class="pre">AppendJacobianODE2_ODE1</span></code>, and the serial ODE1 right-hand side;</p></li>
+<li><p>the thermal and the mechanical time scales differ by orders of magnitude: coupled systems with a large step of a
+thermal subsystem are the alternative to the one monolithic system;</p></li>
+<li><p>the same route serves a piezoelectric solid (the electric potential as nodal unknowns, the coupling from the
+material); a field in space around moving bodies is a formulation of its own.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="the-element-types-beyond-the-tetrahedra-and-meshes-of-several-types">
+<span id="10-the-element-types-beyond-the-tetrahedra-and-meshes-of-several-types"></span><h2>10. The element types beyond the tetrahedra and meshes of several types<a class="headerlink" href="#the-element-types-beyond-the-tetrahedra-and-meshes-of-several-types" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> takes Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 (Abaqus C3D8, C3D20(R), C3D6, C3D15, C3D5), the
+type from the length of <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code>; the number of nodes is the key of every kernel call, as for the tetrahedra
+(<code class="docutils literal notranslate"><span class="pre">ElementInfo(nNodes)</span></code>), without templates on the type. The kernel sizes are those of Hex20 (<code class="docutils literal notranslate"><span class="pre">maxNodes</span> <span class="pre">=</span> <span class="pre">20</span></code>,
+<code class="docutils literal notranslate"><span class="pre">maxCoordinates</span> <span class="pre">=</span> <span class="pre">60</span></code>, <code class="docutils literal notranslate"><span class="pre">maxPoints</span> <span class="pre">=</span> <span class="pre">27</span></code>): an element matrix of 3600 values, about 150 kB of stack per thread; the
+tetrahedral meshes kept their results to the bit when the sizes grew. The shape functions, node orders, faces and
+rules of each type are on the item page; here what is behind them.</p>
+<ul>
+<li><p><strong>Two single elements and one mesh object.</strong> <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> stays the single tetrahedron, with its data
+node of the history; <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> is the single element of the five other types, as slow as a single element
+is, but needed beside the mesh object for elements on the nodes of a mesh and for the views of
+<code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code>. A mesh of any mix of the seven types is one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, not one object per type
+on shared nodes: the mesh nodes are numbered once, so the superelement markers, the interfaces of the reduced
+bodies and the outputs of the body see the whole mesh.</p></li>
+<li><p><strong>Rules</strong>: the hexahedra and the pyramid by tensor products of Gauss points (<code class="docutils literal notranslate"><span class="pre">EXUmath::SetGaussIntegrationRule</span></code>),
+the wedges by the points of the triangle times Gauss points along <span class="math notranslate nohighlight">\(\zeta\)</span>. The default is the full rule, for Hex20
+the reduced 2 x 2 x 2 (C3D20R); <code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code> chooses the full rule of every type,
+<code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> any rule of the type, both together are refused at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code>. Hex8 and Pyramid5 have no
+reduced rule - one point would need an hourglass control. The zero-energy modes of the stiffness besides the six
+rigid body modes, counted on affine and distorted blocks of <code class="docutils literal notranslate"><span class="pre">CreateBlockMesh</span></code>: Hex20 with 8 points 6 in one element,
+n + 1 in a straight row of n cells (3 to 5 for 2 to 4 cells), 1 in a curved row, none in a mesh of at least 2 x 2
+cells across; Wedge6 with 2 points 1 in one element, none in a cell of two wedges; Wedge15 with 6 points 3 in one
+element, 1 in an affine cell of two wedges, none in a distorted one; every full rule none. So the reduced rules of
+the wedges are options only, and <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> warns about Hex20 elements with a neighbour across a face in fewer
+than two of their three directions.</p></li>
+<li><p><strong>The pyramid</strong> is the hexahedron collapsed into the apex (Duffy); det J has the factor <span class="math notranslate nohighlight">\((1 - \zeta)^2\)</span> and is zero
+at the apex, so a nodal output there is the field fitted to the points (<code class="docutils literal notranslate"><span class="pre">IsSingularPoint</span></code>, <span class="math notranslate nohighlight">\(\zeta = 1\)</span> within
+1e-12), never an evaluation. For an affine pyramid the integrands are polynomial, and the 8 and the 27 points give
+the same stiffness. Its triangles are linear and its base bilinear, conforming with Tet4 and Hex8; the faces are
+those of C3D5, orientation included.</p></li>
+<li><p><strong>What stays with the tetrahedra</strong>: the history (J2, Maxwell, a <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code> with history variables), the
+history output are refused at <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> with a message naming the type (<code class="docutils literal notranslate"><span class="pre">SolidElementInfo</span></code>), in <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code>
+and per element in <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>; <code class="docutils literal notranslate"><span class="pre">FEMmodel.ConvertToTetrahedra</span></code> splits a mesh of other types for them (#4168). Thermal strain from prescribed temperatures,
+the user law without history, mean dilatation, initial stress, the distributed loads and the outputs at positions,
+nodes and points work per type. The heat equation of <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> takes every type (section 9: the conduction
+by the gradients and weights of the element, <code class="docutils literal notranslate"><span class="pre">LumpedVolumes</span></code> and <code class="docutils literal notranslate"><span class="pre">FaceMassMatrix</span></code> by the node count), also across
+the types of one mesh; a single element takes no temperature node. A history of <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> would be a
+data node per element, as for <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code>, with a <code class="docutils literal notranslate"><span class="pre">dataNodeNumber</span></code> of the item and the history tests
+per type; not built.</p></li>
+<li><p><strong>Hex8</strong> with its full rule locks in bending, as C3D8 does, so its tests compare with fine references, not with
+Hex20; incompatible modes (C3D8I) and a B-bar formulation beyond <code class="docutils literal notranslate"><span class="pre">meanDilatation</span></code> are not built.</p></li>
+<li><p><strong>Meshes of one and of several types</strong>: <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> takes the elements of any mix of types, the type of an
+element from the entries of its row of <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code> before the -1 padding (<code class="docutils literal notranslate"><span class="pre">RowNodeCount</span></code>); every loop takes the
+nodes, the points and the starts of the data of its element from <code class="docutils literal notranslate"><span class="pre">Layout(e)</span></code> - in a mesh of several types the
+<code class="docutils literal notranslate"><span class="pre">ElementLayout</span></code> per element, in a mesh of one type the strides of one element (<code class="docutils literal notranslate"><span class="pre">uniformLayout</span></code>), with the results
+of a mesh of one type to the bit and its speed within a few percent (#4075); the checks, the rule
+(<code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>) and the refusal of the history are per element and type.
+<code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> adds one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> for a mesh of one type or of several, its <code class="docutils literal notranslate"><span class="pre">elementNodes</span></code>
+<code class="docutils literal notranslate"><span class="pre">GetSolidElements(elementSet,</span> <span class="pre">padded=True)</span></code> - the rows the element numbers, so <code class="docutils literal notranslate"><span class="pre">convectionFaces</span></code> and the faces of
+<code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces</span></code> fit it, and its nodes the mesh nodes of its elements in the order of the mesh -, its
+<code class="docutils literal notranslate"><span class="pre">triangleMesh</span></code> the surface of all its types together (<code class="docutils literal notranslate"><span class="pre">_SolidElementsSurface</span></code> of the blocks of the types), its
+data nodes sized by the points of each element (<code class="docutils literal notranslate"><span class="pre">_SolidPointsPerElement</span></code> from the node count before the -1 of a
+row); so <code class="docutils literal notranslate"><span class="pre">ComputeMassAndStiffnessMatrices</span></code> (<code class="docutils literal notranslate"><span class="pre">linearKinematics</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeLinearizedSystem</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">ComputePostProcessingModes</span></code> (<code class="docutils literal notranslate"><span class="pre">MeshNodalOutputs</span></code> per type, the nodal values of the types weighted by their
+elements at the node) take any mix. The element numbers of a <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> count the blocks of <code class="docutils literal notranslate"><span class="pre">elements</span></code> in their
+order, in a block the types in their order - the numbering of the imports, of <code class="docutils literal notranslate"><span class="pre">ExportToAbaqusInputFile</span></code> and of the
+sets; <code class="docutils literal notranslate"><span class="pre">GetSolidElementsByType</span></code> gives the elements per type with their numbers, <code class="docutils literal notranslate"><span class="pre">GetSolidElementFaces</span></code> the faces
+S1, S2, … of every type (<code class="docutils literal notranslate"><span class="pre">_solidElementFaces</span></code> of <code class="docutils literal notranslate"><span class="pre">mesh.py</span></code>, the table of <code class="docutils literal notranslate"><span class="pre">SolidElementTypes.h</span></code>).
+<code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code> adds an <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> or an <code class="docutils literal notranslate"><span class="pre">ObjectSolidElement</span></code> per element of the
+object, with the initial stress at the point offsets of its element. Single elements are slower than a mesh
+object: each is an item of the loops with a dense block.</p></li>
+<li><p><strong>Conformity and accuracy</strong> (<code class="docutils literal notranslate"><span class="pre">femMixedMeshImportTest.py</span></code>): a block 1 x 0.2 x 0.2 of cubic cells, hexahedra with a
+slice of cells split into two wedges each (extruded in z, the diagonal alternating) and a slice split into six
+pyramids about a node at the centre of the cell, written as Abaqus (C3D8, C3D6, C3D5) and gmsh files (types 5, 6,
+7) by <code class="docutils literal notranslate"><span class="pre">testData/abaqus/makeMixedMeshes.py</span></code>. The two imports give the same mesh; the patch test across the types
+leaves 7e-15 of the forces at the inner nodes. Against Hex20 of 20 x 4 x 4 cells (within 2e-5 of 30 x 6 x 6), the
+relative errors of the first five eigenfrequencies of the free block (the two first bending modes, torsion, the two
+second bending modes):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>cells</p></th>
+<th class="head"><p>Hex8</p></th>
+<th class="head"><p>hexahedra, wedges and pyramids</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>10 x 2 x 2</p></td>
+<td><p>0.082, 0.082, 0.093, 0.119, 0.119</p></td>
+<td><p>0.091, 0.181, 0.201, 0.125, 0.144</p></td>
+</tr>
+<tr class="row-odd"><td><p>20 x 4 x 4</p></td>
+<td><p>0.021, 0.021, 0.027, 0.031, 0.031</p></td>
+<td><p>0.024, 0.051, 0.062, 0.034, 0.039</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both converge with <span class="math notranslate nohighlight">\(h^2\)</span> (the errors fall by 3.2 to 3.8); the mixed mesh has up to twice the error of Hex8 in the
+modes that strain the triangles of the wedges in their plane - the bending in y and the torsion -, as the linear
+triangle is stiffer than the bilinear quadrilateral. The static tip deflection of the clamped block under a
+transverse force in z, by <code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code>, geometrically nonlinear: -13.4 and -3.9 percent of Hex20 for the mixed
+meshes, -13.1 and -3.8 percent for Hex8.</p>
+</li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="superElements.html" class="btn btn-neutral float-left" title="The superelements inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="contactCurveCircles.html" class="btn btn-neutral float-right" title="ObjectContactCurveCircles and roller chain drives" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

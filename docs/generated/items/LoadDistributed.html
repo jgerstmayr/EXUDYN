@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoadDistributed &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>LoadDistributed &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -28,7 +28,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Sensor" href="sensorIndex.html" />
+    <link rel="next" title="LoadForceVector" href="LoadForceVector.html" />
     <link rel="prev" title="LoadCoordinate" href="LoadCoordinate.html" /> 
 </head>
 
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -83,11 +85,12 @@
 <li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="loadIndex.html">Load</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="loadGeneral.html">General info for all loads</a></li>
-<li class="toctree-l3"><a class="reference internal" href="LoadForceVector.html">LoadForceVector</a></li>
-<li class="toctree-l3"><a class="reference internal" href="LoadTorqueVector.html">LoadTorqueVector</a></li>
-<li class="toctree-l3"><a class="reference internal" href="LoadMassProportional.html">LoadMassProportional</a></li>
 <li class="toctree-l3"><a class="reference internal" href="LoadCoordinate.html">LoadCoordinate</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">LoadDistributed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LoadForceVector.html">LoadForceVector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LoadMassProportional.html">LoadMassProportional</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LoadSurfacePressure.html">LoadSurfacePressure</a></li>
+<li class="toctree-l3"><a class="reference internal" href="LoadTorqueVector.html">LoadTorqueVector</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
@@ -125,7 +128,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -148,7 +151,7 @@
   <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
 <section class="tex2jax_ignore mathjax_ignore" id="sec-item-loaddistributed">
 <span id="loaddistributed"></span><h1>LoadDistributed<a class="headerlink" href="#sec-item-loaddistributed" title="Link to this heading"></a></h1>
-<p>Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.</p>
+<p>Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.</p>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
 <p>The parameters of the item; in a dictionary, its type is ‘Distributed’:</p>
@@ -178,13 +181,13 @@
 <td><p>DistributedLoadType</p></td>
 <td><p></p></td>
 <td><p>DistributedLoadType.Acceleration</p></td>
-<td><p>the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well</p></td>
+<td><p>the field, see DistributedLoadType: Acceleration, Centrifugal, UserFunction or FrameMotion; the integers 0 to 3 are accepted as well</p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>parameters</strong></p></td>
 <td><p>NumpyVector</p></td>
 <td><p></p></td>
 <td><p>[]</p></td>
-<td><p>(symbol: <span class="math notranslate nohighlight">\(\pv_{par} \in \Rcal^{n_p}\)</span>) the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction</p></td>
+<td><p>(symbol: <span class="math notranslate nohighlight">\(\pv_{par} \in \Rcal^{n_p}\)</span>) the constants of the field: 3 for Acceleration, 6 for Centrifugal, 12 for FrameMotion, any number for UserFunction, passed to loadUserFunction</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>pointWeight</strong></p></td>
 <td><p>UReal</p></td>
@@ -237,7 +240,7 @@
 </section>
 <section id="drawing">
 <h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
-<p>Drawn as <a class="reference internal" href="loadGeneral.html#sec-drawing-loads"><span class="std std-ref">all loads</span></a>; an arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point <span class="math notranslate nohighlight">\(\LU{0}{\pv}_A\)</span> along the axis of rotation for Centrifugal; for UserFunction nothing.</p>
+<p>Drawn as <a class="reference internal" href="loadGeneral.html#sec-drawing-loads"><span class="std std-ref">all loads</span></a>; an arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point <span class="math notranslate nohighlight">\(\LU{0}{\pv}_A\)</span> along the axis of rotation for Centrifugal and FrameMotion - along the acceleration of the point if the frame does not rotate -; for UserFunction nothing.</p>
 </section>
 <section id="description-loaddistributed">
 <span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-loaddistributed" title="Link to this heading"></a></h2>
@@ -266,11 +269,35 @@ its density <span class="math notranslate nohighlight">\(\rho\)</span>. <code cl
 <td><p>any, passed to <code class="docutils literal notranslate"><span class="pre">loadUserFunction</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(\mathrm{UF}\)</span>, or <span class="math notranslate nohighlight">\(\rho\, \mathrm{UF}\)</span> with <code class="docutils literal notranslate"><span class="pre">densityWeighted</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\([\pv_A,\, \tomega,\, \talpha,\, \av_A]\)</span>, 12 values</p></td>
+<td><p><span class="math notranslate nohighlight">\(-\rho \left(\av_A + \talpha \times \pv_r + \tomega \times (\tomega \times \pv_r) + 2\, \tomega \times \vv \right)\)</span>, <span class="math notranslate nohighlight">\(\pv_r = \pv - \pv_A\)</span></p></td>
+</tr>
 </tbody>
 </table>
 <p><span class="math notranslate nohighlight">\(\LU{0}{\pv}_A\)</span> is a point on the axis of rotation and <span class="math notranslate nohighlight">\(\LU{0}{\tomega}\)</span> the angular velocity vector. The
 centrifugal field acts at the current position and thus softens the structure (spin softening); the Euler
 and the Coriolis forces of a rotating frame are not part of it.</p>
+</section>
+<section id="body-in-a-moving-frame">
+<h3>Body in a moving frame<a class="headerlink" href="#body-in-a-moving-frame" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code> gives the inertia forces of a body whose coordinates are those of a moving frame, e.g. a rotor,
+a blade or a disk in a frame turning with it. The global frame of the model is then the moving frame, and
+all quantities are given in it: <span class="math notranslate nohighlight">\(\pv\)</span> and <span class="math notranslate nohighlight">\(\vv\)</span> are the position and the velocity relative to the frame,
+<span class="math notranslate nohighlight">\(\pv_A\)</span> is a point fixed in the frame, <span class="math notranslate nohighlight">\(\tomega\)</span> and <span class="math notranslate nohighlight">\(\talpha\)</span> are the angular velocity and the angular
+acceleration of the frame and <span class="math notranslate nohighlight">\(\av_A\)</span> is the acceleration of the point <span class="math notranslate nohighlight">\(\pv_A\)</span>, all in the coordinates of the
+frame. The field has the four parts of the relative motion: the acceleration of the point, the Euler force
+<span class="math notranslate nohighlight">\(-\rho\, \talpha \times \pv_r\)</span>, the centrifugal force and the Coriolis force <span class="math notranslate nohighlight">\(-2 \rho\, \tomega \times \vv\)</span>.
+Gravity enters as <span class="math notranslate nohighlight">\(\av_A = -\mathbf{g}\)</span>, or by a separate load. The parameters are constants; a frame motion
+that changes in time is set by <code class="docutils literal notranslate"><span class="pre">mbs.SetLoadParameter</span></code> in a <code class="docutils literal notranslate"><span class="pre">preStepUserFunction</span></code>, for an implicit integrator
+with the values at the end of the step, <span class="math notranslate nohighlight">\(t + h\)</span>.</p>
+<p>The derivatives are analytic,</p>
+<div class="math notranslate nohighlight">
+\[\frac{\partial \bv}{\partial \pv} = -\rho \left(\tilde{\talpha} + \tilde{\tomega}\tilde{\tomega} \right) , \qquad
+\frac{\partial \bv}{\partial \vv} = -2 \rho\, \tilde{\tomega} ,\]</div>
+<p>the second is the gyroscopic (Coriolis) matrix. The static solver and <code class="docutils literal notranslate"><span class="pre">ComputeODE2Eigenvalues</span></code> with
+<code class="docutils literal notranslate"><span class="pre">computeAtStaticEquilibrium=True</span></code> include both; the time integrators include the derivative by the velocity
+with <code class="docutils literal notranslate"><span class="pre">timeIntegration.computeLoadsJacobian</span> <span class="pre">=</span> <span class="pre">2</span></code>.</p>
 </section>
 <section id="generalized-forces">
 <h3>Generalized forces<a class="headerlink" href="#generalized-forces" title="Link to this heading"></a></h3>
@@ -282,7 +309,9 @@ functions <span class="math notranslate nohighlight">\(\mathbf{N}\)</span> and i
 that integrate a field are <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>; on another body <code class="docutils literal notranslate"><span class="pre">Assemble</span></code> refuses
 the load. The body computes the derivatives <span class="math notranslate nohighlight">\(\partial \Qm / \partial \qv\)</span> and <span class="math notranslate nohighlight">\(\partial \Qm / \partial \dot \qv\)</span>,
 analytically for the built-in fields and by central differences at each point for a user function, if the
-solver includes the Jacobian of the loads (<code class="docutils literal notranslate"><span class="pre">computeLoadsJacobian</span></code>).</p>
+solver includes the Jacobian of the loads (<code class="docutils literal notranslate"><span class="pre">computeLoadsJacobian</span></code>). The centrifugal field and <code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code>
+depend on the position, and their stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
+implicit time integrators then warn at their start, see <a class="reference internal" href="../../manual/solver.html#sec-solver-convergencewarnings"><span class="std std-ref">Warnings about the convergence</span></a>.</p>
 <p>On a marker with a position - <code class="docutils literal notranslate"><span class="pre">MarkerNodePosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>, any marker that provides a
 position - the field acts at the point of the marker only, with <span class="math notranslate nohighlight">\(\rho\)</span> = <code class="docutils literal notranslate"><span class="pre">pointWeight</span></code>, usually the mass
 lumped at the point:</p>
@@ -370,7 +399,7 @@ The field of a user function is not scaled by the load factor of a static comput
 <span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetNodeOutput</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1">#0.21951219512195122</span>
 </pre></div>
 </div>
-<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py"><code class="docutils literal notranslate"><span class="pre">loadDistributedTest.py</span></code></a> (TM)</p>
+<p>Examples (Ex) and TestModels (TM) that show this item, with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py"><code class="docutils literal notranslate"><span class="pre">loadDistributedTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMFrameMotionTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMFrameMotionTest.py</span></code></a> (TM)</p>
 </section>
 </section>
 
@@ -379,7 +408,7 @@ The field of a user function is not scaled by the load factor of a static comput
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="LoadCoordinate.html" class="btn btn-neutral float-left" title="LoadCoordinate" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="sensorIndex.html" class="btn btn-neutral float-right" title="Sensor" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="LoadForceVector.html" class="btn btn-neutral float-right" title="LoadForceVector" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

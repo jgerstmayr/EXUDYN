@@ -46,7 +46,7 @@ for models without constraints.
 | `CObjectConnectorCoordinateVector` | $\mathbf{g} = \mathbf{X}_{m1}\mathbf{q}_{m1} - \mathbf{X}_{m0}\mathbf{q}_{m0} + \ldots$ | $\boldsymbol{\lambda}$; the quadratic terms add $\pm 2\,\mathrm{diag}(\mathbf{q})\mathbf{Y}^\mathrm{T}\boldsymbol{\lambda}$ |
 | `CObjectConnectorDistance` | $g = \lvert\mathbf{p}_{m1} - \mathbf{p}_{m0}\rvert - d$ | $\lambda$: $\partial g/\partial\mathbf{p}_0 = -\mathbf{e}$, so $\lambda\mathbf{e}$ on marker 0, the tension, independent of the order; the velocity level has the same rows |
 | `CObjectJointSpherical`, `CObjectJointRevolute2D` | $\mathbf{g} = \mathbf{p}_{m1} - \mathbf{p}_{m0}$, global | $[\lambda_0, \lambda_1, \lambda_2]$, $[\lambda_0, \lambda_1, 0]$; a free axis has $\lambda_i = 0$ |
-| `CObjectJointSliding`, `CObjectJointSliding2D` (`useClassicalFormulation`), `CObjectJointALEMoving2D` | $\mathbf{g} = \mathbf{r}(s) - \mathbf{p}_{m0}$, the beam or cable is marker 1 | the multipliers of the position rows, global |
+| `CObjectJointCurve`, `CObjectJointSliding2D` (`useClassicalFormulation`), `CObjectJointALEMoving2D` | $\mathbf{g} = \mathbf{r}(s) - \mathbf{p}_{m0}$, the beam or cable is marker 1 | the multipliers of the position rows, global |
 | `CObjectJointUser` | the user's $\mathbf{g}$ and `jacobianUserFunction` | $\boldsymbol{\lambda}$; the force on marker 0 only if the user writes marker 1 minus marker 0 |
 
 `ObjectJointSliding2D` with `useClassicalFormulation=False` has the equations $\lambda_0 = 0$,

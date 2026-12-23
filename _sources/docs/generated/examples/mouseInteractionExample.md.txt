@@ -15,7 +15,8 @@ You can view and download this file on Github: [mouseInteractionExample.py](http
 #          models a chain of 3D rigid bodies connected with revolute joints;
 #          may require RESTART of python kernel to work properly!
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-12-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -62,8 +63,7 @@ com=[0,0,0]
  
 RBinertia = InertiaCuboid(density=density, sideLengths=[sx,sy,sz])
 
-mPosGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround, 
-                                            localPosition=[0,0,0]))
+mPosGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber = oGround))
 mPosLast  = mPosGround
 
 deltaAngleZ = 0.05*pi/nBodies
@@ -186,7 +186,7 @@ simulationSettings.solution.file.information = "mouse interaction example: press
 #+++++++++++++++++++++++++++++++++++
 #these options are not necessary:
 SC.visualizationSettings.nodes.defaultSize = 0.025
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = False
 
 SC.visualizationSettings.openGL.light0.position = [0.2,0.2,10,0]

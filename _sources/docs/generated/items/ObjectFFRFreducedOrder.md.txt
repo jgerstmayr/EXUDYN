@@ -6,7 +6,7 @@
 (sec-item-objectffrfreducedorder)=
 # ObjectFFRFreducedOrder
 
-This object is used to represent modally reduced flexible bodies using the {ref}`FFRF <FFRF>` and the {ref}`CMS <CMS>`. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the {ref}`FFRF <FFRF>` in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).
+This object is used to represent modally reduced flexible bodies using the {ref}`FFRF <FFRF>` and the {ref}`CMS <CMS>`. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the {ref}`FFRF <FFRF>` in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).
 ```{image} /docs/figures/itemImages/ObjectFFRFreducedOrder.png
 :width: 500
 ```
@@ -30,10 +30,15 @@ The parameters of the item; in a dictionary, its type is 'FFRFreducedOrder':
 | **massMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Mm\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced mass matrix; provided as MatrixContainer(sparse/dense matrix) |
 | **stiffnessMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Km\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced stiffness matrix; provided as MatrixContainer(sparse/dense matrix) |
 | **dampingMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Dm\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix) |
+| **geometricStiffnessMatrices** | NumpyMatrix |  | [] | (symbol: $\Km_\mathrm{G} \in \Rcal^{6 n_m \times n_m}$) the six reduced geometric stiffness matrices $\bar \Km_{\mathrm{G},k}$ of the load parameters $p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3$, with the angular velocity $\LU{b}{\tomega}$ of the frame in body coordinates, stacked in this order, as `FEMmodel.ComputeGeometricStiffeningMatrices` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with `computeFFRFterms = False` |
+| **parametricStiffnessMatrices** | NumpyMatrix |  | [] | (symbol: $\Km_\mathrm{P} \in \Rcal^{n n_m \times n_m}$) the $n$ reduced stiffness matrices $\bar \Km_1, \ldots, \bar \Km_n$ of the powers $p, \ldots, p^n$ of the speed parameter $p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2$, with $\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega}$ the spin about the body axis `parametricStiffnessAxis`, stacked in this order, as the matrices 1 to $n$ of `FEMmodel.ComputeParametricStiffeningMatrices`, whose matrix 0 is `stiffnessMatrixReduced`; they add the stiffness of a large centrifugal prestress fitted over the speed, see the equations of motion; empty: no parametric stiffening; ignored with `computeFFRFterms = False` |
+| **parametricStiffnessOffsets** | NumpyMatrix |  | [] | (symbol: $\Fm_\mathrm{P} \in \Rcal^{n \times n_m}$) the static offsets $\fv_1, \ldots, \fv_n$ of the powers $p, \ldots, p^n$ as rows, as the offsets 1 to $n$ of `FEMmodel.ComputeParametricStiffeningMatrices`, so that the reduced elastic force at the static centrifugal state is $\bar \Km(p)\tzeta - \fv(p)$; empty: no offset |
+| **parametricStiffnessReferenceSpeed** | UReal |  | 0. | (symbol: $\Omega_\mathrm{ref}$) the reference speed [SI:rad/s] of the speed parameter $p$ of `parametricStiffnessMatrices`, the largest speed of the fit; must be positive if `parametricStiffnessMatrices` is given |
+| **parametricStiffnessAxis** | Vector3D | 3 | [0,0,1] | (symbol: $\LU{b}{\av}$) the unit vector of the axis of rotation of the fit in body coordinates, about which the spin $\omega_\mathrm{a}$ of `parametricStiffnessMatrices` is measured |
 | **forceUserFunction** | ObjectFFRFreducedOrderForceUserFunction |  | 0 | (symbol: $\fv\induser \in \Rcal^{n_{ODE2}}$) A Python user function which computes the generalized user force vector for the {ref}`ODE2 <ODE2>` equations; see description below |
 | **massMatrixUserFunction** | ObjectFFRFreducedOrderMassMatrixUserFunction |  | 0 | (symbol: $\Mm\induser \in \Rcal^{n_{ODE2}\times n_{ODE2}}$) A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below |
-| **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>`/{ref}`CMS <CMS>` terms are computed; use this flag for user-defined definition of {ref}`FFRF <FFRF>` terms in mass matrix and quadratic velocity vector |
-| **numericalJacobian** | Bool |  | False | False: the object computes its {ref}`ODE2 <ODE2>` Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles (#3212) |
+| **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>`/{ref}`CMS <CMS>` terms are computed - the mass matrix, the stiffness and damping terms and the quadratic velocity vector; use this flag for a user-defined definition of these terms |
+| **numericalJacobian** | Bool |  | False | False: the object computes its {ref}`ODE2 <ODE2>` Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles |
 | **precomputeMarkerModes** | Bool |  | True | True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well |
 | **modeBasis** | NumpyMatrix |  | [] | (symbol: $\LU{b}{\tPsi} \in \Rcal^{n\indf \times n_{m}}$) mode basis, which transforms reduced coordinates to (full) nodal coordinates, written as a single vector $[u_{x,n_0},\,u_{y,n_0},\,u_{z,n_0},\,\ldots,\,u_{x,n_n},\,u_{y,n_n},\,u_{z,n_n}]\tp$ |
 | **outputVariableModeBasis** | NumpyMatrix |  | [] | (symbol: $\LU{b}{\tPsi}_{OV} \in \Rcal^{n_n \times (n_{m}\cdot s_{OV})}$) mode basis, which transforms reduced coordinates to output variables per mode and per node; $s_{OV}$ is the size of the output variable, e.g., 6 for stress modes ($S_{xx},...,S_{xy}$) |
@@ -54,7 +59,12 @@ The parameters of the item; in a dictionary, its type is 'FFRFreducedOrder':
 | **visualization** | VObjectFFRFreducedOrder |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsMass` (deprecated since 1.12.258, removed in 2031): use `mass`; `physicsInertia` (deprecated since 1.12.258, removed in 2031): use `inertia`; `physicsCenterOfMass` (deprecated since 1.12.258, removed in 2031): use `centerOfMass`; `physicsCenterOfMassTilde` (deprecated since 1.12.258, removed in 2031): use `centerOfMassTilde`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
+- `physicsInertia`: **DEPRECATED** (since 1.12.258, removed in 2031): use `inertia`
+- `physicsCenterOfMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMass`
+- `physicsCenterOfMassTilde`: **DEPRECATED** (since 1.12.258, removed in 2031): use `centerOfMassTilde`
 
 ## Visualization parameters
 
@@ -64,14 +74,15 @@ The parameters of `VObjectFFRFreducedOrder`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown; use visualizationSettings.bodies.deformationScaleFactor to draw scaled (local) deformations; the reference frame node is shown with additional letters RF |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used |
-| **triangleMesh** | NumpyMatrixI |  | [] | a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame! |
+| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame |
+| **faceColors** | NumpyMatrix |  | [] | the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them |
 | **showNodes** | Bool |  | False | set true, nodes are drawn uniquely via the mesh, eventually using the floating reference frame, even in the visualization of the node is show=False; node numbers are shown with indicator 'NF' |
 
 ## Drawing
 
 Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the nodes of the mesh, deformed with `bodies.deformationScaleFactor`, and with `showNodes` its nodes.
 
-Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawNodesAsPoint`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
+Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
 
 ## Output variables
 
@@ -113,7 +124,7 @@ Additionally, the contour drawing of the object can make use the `OutputVariable
 | intermediate variables | symbol | description |
 |---|---|---|
 | reference frame | $b$ | the body-fixed / local frame is always denoted by $b$ |
-| number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Euler angles (not fully available for ObjectFFRFreducedOrder) and 7 in case of Euler parameters |
+| number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Tait-Bryan angles and 7 in case of Euler parameters |
 | number of flexible / mesh coordinates | $n\indf = 3 \cdot n_n$ | with number of nodes $n_n$; relevant for visualization |
 | number of modal coordinates | $n_m \ll n\indf$ | the number of reduced or modal coordinates, computed from number of columns given in `modeBasis` |
 | total number object coordinates | $n_{ODE2} = n_m + n_{rigid}$ |  |
@@ -150,9 +161,9 @@ $$
 $$
 
 The mode basis $\LU{b}{\tPsi}$ contains so-called mode shape vectors in its columns, which may be computed from eigen analysis, static computation or more advanced techniques,
-see the helper functions in module `exudyn.FEM`, within the class FEMinterface.
-To compute eigen modes, use `FEMinterface.ComputeEigenmodes(...)` or
-`FEMinterface.ComputeHurtyCraigBamptonModes(...)`. For details on model order reduction and component mode synthesis, see [](#sec-theory-cms).
+see the helper functions in module `exudyn.FEM`, within the class FEMmodel.
+To compute eigen modes, use `FEMmodel.ComputeEigenmodes(...)` or
+`FEMmodel.ComputeHurtyCraigBamptonModes(...)`. For details on model order reduction and component mode synthesis, see [](#sec-theory-cms).
 In many applications, $n_m$ typically ranges between 10 and 50, but also beyond -- depending on the desired accuracy of the model.
 
 The `ObjectFFRF` coordinates and {eq}`eq-objectffrf-eom` (this is not done for user functions and `forceVector`) can be reduced by the matrix $\Hm \in \Rcal^{(n\indf+n\indrigid) \times n_{ODE2}}$,
@@ -214,6 +225,53 @@ $$
 The mass terms $\Mm\indtt \ldots \Mm\indff$ and the quadratic velocity vector $\fv_v$ are computed by the object in C++;
 the user functions $\Mm_{user}$ and $\fv_{user}$ are added to them.
 
+(sec-objectffrfreducedorder-geometricstiffening)=
+### Geometric stiffening
+
+The quadratic velocity vector contains the centrifugal loads and the spin softening of a rotating body, but not the
+stiffening by the stresses of the centrifugal loads: a rotating beam then softens with the speed and becomes unstable.
+With `geometricStiffnessMatrices` the stiffness of the modal coordinates becomes
+
+$$
+\Km\indff + \sum_{k=1}^{6} p_k \bar \Km_{\mathrm{G},k} \, , \qquad
+\pv = [\omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3]\tp \, ,
+$$
+
+with $\LU{b}{\tomega} = [\omega_1,\, \omega_2,\, \omega_3]\tp$ the angular velocity of the reference frame in body
+coordinates and $\bar \Km_{\mathrm{G},k} = \tPsi\tp \Km_\mathrm{G}(\tsigma_k) \tPsi$ the reduced geometric stiffness
+matrix of the stress $\tsigma_k$ of the unit load case $k$, rows $k\,n_m$ to $(k+1)\,n_m-1$ of
+`geometricStiffnessMatrices` (counting $k$ from 0). The stiffening is exact to first order in the prestress, which
+follows the angular velocity at once; the prestress of the angular and translational accelerations of the frame is not
+included.
+`FEMmodel.ComputeGeometricStiffeningMatrices` computes the matrices, after the static shapes of the centrifugal loads
+have been added to the mode basis, and `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)` passes them
+to the object, see [](#sec-theory-cms-modaltools). The potential energy does not contain the stiffening.
+
+(sec-objectffrfreducedorder-parametricstiffening)=
+### Parametric stiffening
+
+A large centrifugal prestress (a soft or thin blade, strains of percents) changes the stiffness nonlinearly with the
+speed and displaces the static state beyond the linear stretch. With `parametricStiffnessMatrices` the elastic force
+of the modal coordinates becomes
+
+$$
+\Km\indff \tzeta + \sum_{k=1}^{n} p^k \left(\bar \Km_k \tzeta - \fv_k\right) \, , \qquad
+p = \left(\frac{\omega_\mathrm{a}}{\Omega_\mathrm{ref}}\right)^2 \, , \qquad
+\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega} \, ,
+$$
+
+with the matrices $\bar \Km_k$ stacked in `parametricStiffnessMatrices` (rows $(k-1)\,n_m$ to $k\,n_m-1$), the offsets
+$\fv_k$ the rows of `parametricStiffnessOffsets`, the reference speed $\Omega_\mathrm{ref}$
+`parametricStiffnessReferenceSpeed` and the unit axis $\LU{b}{\av}$ `parametricStiffnessAxis`. The speed is the spin
+$\omega_\mathrm{a}$ about the body axis: the stiffness follows the spin of a rotor, whatever the orientation of its
+axis, and the angular velocity across the axis (a tilting or whirling rotor) does not change it.
+`FEMmodel.ComputeParametricStiffeningMatrices` fits $\Km\indff + \sum_k p^k \bar \Km_k$ to the reduced tangent
+stiffness of the mesh at its nonlinear static centrifugal states, and the offsets so that the reduced elastic force is
+that of the mesh at these states; `mbs.CreateFFRFReducedOrderObject(..., parametricStiffening=True)` passes the
+matrices, the offsets, the reference speed and the axis of the fit to the object, see
+[](#sec-theory-cms-stiffening). The parametric stiffening contains the stiffening of the spin; it replaces the
+geometric stiffening, and `Assemble` refuses `geometricStiffnessMatrices` together with it. The potential energy does not contain it.
+
 Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
 
 The single terms of the mass matrix are defined as[ZwoelferGerstmayr2021]
@@ -270,15 +328,15 @@ $$
 \end{aligned}
 $$
 
-Note that terms including $\LU{b}{\dot \Gm} \dot \ttheta$ vanish in case of Euler parameters or in case that $\LU{b}{\dot \Gm} = \Null$,
+Note that the terms including $\LU{b}{\dot \Gm} \dot \ttheta$ act only for Tait-Bryan angles (NodeRigidBodyRxyz); they vanish for Euler parameters and for the rotation vector of the Lie group nodes,
 and we use another Kronecker product with the unit matrix $\Im_\zeta \in \Rcal^{n_m \times n_m}$,
 
 $$
 \Im_\zeta \otimes \LU{b}{\tomega} = \mr{\LU{b}{\tomega}}{}{} {}{\ddots}{} {}{}{\LU{b}{\tomega}} \in \Rcal^{3n_m \times n_m}
 $$
 
-In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$ are zero (not computed) and
-the quadratic velocity vector $\fv_Q = \Null$.
+In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$, the stiffness and damping
+terms and the quadratic velocity vector $\fv_v$ are zero (not computed).
 Note that the user functions $\fv_{user}(mbs, t,\qv,\dot \qv)$ and
 $\Mm_{user}(mbs, t,\qv,\dot \qv)$ may be empty (=0).
 The detailed equations of motion for this element can be found in [ZwoelferGerstmayr2021].
@@ -334,10 +392,12 @@ which is used in `MarkerSuperElementRigid`.
 On Euler parameters and Tait-Bryan angles and without a forceUserFunction, the object computes its {ref}`ODE2 <ODE2>`
 Jacobian, in parallel with the other objects: $\Km\indred$ and $\Dm\indred$, and the derivatives of the
 quadratic velocity vector, analytic by the modal coordinates and their velocities and by differences of the vector
-by the rotation parameters and their velocities, which includes the direction along the Euler parameters. The
-derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
+by the rotation parameters and their velocities, which includes the direction along the Euler parameters; the
+geometric stiffening adds $\sum_k p_k \bar \Km_{\mathrm{G},k}$ and its analytic derivatives by the rotation
+parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$, and so does the parametric
+stiffening with $\sum_k p^k \bar \Km_k$ and the derivative of $p$ by $\LU{b}{\tomega}$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
 `numericalJacobian = True`, as on other nodes and with a forceUserFunction, the system differentiates the object
-numerically, serially (#3212).
+numerically, serially.
 
 ### Marker interfaces
 
@@ -356,8 +416,9 @@ results depend strongly on the choice of the reference frame (or the underlying 
 CoordinateLoads are added for each {ref}`ODE2 <ODE2>` coordinate on the RHS of the equations of motion.
 
 This object has no MiniExample, because it needs a finite element mesh and its modes; complete
-models are `NGsolveCMStutorial.py`, with NGsolve, and `objectFFRFreducedOrderTest.py`, with a mesh and
-matrices from Abaqus files; both are in the examples below.
+models are `NGsolveCMStutorial.py`, with NGsolve, the same model in `CMStutorial.py`, meshed by
+`CreateExtrudedMesh`, and `objectFFRFreducedOrderTest.py`, with a mesh and matrices from Abaqus files; all are in
+the examples below.
 
 **Userfunction**: `forceUserFunction(mbs, t, itemNumber, q, q_t)`
 A user function, which computes a force vector depending on current time and states of object. Can be used to create any kind of mechanical system by using the object states.
@@ -390,4 +451,4 @@ A user function, which computes a mass matrix depending on current time and stat
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`objectFFRFreducedOrderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderTest.py) (TM), [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`objectFFRFreducedOrderNetgen.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py) (Ex), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderAccelerations.py) (TM), [`objectFFRFreducedOrderShowModes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderShowModes.py) (TM), [`objectFFRFreducedOrderStressModesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderStressModesTest.py) (TM), [`superElementRigidJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/superElementRigidJointTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`objectFFRFreducedOrderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py) (TM), [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`objectFFRFreducedOrderNetgen.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py) (Ex), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py) (TM), [`objectFFRFreducedOrderShowModes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderShowModes.py) (Ex), [`objectFFRFreducedOrderStressModesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py) (TM), [`superElementRigidJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/superElementRigidJointTest.py) (TM), [`ffrfGeometricStiffeningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) (TM), [`ffrfParametricStiffeningRotorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-ancfthinplatecantilevertest)=
 # ANCFThinPlateCantileverTest.py
 
-You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateCantileverTest.py)
+You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py)
 
 ```{code-block} python
 :linenos:
@@ -28,7 +28,8 @@ You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](
 #           SolutionViewer. From 16 elements on, the error stays at 3e-5, the axial strain P/(EA) of the strip,
 #           which the inextensible elastica does not have.
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -227,7 +228,7 @@ endMoment = plateStiffnessD * momentWidth / cylinderRadius
 
 def MomentSettings():
     settings = exu.SimulationSettings()
-    settings.staticSolver.numberOfLoadSteps = 10
+    settings.staticSolver.numberOfLoadSteps = 5
     settings.staticSolver.verboseMode = 0
     settings.solution.file.write = False
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse

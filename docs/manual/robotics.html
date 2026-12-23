@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Robotics &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Robotics &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -75,10 +75,12 @@
 <li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -114,7 +116,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -136,7 +138,7 @@
 <span id="robotics"></span><h1>Robotics<a class="headerlink" href="#sec-robotics" title="Link to this heading"></a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">exudyn.robotics</span></code> builds robots as multibody systems: serial and tree-like manipulators with their kinematics,
 inverse kinematics and dynamics, trajectories, joint control and sensors, robots read from URDF files, mobile robots
-with mecanum wheels, and an interface to ROS. A robot is described once, as a <code class="docutils literal notranslate"><span class="pre">Robot</span></code>, and then computed in two ways:
+with mecanum wheels, and an interface to ROS 2. A robot is described once, as a <code class="docutils literal notranslate"><span class="pre">Robot</span></code>, and then computed in two ways:
 without a model, by the kinematic chain in C++, for planning and control; and as a model of Exudyn, which simulates its
 dynamics together with everything else in the system - flexible links, contact, a moving base, a workpiece.</p>
 <figure class="align-default" id="id1">
@@ -184,7 +186,7 @@ without and with blending at the corners; raytraced, from the example staubliTX2
 <td><p><code class="docutils literal notranslate"><span class="pre">AddLidar</span></code>: a lidar of rays measured by general contact</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">exudyn.robotics.rosInterface</span></code></p></td>
-<td><p>the communication with ROS 1, see <a class="reference internal" href="#sec-robotics-ros"><span class="std std-ref">ROS</span></a></p></td>
+<td><p>the connection to ROS 2, see <a class="reference internal" href="#sec-robotics-ros"><span class="std std-ref">ROS</span></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -230,7 +232,8 @@ per joint for the control: the model to which other parts are connected anywhere
 bodies in contact.</p></li>
 </ul>
 <p>Both have the PD control of the joints, the friction and the end stops of the links (<code class="docutils literal notranslate"><span class="pre">Robot(enableEndStops=True)</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SetJointFriction</span></code>, <code class="docutils literal notranslate"><span class="pre">SetEndStops</span></code>), and they compute the same motion. The robot starts in <code class="docutils literal notranslate"><span class="pre">robot.q0</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">SetJointFriction</span></code>, <code class="docutils literal notranslate"><span class="pre">SetEndStops</span></code>), one <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamperExt</span></code> per joint as the <code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code>
+of the Create functions of the joints, and they compute the same motion. The robot starts in <code class="docutils literal notranslate"><span class="pre">robot.q0</span></code>.</p>
 </section>
 <section id="trajectories-control-and-sensors">
 <h2>Trajectories, control and sensors<a class="headerlink" href="#trajectories-control-and-sensors" title="Link to this heading"></a></h2>
@@ -247,7 +250,10 @@ rounds the corner between two lines in their plane.</p>
 control follow the trajectory, in either model; <code class="docutils literal notranslate"><span class="pre">compensation='static'</span></code> adds the torques against gravity and
 <code class="docutils literal notranslate"><span class="pre">'dynamic'</span></code> those of the inverse dynamics. Several robots, or a trajectory repeated in cycles, call
 <code class="docutils literal notranslate"><span class="pre">robot.PreStepControl(mbs,</span> <span class="pre">t)</span></code> from one PreStepUserFunction of the script. <code class="docutils literal notranslate"><span class="pre">robot.AddSensors(mbs,</span> <span class="pre">[...])</span></code> measures the
-joint coordinates, velocities and torques, stored for <code class="docutils literal notranslate"><span class="pre">mbs.PlotSensor</span></code>.</p>
+joint coordinates, velocities and torques, stored for <code class="docutils literal notranslate"><span class="pre">mbs.PlotSensor</span></code>. The full force and torque in a joint of the
+kinematic tree - the drive torque about the axis and the loads of the bearing - are measured by <code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code>
+with <code class="docutils literal notranslate"><span class="pre">jointReaction=True</span></code> and <code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code>, <code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code> (see <a class="reference internal" href="introduction.html#sec-overview-sensors-forces"><span class="std std-ref">The forces on a body</span></a> and the example
+<code class="docutils literal notranslate"><span class="pre">serialRobotJointForces.py</span></code>).</p>
 <p>A typical script, as the notebook below:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">robot</span> <span class="o">=</span> <span class="nf">LinkDict2Robot</span><span class="p">(</span><span class="nf">ManipulatorPuma560</span><span class="p">(),</span> <span class="n">initialConfiguration</span><span class="o">=</span><span class="s1">'qn'</span><span class="p">)</span>
 <span class="n">trajectory</span> <span class="o">=</span> <span class="nc">Trajectory</span><span class="p">(</span><span class="n">initialCoordinates</span><span class="o">=</span><span class="n">robot</span><span class="o">.</span><span class="nf">q0</span><span class="p">)</span>
@@ -269,8 +275,8 @@ joint coordinates, velocities and torques, stored for <code class="docutils lite
 </section>
 <section id="sec-robotics-urdf">
 <span id="robots-from-urdf-files"></span><h2>Robots from URDF files<a class="headerlink" href="#sec-robotics-urdf" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">urdfImport.LoadURDFgraphics</span></code> and <code class="docutils literal notranslate"><span class="pre">AddURDFgraphics</span></code> read the meshes of a URDF file (STL) as the graphics of a
-<code class="docutils literal notranslate"><span class="pre">Robot</span></code> without further packages, as the TX2-90L of <code class="docutils literal notranslate"><span class="pre">models.py</span></code> does. A whole robot - kinematics, masses and meshes -
+<p><code class="docutils literal notranslate"><span class="pre">urdfImport.LoadURDFgraphics</span></code> and <code class="docutils literal notranslate"><span class="pre">AddURDFgraphics</span></code> read the meshes of a URDF file (STL, and Collada with the colors of
+its materials) as the graphics of a <code class="docutils literal notranslate"><span class="pre">Robot</span></code> without further packages, as the TX2-90L of <code class="docutils literal notranslate"><span class="pre">models.py</span></code> does. A whole robot - kinematics, masses and meshes -
 is read through the Robotics Toolbox for Python 1.5 (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">roboticstoolbox-python</span></code>, and pymeshlab for the
 meshes): <code class="docutils literal notranslate"><span class="pre">GetRoboticsToolboxInternalModel('Puma560')</span></code> for the URDF models of the toolbox, <code class="docutils literal notranslate"><span class="pre">LoadURDFrobot(file,</span> <span class="pre">packagePath)</span></code> for a URDF or xacro file of a ROS package, and <code class="docutils literal notranslate"><span class="pre">GetURDFrobotData</span></code> for the links as <code class="docutils literal notranslate"><span class="pre">Robot</span></code> needs them; the
 links of fixed joints are added to the joint link above them, and a flipped joint keeps its coordinate in a link
@@ -358,11 +364,108 @@ simulated paths; raytraced, from the example mobileRobotsNavigation.py.</span><a
 </section>
 <section id="sec-robotics-ros">
 <span id="ros"></span><h2>ROS<a class="headerlink" href="#sec-robotics-ros" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">exudyn.robotics.rosInterface</span></code> exchanges data with ROS 1 (noetic) by rospy: it publishes the state of a simulation
-and receives commands, e.g. velocities for a mobile robot. The examples ROSMassPoint.py, ROSTurtle.py and
-ROSMobileManipulator.py (with the ROS node in <code class="docutils literal notranslate"><span class="pre">python/Examples/testData/ROS</span></code>) show it. These features and examples are
-currently untested: they need a ROS installation, which the tests of Exudyn do not have. Make sure to use Python 3, as
-there is no Python 2 support for Exudyn.</p>
+<p><code class="docutils literal notranslate"><span class="pre">exudyn.robotics.rosInterface</span></code> connects a simulation to ROS 2 by rclpy, with the standard topics and messages, so
+that the same nodes talk to the simulated robot and to a real one. A <code class="docutils literal notranslate"><span class="pre">ROSInterface</span></code> is one ROS 2 node; its
+publishers and subscriptions are added for a model, and the node is spun in each step of the simulation:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">exudyn.robotics.rosInterface</span><span class="w"> </span><span class="kn">import</span> <span class="nc">ROSInterface</span>
+<span class="n">ros</span> <span class="o">=</span> <span class="nc">ROSInterface</span><span class="p">(</span><span class="n">nodeName</span><span class="o">=</span><span class="s1">'exudyn'</span><span class="p">,</span> <span class="n">namespace</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">publishClock</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ros</span><span class="o">.</span><span class="nf">AddJointStatePublisher</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">jointNames</span><span class="p">)</span>          <span class="c1">#sensor_msgs/JointState on /joint_states</span>
+<span class="n">ros</span><span class="o">.</span><span class="nf">AddJointTrajectorySubscriber</span><span class="p">(</span><span class="n">robot</span><span class="p">,</span> <span class="n">jointNames</span><span class="p">)</span>    <span class="c1">#trajectory_msgs/JointTrajectory, as ros2_control</span>
+<span class="n">ros</span><span class="o">.</span><span class="nf">AddToSystem</span><span class="p">(</span><span class="n">mbs</span><span class="p">)</span>                                   <span class="c1">#or ros.SpinOnce(mbs, t) in a PreStepUserFunction</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveDynamic</span><span class="p">(</span><span class="n">simulationSettings</span><span class="p">)</span>
+<span class="n">ros</span><span class="o">.</span><span class="nf">Shutdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The robot is a <code class="docutils literal notranslate"><span class="pre">Robot</span></code> created by <code class="docutils literal notranslate"><span class="pre">CreateKinematicTree</span></code>, with <code class="docutils literal notranslate"><span class="pre">PDcontrol</span></code> at each link: the commands of all
+subscriptions of a robot are written as the offsets of its PD control, the measured state is published. As the
+controller of a real robot, the interface compensates gravity at the commanded joint coordinates: it adds the static
+joint torques of <code class="docutils literal notranslate"><span class="pre">Robot(gravity=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">-KinematicChain.StaticTorques(q)</span></code>, to <code class="docutils literal notranslate"><span class="pre">jointForceVector</span></code>, so that the robot
+holds its pose rather than sagging by the static torque over the P gain. Joint forces the model writes into
+<code class="docutils literal notranslate"><span class="pre">jointForceVector</span></code> (before the simulation, or in its PreStepUserFunction before <code class="docutils literal notranslate"><span class="pre">SpinOnce</span></code>) are kept, the compensation
+is added to them; <code class="docutils literal notranslate"><span class="pre">gravityCompensation=False</span></code>, given to all functions that command the robot, switches it off. A robot
+on a floating base is commanded with <code class="docutils literal notranslate"><span class="pre">gravityCompensation=False</span></code>. The stamps of
+the messages are the simulation time; with <code class="docutils literal notranslate"><span class="pre">publishClock=True</span></code> the interface publishes <code class="docutils literal notranslate"><span class="pre">/clock</span></code>, and the nodes run with
+<code class="docutils literal notranslate"><span class="pre">use_sim_time</span></code>. Each topic has the namespace of the interface (<code class="docutils literal notranslate"><span class="pre">namespace='robot1'</span></code> gives <code class="docutils literal notranslate"><span class="pre">/robot1/joint_states</span></code>); a
+topic beginning with <code class="docutils literal notranslate"><span class="pre">/</span></code> is absolute.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>function</p></th>
+<th class="head"><p>message, default topic</p></th>
+<th class="head"><p>what it does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddJointStatePublisher</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/JointState</span></code>, <code class="docutils literal notranslate"><span class="pre">joint_states</span></code></p></td>
+<td><p>joint positions, velocities and efforts of a robot</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AddPosePublisher</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_msgs/PoseStamped</span></code>, <code class="docutils literal notranslate"><span class="pre">tool_pose</span></code>, and <code class="docutils literal notranslate"><span class="pre">/tf</span></code></p></td>
+<td><p>the frame of a marker, e.g. the tool</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddJointTrajectorySubscriber</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">trajectory_msgs/JointTrajectory</span></code>, <code class="docutils literal notranslate"><span class="pre">joint_trajectory_controller/joint_trajectory</span></code></p></td>
+<td><p>the joints follow the points, linearly or cubically with velocities</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AddJointCommandSubscriber</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">std_msgs/Float64MultiArray</span></code>, <code class="docutils literal notranslate"><span class="pre">forward_position_controller/commands</span></code></p></td>
+<td><p>positions of some joints, e.g. a gripper</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddToolPoseSubscriber</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_msgs/PoseStamped</span></code>, <code class="docutils literal notranslate"><span class="pre">target_pose</span></code></p></td>
+<td><p>a pose of the tool, by the inverse kinematics</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AddMobileBase</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_msgs/Twist</span></code> on <code class="docutils literal notranslate"><span class="pre">cmd_vel</span></code>, <code class="docutils literal notranslate"><span class="pre">nav_msgs/Odometry</span></code> on <code class="docutils literal notranslate"><span class="pre">odom</span></code>, <code class="docutils literal notranslate"><span class="pre">/tf</span></code></p></td>
+<td><p>a differential drive or holonomic base of the joints x, y, heading</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddLaserScanPublisher</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/LaserScan</span></code>, <code class="docutils literal notranslate"><span class="pre">scan</span></code></p></td>
+<td><p>distances by the general contact, see <code class="docutils literal notranslate"><span class="pre">CreateDistanceSensorGeometry</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AddCameraPublisher</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/Image</span></code>, <code class="docutils literal notranslate"><span class="pre">camera/image_raw</span></code></p></td>
+<td><p>the image of a camera at a marker, raytraced without a window</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddJointTrajectoryPublisher</span></code>, <code class="docutils literal notranslate"><span class="pre">AddJointStateSubscriber</span></code></p></td>
+<td><p>as above</p></td>
+<td><p>command a robot reached by ROS 2 and receive its joint states; with <code class="docutils literal notranslate"><span class="pre">robot</span></code>, a model follows them as digital twin</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AddVelocityPublisher</span></code>, <code class="docutils literal notranslate"><span class="pre">AddOdometrySubscriber</span></code></p></td>
+<td><p>as above</p></td>
+<td><p>command a mobile robot reached by ROS 2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AddPublisher</span></code>, <code class="docutils literal notranslate"><span class="pre">AddSubscriber</span></code>, <code class="docutils literal notranslate"><span class="pre">PublishTransforms</span></code></p></td>
+<td><p>any</p></td>
+<td><p>other messages</p></td>
+</tr>
+</tbody>
+</table>
+<p>Three ways to use it:</p>
+<ul class="simple">
+<li><p><strong>A robot in Exudyn</strong>: the simulation is the robot; ROS 2 nodes command it and receive its state, its laser scan and
+its camera image - ROS2DifferentialDrive.py and ROS2MobileManipulator.py.</p></li>
+<li><p><strong>Exudyn as planner or digital twin</strong> of a robot reached by ROS 2: Exudyn sends the trajectory and follows the joint
+states - ROS2CommandRobot.py, in which the robot is another Exudyn process.</p></li>
+<li><p><strong>A real robot with the same interface</strong>: the nodes of the examples (<code class="docutils literal notranslate"><span class="pre">python/Examples/testData/ROS2</span></code>) use only the
+standard topics and run unchanged with a robot that has them, e.g. a TurtleBot or a mobile manipulator with
+ros2_control.</p></li>
+</ul>
+<p><strong>Installation.</strong> rclpy comes with ROS 2, not from PyPI: either a ROS 2 installation with its setup script sourced, or a
+conda environment by RoboStack, also on Windows, with exudyn installed into it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">conda</span> <span class="n">create</span> <span class="o">-</span><span class="n">n</span> <span class="n">venvROS2</span> <span class="o">--</span><span class="n">override</span><span class="o">-</span><span class="n">channels</span> <span class="o">-</span><span class="n">c</span> <span class="n">robostack</span><span class="o">-</span><span class="n">lyrical</span> <span class="o">-</span><span class="n">c</span> <span class="n">conda</span><span class="o">-</span><span class="n">forge</span> <span class="n">python</span><span class="o">=</span><span class="mf">3.14</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">ros</span><span class="o">-</span><span class="n">base</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">turtlesim</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">sensor</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">nav</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">trajectory</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">tf2</span><span class="o">-</span><span class="n">msgs</span> <span class="n">ros</span><span class="o">-</span><span class="n">lyrical</span><span class="o">-</span><span class="n">rosgraph</span><span class="o">-</span><span class="n">msgs</span> <span class="n">numpy</span> <span class="n">pip</span>
+<span class="n">conda</span> <span class="n">activate</span> <span class="n">venvROS2</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="n">exudyn</span>
+</pre></div>
+</div>
+<p>Where PyPI has no wheel of exudyn for the Python of the environment, a wheel built from the sources is installed instead.</p>
+<p>The module imports without ROS 2; <code class="docutils literal notranslate"><span class="pre">ROSInterface()</span></code> raises an ImportError saying how to get it.</p>
+<p><strong>Running the examples.</strong> Each example starts without arguments in two terminals of the ROS 2 environment, the
+model in the first and the node of <code class="docutils literal notranslate"><span class="pre">testData/ROS2</span></code> in the second, as the header of the example says; with
+<code class="docutils literal notranslate"><span class="pre">ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</span></code> the nodes stay on the computer. Without windows, the examples run alone: a
+second node in the same process sends the commands over the same topics. They are tested with ROS 2 Lyrical Luth by
+RoboStack on Windows. The interface itself is tested in the test suite without ROS 2, by an emulation of rclpy
+(<code class="docutils literal notranslate"><span class="pre">python/testing/rclpyEmulation.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_rosInterface.py</span></code>).</p>
 </section>
 <section id="examples">
 <h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
@@ -411,6 +514,15 @@ there is no Python 2 support for Exudyn.</p>
 </tr>
 <tr class="row-even"><td><p>quadrupedsFloatingBase.py</p></td>
 <td><p>ANYmal and Spot on floating bases, standing on contact spheres</p></td>
+</tr>
+<tr class="row-odd"><td><p>ROS2DifferentialDrive.py</p></td>
+<td><p>ROS 2: a differential drive in a room, driven on /cmd_vel by its laser scan, with odometry, /tf and /clock</p></td>
+</tr>
+<tr class="row-even"><td><p>ROS2MobileManipulator.py</p></td>
+<td><p>ROS 2: a platform with a UR5 and a gripper - drive, joint trajectory, target pose of the tool, gripper, laser scan and camera image</p></td>
+</tr>
+<tr class="row-odd"><td><p>ROS2CommandRobot.py</p></td>
+<td><p>ROS 2: Exudyn as planner and digital twin, sending a joint trajectory to a robot and following its joint states</p></td>
 </tr>
 </tbody>
 </table>

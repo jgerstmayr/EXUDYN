@@ -25,9 +25,14 @@ The parameters of the item; in a dictionary, its type is 'BodyRigid':
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **bodyNumber** | ObjectIndex |  | invalid (-1) | body number to which marker is attached to |
-| **localPosition** | Vector3D | 3 | None (zero) | (symbol: $\pLocB$) local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT; deprecated and to be removed in favour of localHT, which gives the position and the rotation of the marker frame |
+| **localPosition** | Vector3D | 3 | None (zero) | **DEPRECATED** (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame. (symbol: $\pLocB$) local body position of marker; e.g. local (body-fixed) position where force is applied to; the translation of localHT |
 | **localHT** | HomogeneousTransformation |  | None (identity) | (symbol: $\LU{b}{\Hm}_{m}$) the frame of the marker in the body frame, as homogeneous transformation: its translation is localPosition, its rotation $\LU{bm}{\Rot}$ turns the marker frame against the body; a 4x4 matrix, its 16 values row by row or an exu.HT; None: not given; given together with localPosition, both must agree |
 | **visualization** | VMarkerBodyRigid |  |  | parameters for visualization of item |
+
+
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `localPosition`: **DEPRECATED** (since 1.13.326, removed in 2031): use localHT, e.g. localHT=exu.HT(translation=localPosition), which gives the position and the rotation of the marker frame
 
 ## Visualization parameters
 
@@ -80,8 +85,8 @@ inertia = InertiaCuboid(density=1000, sideLengths=[0.4,0.2,0.1])
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[1,0,0]+eulerParameters0))
 body = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=inertia.Mass(),
                                      inertia=inertia.GetInertia6D()))
-mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=[0,0,0]))
-mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[1,0,0]))
+mBody = mbs.AddMarker(MarkerBodyRigid(bodyNumber=body))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[1,0,0])))
 mbs.AddObject(ObjectConnectorRigidBodySpringDamper(markerNumbers=[mGround, mBody],
                                                    stiffness=np.diag([1e4,1e4,1e4, 100,100,100]),
                                                    damping=np.zeros((6,6))))

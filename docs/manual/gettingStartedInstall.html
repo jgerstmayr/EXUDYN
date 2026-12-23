@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation instructions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Installation instructions &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -74,10 +74,12 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -113,7 +115,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -137,14 +139,14 @@
 <section id="sec-install-installinstructions-requirements">
 <span id="requirements-for-exudyn"></span><span id="requirements-for-exudyn-"></span><h2>Requirements for Exudyn ?<a class="headerlink" href="#sec-install-installinstructions-requirements" title="Link to this heading"></a></h2>
 <p>Exudyn is a Python package with a compiled core, so what you need is a Python it was built for.</p>
-<p><strong>Wheels are published for Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15</strong>, on Windows, Linux and
+<p><strong>Wheels are published for Python 3.11, 3.12, 3.13, 3.14 and 3.15</strong>, on Windows, Linux and
 MacOS. Newer Python versions are usually added in line with the Python release cycle (every
 October).</p>
 <p><strong>64-bit only.</strong> Exudyn is not built for 32-bit systems. If you still read advice about
 matching 32-bit and 64-bit installations, it is out of date.</p>
 <ul class="simple">
 <li><p><strong>conda environments</strong> are what the developers use and what is tested most; the environment decides which Python you get, and <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">exudyn</span></code> inside it installs the matching wheel.</p></li>
-<li><p><strong>Spyder</strong> (any recent version), <strong>Visual Studio Code</strong> and <strong>Jupyter</strong> all work with default settings. Spyder works with all virtual environments.</p></li>
+<li><p><strong>Spyder</strong> (any recent version), <strong>Visual Studio Code</strong> and <strong>Jupyter</strong> all work with default settings. Spyder works with all virtual environments. On <strong>macOS</strong>, Exudyn handles app switching: when the renderer is closed, the IDE is the active app again, and Python leaves the Dock (tested with Spyder and Visual Studio Code); in Spyder we recommend the graphics backend Inline.</p></li>
 <li><p>The Python running your script and the Python Exudyn was installed into must be the same one. In an environment that is automatic; outside one it is the usual source of <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">exudyn</span></code> failing, see <a class="reference internal" href="gettingStartedFAQ.html#sec-install-troubleshootingfaq"><span class="std std-ref">Trouble shooting and FAQ</span></a>.</p></li>
 </ul>
 <p>If you plan to extend the <strong>C++ code</strong>, you need <strong>Microsoft Visual Studio 2022</strong> on
@@ -192,6 +194,13 @@ virtual environment instead.</p></li>
 <li><p><strong>Without Anaconda</strong>: Exudyn needs numpy, which pip installs with it; the extras above add scipy and matplotlib. The
 dialogs (right mouse click, settings, SolutionViewer) need <code class="docutils literal notranslate"><span class="pre">tkinter</span></code>, which is part of Python on Windows and macOS and
 of the Anaconda Python; a Linux system Python needs the package <code class="docutils literal notranslate"><span class="pre">python3-tk</span></code> (<code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span> <span class="pre">python3-tk</span></code>).</p></li>
+<li><p><strong>Versions of numpy and scipy that work together</strong>, from pip: numpy 2.5.5 with scipy 1.18.1 (Python 3.12 and
+later), numpy 2.4.6 with scipy 1.17.1 or 1.15.2 (Python 3.11); numpy 2.5 does not go with scipy 1.15. Do not mix
+the numpy of conda with a scipy of pip: conda’s numpy (MKL) with scipy 1.18.0 makes the dense eigenvalue solvers
+many times slower, and it sums in a different order, so that results differ in the last digits. In a conda
+environment, install both with pip (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-U</span> <span class="pre">numpy</span> <span class="pre">scipy</span></code>).</p></li>
+<li><p><strong>NGsolve</strong>, for the meshes and the eigenvalues of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM</span></code>, is installed with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">ngsolve</span></code>; the
+tests of Exudyn run with NGsolve 6.2.2608.</p></li>
 <li><p><strong>Videos from recorded frames</strong> need the program ffmpeg, on every platform: <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">ffmpeg</span></code> and
 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">ffmpeg-python</span></code> (part of <code class="docutils literal notranslate"><span class="pre">[common]</span></code>), see <a class="reference internal" href="GUI.html#sec-overview-basics-animations"><span class="std std-ref">Storing images and generating animations</span></a>.</p></li>
 </ul>
@@ -229,7 +238,7 @@ example):</p>
 <li><p><strong>Linux</strong>, Python 3.13: <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">exudyn-1.11.0-cp313-cp313-manylinux_2_28_x86_64.whl</span></code></p></li>
 <li><p><strong>MacOS</strong>, Python 3.13: <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">exudyn-1.11.0-cp313-cp313-macosx_11_0_arm64.whl</span></code></p></li>
 </ul>
-<p>The same pattern holds for <code class="docutils literal notranslate"><span class="pre">cp310</span></code> to <code class="docutils literal notranslate"><span class="pre">cp314</span></code>. Installing a wheel built
+<p>The same pattern holds for <code class="docutils literal notranslate"><span class="pre">cp311</span></code> to <code class="docutils literal notranslate"><span class="pre">cp314</span></code>. Installing a wheel built
 for a different Python version fails with a message about the wheel not being supported on this
 platform, which is the intended outcome rather than a problem to work around.</p>
 <p>If no wheel works on your system, build Exudyn for it as described in
@@ -253,6 +262,14 @@ pip<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span
 </div>
 <p>It takes about a minute. On Linux the OpenGL and X11 development packages have to be
 installed first, which is what <a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a> lists.</p>
+<p>On a computer without OpenGL 4.1 or Direct3D 11 - a Raspberry Pi, an old graphics card, a remote
+desktop - Exudyn draws with its legacy OpenGL 1.x renderer, which every wheel contains and takes by
+itself. A wheel with the legacy renderer alone, which is smaller and needs no modern graphics
+driver to build, comes from</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">EXUDYN_MODERN_RENDERER</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>wheel<span class="w"> </span>.<span class="w"> </span>-w<span class="w"> </span>dist<span class="w"> </span>--no-deps
+</pre></div>
+</div>
+<p>or <code class="docutils literal notranslate"><span class="pre">exudev</span> <span class="pre">build</span> <span class="pre">--no-modern-renderer</span></code> in a development setup (<a class="reference internal" href="../dev/BUILD.html#sec-dev-build"><span class="std std-ref">Building Exudyn from source</span></a>).</p>
 </section>
 <section id="sec-install-installinstructions-uninstall">
 <span id="uninstall-exudyn"></span><h2>Uninstall Exudyn<a class="headerlink" href="#sec-install-installinstructions-uninstall" title="Link to this heading"></a></h2>

@@ -2,7 +2,7 @@
 (testmodels-urdfrobothdf5test)=
 # urdfRobotHDF5Test.py
 
-You can view and download this file on Github: [urdfRobotHDF5Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/urdfRobotHDF5Test.py)
+You can view and download this file on Github: [urdfRobotHDF5Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/urdfRobotHDF5Test.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [urdfRobotHDF5Test.py](https://gi
 #           kinematic tree. The result is the number of checks that pass plus the joint coordinates at the end,
 #           weighted by 1 and 2. Run directly, the SolutionViewer shows the robot with its meshes and the textured brick.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -41,7 +42,7 @@ checks = []
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 robot = Robot()
-robot.SetDictionary(LoadDictFromHDF5(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'urdf', 'testRobot', 'testRobot.h5')))
+robot.SetDictionary(LoadDictFromHDF5(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'urdf', 'testRobot', 'testRobot.h5')))
 (link1, link2) = robot.links
 
 #the brick of arm.obj, 0.2 x 0.05 x 0.05 m, with 1000 kg/m^3; its center at -0.1 in x of the flipped frame

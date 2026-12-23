@@ -13,14 +13,13 @@ You can view and download this file on Github: [rigidRotor3DbasicBehaviour.py](h
 # Details:  Example with 3D rotor, showing basic behaviour of rotor
 #           show COM, unbalance for low, critical and high rotation speeds
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-import sys
-sys.path.append('../TestModels')            #for modelUnitTest as this example may be used also as a unit test
 
 import exudyn as exu
 #a local run must not open a plot window when windows are suppressed (#2477)
@@ -179,7 +178,7 @@ mbs.AddObject(CartesianSpringDamper(markerNumbers=[groundMarker1, rotorAxisMarke
 
 
 #add torque:
-# rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localPosition=[0,0,0]))
+# rotorRigidMarker =mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid))
 # mbs.AddLoad(Torque(markerNumber=rotorRigidMarker, loadVector=[torque,0,0]))
 
 #constant velocity constraint:

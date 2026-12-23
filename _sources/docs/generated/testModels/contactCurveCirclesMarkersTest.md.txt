@@ -2,7 +2,7 @@
 (testmodels-contactcurvecirclesmarkerstest)=
 # contactCurveCirclesMarkersTest.py
 
-You can view and download this file on Github: [contactCurveCirclesMarkersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveCirclesMarkersTest.py)
+You can view and download this file on Github: [contactCurveCirclesMarkersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveCirclesMarkersTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [contactCurveCirclesMarkersTest.p
 #             one segment, with the gap m g / k of each.
 #           Run alone, it shows the bar in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -64,7 +65,7 @@ def Model(case):
                                                    graphics.Cylinder(pAxis=[-1, 0, -0.03], vAxis=[0, 0, 0.06], radius=radius, color=graphics.color.orange, nTiles=24),
                                                    graphics.Cylinder(pAxis=[1, 0, -0.03], vAxis=[0, 0, 0.06], radius=radius, color=graphics.color.orange, nTiles=24)])))
         mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar)), loadVector=[0, -mass*g, 0]))
-        circleMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar, localPosition=[x, 0, 0])) for x in [-1, 1]]
+        circleMarkers = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBar, localHT=exu.HT(translation=[x, 0, 0]))) for x in [-1, 1]]
         bodies = [(node, gap)]
     else:
         mass = 1.

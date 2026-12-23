@@ -2,7 +2,7 @@
 (testmodels-markersuperelementrigidsolidtest)=
 # markerSuperElementRigidSolidTest.py
 
-You can view and download this file on Github: [markerSuperElementRigidSolidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerSuperElementRigidSolidTest.py)
+You can view and download this file on Github: [markerSuperElementRigidSolidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/markerSuperElementRigidSolidTest.py)
 
 ```{code-block} python
 :linenos:
@@ -22,7 +22,8 @@ You can view and download this file on Github: [markerSuperElementRigidSolidTest
 #           solution in load steps. Run directly, it runs several rotations up to 2.5 rad with the full mesh and
 #           shows the bent cantilever in the renderer; the test suite runs a coarse mesh at 1 rad.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -31,7 +32,7 @@ You can view and download this file on Github: [markerSuperElementRigidSolidTest
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -57,8 +58,8 @@ def Cantilever(phi, mode, storeSolution=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=0.))
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=divisions, meshOrder=2, position=[0, -h/2, -h/2])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[L, h, h], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[0, -h/2, -h/2]))
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):

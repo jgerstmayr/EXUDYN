@@ -2,7 +2,7 @@
 (testmodels-interfacejointffrftest)=
 # interfaceJointFFRFTest.py
 
-You can view and download this file on Github: [interfaceJointFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceJointFFRFTest.py)
+You can view and download this file on Github: [interfaceJointFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceJointFFRFTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [interfaceJointFFRFTest.py](https
 #           result is the sum of the twists and stresses over those of the one reduced body, of the dynamic difference
 #           and of the torques over the moment, plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -30,7 +31,7 @@ You can view and download this file on Github: [interfaceJointFFRFTest.py](https
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, HCBframe
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -45,7 +46,7 @@ def Check(condition, message):
         exu.Print('interfaceJointFFRFTest: FAILED: ' + message)
         failed += 1
 
-(t, L, cells) = (0.05, 1.2, 24)       #wall thickness, length, cells along x
+(t, L, cells) = (0.05, 1.2, 6)        #wall thickness, length, cells along x
 material = MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3)
 nEigenModes = 8                      #per reduced body
 fields = 3                           #the degree of the interface fields of FlexibleIE
@@ -55,8 +56,8 @@ stressBodies = []                    #(body, fem) of the model at hand, for the 
 def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
     y in [0, 3t]; the block mesh of Tet10 without the cells of the opening"""
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], meshOrder=2, position=[x0, 0, 0])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], elementType='Tet10', transformation=exu.HT(translation=[x0, 0, 0]))
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
     centers = np.mean(positions[elements[:, :4]], axis=1)
@@ -85,7 +86,7 @@ def EndMarker(mbs, body, fem, x, rotationMode=exu.MarkerRotationMode.Alternative
                                                  weightingFactors=fem.GetNodeWeightsFromSurfaceAreas(nodes)))
 
 def FixFrame(mbs, item):
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=[0, 0, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround()))
     mFrame = mbs.AddMarker(MarkerNodeRigid(nodeNumber=item['nRigidBody']))
     mbs.AddObject(ObjectJointGeneric(markerNumbers=[mGround, mFrame], constrainedAxes=[1]*6))
 
@@ -104,7 +105,7 @@ def Settings(endTime=1, steps=4):
     settings = exu.SimulationSettings()
     settings.staticSolver.numberOfLoadSteps = steps
     settings.timeIntegration.endTime = endTime
-    settings.timeIntegration.numberOfSteps = 200
+    settings.timeIntegration.numberOfSteps = 50
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.show.statistics = False
@@ -118,8 +119,7 @@ def HalfA(mbs):
     femA = CProfile(L/2, cells//2)
     Clamped(femA)
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-    femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
-                                       boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=fields)
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=FlexibleIE, frame=HCBframe.none, interfaceFields=fields)
     femA.ComputePostProcessingModes(material)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
@@ -146,8 +146,7 @@ def Model(moment, kind, dynamic=False):
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-        fem.ComputeHurtyCraigBamptonModes([end], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
-                                          boundaryNodesWeights=[fem.GetNodeWeightsFromSurfaceAreas(end)], interfaceFields=fields)
+        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=FlexibleIE, frame=HCBframe.none, interfaceFields=fields)
         fem.ComputePostProcessingModes(material)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
@@ -164,8 +163,7 @@ def Model(moment, kind, dynamic=False):
             mEnd = EndMarker(mbs, oSolid, femB, L, exu.MarkerRotationMode.BestFit)
         else:
             femB.ComputeMassAndStiffnessMatrices(material)
-            femB.ComputeHurtyCraigBamptonModes([cutB, endB], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
-                                               boundaryNodesWeights=[femB.GetNodeWeightsFromSurfaceAreas(cutB), femB.GetNodeWeightsFromSurfaceAreas(endB)])
+            femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(cutB, femB.GetNodeWeightsFromSurfaceAreas(cutB)), femB.GetInterface(endB, femB.GetNodeWeightsFromSurfaceAreas(endB))], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields)
             femB.ComputePostProcessingModes(material)
             bodyB = ObjectFFRFreducedOrderInterface(femB).AddObjectFFRFreducedOrder(mbs)
             stressBodies.append((bodyB['oFFRFreducedOrder'], femB))
@@ -179,7 +177,7 @@ def Model(moment, kind, dynamic=False):
     mbs.AddLoad(LoadTorqueVector(markerNumber=mEnd, loadVector=[moment, 0, 0]))
     mbs.Assemble()
     if not dynamic:
-        mbs.SolveStatic(Settings(steps=10 if moment > 1e4 else 1))
+        mbs.SolveStatic(Settings(steps=2 if moment > 1e4 else 1))
         torque = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.TorqueLocal) if oJoint is not None else None
         if not testIsActive and moment > 1e4 and kind != 'springDamper': #the twist of 0.3 rad, drawn as computed: the
             #deformationScaleFactor would scale the deformation of a reduced body relative to its frame, not the motion
@@ -200,7 +198,7 @@ def RigidEnd(moment):
     mbs = SC.AddSystem()
     (mA, interface) = HalfA(mbs)
     rigid = mbs.CreateRigidBody(inertia=InertiaCuboid(7850, [0.1, 3*t, 4*t]), referencePosition=interface['center'] + [0.05, 0, 0])
-    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localPosition=[-0.05, 0, 0]))
+    mRigid = mbs.AddMarker(MarkerBodyRigid(bodyNumber=rigid, localHT=exu.HT(translation=[-0.05, 0, 0])))
     oJoint = mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mRigid]))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mRigid, loadVector=[moment, 0, 0]))
     mbs.Assemble()

@@ -1,0 +1,246 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../../_static/js/rtd_sphinx_search.min.js"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="Further examples" href="../FurtherExamples/FurtherExamplesIndex.html" />
+    <link rel="prev" title="Demos" href="../demos/demosIndex.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../examplesIndex.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../demos/demosIndex.html">Demos</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Robotics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../FurtherExamples/FurtherExamplesIndex.html">Further examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../examplesIndex.html">Examples</a></li>
+      <li class="breadcrumb-item active">Robotics</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/docs/generated/examples/robotics/roboticsIndex.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/examplesDocsEmitter.py from python/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-examples-robotics">
+<span id="robotics"></span><h1>Robotics<a class="headerlink" href="#sec-examples-robotics" title="Link to this heading"></a></h1>
+<p>This section includes the robotics examples: serial robots, kinematic trees, mobile robots, path planning and reinforcement learning, with exudyn.robotics. They can also be found and downloaded at the <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/tree/master/python/Examples/robotics">Examples/robotics folder of Exudyn on Github</a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>what it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="humanRobotInteraction.html"><span class="doc">humanRobotInteraction.py</span></a></p></td>
+<td><p>A Puma560 (exudyn.robotics.models) moves its tool against the hand of an articulated dummy, modelled as a second Robot …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="InverseKinematicsNumericalExample.html"><span class="doc">InverseKinematicsNumericalExample.py</span></a></p></td>
+<td><p>The numerical inverse kinematics of the UR5 of exudyn.robotics.models: KinematicChain.InverseKinematicsNumerical …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="leggedRobot.html"><span class="doc">leggedRobot.py</span></a></p></td>
+<td><p>two robots on a round foot hop forward, about 5 cm per hop, balanced by an LQR of a planar model</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="mobileMecanumWheelRobotWithLidar.html"><span class="doc">mobileMecanumWheelRobotWithLidar.py</span></a></p></td>
+<td><p>Simple vehicle model with Mecanum wheels and ‘rotating’ laser scanner (Lidar) Model supports simple trajectories, …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="mobileRobotsNavigation.html"><span class="doc">mobileRobotsNavigation.py</span></a></p></td>
+<td><p>A mecanum-wheeled robot with a cuboid body and a differential drive like a vacuum cleaner with a flat cylindrical body …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="pathPlanningUR5.html"><span class="doc">pathPlanningUR5.py</span></a></p></td>
+<td><p>Two UR5 plan and run collision-free motions</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="quadrupedsFloatingBase.html"><span class="doc">quadrupedsFloatingBase.py</span></a></p></td>
+<td><p>ANYmal B and Boston Dynamics Spot side by side in one model, each a kinematic tree on a floating base by …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="reinforcementLearningRobot.html"><span class="doc">reinforcementLearningRobot.py</span></a></p></td>
+<td><p>Reinforcement learning example with stable-baselines3</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ROS2CommandRobot.html"><span class="doc">ROS2CommandRobot.py</span></a></p></td>
+<td><p>ROS 2, Exudyn as planner and digital twin of a robot reached by ROS 2: the planner waits for the joint states of the …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="ROS2DifferentialDrive.html"><span class="doc">ROS2DifferentialDrive.py</span></a></p></td>
+<td><p>ROS 2, the simple case: a differential drive like a TurtleBot in a room, simulated in Exudyn and connected to ROS 2 by …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ROS2MobileManipulator.html"><span class="doc">ROS2MobileManipulator.py</span></a></p></td>
+<td><p>ROS 2, the advanced case: a mobile manipulator - a differential drive platform with a UR5 arm and a gripper of two …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="serialRobotBacklashFriction.html"><span class="doc">serialRobotBacklashFriction.py</span></a></p></td>
+<td><p>A serial robot with four revolute joints - a turret about the vertical axis, shoulder, elbow and wrist about horizontal …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="serialRobotFlexible.html"><span class="doc">serialRobotFlexible.py</span></a></p></td>
+<td><p>A serial robot (the geometry of the Puma560) in redundant coordinates on a rigid base or, with useFlexBody = True, on a …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="serialRobotInteractiveLimits.html"><span class="doc">serialRobotInteractiveLimits.py</span></a></p></td>
+<td><p>The Staeubli TX2-90L of exudyn.robotics.models with the meshes of its URDF, moved interactively by the buttons and …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="serialRobotInverseKinematics.html"><span class="doc">serialRobotInverseKinematics.py</span></a></p></td>
+<td><p>Example of a serial robot with minimal coordinates using the inverse kinematics Funcion of Exudyn</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="serialRobotJointForces.html"><span class="doc">serialRobotJointForces.py</span></a></p></td>
+<td><p>The forces in the joints of a serial robot: the Puma560 of exudyn.robotics.models as ObjectKinematicTree carries a …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="serialRobotKinematicTree.html"><span class="doc">serialRobotKinematicTree.py</span></a></p></td>
+<td><p>The Puma560 of exudyn.robotics.models as a serial robot in minimal coordinates (ObjectKinematicTree) or, with …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="serialRobotKinematicTreeDigging.html"><span class="doc">serialRobotKinematicTreeDigging.py</span></a></p></td>
+<td><p>The Puma560 of exudyn.robotics.models as kinematic tree digs in particles with a cup at its tool, repeating its …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="serialRobotTSD.html"><span class="doc">serialRobotTSD.py</span></a></p></td>
+<td><p>The Puma560 of exudyn.robotics.models in redundant coordinates: rigid bodies, revolute joints and a …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="serialRobotUR5MultiTurn.html"><span class="doc">serialRobotUR5MultiTurn.py</span></a></p></td>
+<td><p>Two UR5 robots in redundant coordinates (rigid bodies and joints, Robot.CreateRedundantCoordinateMBS), whose first axis …</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="serialRobotURDF.html"><span class="doc">serialRobotURDF.py</span></a></p></td>
+<td><p>Robots of the URDF models of the Robotics Toolbox for Python 1.5 (RTB): read by GetRoboticsToolboxInternalModel, with …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="spotReinforcementLearning.html"><span class="doc">spotReinforcementLearning.py</span></a></p></td>
+<td><p>This file shows reinforcement learning of walking for the quadruped Spot, a kinematic tree on a floating base</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="staubliTX2blending.html"><span class="doc">staubliTX2blending.py</span></a></p></td>
+<td><p>A Staubli TX2-90L (exudyn.robotics.models.ManipulatorStaubliTX2_90L) with a simple gripper - a disk and two plates at …</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="staubliTX2trajectories.html"><span class="doc">staubliTX2trajectories.py</span></a></p></td>
+<td><p>A Staubli TX2-90L (exudyn.robotics.models.ManipulatorStaubliTX2_90L) as a kinematic tree with PD control of its joints, …</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../demos/demosIndex.html" class="btn btn-neutral float-left" title="Demos" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../FurtherExamples/FurtherExamplesIndex.html" class="btn btn-neutral float-right" title="Further examples" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

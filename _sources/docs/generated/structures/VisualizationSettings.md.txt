@@ -6,6 +6,28 @@
 
 This section includes hierarchical structures for visualization settings, e.g., drawing of nodes, bodies, connectors, loads and markers and furthermore openGL, window and save image options. For further information, see [](#sec-overview-basics-visualizationsettings).
 
+(sec-vsettingsiconbar)=
+### VSettingsIconBar
+
+The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.
+
+Reached as `SC.visualizationSettings.general.iconBar`.
+
+VSettingsIconBar has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `foldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
+| `scaling` | PFloat | 0.7 | size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them |
+| `showInImages` | bool | False | True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen |
+| `startTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse |
+| `timeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
+
+
+
 (sec-vsettingsgeneral)=
 ### VSettingsGeneral
 
@@ -20,6 +42,7 @@ VSettingsGeneral has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `iconBar` | VSettingsIconBar |  | settings of the icon bar of the render window |
 | `autoFitScene` | bool | True | automatically fit scene within startup after SC.renderer.Start() |
 | `axesTiling` | PInt | 12 | global number of segments for drawing cylinders for axes and cones for arrows (reduce this number, e.g. to 4, if many axes are drawn) |
 | `backgroundColor` | Float4 | [1.0,1.0,1.0,1.0] | red, green, blue and alpha values for background color of render window (white=[1,1,1,1]; black = [0,0,0,1]) |
@@ -31,11 +54,6 @@ VSettingsGeneral has the following items:
 | `cylinderTiling` | PInt | 16 | global number of segments for cylinders; if smaller than 2, 2 segments are used (flat); also around the rope of a reeving system and the wire of a spring drawn as a tube; the disc of ObjectJointRollingDisc and ObjectConnectorRollingDiscPenalty, large compared to the joint, takes 4 times as many; space curves use connectors.curveTiling |
 | `displayScaleFactor` | PFloat | 1. | factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling |
 | `graphicsUpdateInterval` | UFloat | 0.1 | interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed |
-| `iconBarAndControlsInImages` | bool | False | True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes |
-| `iconBarFoldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
-| `iconBarScaling` | PFloat | 0.7 | size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar |
-| `iconBarStartTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True |
-| `iconBarTimeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
 | `limitWindowToScreenSize` | bool | True | True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize |
 | `minSceneSize` | PFloat | 0.01 | minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see [](#sec-renderer-modelsize); SET GREATER THAN ZERO |
 | `pointSize` | PFloat | 0.01 | global point size (absolute) |
@@ -53,10 +71,9 @@ VSettingsGeneral has the following items:
 | `textHasBackground` | bool | False | if true, text for item numbers and other item-related text have a background (depending on text color), allowing for better visibility if many numbers are shown; the text itself is black; therefore, dark background colors are ignored and shown as white |
 | `textOffsetFactor` | UFloat | 0.005 | This is an additional out of plane offset for item texts (node number, etc.); the factor is relative to the maximum scene size and is only used, if textAlwaysInFront=False; this factor allows to draw text, e.g., in front of nodes |
 | `threadSafeGraphicsUpdate` | bool | True | true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state |
-| `useBitmapText` | bool | True | if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (>10000) node numbers shown |
 | `useGradientBackground` | bool | False | true = use vertical gradient for background; |
 | `useMultiThreadedRendering` | bool | True | true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW |
-| `zoomAllUseBoundingBox` | bool | True | if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects! |
+| `zoomAllUseBoundingBox` | bool | True | if true, use exact scene bounding box (but not including texts) for zoom; in a model-centric perspective view the zoom and the center fit every point of the scene with its depth, the parts nearer to the eye appearing larger |
 
 
 
@@ -91,7 +108,7 @@ VSettingsContourAdvanced has the following items:
 (sec-vsettingscontour)=
 ### VSettingsContour
 
-Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).
+Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range.
 
 Reached as `SC.visualizationSettings.contour`.
 
@@ -132,10 +149,10 @@ VSettingsNodes has the following items:
 | `basisSize` | float | 0.2 | size of basis for nodes |
 | `defaultColor` | Float4 | [0.2,0.2,1.,1.] | default RGBA color for nodes; 4th value is alpha-transparency |
 | `defaultSize` | float | -1. | global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize |
-| `drawNodesAsPoint` | bool | True | simplified/faster drawing of nodes; uses general->pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines |
+| `drawSimplified` | bool | True | simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines |
 | `show` | bool | True | flag to decide, whether the nodes are shown |
 | `showBasis` | bool | False | show the frame (three axes) of the nodes with an orientation: rigid body nodes, and the nodes with slopes that span a frame |
-| `showNodalSlopes` | bool | False | draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint |
+| `showNodalSlopes` | bool | False | draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified |
 | `showNumbers` | bool | False | flag to decide, whether the node number is shown |
 | `tiling` | PInt | 4 | tiling for node if drawn as sphere; used to lower the amount of triangles to draw each node; if drawn as circle, this value is multiplied with 4 |
 
@@ -234,9 +251,36 @@ VSettingsBodies has the following items:
 | `shells` | VSettingsShells |  | visualization settings for plates and shells |
 | `defaultColor` | Float4 | [0.3,0.3,1.,1.] | default RGBA color for bodies; 4th value is alpha-transparency |
 | `defaultSize` | Float3 | [1.,1.,1.] | global body size of xyz-cube |
-| `deformationScaleFactor` | float | 1 | global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions |
+| `deformationScaleFactor` | float | 1 | global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh, SolidFEM): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes; and of the single solid elements (ObjectSolidTetrahedron, ObjectSolidElement): their faces through the nodes at the scaled displacements; contour colors show the unscaled values - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions |
 | `show` | bool | True | flag to decide, whether the bodies are shown |
 | `showNumbers` | bool | False | flag to decide, whether the body(=object) number is shown |
+
+
+
+(sec-vsettingsjournalbearings)=
+### VSettingsJournalBearings
+
+Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.
+
+Reached as `SC.visualizationSettings.connectors.journalBearings`.
+
+VSettingsJournalBearings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `alphaTransparency` | UFloat | 1 | the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings |
+| `basisSize` | float | 0.2 | the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows |
+| `gapMagnification` | PFloat | 1 | the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off |
+| `pressureScale` | UFloat | 0 | the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa] |
+| `pressureTiling` | Index2 | [72,8] | the number of facets of the film and the pressure hill over the circumference and over the length |
+| `showBasisBearing` | bool | False | draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing |
+| `showBasisJournal` | bool | False | draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus $(k-1)$ times the eccentricity with the gapMagnification $k$; the basis of its node (nodes.showBasis) stays at the real position |
+| `showFilm` | bool | False | draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region |
+| `showPressure` | bool | False | draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $(1.2+g) R_B + s\,p(\theta, z)$ with the surfaceGap $g$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long |
+| `surfaceGap` | UFloat | 0.002 | the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding |
 
 
 
@@ -254,7 +298,7 @@ VSettingsConnectors has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `contactPointsDefaultSize` | float | 0.02 | DEPRECATED: do not use! global contact points size; if -1.f, connector size is relative to maxSceneSize |
+| `journalBearings` | VSettingsJournalBearings |  | visualization settings for journal bearings (ObjectJournalBearing) |
 | `curveTiling` | PInt | 32 | number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general |
 | `defaultColor` | Float4 | [0.2,0.2,1.,1.] | default RGBA color for connectors; 4th value is alpha-transparency |
 | `defaultSize` | float | 0.1 | global connector size; if -1.f, connector size is relative to maxSceneSize |
@@ -262,7 +306,6 @@ VSettingsConnectors has the following items:
 | `jointAxesLength` | float | 0.2 | global joint axes length |
 | `jointAxesRadius` | float | 0.02 | global joint axes radius |
 | `show` | bool | True | flag to decide, whether the connectors are shown |
-| `showContact` | bool | False | flag to decide, whether contact points, lines, etc. are shown for special cable-circle contacts; for spheres, triangles, tori, see visualizationSettings.contact |
 | `showJointAxes` | bool | False | flag to decide, whether contact joint axes of 3D joints are shown |
 | `showNumbers` | bool | False | flag to decide, whether the connector(=object) number is shown |
 | `springNumberOfWindings` | PInt | 8 | number of windings for springs drawn as helical spring |
@@ -311,7 +354,7 @@ VSettingsLoads has the following items:
 | `defaultRadius` | float | 0.005 | global radius of load axis if drawn in 3D |
 | `defaultSize` | float | 0.2 | global load size; if -1.f, load size is relative to maxSceneSize |
 | `drawSimplified` | bool | True | draw loads with simplified symbols |
-| `drawWithUserFunction` | bool | True | draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003) |
+| `drawWithUserFunction` | bool | True | draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python |
 | `fixedLoadSize` | bool | True | if true, the load is drawn with a fixed vector length in direction of the load vector, independently of the load size |
 | `loadSizeFactor` | float | 0.1 | if fixedLoadSize=false, then this scaling factor is used to draw the load vector |
 | `show` | bool | True | flag to decide, whether the loads are shown |
@@ -334,7 +377,7 @@ VSettingsTraces has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `lineWidth` | UFloat | 2. | line width for traces |
-| `listOfPositionSensors` | ArrayIndex | [] | list of position sensors which can be shown as trace inside render window if sensors have storeInternal=True; if this list is empty and showPositionTrace=True, then all available sensors are shown |
+| `listOfPositionSensors` | ArrayIndex | [] | list of sensors shown as position trace inside the render window; a listed sensor of any type is drawn if it stores 3 values per row (storeInternal=True), e.g. a SensorUserFunction returning a magnified position; if this list is empty and showPositionTrace=True, all sensors of OutputVariableType Position are shown |
 | `listOfTriadSensors` | ArrayIndex | [] | list of sensors of with OutputVariableType RotationMatrix; this non-empty list needs to coincide in length with the listOfPositionSensors to be shown if showTriads=True; the triad is drawn at the related position |
 | `listOfVectorSensors` | ArrayIndex | [] | list of sensors with 3D vector quantities; this non-empty list needs to coincide in length with the listOfPositionSensors to be shown if showVectors=True; the vector quantity is drawn relative to the related position |
 | `positionsShowEvery` | PInt | 1 | integer value i; out of available sensor data, show every i-th position |
@@ -342,7 +385,7 @@ VSettingsTraces has the following items:
 | `showCurrent` | bool | True | show current trace position (and especially vector quantity) related to current visualization state; this only works in solution viewer if sensor values are stored at time grid points of the solution file (up to a precision of 1e-10) and may therefore be temporarily unavailable |
 | `showFuture` | bool | False | show trace future to current visualization state if already computed (e.g. in SolutionViewer) |
 | `showPast` | bool | True | show trace previous to current visualization state |
-| `showPositionTrace` | bool | False | show position trace of all position sensors if listOfPositionSensors=[] or of specified sensors; sensors need to activate storeInternal=True |
+| `showPositionTrace` | bool | False | show position trace of all sensors of OutputVariableType Position if listOfPositionSensors=[], or of the listed sensors with 3 values; sensors need to activate storeInternal=True |
 | `showTriads` | bool | False | if True, show basis vectors from rotation matrices provided by sensors |
 | `showVectors` | bool | False | if True, show vector quantities according to description in showPositionTrace |
 | `timeSpan` | UReal | 0 | maximum trace time span of past or future trace; given in seconds of simulation time; if zero, it is unused |
@@ -414,9 +457,19 @@ VSettingsContactShow has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `boundingBoxes` | bool | False | show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects |
+| `circles` | bool | False | show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True |
 | `cones` | bool | False | show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True |
+| `curves` | bool | False | show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles and ObjectContactCircleCable2D (red: in contact), the segments of ObjectContactFrictionCircleCable2D (in contact red: stick, orange and yellow: slip; cyan: undefined), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle |
 | `cylinders` | bool | False | show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, ...) whose visualization has show=True |
+| `forces` | bool | False | show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor |
+| `forceValues` | bool | False | with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D |
+| `points` | bool | False | show the points of the contact items whose visualization has show=True, of the size contact.pointsSize: the two points of ObjectContactCoordinate (red: in contact), the points along the cable of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D, the ends of the segments of ObjectContactCurveCircles |
+| `searchTree` | bool | False | show the outer box of the search tree of every GeneralContact, in color.searchTree |
+| `searchTreeCells` | bool | False | show all cells of the search tree of every GeneralContact: the empty ones in color.searchTree, those with contact objects redder; avoid it for a large number of cells |
 | `spheres` | bool | False | show contact spheres (SpheresWithMarker, ...) and the spheres of the contact items (ObjectContactSphereSphere, ...) whose visualization has show=True |
+| `surfaceNormals` | bool | False | show the normal of each patch of the surfaces of show.surfaces at its middle as a blue arrow of the length contact.surfaceNormalsLength, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body |
+| `surfaces` | bool | False | show the patches of the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) of the contact items ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface whose visualization has show=True, in color.surfaces; each patch subdivided by its curvature as the curved triangles (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling times), at least contact.surfaceMinTiling times |
 | `tori` | bool | False | show the torus of each ObjectContactSphereTorus whose visualization has show=True |
 | `triangles` | bool | False | show contact triangles (TrianglesRigidBodyBased, ...) and the triangles of the contact items (ObjectContactSphereTriangle, ObjectContactConvexConvex, ...) whose visualization has show=True |
 
@@ -436,9 +489,13 @@ VSettingsContactColor has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `boundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color of the bounding boxes, see show.boundingBoxes |
 | `cones` | Float4 | [0.6,0.5,0.7,0.8] | RGBA color of the contact cones, see show.cones |
+| `curves` | Float4 | [0.2,0.2,1.,1.] | RGBA color of the curves of the contact items, see show.curves; the segments in contact are drawn in the colors of the contact state |
 | `cylinders` | Float4 | [0.5,0.6,0.7,0.8] | RGBA color of the contact cylinders, see show.cylinders |
+| `searchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color of the search tree, see show.searchTree |
 | `spheres` | Float4 | [0.8,0.5,0.2,0.8] | RGBA color of the contact spheres, see show.spheres |
+| `surfaces` | Float4 | [0.4,0.6,0.8,0.8] | RGBA color of the surfaces of the contact items, see show.surfaces |
 | `tori` | Float4 | [0.8,0.2,0.8,0.8] | RGBA color of the contact tori, see show.tori |
 | `triangles` | Float4 | [0.5,0.5,0.5,0.8] | RGBA color of the contact triangles, see show.triangles |
 
@@ -458,18 +515,13 @@ VSettingsContact has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `color` | VSettingsContactColor |  | the colors of the shapes of the contacts |
-| `show` | VSettingsContactShow |  | which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones |
-| `colorBoundingBoxes` | Float4 | [0.9,0.1,0.1,1.] | RGBA color for boudnding boxes, see showBoundingBoxes |
-| `colorSearchTree` | Float4 | [0.1,0.1,0.9,1.] | RGBA color for search tree, see showSearchTree |
-| `contactForcesFactor` | float | 0.001 | factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N] |
-| `contactForcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow |
-| `contactPointsDefaultSize` | float | 0.001 | global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle |
-| `showBoundingBoxes` | bool | False | show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects! |
-| `showContactForces` | bool | False | if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339) |
-| `showContactForcesValues` | bool | False | if True and showContactForces=True, numerical values for contact forces are shown at certain points |
-| `showSearchTree` | bool | False | show outer box of search tree for all GeneralContacts |
-| `showSearchTreeCells` | bool | False | show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells! |
+| `color` | VSettingsContactColor |  | the colors of the shapes and surfaces of the contacts, the search tree and the bounding boxes |
+| `show` | VSettingsContactShow |  | what of the contacts is drawn: the shapes, the curves, circles, points and surfaces of the contact items, the forces, the search tree and the bounding boxes of GeneralContact |
+| `forcesFactor` | float | 0.001 | length of the arrows of show.forces per force [SI:m/N] |
+| `forcesRadius` | UFloat | 0.002 | radius of the shaft of the arrows of show.forces [SI:m]; at most a tenth of the length of an arrow |
+| `pointsSize` | UFloat | 0.001 | diameter of the points of show.points [SI:m]; the drawSize of an item, if not -1, takes precedence |
+| `surfaceMinTiling` | PInt | 2 | minimum number of segments along each edge of a patch drawn with show.surfaces; a curved patch is subdivided further by openGL.advanced.curvedTriangleTilingAngle, at most openGL.advanced.curvedTriangleMaxTiling times |
+| `surfaceNormalsLength` | UFloat | 0.1 | length of the arrows of show.surfaceNormals [SI:m]; 0: a quarter of the size of the patch |
 | `tilingCurves` | PInt | 8 | tiling for nonlinear/polynomial curves; higher values give smoother curves |
 | `tilingSpheres` | PInt | 4 | tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates |
 
@@ -495,7 +547,7 @@ VSettingsCamera has the following items:
 | `modelCentricView` | bool | True | True: rotations and translations are applied to model, while camera stays far enough away from the model and always captures the whole model (everything is in front of camera plane); False: camera moves and rotates while model stays in physical space; only geometry in front of camera is visible; note that the behavior of trackMarker changes with modelCentricView and some features are not available in case of modelCentricView=False; see [](#sec-renderer-modelcameracentric). |
 | `nearFarPlaneOffset` | Float3 | [0.,0.,0.] | the three values are [nearPlaneOffset, farPlaneOffset, flag]; if flag=0, the offsets are ignored and computed automatically, using x = 2 * maxSceneSize * zMaxSceneFactor, setting near plane to -x and far plane to +x in case of modelCentricView=True and setting near plane to the minimal offset to the eye point, 0.1 or 0.001 maxSceneSize if smaller, and far plane to +x if modelCentricView=False; with perspective and modelCentricView=True, the near plane is not nearer to the eye than this minimal offset; if flag=1, the near and far plane values are just overwritten; note that positive values for near plane make objects in front of the camera invisible while negative values make objects behind the camera plane visible; in case of camera-centric view, the eyepoint can be shifted backwards using cameraPosition accordingly. |
 | `perspective` | UFloat | 0. | parameter prescribes amount of perspective (0=no perspective=orthographic projection; positive values increase perspective; feasible values are 0.001 (little perspective) ... 1 (extreme: 5), where larger values are possible but should be used with care; NOTE that the relation to the common field of view (FOV) angle alpha, with alpha=90°, is given by perspective = tan(alpha/2) = 1; mouse coordinates (F3) can not be shown with perspective>0 |
-| `trackMarker` | Int | -1 | if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked |
+| `trackMarker` | Int | -1 | if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked; with modelCentricView=False, the camera sits at the marker and graphics around it hide the view - also the box of the inertia that mbs.CreateRigidBody draws for a body without graphicsDataList; a near plane beyond them, set by nearFarPlaneOffset, leaves them out |
 | `trackMarkerMbsNumber` | Index | 0 | number of main system which is used to track marker; if only 1 mbs is in the SystemContainer, use 0; if there are several mbs, it needs to specify the number |
 | `trackMarkerOrientation` | Float3 | [0.,0.,0.] | choose which orientation axes (x,y,z) are tracked; currently can only be all zero or all one |
 | `trackMarkerPosition` | Float3 | [1.,1.,1.] | choose which coordinates or marker are tracked (x,y,z) |
@@ -545,6 +597,8 @@ VSettingsScope has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `location` | StdArray22F | [[0.6666667,0.], [1.,0.3333333]] | where the scope is in the window, `[[xmin, ymin], [xmax, ymax]]`, its top left and its bottom right corner relative to the width and the height of the window, measured from its top left corner; e.g. `[[0.5, 0.], [1., 0.5]]` is the top right quarter |
+| `logX` | bool | False | True: a logarithmic horizontal axis, with ticks at the decades, labeled as the linear axis writes numbers (0.001, 100, 1e+05), and at 2 to 9 times them where they fit, labeled if fewer than two decades are in the range; values <= 0 are left out, so that a line breaks there; `minMaxX` is the range in values, e.g. `[0.01, 100]`; a range with a value <= 0 is fitted, to the positive values; the margin of a fitted range, the zoom and the drag with the mouse act on the logarithm |
+| `logY` | bool | False | True: a logarithmic vertical axis, as `logX` for the horizontal one, with the range `minMaxY` |
 | `minMaxX` | Float2 | [0.,0.] | `[xmin, xmax]` of the horizontal axis; both 0: fitted to the values, or the last `timeHistory` seconds |
 | `minMaxY` | Float2 | [0.,0.] | `[ymin, ymax]` of the vertical axis; both 0: fitted to the values |
 | `sensors` | MatrixI | [] | the lines of the scope, a list of rows of integers, one row per line, all rows of 2 or all of 5 integers: `[sensorY, componentY]` plots component `componentY` of sensor `sensorY` of mbs 0 over time, e.g. `[[0,1],[2,3]]` plots component 1 of sensor 0 and component 3 of sensor 2; `[sensorY, componentY, sensorX, componentX, mbsNumber]` plots it over component `componentX` of sensor `sensorX`, e.g. `[[1,1,1,0,0]]` the y-component of sensor 1 over its x-component, and `sensorX=-1` over time; `componentY=-1` plots all components of the sensor. The components count from 0, without the time; only sensors with `storeInternal=True` can be plotted. If the lists of all three scopes of the view are empty, the scopes show the first three sensors of mbs 0 that store their values, one per scope |
@@ -581,8 +635,9 @@ VSettingsWindow has the following items:
 | `renderWindowPosition` | Index2 | [-1,-1] | position of the top left corner of the render window of this view, in pixels; a NEGATIVE coordinate - which is the default - means that the window manager places the window, as it did before this setting existed. Set both to place the window, or store them in `~/.exudyn/config.json` to have every run start there, see Section [](#sec-usersettings). NOTE: this is the position of the OpenGL area, not of the title bar, so a small value hides part of the title bar and 0 hides it completely - which still leaves the escape key, and is a way to have a view without one. The position is only used while the window is created, and one that lies outside the screens you have now puts the window where you cannot reach it |
 | `renderWindowSize` | Index2 | [1024,768] | initial size of the render window of this view, in pixels |
 | `showComputationInfo` | bool | True | true = show (hide) all computation information including Exudyn and version |
-| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout |
+| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views |
 | `showMouseCoordinates` | bool | False | True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections |
+| `showRendererDiagnosis` | bool | False | True: show the renderer diagnosis in the status message of this view: the renderer and its graphics device, the frames and graphics updates per second with their times, the triangles, lines, texts and instances drawn; switched on/off with 'CTRL-F2' or the icon of the mouse coordinates with CTRL, which macOS reaches; `SC.renderer.GetDiagnosis()` gives the values as a dictionary, also without a window |
 | `showRenderStateInfo` | bool | False | True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3' |
 | `showRuler` | bool | False | True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' |
 | `showScopes` | bool | False | True: show the scopes `scope0`, `scope1` and `scope2` of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar |
@@ -653,7 +708,7 @@ VSettingsDialogs has the following items:
 (sec-vsettingsmaterial)=
 ### VSettingsMaterial
 
-A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
+A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
 
 Reached as `SC.visualizationSettings.raytracer.material0`, `SC.visualizationSettings.raytracer.material1`, `SC.visualizationSettings.raytracer.material2`, `SC.visualizationSettings.raytracer.material3`, `SC.visualizationSettings.raytracer.material4`, `SC.visualizationSettings.raytracer.material5`, `SC.visualizationSettings.raytracer.material6`, `SC.visualizationSettings.raytracer.material7`, `SC.visualizationSettings.raytracer.material8`, `SC.visualizationSettings.raytracer.material9`.
 
@@ -665,7 +720,7 @@ VSettingsMaterial has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `alpha` | UFloat | 1. | opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face |
-| `baseColor` | Float3 | [0.5,0.5,0.5] | RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; OpenGL draws such faces black |
+| `baseColor` | Float3 | [0.5,0.5,0.5] | RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black |
 | `emission` | Float3 | [0.,0.,0.] | RGB color that the faces of this material add by themselves, independent of the lights, e.g. for a lamp; it does not light other faces |
 | `ior` | UFloat | 1. | index of refraction of a transparent material (alpha < 1): 1 lets the rays pass straight, 1.5 is glass; a ray enters at a face whose normal points against it and leaves at a face whose normal points along it, so a closed body needs outward normals |
 | `name` | String | 'undefined' | the name of the material, by which `SC.renderer.materials.Get(name)` and `Set(name, material)` find it |
@@ -691,7 +746,7 @@ VSettingsRaytracerAdvanced has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `adaptiveShadowSamples` | UInt | 6 | if lightRadiusVariations is larger, this number of the samples of a light is traced first for each hit, the innermost and the outermost ones of its disk; if they agree (fully lit or fully in shadow), the other samples take their value without being traced, which saves most of the cost of soft shadows away from their edges; 0 traces all samples; details of a shadow smaller than the spacing of these samples may be missed; range=0..256 |
-| `backFaceColor` | Float4 | [0.,0.,0.,0.] | if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front |
+| `backFaceColor` | Float4 | [0.,0.,0.,0.] | if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, by the raytracer and the modern renderer, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front |
 | `backgroundColorReflections` | Float4 | [0.4,0.4,0.4,1.] | RGBA color of the background seen in reflections and through the last transparent face, also when maxReflectionDepth is reached; the background of the image (general.backgroundColor) is often black or white, which would make reflective objects black or very light, as the scenes are usually not inside a closed room |
 | `minimumShadowWeight` | UFloat | 0. | a hit of a reflected or refracted ray casts its shadow rays only if the weight of the ray, its share in the color of the pixel (the product of the reflectivities, 1 - alpha of the transparent faces, divided by the number of rays of a blurred reflection), is at least this value; otherwise it is lit; e.g. 0.2 saves the shadow rays of weak reflections, such as of a floor of reflectivity 0.12, at the cost of their missing shadows; 0 casts all shadow rays; the visible surfaces always cast theirs |
 | `searchTreeFactor` | PInt | 1 | multiplies the number of the cells of the search tree, the grid over the scene by which a ray finds the faces it may hit; a larger factor can be faster for scenes with many small faces in a part of a large scene; range=1..128 |
@@ -729,10 +784,10 @@ VSettingsRaytracer has the following items:
 | `material8` | VSettingsMaterial |  | material 8, selected by the color `graphics.material.mirror` or the index `graphics.material.indexMirror`; starts from name='mirror', baseColor=[0.8, 0.8, 0.8], specular=[0.4, 0.4, 0.4], shininess=50.0, reflectivity=0.8; every other value is the default of the type |
 | `material9` | VSettingsMaterial |  | material 9, selected by the color `graphics.material.emission` or the index `graphics.material.indexEmission`; starts from name='emission', baseColor=[0.85, 0.85, 0.7], specular=[0.6, 0.6, 0.6], shininess=20.0, emission=[0.8, 0.8, 0.7]; every other value is the default of the type |
 | `globalFogColor` | Float4 | [0.5,0.5,0.5,1.] | RGBA color of the fog, see globalFogDensity |
-| `globalFogDensity` | UFloat | 0. | density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1 |
+| `globalFogDensity` | UFloat | 0. | density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1; the modern renderer draws the same fog |
 | `imageSizeFactor` | PInt | 1 | renders the image smaller by this factor in each direction, which is faster (2: 4 times fewer rays), e.g. while adjusting a scene; `SC.renderer.RedrawAndGetImage` then returns the smaller image; range=1..16 |
 | `keepWindowActive` | bool | False | special flag, handle with care; True: the raytracer lets the render window process its events during long images (> 2 seconds), as otherwise the window may time out before the image is finished |
-| `lightRadiusVariations` | PInt | 12 | the number of samples of each light with a lightRadius > 0 (openGL.light0.lightRadius, ...), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 % more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); range=1..256 |
+| `lightRadiusVariations` | PInt | 12 | the number of samples of each light with a lightRadius > 0 (openGL.light0.lightRadius, ...), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 % more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); the modern renderer draws soft shadows if this value is > 1, with its own samples; range=1..256 |
 | `maxReflectionDepth` | UInt | 2 | maximum number of reflections traced for one ray, range=0..32; each transparent face passed counts as well; 2 to 4 suffice usually, more cost time where mirrors face each other |
 | `maxTransparencyDepth` | UInt | 2 | maximum number of transparent faces a ray passes, range=0..32; a ray through a closed body passes two faces, so 2 shows the background through one body; each reflection counts as well; beyond it, the face is drawn opaque |
 | `multiSampling` | PInt | 1 | anti-aliasing: each pixel is the mean of multiSampling x multiSampling rays, which smooths edges, lines and text, and the grain of soft shadows and blurred reflections; the cost grows with its square (3: 9 times); range=1..4; this is the setting of the raytracer, not openGL.multiSampling |
@@ -760,22 +815,21 @@ VSettingsOpenGLAdvanced has the following items:
 | `curvedTriangleContourMinTiling` | UInt | 4 | minimum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line with a contour color, at most curvedTriangleMaxTiling, so that the value of a flat quadratic element is not drawn as one flat triangle; 1 subdivides them by their curvature only, as the others; see curvedTriangleTilingAngle |
 | `curvedTriangleMaxTiling` | UInt | 8 | maximum number of subdivisions per edge of a 6-node (curved) triangle or quadratic line; see curvedTriangleTilingAngle |
 | `curvedTriangleTilingAngle` | UFloat | 15. | 6-node (curved) triangles of a TriangleList (key triangles6) are drawn as flat triangles, split when they are drawn: each edge is subdivided until the angle between its end tangents, and between the given normals of its nodes, falls below this angle (in degrees), at most curvedTriangleMaxTiling times, and the inside follows its three edges - 15 degrees give 24 segments around a full cylinder, and a surface curved in one direction is not subdivided along the other; 0 draws each as 1 flat triangle; used by the raytracer as well |
-| `depthSorting` | bool | False | True (slower): sort triangles by Z-depth to remove transparency artifacts: only works if triangles do not intersect or come close (you may like to refine triangle meshes); False: no depth-sort (faster) |
+| `depthSorting` | bool | False | OpenGL renderer: True (slower) sorts the triangles by their depth to remove the artifacts of transparency, which works if the triangles do not intersect or come close (refine the triangle meshes); False: no sorting (faster); the modern renderer always sorts the transparent faces and ignores this flag |
 | `enableLighting` | bool | True | generally enable lighting (otherwise, colors of objects are used); OpenGL: glEnable(GL_LIGHTING) |
 | `faceNormalsColor` | Float4 | [0.8,0.2,0.2,1.] | global RGBA color for face normals |
-| `initialCenterPoint` | Float3 | [0.,0.,0.] | centerpoint of scene (3D) at renderer startup; overwritten if autoFitScene = True; only used in case that modelCentricView=True |
+| `initialCenterPoint` | Float3 | [0.,0.,0.] | the point at the center of the view at renderer startup, in the coordinates of the view, which initialModelRotation turns: a point p of the model is at the center with initialCenterPoint = R.T @ p, R = initialModelRotation; overwritten if autoFitScene = True; only used in case that modelCentricView=True |
 | `initialMaxSceneSize` | PFloat | 1. | initial maximum scene size (auto: diagonal of cube with maximum scene coordinates); used for 'zoom all' functionality and for visibility of objects; overwritten if autoFitScene = True |
-| `initialModelRotation` | StdArray33F | [[1.,0.,0.], [0.,1.,0.], [0.,0.,1.]] | initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True |
-| `initialZoom` | UFloat | 1. | initial zoom of scene; overwritten/ignored if autoFitScene = True |
+| `initialModelRotation` | StdArray33F | [[1.,0.,0.], [0.,1.,0.], [0.,0.,1.]] | initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; the transpose of the rotation matrix of the rotationVector of renderer.SetModelView; only used in case that modelCentricView=True |
+| `initialZoom` | UFloat | 1. | initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True |
 | `lightModelLocalViewer` | bool | False | True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...) |
 | `lightModelTwoSide` | bool | False | enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,...) |
-| `lineSmooth` | bool | True | draw lines smooth |
+| `lineSmooth` | bool | True | draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH |
 | `polygonOffset` | float | 0.05 | general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models |
 | `shadeModelSmooth` | bool | True | True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces |
-| `shadowPolygonOffset` | PFloat | 0.1 | some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies |
+| `shadowMapResolution` | PInt | 2048 | the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of up to 3 cascades of this many pixels in each direction (at most 4096), which cover the part of the scene the view sees, split along the depth of the view, so that zooming in sharpens the shadows and the near shadows are as sharp as the far ones; a larger map gives sharper shadow edges and costs 12 bytes per pixel and light on the graphics card; the value is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows of light*.lightRadius work; the OpenGL renderer draws shadow volumes and ignores this setting |
+| `shadowPolygonOffset` | PFloat | 0.1 | the offset of the shadow volumes of the OpenGL 1.x renderer, in 10 times the depth resolution, the same at every size of the scene; increase it against shadows of a face on itself, reduce it if a shadow starts detached from a thin body; handle with care |
 | `showBoundingBox` | bool | False | show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0 |
-| `textLineSmooth` | bool | False | draw lines for representation of text smooth |
-| `textLineWidth` | UFloat | 1. | width of lines used for representation of text |
 | `vertexNormalsColor` | Float4 | [0.8,0.2,0.2,1.] | global RGBA color for vertex normals |
 
 
@@ -797,7 +851,7 @@ VSettingsLight has the following items:
 | `constantAttenuation` | float | 1. | constant attenuation coefficient of this light, this is a constant factor that attenuates the light source; attenuation factor = 1/(kc +kl*d + kq*d*d); (kc,kl,kq)=(1,0,0) means no attenuation; only used for lights, where last component of light position is 1 |
 | `diffuse` | float | 0.5 | diffuse value of this light |
 | `enable` | bool | True | turn this light on or off; the four lights light0 to light3 of visualizationSettings.openGL are OpenGL GL_LIGHT0 to GL_LIGHT3, and each of them can cast a shadow - see shadow below |
-| `lightRadius` | float | 0.1 | only used by raytracers: radius of light used to compute smooth shadows (approximated by raytracer.lightRadiusVariations); if lightRadiusVariations>1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun |
+| `lightRadius` | float | 0.1 | radius of the light for soft shadows, used by the raytracer and the modern renderer: if raytracer.lightRadiusVariations>1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun; the modern renderer draws the penumbra of this size from the shadow map (shadow > 0), the OpenGL 1.x renderer draws hard shadows |
 | `linearAttenuation` | float | 0. | linear attenuation coefficient of this light, this is a linear factor for attenuation of the light source with distance |
 | `position` | Float4 | [2.,2.,10.,0.] | 4D position vector of this light; the 4th value should be 0 for directional lights that are (almost) infinitely far away, like the sun, but 1 for position-based lights (and for the attenuation factor to be computed); if this light casts a shadow, its position decides where the shadow falls, so it has to be at a reasonable place for the scene; see opengl manuals |
 | `quadraticAttenuation` | float | 0. | quadratic attenuation coefficient of this light, this is a quadratic factor for attenuation of the light source with distance |
@@ -832,7 +886,7 @@ VSettingsOpenGL has the following items:
 | `faceEdgesColor` | Float4 | [0.2,0.2,0.2,1.] | global RGBA color for face edges |
 | `faceTransparencyGlobal` | UFloat | 0.4 | in case that facesTransparent=True this represents the max alpha-transparency |
 | `lightModelAmbient` | Float4 | [0.4,0.4,0.4,1.] | global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer |
-| `lineWidth` | UFloat | 1. | width of lines used for representation of lines, circles, points, etc. |
+| `lineWidth` | UFloat | 1. | width in pixels of the lines, circles, points and edges of the scene |
 | `materialShininess` | float | 32. | shininess of material |
 | `materialSpecular` | Float4 | [0.6,0.6,0.6,1.] | RGBA specular color of material |
 | `multiSampling` | PInt | 1 | NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings! |
@@ -856,12 +910,40 @@ VSettingsExportImages has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `heightAlignment` | PInt | 2 | alignment of exported image height; using a value of 2 helps to reduce problems with video conversion (additional horizontal lines are lost) |
+| `imageSize` | Index2 | [0,0] | the width and height in pixels of an exported image and of SC.renderer.RedrawAndGetImage() with the modern renderer (exudyn.special.renderer.useModern), which draws the image into an offscreen target of this size independent of the window, so that a hidden window or a small screen does not limit the image; [0, 0]: the size of the window; the OpenGL renderer reads its window and ignores this setting |
 | `saveImageFileCounter` | UInt | 0 | current value of the counter which is used to consecutively save frames (images) with consecutive numbers |
 | `saveImageFileName` | FileName | 'images/frame' | filename (without extension!) and (relative) path for image file(s) with consecutive numbering (e.g., frame0000.png, frame0001.png,...); ; directory will be created if it does not exist |
 | `saveImageFormat` | String | 'PNG' | format of an exported image, `PNG` or `TGA`; `TGA` has the highest compatibility with all platforms. The drawing elements of a scene as data - lines, triangles, texts, each with the item that drew it - are `SC.renderer.GetGraphicsData()` |
 | `saveImageSingleFile` | bool | False | True: only save single files with given filename, not adding numbering; False: add numbering to files, see saveImageFileName |
 | `saveImageTimeOut` | PInt | 30000 | timeout in milliseconds for saving a frame as image to disk; this is the amount of time waited for redrawing, which also covers slow renderings such as the raytracer, while a renderer that does not respond does not block forever; increase for very complex scenes |
 | `widthAlignment` | PInt | 4 | alignment of exported image width; using a value of 4 helps to reduce problems with video conversion (additional vertical lines are lost) |
+
+
+
+(sec-vsettingscontrols)=
+### VSettingsControls
+
+The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location.
+
+Reached as `SC.visualizationSettings.interactive.controls`.
+
+VSettingsControls has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards |
+| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them |
+| `offset` | Float2 | [0.,0.] | shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it |
+| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards |
+| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards |
+| `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
+| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them |
 
 
 
@@ -887,9 +969,10 @@ VSettingsInteractiveAdvanced has the following items:
 | `keypressTranslationStep` | float | 0.1 | translation increment per keypress relative to window size |
 | `mouseMoveRotationFactor` | float | 1. | rotation increment per 1 pixel mouse movement in degree |
 | `pauseWithSpacebar` | bool | True | True: during simulation, space bar can be pressed to pause simulation |
-| `selectionHighlights` | bool | True | True: enable mouse click to highlights item (default: red) |
-| `selectionLeftMouse` | bool | True | True: enable left mouse click on items to show basic information |
-| `selectionLeftMouseItemTypes` | Index | 31 | binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection |
+| `selectionDoubleClick` | bool | True | True: a double click with the left mouse button selects an item, and a single click only activates the window, e.g. when coming back from the solution viewer; False: a single click selects, which is quicker for checking many items one after the other |
+| `selectionHighlights` | bool | True | True: the item selected with the left mouse button is highlighted (default: red) |
+| `selectionLeftMouse` | bool | True | True: a click with the left mouse button on an item selects it and shows its basic information; a double click or a single click, see selectionDoubleClick |
+| `selectionLeftMouseItemTypes` | Index | 31 | binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected with the left mouse button |
 | `selectionRightMouse` | bool | True | True: enable right mouse click on items to show dictionary (read only!) |
 | `selectionRightMouseGraphicsData` | bool | False | True: right mouse click on items also shows GraphicsData information for inspectation (may sometimes be very large and may not fit into dialog for large graphics objects!) |
 | `zoomStepFactor` | float | 1.15 | change of zoom per keypress (keypad +/-) or mouse wheel increment |
@@ -911,6 +994,7 @@ VSettingsInteractive has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `advanced` | VSettingsInteractiveAdvanced |  | advanced interactive visualization settings |
+| `controls` | VSettingsControls |  | settings of the buttons, sliders and labels of the render window |
 | `autoRotateModelView` | bool | False | True: rotate model view with autorotation |
 | `autoRotationVelocity` | Float3 | [0.,0.,1.047198] | Angular velocity vector for auto-rotation of scene (only visualization view is rotated, not the model itself!) |
 | `highlightItemIndex` | Int | -1 | index of item that shall be highlighted (e.g., to find item which cauess problems); if set -1, no item is highlighted |
@@ -957,106 +1041,128 @@ VisualizationSettings has the following items:
 | `view3` | VSettingsView |  | Settings for sub-view 3 |
 
 
-The following parameter changes have been made:
+**Deprecated settings**, which are not in the tables above; each still works and gives a `DeprecationWarning` when it is used:
 
-- `visualizationSettings.general.drawCoordinateSystem` → `visualizationSettings.view0.scene.drawCoordinateSystem` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.general.drawWorldBasis` → `visualizationSettings.view0.scene.drawWorldBasis` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.general.linuxDisplayScaleFactor` → `visualizationSettings.general.displayScaleFactor` (changed in version 1.12.445, expires: 2031)
-- `visualizationSettings.general.showComputationInfo` → `visualizationSettings.view0.window.showComputationInfo` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.general.textSize` → `visualizationSettings.view0.window.globalFontSize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.general.useWindowsDisplayScaleFactor` has no effect (deprecated in version 1.12.445, expires: 2031)
-- `visualizationSettings.general.worldBasisSize` → `visualizationSettings.view0.scene.worldBasisSize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.contour.colorBarPrecision` → `visualizationSettings.contour.advanced.colorBarPrecision` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.contour.colorBarTiling` → `visualizationSettings.contour.advanced.colorBarTiling` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.contour.showColorBar` → `visualizationSettings.contour.advanced.showColorBar` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.contact.colorSpheres` → `visualizationSettings.contact.color.spheres` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.contact.colorTori` → `visualizationSettings.contact.color.tori` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.contact.colorTriangles` → `visualizationSettings.contact.color.triangles` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.contact.showSpheres` → `visualizationSettings.contact.show.spheres` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.contact.showTori` → `visualizationSettings.contact.show.tori` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.contact.showTriangles` → `visualizationSettings.contact.show.triangles` (changed in version 1.13.454, expires: 2031)
-- `visualizationSettings.window.alwaysOnTop` → `visualizationSettings.view0.window.alwaysOnTop` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.ignoreKeys` → `visualizationSettings.interactive.ignoreKeys` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.keyPressUserFunction` → `visualizationSettings.interactive.keyPressUserFunction` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.limitWindowToScreenSize` → `visualizationSettings.general.limitWindowToScreenSize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.maximize` → `visualizationSettings.view0.window.maximize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.reallyQuitTimeLimit` → `visualizationSettings.general.reallyQuitTimeLimit` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.renderWindowSize` → `visualizationSettings.view0.window.renderWindowSize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.showMouseCoordinates` → `visualizationSettings.view0.window.showMouseCoordinates` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.showRenderStateInfo` → `visualizationSettings.view0.window.showRenderStateInfo` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.showWindow` → `visualizationSettings.view0.window.showWindow` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.window.startupTimeout` → `visualizationSettings.general.rendererStartupTimeout` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.dialogs.fontScalingMacOS` → `visualizationSettings.dialogs.fontScaling` (changed in version 1.12.15, expires: 2032)
-- `visualizationSettings.raytracer.ambientLightColor` → `visualizationSettings.openGL.lightModelAmbient` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.backgroundColorReflections` → `visualizationSettings.raytracer.advanced.backgroundColorReflections` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.enable` → `visualizationSettings.view0.camera.useRaytracer` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.lightRadius` → `visualizationSettings.openGL.light0.lightRadius` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.searchTreeFactor` → `visualizationSettings.raytracer.advanced.searchTreeFactor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.shadowScalingFactor` → `visualizationSettings.raytracer.advanced.shadowScalingFactor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.shadowSmoothingSteps` → `visualizationSettings.raytracer.advanced.shadowSmoothingSteps` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.showText` → `visualizationSettings.raytracer.advanced.showText` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.tilesPerThread` → `visualizationSettings.raytracer.advanced.tilesPerThread` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.zBiasLines` → `visualizationSettings.raytracer.advanced.zBiasLines` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.raytracer.zOffsetCamera` has no effect (deprecated in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.clippingPlaneColor` → `visualizationSettings.openGL.advanced.clippingPlaneColor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.clippingPlaneDistance` → `visualizationSettings.view0.camera.clippingPlaneDistance` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.clippingPlaneNormal` → `visualizationSettings.view0.camera.clippingPlaneNormal` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.depthSorting` → `visualizationSettings.openGL.advanced.depthSorting` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.enableLight0` → `visualizationSettings.openGL.light0.enable` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.enableLight1` → `visualizationSettings.openGL.light1.enable` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.enableLighting` → `visualizationSettings.openGL.advanced.enableLighting` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.facesTransparent` → `visualizationSettings.view0.scene.facesTransparent` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.initialCenterPoint` → `visualizationSettings.openGL.advanced.initialCenterPoint` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.initialMaxSceneSize` → `visualizationSettings.openGL.advanced.initialMaxSceneSize` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.initialModelRotation` → `visualizationSettings.openGL.advanced.initialModelRotation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.initialZoom` → `visualizationSettings.openGL.advanced.initialZoom` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0ambient` has no effect (deprecated in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0constantAttenuation` → `visualizationSettings.openGL.light0.constantAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0diffuse` → `visualizationSettings.openGL.light0.diffuse` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0linearAttenuation` → `visualizationSettings.openGL.light0.linearAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0position` → `visualizationSettings.openGL.light0.position` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0quadraticAttenuation` → `visualizationSettings.openGL.light0.quadraticAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light0specular` → `visualizationSettings.openGL.light0.specular` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1ambient` has no effect (deprecated in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1constantAttenuation` → `visualizationSettings.openGL.light1.constantAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1diffuse` → `visualizationSettings.openGL.light1.diffuse` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1linearAttenuation` → `visualizationSettings.openGL.light1.linearAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1position` → `visualizationSettings.openGL.light1.position` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1quadraticAttenuation` → `visualizationSettings.openGL.light1.quadraticAttenuation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.light1specular` → `visualizationSettings.openGL.light1.specular` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.lightModelLocalViewer` → `visualizationSettings.openGL.advanced.lightModelLocalViewer` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.lightModelTwoSide` → `visualizationSettings.openGL.advanced.lightModelTwoSide` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.lightPositionsInCameraFrame` → `visualizationSettings.openGL.light0.useCameraFrame` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.lineSmooth` → `visualizationSettings.openGL.advanced.lineSmooth` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.materialAmbientAndDiffuse` → `visualizationSettings.openGL.materialSpecular` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.perspective` → `visualizationSettings.view0.camera.perspective` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.polygonOffset` → `visualizationSettings.openGL.advanced.polygonOffset` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.shadeModelSmooth` → `visualizationSettings.openGL.advanced.shadeModelSmooth` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.shadow` → `visualizationSettings.openGL.light0.shadow` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.shadowPolygonOffset` → `visualizationSettings.openGL.advanced.shadowPolygonOffset` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.showFaceEdges` → `visualizationSettings.view0.scene.showFaceEdges` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.showFaces` → `visualizationSettings.view0.scene.showFaces` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.showLines` → `visualizationSettings.view0.scene.showLines` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.showMeshEdges` → `visualizationSettings.view0.scene.showMeshEdges` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.showMeshFaces` → `visualizationSettings.view0.scene.showMeshFaces` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.textLineSmooth` → `visualizationSettings.openGL.advanced.textLineSmooth` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.openGL.textLineWidth` → `visualizationSettings.openGL.advanced.textLineWidth` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.highlightColor` → `visualizationSettings.interactive.advanced.highlightColor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.highlightOtherColor` → `visualizationSettings.interactive.advanced.highlightOtherColor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.joystickScaleRotation` → `visualizationSettings.interactive.advanced.joystickScaleRotation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.joystickScaleTranslation` → `visualizationSettings.interactive.advanced.joystickScaleTranslation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.keypressRotationStep` → `visualizationSettings.interactive.advanced.keypressRotationStep` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.keypressTranslationStep` → `visualizationSettings.interactive.advanced.keypressTranslationStep` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.lockModelView` → `visualizationSettings.view0.window.lockModelView` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.mouseMoveRotationFactor` → `visualizationSettings.interactive.advanced.mouseMoveRotationFactor` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.pauseWithSpacebar` → `visualizationSettings.interactive.advanced.pauseWithSpacebar` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.selectionHighlights` → `visualizationSettings.interactive.advanced.selectionHighlights` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.selectionLeftMouse` → `visualizationSettings.interactive.advanced.selectionLeftMouse` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.selectionLeftMouseItemTypes` → `visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.selectionRightMouse` → `visualizationSettings.interactive.advanced.selectionRightMouse` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.selectionRightMouseGraphicsData` → `visualizationSettings.interactive.advanced.selectionRightMouseGraphicsData` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.trackMarker` → `visualizationSettings.view0.camera.trackMarker` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.trackMarkerMbsNumber` → `visualizationSettings.view0.camera.trackMarkerMbsNumber` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.trackMarkerOrientation` → `visualizationSettings.view0.camera.trackMarkerOrientation` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.trackMarkerPosition` → `visualizationSettings.view0.camera.trackMarkerPosition` (changed in version 1.10.80, expires: 2030)
-- `visualizationSettings.interactive.zoomStepFactor` → `visualizationSettings.interactive.advanced.zoomStepFactor` (changed in version 1.10.80, expires: 2030)
+- `visualizationSettings.general.drawCoordinateSystem`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawCoordinateSystem`
+- `visualizationSettings.general.drawWorldBasis`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawWorldBasis`
+- `visualizationSettings.general.iconBarAndControlsInImages`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.showInImages`
+- `visualizationSettings.general.iconBarFoldDistance`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.foldDistance`
+- `visualizationSettings.general.iconBarScaling`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.scaling`
+- `visualizationSettings.general.iconBarStartTime`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.startTime`
+- `visualizationSettings.general.iconBarTimeout`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.timeout`
+- `visualizationSettings.general.linuxDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): use `visualizationSettings.general.displayScaleFactor`
+- `visualizationSettings.general.showComputationInfo`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showComputationInfo`
+- `visualizationSettings.general.textSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.globalFontSize`
+- `visualizationSettings.general.useBitmapText`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
+- `visualizationSettings.general.useWindowsDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): has no effect
+- `visualizationSettings.general.worldBasisSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.worldBasisSize`
+- `visualizationSettings.contour.colorBarPrecision`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.contour.advanced.colorBarPrecision`
+- `visualizationSettings.contour.colorBarTiling`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.contour.advanced.colorBarTiling`
+- `visualizationSettings.contour.showColorBar`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.contour.advanced.showColorBar`
+- `visualizationSettings.nodes.drawNodesAsPoint`: **DEPRECATED** (since 1.14.23, removed in 2031): use `visualizationSettings.nodes.drawSimplified`
+- `visualizationSettings.connectors.contactPointsDefaultSize`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.pointsSize`
+- `visualizationSettings.connectors.showContact`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.curves`
+- `visualizationSettings.contact.colorBoundingBoxes`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.color.boundingBoxes`
+- `visualizationSettings.contact.colorSearchTree`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.color.searchTree`
+- `visualizationSettings.contact.colorSpheres`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.color.spheres`
+- `visualizationSettings.contact.colorTori`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.color.tori`
+- `visualizationSettings.contact.colorTriangles`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.color.triangles`
+- `visualizationSettings.contact.contactForcesFactor`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.forcesFactor`
+- `visualizationSettings.contact.contactForcesRadius`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.forcesRadius`
+- `visualizationSettings.contact.contactPointsDefaultSize`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.pointsSize`
+- `visualizationSettings.contact.showBoundingBoxes`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.boundingBoxes`
+- `visualizationSettings.contact.showContactForces`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.forces`
+- `visualizationSettings.contact.showContactForcesValues`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.forceValues`
+- `visualizationSettings.contact.showSearchTree`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.searchTree`
+- `visualizationSettings.contact.showSearchTreeCells`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.searchTreeCells`
+- `visualizationSettings.contact.showSpheres`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.show.spheres`
+- `visualizationSettings.contact.showSurfaceNormals`: **DEPRECATED** (since 1.14.76, removed in 2029): use `visualizationSettings.contact.show.surfaceNormals`
+- `visualizationSettings.contact.showTori`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.show.tori`
+- `visualizationSettings.contact.showTriangles`: **DEPRECATED** (since 1.13.454, removed in 2031): use `visualizationSettings.contact.show.triangles`
+- `visualizationSettings.window.alwaysOnTop`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.alwaysOnTop`
+- `visualizationSettings.window.ignoreKeys`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.ignoreKeys`
+- `visualizationSettings.window.keyPressUserFunction`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.keyPressUserFunction`
+- `visualizationSettings.window.limitWindowToScreenSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.general.limitWindowToScreenSize`
+- `visualizationSettings.window.maximize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.maximize`
+- `visualizationSettings.window.reallyQuitTimeLimit`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.general.reallyQuitTimeLimit`
+- `visualizationSettings.window.renderWindowSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.renderWindowSize`
+- `visualizationSettings.window.showMouseCoordinates`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showMouseCoordinates`
+- `visualizationSettings.window.showRenderStateInfo`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showRenderStateInfo`
+- `visualizationSettings.window.showWindow`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showWindow`
+- `visualizationSettings.window.startupTimeout`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.general.rendererStartupTimeout`
+- `visualizationSettings.dialogs.fontScalingMacOS`: **DEPRECATED** (since 1.12.15, removed in 2032): use `visualizationSettings.dialogs.fontScaling`
+- `visualizationSettings.raytracer.ambientLightColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.lightModelAmbient`
+- `visualizationSettings.raytracer.backgroundColorReflections`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.backgroundColorReflections`
+- `visualizationSettings.raytracer.enable`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.useRaytracer`
+- `visualizationSettings.raytracer.lightRadius`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.lightRadius`
+- `visualizationSettings.raytracer.searchTreeFactor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.searchTreeFactor`
+- `visualizationSettings.raytracer.shadowScalingFactor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.shadowScalingFactor`
+- `visualizationSettings.raytracer.shadowSmoothingSteps`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.shadowSmoothingSteps`
+- `visualizationSettings.raytracer.showText`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.showText`
+- `visualizationSettings.raytracer.tilesPerThread`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.tilesPerThread`
+- `visualizationSettings.raytracer.zBiasLines`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.zBiasLines`
+- `visualizationSettings.raytracer.zOffsetCamera`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.advanced.textLineSmooth`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
+- `visualizationSettings.openGL.advanced.textLineWidth`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
+- `visualizationSettings.openGL.clippingPlaneColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.clippingPlaneColor`
+- `visualizationSettings.openGL.clippingPlaneDistance`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.clippingPlaneDistance`
+- `visualizationSettings.openGL.clippingPlaneNormal`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.clippingPlaneNormal`
+- `visualizationSettings.openGL.depthSorting`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.depthSorting`
+- `visualizationSettings.openGL.enableLight0`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.enable`
+- `visualizationSettings.openGL.enableLight1`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.enable`
+- `visualizationSettings.openGL.enableLighting`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.enableLighting`
+- `visualizationSettings.openGL.facesTransparent`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.facesTransparent`
+- `visualizationSettings.openGL.initialCenterPoint`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.initialCenterPoint`
+- `visualizationSettings.openGL.initialMaxSceneSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.initialMaxSceneSize`
+- `visualizationSettings.openGL.initialModelRotation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.initialModelRotation`
+- `visualizationSettings.openGL.initialZoom`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.initialZoom`
+- `visualizationSettings.openGL.light0ambient`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.light0constantAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.constantAttenuation`
+- `visualizationSettings.openGL.light0diffuse`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.diffuse`
+- `visualizationSettings.openGL.light0linearAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.linearAttenuation`
+- `visualizationSettings.openGL.light0position`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.position`
+- `visualizationSettings.openGL.light0quadraticAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.quadraticAttenuation`
+- `visualizationSettings.openGL.light0specular`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.specular`
+- `visualizationSettings.openGL.light1ambient`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.light1constantAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.constantAttenuation`
+- `visualizationSettings.openGL.light1diffuse`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.diffuse`
+- `visualizationSettings.openGL.light1linearAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.linearAttenuation`
+- `visualizationSettings.openGL.light1position`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.position`
+- `visualizationSettings.openGL.light1quadraticAttenuation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.quadraticAttenuation`
+- `visualizationSettings.openGL.light1specular`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light1.specular`
+- `visualizationSettings.openGL.lightModelLocalViewer`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.lightModelLocalViewer`
+- `visualizationSettings.openGL.lightModelTwoSide`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.lightModelTwoSide`
+- `visualizationSettings.openGL.lightPositionsInCameraFrame`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.useCameraFrame`
+- `visualizationSettings.openGL.lineSmooth`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.lineSmooth`
+- `visualizationSettings.openGL.materialAmbientAndDiffuse`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.materialSpecular`
+- `visualizationSettings.openGL.perspective`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.perspective`
+- `visualizationSettings.openGL.polygonOffset`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.polygonOffset`
+- `visualizationSettings.openGL.shadeModelSmooth`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.shadeModelSmooth`
+- `visualizationSettings.openGL.shadow`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.light0.shadow`
+- `visualizationSettings.openGL.shadowPolygonOffset`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.shadowPolygonOffset`
+- `visualizationSettings.openGL.showFaceEdges`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showFaceEdges`
+- `visualizationSettings.openGL.showFaces`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showFaces`
+- `visualizationSettings.openGL.showLines`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showLines`
+- `visualizationSettings.openGL.showMeshEdges`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showMeshEdges`
+- `visualizationSettings.openGL.showMeshFaces`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showMeshFaces`
+- `visualizationSettings.openGL.textLineSmooth`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.textLineWidth`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.interactive.highlightColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.highlightColor`
+- `visualizationSettings.interactive.highlightOtherColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.highlightOtherColor`
+- `visualizationSettings.interactive.joystickScaleRotation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.joystickScaleRotation`
+- `visualizationSettings.interactive.joystickScaleTranslation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.joystickScaleTranslation`
+- `visualizationSettings.interactive.keypressRotationStep`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.keypressRotationStep`
+- `visualizationSettings.interactive.keypressTranslationStep`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.keypressTranslationStep`
+- `visualizationSettings.interactive.lockModelView`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.lockModelView`
+- `visualizationSettings.interactive.mouseMoveRotationFactor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.mouseMoveRotationFactor`
+- `visualizationSettings.interactive.pauseWithSpacebar`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.pauseWithSpacebar`
+- `visualizationSettings.interactive.selectionHighlights`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.selectionHighlights`
+- `visualizationSettings.interactive.selectionLeftMouse`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.selectionLeftMouse`
+- `visualizationSettings.interactive.selectionLeftMouseItemTypes`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes`
+- `visualizationSettings.interactive.selectionRightMouse`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.selectionRightMouse`
+- `visualizationSettings.interactive.selectionRightMouseGraphicsData`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.selectionRightMouseGraphicsData`
+- `visualizationSettings.interactive.trackMarker`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.trackMarker`
+- `visualizationSettings.interactive.trackMarkerMbsNumber`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.trackMarkerMbsNumber`
+- `visualizationSettings.interactive.trackMarkerOrientation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.trackMarkerOrientation`
+- `visualizationSettings.interactive.trackMarkerPosition`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.trackMarkerPosition`
+- `visualizationSettings.interactive.zoomStepFactor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.zoomStepFactor`

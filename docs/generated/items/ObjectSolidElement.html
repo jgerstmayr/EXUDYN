@@ -1,0 +1,562 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObjectSolidElement &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="ObjectSolidTetrahedron" href="ObjectSolidTetrahedron.html" />
+    <link rel="prev" title="ObjectBeamGeometricallyExact2D" href="ObjectBeamGeometricallyExact2D.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="itemsIndex.html">Items reference manual</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="nodeIndex.html">Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectBodyIndex.html">Object (Body)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectSuperElementIndex.html">Object (SuperElement)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectObjectIndex.html">Object (Object)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="objectFiniteElementIndex.html">Object (FiniteElement)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="objectFiniteElementGeneral.html">General info for all finite elements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectALEANCFCable2D.html">ObjectALEANCFCable2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFBeam.html">ObjectANCFBeam</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable.html">ObjectANCFCable</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFCable2D.html">ObjectANCFCable2D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectANCFThinPlate.html">ObjectANCFThinPlate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact.html">ObjectBeamGeometricallyExact</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectBeamGeometricallyExact2D.html">ObjectBeamGeometricallyExact2D</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ObjectSolidElement</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ObjectSolidTetrahedron.html">ObjectSolidTetrahedron</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="objectConnectorIndex.html">Object (Connector)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectConstraintIndex.html">Object (Constraint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectJointIndex.html">Object (Joint)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="objectContactIndex.html">Object (Contact)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="markerIndex.html">Marker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="loadIndex.html">Load</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensorIndex.html">Sensor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="materialIndex.html">Materials</a></li>
+<li class="toctree-l2"><a class="reference internal" href="itemsIndex.html#parameter-changes">Parameter changes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../dev/README.html">Exudyn developer documentation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="itemsIndex.html">Items reference manual</a></li>
+          <li class="breadcrumb-item"><a href="objectFiniteElementIndex.html">Object (FiniteElement)</a></li>
+      <li class="breadcrumb-item active">ObjectSolidElement</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/generated/items/ObjectSolidElement.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- GENERATED by tools/generators/itemDocsEmitter.py from definitions/ - do not edit -->
+<section class="tex2jax_ignore mathjax_ignore" id="sec-item-objectsolidelement">
+<span id="objectsolidelement"></span><h1>ObjectSolidElement<a class="headerlink" href="#sec-item-objectsolidelement" title="Link to this heading"></a></h1>
+<p>A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20), the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).</p>
+<section id="interface">
+<h2>Interface<a class="headerlink" href="#interface" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Nodes it takes: <a class="reference internal" href="NodePoint.html#sec-item-nodepoint"><span class="std std-ref">NodePoint</span></a>, <a class="reference internal" href="NodeRigidBodyEP.html#sec-item-noderigidbodyep"><span class="std std-ref">NodeRigidBodyEP</span></a>, <a class="reference internal" href="NodeRigidBodyRxyz.html#sec-item-noderigidbodyrxyz"><span class="std std-ref">NodeRigidBodyRxyz</span></a>, <a class="reference internal" href="NodeRigidBodyRotVecLG.html#sec-item-noderigidbodyrotveclg"><span class="std std-ref">NodeRigidBodyRotVecLG</span></a>, <a class="reference internal" href="NodePointSlope1.html#sec-item-nodepointslope1"><span class="std std-ref">NodePointSlope1</span></a>, <a class="reference internal" href="NodePointSlope12.html#sec-item-nodepointslope12"><span class="std std-ref">NodePointSlope12</span></a>, <a class="reference internal" href="NodePointSlope23.html#sec-item-nodepointslope23"><span class="std std-ref">NodePointSlope23</span></a>, <a class="reference internal" href="NodePointGround.html#sec-item-nodepointground"><span class="std std-ref">NodePointGround</span></a>, <a class="reference internal" href="NodeUser.html#sec-item-nodeuser"><span class="std std-ref">NodeUser</span></a></p></li>
+<li><p>Body markers that can be placed on it: <a class="reference internal" href="MarkerBodyMass.html#sec-item-markerbodymass"><span class="std std-ref">MarkerBodyMass</span></a>, <a class="reference internal" href="MarkerBodyPosition.html#sec-item-markerbodyposition"><span class="std std-ref">MarkerBodyPosition</span></a></p></li>
+</ul>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<p>The parameters of the item; in a dictionary, its type is ‘SolidElement’:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong></p></td>
+<td><p>String</p></td>
+<td><p></p></td>
+<td><p>‘’</p></td>
+<td><p>objects’s unique name</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>nodeNumbers</strong></p></td>
+<td><p>ArrayNodeIndex</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>materialNumber</strong></p></td>
+<td><p>MaterialIndex</p></td>
+<td><p></p></td>
+<td><p>invalid (-1)</p></td>
+<td><p>the material item, with a solid law and without a history; its density, solid law and damping are used</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>numberOfIntegrationPoints</strong></p></td>
+<td><p>UInt</p></td>
+<td><p></p></td>
+<td><p>0</p></td>
+<td><p>the points of the integration of the forces: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 8 (<span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span>) or 27 (<span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span>) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>enforceFullIntegration</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>False: the forces with the default rule of the type, the reduced rule <span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span> of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, <span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span> points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; a single Hex20 element or one row of them needs True, the reduced rule has spurious zero-energy modes there</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>lumpedMass</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>linearKinematics</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>meanDilatation</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>numericalJacobian</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>False</p></td>
+<td><p>True: the Jacobian of the element by central differences of its forces, a check of the analytic one</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>temperature</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>[SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>initialStress</strong></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>[]</p></td>
+<td><p>[SI:Pa] the initial stress <span class="math notranslate nohighlight">\(\Sm_0\)</span> at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>activeElement</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>visualization</strong></p></td>
+<td><p>VObjectSolidElement</p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p>parameters for visualization of item</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="visualization-parameters">
+<h2>Visualization parameters<a class="headerlink" href="#visualization-parameters" title="Link to this heading"></a></h2>
+<p>The parameters of <code class="docutils literal notranslate"><span class="pre">VObjectSolidElement</span></code>, given as <code class="docutils literal notranslate"><span class="pre">visualization</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>size</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>show</strong></p></td>
+<td><p>Bool</p></td>
+<td><p></p></td>
+<td><p>True</p></td>
+<td><p>set true, if item is shown in visualization and false if it is not shown</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>color</strong></p></td>
+<td><p>Float4</p></td>
+<td><p>4</p></td>
+<td><p>[-1.,-1.,-1.,-1.]</p></td>
+<td><p>RGBA color of the object; if R==-1, use default color</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="drawing">
+<h2>Drawing<a class="headerlink" href="#drawing" title="Link to this heading"></a></h2>
+<p>Drawn as <a class="reference internal" href="objectFiniteElementGeneral.html#sec-drawing-objectsfiniteelement"><span class="std std-ref">all finite elements</span></a>; its faces as the faces of a mesh, with <code class="docutils literal notranslate"><span class="pre">view0.scene.showMeshFaces</span></code> and <code class="docutils literal notranslate"><span class="pre">view0.scene.showMeshEdges</span></code>: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration with the displacements scaled by <code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code>, with the contour colors of <code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code> at the nodes.</p>
+<p>Settings beyond those of all finite elements: <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingsbodies"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">bodies.deformationScaleFactor</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariable</span></code></span></a>, <a class="reference internal" href="../structures/VisualizationSettings.html#sec-vsettingscontour"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">contour.outputVariableComponent</span></code></span></a>.</p>
+</section>
+<section id="output-variables">
+<h2>Output variables<a class="headerlink" href="#output-variables" title="Link to this heading"></a></h2>
+<p>Available as <code class="docutils literal notranslate"><span class="pre">OutputVariableType</span></code> in sensors, <code class="docutils literal notranslate"><span class="pre">Get...Output()</span></code> and other functions:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>output variable</p></th>
+<th class="head"><p>symbol</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Position</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\pv\cConfig(\xi,\eta,\zeta)} = \sum_i N_i \xv_i\)</span></p></td>
+<td><p>global position vector of the local position</p></td>
+</tr>
+<tr class="row-odd"><td><p>Displacement</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\uv\cConfig(\xi,\eta,\zeta)} = \LU{0}{\pv\cConfig} - \LU{0}{\pv\cRef}\)</span></p></td>
+<td><p>global displacement vector of the local position</p></td>
+</tr>
+<tr class="row-even"><td><p>Velocity</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i\)</span></p></td>
+<td><p>global velocity vector of the local position</p></td>
+</tr>
+<tr class="row-odd"><td><p>Acceleration</p></td>
+<td><p><span class="math notranslate nohighlight">\(\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i\)</span></p></td>
+<td><p>global acceleration vector of the local position</p></td>
+</tr>
+<tr class="row-even"><td><p>StrainLocal</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Em\)</span></p></td>
+<td><p>Green-Lagrange strain at the local position, <span class="math notranslate nohighlight">\([E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp\)</span>; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain</p></td>
+</tr>
+<tr class="row-odd"><td><p>Temperature</p></td>
+<td><p><span class="math notranslate nohighlight">\(T(\xi,\eta,\zeta) = \sum_i N_i T_i\)</span></p></td>
+<td><p>the temperature at the local position, interpolated from the prescribed nodal temperatures <span class="math notranslate nohighlight">\(T_i\)</span>; without temperature the reference temperature of the material</p></td>
+</tr>
+<tr class="row-even"><td><p>StressLocal</p></td>
+<td><p><span class="math notranslate nohighlight">\(\Sm\)</span></p></td>
+<td><p>second Piola-Kirchhoff stress at the local position, <span class="math notranslate nohighlight">\([S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp\)</span>; component -1 the Mises stress</p></td>
+</tr>
+<tr class="row-odd"><td><p>Strain</p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbf{e}\)</span></p></td>
+<td><p>Euler-Almansi strain in global coordinates at the local position, <span class="math notranslate nohighlight">\(\frac{1}{2}(\Im - \Fm^{-\mathrm{T}}\Fm^{-1})\)</span>, engineering shear strains as StrainLocal</p></td>
+</tr>
+<tr class="row-even"><td><p>Stress</p></td>
+<td><p><span class="math notranslate nohighlight">\(\tsigma\)</span></p></td>
+<td><p>Cauchy stress in global coordinates at the local position, <span class="math notranslate nohighlight">\(J^{-1}\Fm\Sm\Fm\tp\)</span>, as StressLocal; component -1 the Mises stress</p></td>
+</tr>
+<tr class="row-odd"><td><p>KineticEnergy</p></td>
+<td><p><span class="math notranslate nohighlight">\(T = \frac{1}{2} \dot\qv\tp \Mm\, \dot\qv\)</span></p></td>
+<td><p>kinetic energy of the element; localPosition must be <span class="math notranslate nohighlight">\([0,0,0]\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>PotentialEnergy</p></td>
+<td><p><span class="math notranslate nohighlight">\(V = \int_{V_0} \psi\, dV\)</span></p></td>
+<td><p>strain energy of the element, with the integration rule of the forces; localPosition must be <span class="math notranslate nohighlight">\([0,0,0]\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="description-objectsolidelement">
+<span id="detailed-description"></span><h2>Detailed description<a class="headerlink" href="#description-objectsolidelement" title="Link to this heading"></a></h2>
+<p>The element, its strains, equations, integration, materials, loads and outputs: <a class="reference internal" href="../../manual/FEMsolids.html#sec-theory-solids"><span class="std std-ref">Solid finite elements</span></a>. This page
+gives what is particular to the element; it computes with the formulas of <code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, only its shape functions, integration points and faces are its own.</p>
+<section id="nodes">
+<h3>Nodes<a class="headerlink" href="#nodes" title="Link to this heading"></a></h3>
+<p>The number of <code class="docutils literal notranslate"><span class="pre">nodeNumbers</span></code> gives the element type:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>type</p></th>
+<th class="head"><p>nodes</p></th>
+<th class="head"><p>Abaqus</p></th>
+<th class="head"><p>points of the forces: the default</p></th>
+<th class="head"><p>full</p></th>
+<th class="head"><p>reduced</p></th>
+<th class="head"><p>other</p></th>
+<th class="head"><p>points of the mass</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hex8</p></td>
+<td><p>8</p></td>
+<td><p>C3D8</p></td>
+<td><p>the full rule</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span></p></td>
+<td><p>none</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hex20</p></td>
+<td><p>20</p></td>
+<td><p>C3D20R, C3D20</p></td>
+<td><p>the reduced rule (C3D20R)</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span></p></td>
+<td><p></p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Wedge6</p></td>
+<td><p>6</p></td>
+<td><p>C3D6</p></td>
+<td><p>the full rule</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 2\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1 \times 2\)</span></p></td>
+<td><p></p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 2\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>Wedge15</p></td>
+<td><p>15</p></td>
+<td><p>C3D15</p></td>
+<td><p>the full rule</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 2\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(6 \times 3\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(6 \times 3\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p>Pyramid5</p></td>
+<td><p>5</p></td>
+<td><p>C3D5</p></td>
+<td><p>the full rule</p></td>
+<td><p><span class="math notranslate nohighlight">\(2 \times 2 \times 2\)</span></p></td>
+<td><p>none</p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3 \times 3 \times 3\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>The points of the wedges are those of the triangle times the Gauss points along <span class="math notranslate nohighlight">\(\zeta\)</span>, those of the pyramid the
+Gauss points of the hexahedron it is collapsed from. The default rule of Hex20 is its reduced rule, as C3D20R:
+without locking and more accurate in bending than the full rule; the default of the other types is their full
+rule, which has no zero-energy modes besides the rigid body modes, also as a single element.
+<code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code> chooses the full rule of every type, and <code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> any rule of the type
+by its number of points; the two together are refused.</p>
+<p>The hexahedra in the node order of Abaqus: the corners 0, 1, 2, 3 of one face, counterclockwise about the outward
+normal of the opposite face, then the corners 4, 5, 6, 7 of the opposite face, node <span class="math notranslate nohighlight">\(k+4\)</span> opposite node <span class="math notranslate nohighlight">\(k\)</span>; Hex20
+then the mid nodes of the edges 0-1, 1-2, 2-3, 3-0 (nodes 8 to 11), 4-5, 5-6, 6-7, 7-4 (nodes 12 to 15) and 0-4, 1-5,
+2-6, 3-7 (nodes 16 to 19). The corners 0, 1, 3, 4 are positively oriented,
+<span class="math notranslate nohighlight">\((\pv_1 - \pv_0) \times (\pv_3 - \pv_0) \cdot (\pv_4 - \pv_0) &gt; 0\)</span>.</p>
+<p>The wedges (prisms) in the node order of Abaqus: the corners 0, 1, 2 of one triangle, counterclockwise about the
+outward normal of the opposite triangle, then the corners 3, 4, 5 of the opposite triangle, node <span class="math notranslate nohighlight">\(k+3\)</span> opposite node
+<span class="math notranslate nohighlight">\(k\)</span>; Wedge15 then the mid nodes of the edges 0-1, 1-2, 2-0 (nodes 6 to 8), 3-4, 4-5, 5-3 (nodes 9 to 11) and 0-3, 1-4,
+2-5 (nodes 12 to 14). The corners 0, 1, 2, 3 are positively oriented,
+<span class="math notranslate nohighlight">\((\pv_1 - \pv_0) \times (\pv_2 - \pv_0) \cdot (\pv_3 - \pv_0) &gt; 0\)</span>.</p>
+<p>The pyramid in the node order of Abaqus: the corners 0, 1, 2, 3 of the base, counterclockwise about the direction to
+the apex, then the apex 4. The corners 0, 1, 3, 4 are positively oriented,
+<span class="math notranslate nohighlight">\((\pv_1 - \pv_0) \times (\pv_3 - \pv_0) \cdot (\pv_4 - \pv_0) &gt; 0\)</span>.</p>
+</section>
+<section id="kinematics-and-interpolation">
+<h3>Kinematics and interpolation<a class="headerlink" href="#kinematics-and-interpolation" title="Link to this heading"></a></h3>
+<p>The local position of the outputs and markers is given in the natural coordinates <span class="math notranslate nohighlight">\((\xi,\,\eta,\,\zeta)\)</span>; node <span class="math notranslate nohighlight">\(i\)</span>
+is at <span class="math notranslate nohighlight">\((\xi_i,\, \eta_i,\, \zeta_i)\)</span>, a mid node at the middle of its edge.</p>
+<p>The hexahedra are given in <span class="math notranslate nohighlight">\([-1, 1]^3\)</span>, node 0 at <span class="math notranslate nohighlight">\((-1, -1, -1)\)</span>, node 6 at <span class="math notranslate nohighlight">\((1, 1, 1)\)</span>. Hex8 is trilinear,</p>
+<div class="math notranslate nohighlight">
+\[N_i = \frac{1}{8} (1 + \xi_i \xi)(1 + \eta_i \eta)(1 + \zeta_i \zeta) ,\]</div>
+<p>Hex20 the serendipity element, at the corners and at a mid node of an edge along <span class="math notranslate nohighlight">\(\xi\)</span> (along <span class="math notranslate nohighlight">\(\eta\)</span> and <span class="math notranslate nohighlight">\(\zeta\)</span> alike)</p>
+<div class="math notranslate nohighlight">
+\[N_i = \frac{1}{8} (1 + \xi_i \xi)(1 + \eta_i \eta)(1 + \zeta_i \zeta)(\xi_i \xi + \eta_i \eta + \zeta_i \zeta - 2) , \quad
+N_i = \frac{1}{4} (1 - \xi^2)(1 + \eta_i \eta)(1 + \zeta_i \zeta) .\]</div>
+<p>The wedges are given by the triangle <span class="math notranslate nohighlight">\(L_1 = \xi\)</span>, <span class="math notranslate nohighlight">\(L_2 = \eta\)</span>, <span class="math notranslate nohighlight">\(L_0 = 1 - \xi - \eta\)</span> times <span class="math notranslate nohighlight">\(\zeta \in [-1, 1]\)</span>, node 0
+at <span class="math notranslate nohighlight">\((0, 0, -1)\)</span>, node 1 at <span class="math notranslate nohighlight">\((1, 0, -1)\)</span>, node 2 at <span class="math notranslate nohighlight">\((0, 1, -1)\)</span>, node 5 at <span class="math notranslate nohighlight">\((0, 1, 1)\)</span>. Wedge6 is linear in the
+triangle and along <span class="math notranslate nohighlight">\(\zeta\)</span>, <span class="math notranslate nohighlight">\(N_i = \frac{1}{2} L_k (1 + \zeta_i \zeta)\)</span> with <span class="math notranslate nohighlight">\(L_k\)</span> of the corner of the triangle of
+node <span class="math notranslate nohighlight">\(i\)</span>; Wedge15 is quadratic: at a corner, at a mid node of the edge <span class="math notranslate nohighlight">\(a\)</span>-<span class="math notranslate nohighlight">\(b\)</span> of a triangle and at a mid node of an
+edge along <span class="math notranslate nohighlight">\(\zeta\)</span></p>
+<div class="math notranslate nohighlight">
+\[N_i = \frac{1}{2} L_k \left( (2 L_k - 1)(1 + \zeta_i \zeta) - (1 - \zeta^2) \right) , \quad
+N_i = 2 L_a L_b (1 + \zeta_i \zeta) , \quad
+N_i = L_k (1 - \zeta^2) .\]</div>
+<p>The pyramid is the hexahedron <span class="math notranslate nohighlight">\([-1, 1]^3\)</span> with its face <span class="math notranslate nohighlight">\(\zeta = 1\)</span> collapsed into the apex: the corners of the base
+at <span class="math notranslate nohighlight">\((\pm 1, \pm 1, -1)\)</span> as nodes 0 to 3 of the hexahedra, the apex at <span class="math notranslate nohighlight">\((0, 0, 1)\)</span>, and</p>
+<div class="math notranslate nohighlight">
+\[N_i = \frac{1}{8} (1 + \xi_i \xi)(1 + \eta_i \eta)(1 - \zeta) , \quad i = 0, \ldots, 3 , \quad
+N_4 = \frac{1}{2} (1 + \zeta) ,\]</div>
+<p>linear on the triangles, conforming with Tet4 and Hex8. All points <span class="math notranslate nohighlight">\((\xi, \eta, 1)\)</span> are the apex, where the
+determinant of the Jacobian, which has the factor <span class="math notranslate nohighlight">\((1 - \zeta)^2\)</span>, is zero: the strains and stresses at the apex are
+those of the linear field fitted to the integration points.</p>
+<p>The forces are integrated with the points of the table, the mass and a distributed load with the points of the
+mass. The faces S1, S2, … of Abaqus are the local faces 0, 1, …: of the hexahedra <span class="math notranslate nohighlight">\(\zeta = -1\)</span>, <span class="math notranslate nohighlight">\(\zeta = 1\)</span>,
+<span class="math notranslate nohighlight">\(\eta = -1\)</span>, <span class="math notranslate nohighlight">\(\xi = 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 1\)</span>, <span class="math notranslate nohighlight">\(\xi = -1\)</span>; of the wedges <span class="math notranslate nohighlight">\(\zeta = -1\)</span>, <span class="math notranslate nohighlight">\(\zeta = 1\)</span>, <span class="math notranslate nohighlight">\(\eta = 0\)</span>, <span class="math notranslate nohighlight">\(\xi + \eta = 1\)</span>,
+<span class="math notranslate nohighlight">\(\xi = 0\)</span>; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4.</p>
+</section>
+<section id="a-mesh-of-elements">
+<h3>A mesh of elements<a class="headerlink" href="#a-mesh-of-elements" title="Link to this heading"></a></h3>
+<p>A mesh of these types, also with tetrahedra, is one <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>, with the same elements, which
+<code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> of <code class="docutils literal notranslate"><span class="pre">exudyn.FEM.nonlinear</span></code> adds for a mesh of the <code class="docutils literal notranslate"><span class="pre">FEMmodel</span></code> - made by its generators or imported
+from Abaqus, Ansys or gmsh; <code class="docutils literal notranslate"><span class="pre">CreateSolidElementsFromFEM</span></code> adds single elements on the nodes of elements of the mesh.
+Elements of different types conform where they share a face of the same nodes:
+the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
+Pyramid5 linear, the faces of Tet10, Hex20 and Wedge15 quadratic.</p>
+</section>
+<section id="limitations">
+<h3>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several
+elements over its thickness, as in other codes with C3D8.</p></li>
+<li><p>Hex8 and Pyramid5 have no reduced rule: their rule of one point would need an hourglass control, which the
+element does not have.</p></li>
+<li><p>The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
+Wedge6, three of Wedge15. Hex20 with its default rule keeps some in a row of elements, one element in two of
+the directions - <span class="math notranslate nohighlight">\(n+1\)</span> in a straight row of <span class="math notranslate nohighlight">\(n\)</span> elements, one in a curved row -, and none in a mesh of at least
+two elements in two directions; a single Hex20 or a row of them needs <code class="docutils literal notranslate"><span class="pre">enforceFullIntegration</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">CreateSolidFEM</span></code> warns about the Hex20 elements with a neighbour across a face in fewer than two of their three
+directions. Wedge6 with the reduced rule (<code class="docutils literal notranslate"><span class="pre">numberOfIntegrationPoints</span></code> = 2) is softer in bending than with the full rule, which locks as Hex8.</p></li>
+<li><p>A material with a history - <code class="docutils literal notranslate"><span class="pre">LawPlasticityJ2</span></code>, <code class="docutils literal notranslate"><span class="pre">LawViscoelasticMaxwell</span></code>, a <code class="docutils literal notranslate"><span class="pre">MaterialSolidUser</span></code> with
+numberOfHistoryVariables - is available for the tetrahedra (<code class="docutils literal notranslate"><span class="pre">ObjectSolidTetrahedron</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code> of
+tetrahedra) only.</p></li>
+<li><p>The heat equation is that of a mesh, <code class="docutils literal notranslate"><span class="pre">ObjectSolidFEM</span></code>; a single element takes no temperature node.</p></li>
+</ul>
+</section>
+<section id="a-body-of-one-element">
+<h3>A body of one element<a class="headerlink" href="#a-body-of-one-element" title="Link to this heading"></a></h3>
+<p>As a body, the element takes <code class="docutils literal notranslate"><span class="pre">MarkerBodyPosition</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerBodyMass</span></code> and <code class="docutils literal notranslate"><span class="pre">SensorBody</span></code> at any local
+position. With <code class="docutils literal notranslate"><span class="pre">activeElement</span> <span class="pre">=</span> <span class="pre">False</span></code> it contributes nothing to the equations, while its outputs, markers and
+drawing work on the coordinates of its nodes.</p>
+</section>
+</section>
+<section id="miniexample-objectsolidelement">
+<span id="mini-example"></span><h2>Mini example<a class="headerlink" href="#miniexample-objectsolidelement" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1">#one HEX8 of steel, the cube [0,1]^3, the face z = 0 held, pulled at its top face by 1e8 N</span>
+<span class="n">steel</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMaterial</span><span class="p">(</span><span class="n">MaterialSolidBasic</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">7850</span><span class="p">,</span> <span class="n">youngsModulus</span><span class="o">=</span><span class="mf">2.1e11</span><span class="p">,</span> <span class="n">poissonsRatio</span><span class="o">=</span><span class="mf">0.3</span><span class="p">))</span>
+<span class="n">corners</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePoint</span><span class="p">(</span><span class="n">referenceCoordinates</span><span class="o">=</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">]</span>
+<span class="n">oHex</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">ObjectSolidElement</span><span class="p">(</span><span class="n">nodeNumbers</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span> <span class="n">materialNumber</span><span class="o">=</span><span class="n">steel</span><span class="p">))</span>
+<span class="n">mGround</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodeCoordinate</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddNode</span><span class="p">(</span><span class="nc">NodePointGround</span><span class="p">()),</span> <span class="n">coordinate</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nodes</span><span class="p">[:</span><span class="mi">4</span><span class="p">],</span> <span class="n">corners</span><span class="p">[:</span><span class="mi">4</span><span class="p">]):</span> <span class="c1">#z = 0 held, the x and y of the corner at the origin</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">[]))):</span>
+        <span class="n">mbs</span><span class="o">.</span><span class="nf">AddObject</span><span class="p">(</span><span class="nc">CoordinateConstraint</span><span class="p">(</span><span class="n">markerNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">mGround</span><span class="p">,</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodeCoordinate</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">coordinate</span><span class="o">=</span><span class="n">c</span><span class="p">))]))</span>
+<span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">[</span><span class="mi">4</span><span class="p">:]:</span>
+    <span class="n">mbs</span><span class="o">.</span><span class="nf">AddLoad</span><span class="p">(</span><span class="nc">LoadForceVector</span><span class="p">(</span><span class="n">markerNumber</span><span class="o">=</span><span class="n">mbs</span><span class="o">.</span><span class="nf">AddMarker</span><span class="p">(</span><span class="nc">MarkerNodePosition</span><span class="p">(</span><span class="n">nodeNumber</span><span class="o">=</span><span class="n">node</span><span class="p">)),</span> <span class="n">loadVector</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">0.25e8</span><span class="p">]))</span>
+
+<span class="n">mbs</span><span class="o">.</span><span class="nf">Assemble</span><span class="p">()</span>
+<span class="n">mbs</span><span class="o">.</span><span class="nf">SolveStatic</span><span class="p">()</span>
+
+<span class="c1">#the vertical displacement of the top face, near sigma/E = 1e8/2.1e11 = 4.76e-4 (geometrically nonlinear)</span>
+<span class="n">exu</span><span class="o">.</span><span class="n">sys</span><span class="p">[</span><span class="s1">'testResult'</span><span class="p">]</span> <span class="o">=</span> <span class="n">mbs</span><span class="o">.</span><span class="nf">GetObjectOutputBody</span><span class="p">(</span><span class="n">oHex</span><span class="p">,</span> <span class="n">exu</span><span class="o">.</span><span class="nc">OutputVariableType</span><span class="o">.</span><span class="n">Displacement</span><span class="p">,</span> <span class="n">localPosition</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">])[</span><span class="mi">2</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidDeformationScaleTest.py"><code class="docutils literal notranslate"><span class="pre">solidDeformationScaleTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex20Test.py"><code class="docutils literal notranslate"><span class="pre">solidElementHex20Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex8Test.py"><code class="docutils literal notranslate"><span class="pre">solidElementHex8Test.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementOutputsTest.py"><code class="docutils literal notranslate"><span class="pre">solidElementOutputsTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementPyramidTest.py"><code class="docutils literal notranslate"><span class="pre">solidElementPyramidTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementReducedIntegrationTest.py"><code class="docutils literal notranslate"><span class="pre">solidElementReducedIntegrationTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementWedgeTest.py"><code class="docutils literal notranslate"><span class="pre">solidElementWedgeTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py"><code class="docutils literal notranslate"><span class="pre">solidFEMElementTypesTest.py</span></code></a> (TM)</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ObjectBeamGeometricallyExact2D.html" class="btn btn-neutral float-left" title="ObjectBeamGeometricallyExact2D" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ObjectSolidTetrahedron.html" class="btn btn-neutral float-right" title="ObjectSolidTetrahedron" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

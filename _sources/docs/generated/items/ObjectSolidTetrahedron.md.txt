@@ -29,11 +29,8 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **initialStress** | NumpyVector |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none |
-| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh |
+| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
 | **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law |
-| **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure |
-| **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
-| **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -47,9 +44,9 @@ The parameters of `VObjectSolidTetrahedron`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration with the displacements scaled by `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the nodes.
 
-Settings beyond those of all finite elements: [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
+Settings beyond those of all finite elements: [`bodies.deformationScaleFactor`](#sec-vsettingsbodies), [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
 
 ## Output variables
 
@@ -65,7 +62,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Velocity | $\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$ | global velocity vector of the local position |
 | Acceleration | $\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$ | global acceleration vector of the local position |
 | StrainLocal | $\Em$ | Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain |
-| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain |
+| StrainPlasticLocal | $\Em_p$ | the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the value of the one point, else the linear field fitted to the integration points by least squares, through the 4 points of the 4-point rule -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain |
 | Temperature | $T(\xi,\eta,\zeta) = \sum_i N_i T_i$ | the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material |
 | HistoryLocal | $\hv$ | the history variables of the material at the local position, from their values at the integration points as StrainPlasticLocal: the numberOfHistoryVariables of MaterialSolidUser, the 7 of LawPlasticityJ2, 6 per branch of LawViscoelasticMaxwell; empty without the data node; as contour, the component chooses one |
 | StressLocal | $\Sm$ | second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress |
@@ -96,15 +93,14 @@ values per integration point, all zero for a virgin material (section
 [](#sec-theory-solids-history)).
 - `initialStress`: 6 values per integration point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$,
 point after point; empty: none.
-- `pressureFaces`: the local faces 0..3 with a pressure, in the numbering of Abaqus C3D4 and C3D10; `pressures` one
-pressure per face or one for all.
 
 ### A body of one element
 
 As a body, the element takes `MarkerBodyPosition`, `MarkerBodyRigid`, `MarkerBodyMass` and `SensorBody` at any local
 position. With `activeElement = False` it contributes nothing to the equations - no mass, no elastic forces, no
 distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an
-element of a mesh, for a point inside an `ObjectSolidFEM`; its surface pressure still acts.
+element of a mesh, for a point inside an `ObjectSolidFEM`. A pressure on the faces of its nodes is
+`LoadSurfacePressure` on a `MarkerNodesSurface`.
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example
@@ -130,4 +126,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[3], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py) (TM), [`materialItemsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialItemsTest.py) (TM), [`materialSolidUserHistoryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserHistoryTest.py) (TM), [`materialSolidUserPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserPostNewtonTest.py) (TM), [`materialSolidUserTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidViscoelasticMaxwellTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py) (TM), [`materialItemsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialItemsTest.py) (TM), [`materialSolidUserHistoryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserHistoryTest.py) (TM), [`materialSolidUserPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserPostNewtonTest.py) (TM), [`materialSolidUserTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserTest.py) (TM), [`solidDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidDeformationScaleTest.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex8Test.py) (TM), [`solidFEMLinearStiffnessTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMLinearStiffnessTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMTest.py) (TM), [`solidMeanDilatationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidMeanDilatationTest.py) (TM), [`solidPlasticityJ2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPlasticityJ2Test.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPressureTest.py) (TM), [`solidTetrahedronTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidTetrahedronTest.py) (TM), [`solidThermalExpansionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidThermalExpansionTest.py) (TM), [`solidViscoelasticMaxwellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidViscoelasticMaxwellTest.py) (TM)

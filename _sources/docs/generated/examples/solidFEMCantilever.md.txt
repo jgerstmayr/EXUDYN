@@ -11,14 +11,15 @@ You can view and download this file on Github: [solidFEMCantilever.py](https://g
 # This is an EXUDYN example
 #
 # Details:  A cantilever of nonlinear tetrahedra, ObjectSolidFEM (#3531), against a geometrically exact beam: a bar
-#           2 x 0.2 x 0.2 of a soft material, TET10 of FEMinterface.CreateTetrahedralBlockMesh, clamped at x = 0 and
+#           2 x 0.2 x 0.2 of a soft material, TET10 of FEMmodel.CreateBlockMesh, clamped at x = 0 and
 #           bent by a force at its end, distributed on the nodes of the end face by their areas; the
 #           static solution in load steps, at large deflection, against ObjectBeamGeometricallyExact with the
 #           same section; then the same force applied suddenly to the straight bar, whose end swings between the
 #           straight position and 1.6 times the static deflection, with a period of about 1 s; the bending stress as
 #           contour colors. meshRefinement refines the mesh in all directions.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -28,7 +29,7 @@ You can view and download this file on Github: [solidFEMCantilever.py](https://g
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
@@ -39,16 +40,16 @@ force = -2*EI/L**2                  #a large deflection: P L^2/(E I) = 2
 meshRefinement = 1                  #1: 480 TET10, 2: 3840, 3: 12960
 numberOfThreads = 8
 #the sparse factorization dominates the static solve of a fine mesh: EigenSparse factorizes on one thread whatever
-#numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster for the static solve from
-#meshRefinement = 2 on and slower for the dynamic one, which back-substitutes far more often than it factorizes
+#numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster from meshRefinement = 2 on, for
+#the static solve and for the dynamic one, whose many back-substitutions it does as fast
 usePardiso = meshRefinement >= 2 and exu.special.solver.PardisoInfo()['available']
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the bar of tetrahedra
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-fem = FEMinterface()
-fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[20*meshRefinement, 2*meshRefinement, 2*meshRefinement], meshOrder=2, position=[0, -a/2, -a/2])
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[L, a, a], divisions=[20*meshRefinement, 2*meshRefinement, 2*meshRefinement], elementType='Tet10', transformation=exu.HT(translation=[0, -a/2, -a/2]))
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=0))
 [oBar, nodes] = CreateSolidFEM(mbs, fem, material)
 exu.Print('the bar:', len(fem.GetSolidElements()), 'TET10,', len(nodes), 'nodes')
@@ -111,7 +112,6 @@ exu.Print('difference relative to the deflection', np.linalg.norm(endBar - endBe
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the same force applied suddenly to the straight bar, two periods of the swing; the mesh gives one task per 64
 #elements
-settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 settings.timeIntegration.numberOfSteps = 1000 #the suddenly applied force excites high frequencies: steps of 5 ms diverge
 settings.timeIntegration.endTime = 2
 settings.timeIntegration.verboseMode = 1

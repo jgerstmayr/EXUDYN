@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Type definitions &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Type definitions &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,13 +60,17 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="cInterfaceIndex.html">Python-C++ interface</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="GeneralInformation.html">General information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ItemIndices.html">Item indices and handles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Exudyn.html">Exudyn module functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cFEM.html">exudyn.cFEM</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SystemContainer.html">SystemContainer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="Renderer.html">Renderer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="MainSystem.html">MainSystem</a></li>
@@ -76,27 +80,29 @@
 <li class="toctree-l2"><a class="reference internal" href="DataStructures.html">Data structures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="StructuralElements.html">Structural element data</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Type definitions</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#sec-outputvariabletype">OutputVariableType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-inspecttype">InspectType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-accessfunctiontype">AccessFunctionType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-computeitemtype">ComputeItemType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-configurationtype">ConfigurationType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-itemtype">ItemType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-nodetype">NodeType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-markertype">MarkerType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-jointtype">JointType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-accessfunctiontype">AccessFunctionType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-dynamicsolvertype">DynamicSolverType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-contactimpactmodel">ContactImpactModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-contactprimitivetype">ContactPrimitiveType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-contacttypeindex">ContactTypeIndex</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-crosssectiontype">CrossSectionType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-distributedloadtype">DistributedLoadType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-dynamicsolvertype">DynamicSolverType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-inspecttype">InspectType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-itemtype">ItemType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-jointtype">JointType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-journalbearingfilm">JournalBearingFilm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-journalbearingmodel">JournalBearingModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-keycode">KeyCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-linearsolvertype">LinearSolverType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-textureinterpretation">TextureInterpretation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-textureflags">TextureFlags</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-contacttypeindex">ContactTypeIndex</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-contactimpactmodel">ContactImpactModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-journalbearingmodel">JournalBearingModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-contactprimitivetype">ContactPrimitiveType</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sec-distributedloadtype">DistributedLoadType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-markerrotationmode">MarkerRotationMode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-markertype">MarkerType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-nodetype">NodeType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-outputvariabletype">OutputVariableType</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-pressuremode">PressureMode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-textureflags">TextureFlags</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-textureinterpretation">TextureInterpretation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="EnvironmentVariables.html">Environment variables</a></li>
@@ -136,7 +142,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -173,71 +179,24 @@
 <div class="notebookorigin docutils container">
 <p><code class="docutils literal notranslate"><span class="pre">python/Notebooks/reference/generalInformation.ipynb</span></code></p>
 </div>
-<section id="sec-outputvariabletype">
-<span id="outputvariabletype"></span><h2>OutputVariableType<a class="headerlink" href="#sec-outputvariabletype" title="Link to this heading"></a></h2>
-<p>The enumeration type  OutputVariableType is used for selecting output values, e.g., for GetObjectOutput(…) or for selecting variables for contour plot.</p>
-<p>Available output variables and the interpreation of the output variable can be found at the object definitions.
-The OutputVariableType does not provide information about the size of the output variable, which can be either scalar or a list (vector). For vector output quantities, the contour plot option offers an additional parameter for selection of the component of the OutputVariableType. The components are usually out of {0,1,2}, representing {x,y,z} components (e.g., of displacements, velocities, …), or {0,1,2,3,4,5} representing {xx,yy,zz,yz,xz,xy} components (e.g., of strain or stress). In order to compute a norm, chose component=-1, which will result in the quadratic norm for other vectors and to a norm specified for stresses (if no norm is defined for an outputVariable, it does not compute anything) The values are bits; | and &amp; combine them into an int, as in C++.</p>
-<p>The class <strong>OutputVariableType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-accessfunctiontype">
+<span id="accessfunctiontype"></span><h2>AccessFunctionType<a class="headerlink" href="#sec-accessfunctiontype" title="Link to this heading"></a></h2>
+<p>The enumeration type AccessFunctionType lists the access functions (jacobians) an object provides for markers, as bits; its values share the bits of MarkerType. A marker can be attached to an object only if the object provides the access function the marker needs.</p>
+<p>The class <strong>AccessFunctionType</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no value; used, e.g., to select no output variable in contour plot</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Distance</span></code></strong>: e.g., measure distance in spring damper connector</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: measure 3D position, e.g., of node or body</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Displacement</span></code></strong>: measure displacement; usually difference between current position and reference position</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementLocal</span></code></strong>: measure local displacement, e.g., in local joint coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Velocity</span></code></strong>: measure (translational) velocity of node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">VelocityLocal</span></code></strong>: measure local (translational) velocity, e.g., in local body or joint coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Acceleration</span></code></strong>: measure (translational) acceleration of node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AccelerationLocal</span></code></strong>: measure (translational) acceleration of node or object in local coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationMatrix</span></code></strong>: measure rotation matrix of rigid body node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Rotation</span></code></strong>: measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code></strong>: measure angular velocity of node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocityLocal</span></code></strong>: measure local (body-fixed) angular velocity of node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularAcceleration</span></code></strong>: measure angular acceleration of node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularAccelerationLocal</span></code></strong>: measure angular acceleration of node or object in local coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">CoordinatesTotal</span></code></strong>: measure the total coordinates (including reference configuration) of a node or object; otherwise the same as Coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates</span></code></strong>: measure the coordinates of a node or object; coordinates just contain displacements, but not the reference (position or rotation) values - see also definition of respective nodes or objects</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates_t</span></code></strong>: measure the time derivative of coordinates (= velocity coordinates) of a node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates_tt</span></code></strong>: measure the second time derivative of coordinates (= acceleration coordinates) of a node or object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SlidingCoordinate</span></code></strong>: measure sliding coordinate in sliding joint</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director1</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 1 or x-direction</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director2</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 2 or y-direction</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director3</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 3 or z-direction</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Force</span></code></strong>: measure global force, e.g., in joint or beam (resultant force), or generalized forces; see description of according object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code></strong>: measure local force, e.g., in joint or beam (resultant force)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Torque</span></code></strong>: measure torque, e.g., in joint or beam (resultant couple/moment)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code></strong>: measure local torque, e.g., in joint or beam (resultant couple/moment)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Strain</span></code></strong>: measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Stress</span></code></strong>: measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">StrainLocal</span></code></strong>: measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">StressLocal</span></code></strong>: measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">StrainPlasticLocal</span></code></strong>: measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Temperature</span></code></strong>: measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code></strong>: measure the history variables of a material law, e.g., those of MaterialSolidUser at the integration points of a solid finite element, at a local position or a mesh node; the component chooses one of them</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">CurvatureLocal</span></code></strong>: measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ConstraintEquation</span></code></strong>: evaluates constraint equation (=current deviation or drift of constraint equation)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">KineticEnergy</span></code></strong>: measure kinetic energy of a body, position independent</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code></strong>: measure potential (=elastic) energy of a body or connector, position independent</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code></strong>: measure the homogeneous transformation of a node, body point or marker: its rotation matrix A and position p as the 4x4 matrix [A p; 0 1]; the Get…Output functions return it as exu.HT, a sensor stores its 16 components row by row; every item with Position and RotationMatrix provides it</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HomogeneousTransformationLocal</span></code></strong>: measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-</ul>
-</section>
-<section id="sec-inspecttype">
-<span id="inspecttype"></span><h2>InspectType<a class="headerlink" href="#sec-inspecttype" title="Link to this heading"></a></h2>
-<p>The enumeration type InspectType selects what mbs.Inspect(itemIndex, what) reports about an item; each answer is a list of the enumeration types Exudyn exports, the flags of C++ split into their single members.</p>
-<p>The class <strong>InspectType</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">OutputVariables</span></code></strong>: the output variables of an object, node or marker (OutputVariableType), with its current parameters: the energies only where they can be computed</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ObjectType</span></code></strong>: the type flags of an object (ObjectType): Body, Connector, Constraint, SuperElement, …</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">NodeType</span></code></strong>: the types a node provides (NodeType): Position, Orientation, RotationEulerParameters, …</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RequestedNodeTypes</span></code></strong>: for each node of an object, the node types it requests (NodeType), all of them; for the node of a node marker, a list of requirements, each a list of alternatives of which the node provides one - [[NodeType.Position, NodeType.Position2D]] for MarkerNodePosition</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">MarkerType</span></code></strong>: the types a marker provides (MarkerType)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RequestedMarkerTypes</span></code></strong>: for each marker of a connector, constraint or load, the marker types it requests (MarkerType)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AccessFunctions</span></code></strong>: the access functions a body offers (AccessFunctionType), which decide the body markers it takes</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no access function</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">TranslationalVelocity_qt</span></code></strong>: for application of forces, position constraints</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocity_qt</span></code></strong>: for application of torques, rotational constraints</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinate_q</span></code></strong>: for application of generalized forces</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementLineIntegral_q</span></code></strong>: for line loads</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementSurfaceIntegral_q</span></code></strong>: for surface loads</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementVolumeIntegral_q</span></code></strong>: for distributed (body-volume) loads</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementMassIntegral_q</span></code></strong>: for distributed (body-mass) loads</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementSurfaceNormalIntegral_q</span></code></strong>: for surface loads; pressure acts normal to the surface</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SuperElement</span></code></strong>: for super elements, using TranslationalVelocity_qt and AngularVelocity_qt</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">KinematicTree</span></code></strong>: for KinematicTree, using TranslationalVelocity_qt and AngularVelocity_qt</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">OwnMarkersOnly</span></code></strong>: the access functions serve only the object’s own markers (super element or kinematic tree markers); the general body markers are refused</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianTtimesVector_q</span></code></strong>: derivative of jacobian^T times vector (provided in markerData.vectorValue)</p></li>
 </ul>
 </section>
 <section id="sec-computeitemtype">
@@ -272,121 +231,61 @@ The OutputVariableType does not provide information about the size of the output
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Current</span></code></strong>: current configuration during and at the end of the computation of a step (static or dynamic)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Reference</span></code></strong>: configuration used to define deformable bodies (reference configuration for finite elements) or joints (configuration for which some joints are defined)</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">StartOfStep</span></code></strong>: during computation, this refers to the solution at the start of the step = end of last step, to which the solver falls back if convergence fails</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Visualization</span></code></strong>: this is a state completely de-coupled from computation, used for visualization</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Visualization</span></code></strong>: this is a state completely de-coupled from computation, used for visualization: the state drawn last by a running renderer, the end state after a solve without a running renderer, or a state written by the user, e.g. with SetSolutionState</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">EndOfEnumList</span></code></strong>: this marks the end of the list, usually not important to the user</p></li>
 </ul>
 </section>
-<section id="sec-itemtype">
-<span id="itemtype"></span><h2>ItemType<a class="headerlink" href="#sec-itemtype" title="Link to this heading"></a></h2>
-<p>The enumeration type  ItemType is used for defining types of indices, e.g., in render window and will be also used in item dictionaries in future.</p>
-<p>The class <strong>ItemType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-contactimpactmodel">
+<span id="contactimpactmodel"></span><h2>ContactImpactModel<a class="headerlink" href="#sec-contactimpactmodel" title="Link to this heading"></a></h2>
+<p>The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, …) and of the limit stops and the backlash of ObjectConnectorCoordinateSpringDamperExt, the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well. In all models the linear contactDamping is added, if it is not zero.</p>
+<p>The class <strong>ContactImpactModel</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: item has no type</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Node</span></code></strong>: item or index is of type Node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Object</span></code></strong>: item or index is of type Object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Marker</span></code></strong>: item or index is of type Marker</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Load</span></code></strong>: item or index is of type Load</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Sensor</span></code></strong>: item or index is of type Sensor</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Linear</span></code></strong>: the linear model: the contact stiffness and only the linear contactDamping</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code></strong>: the model of Hunt and Crossley: a damping proportional to the penetration, from the restitution coefficient and the impact velocity</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code></strong>: the mixed model of Gonthier et al. and Carvalho and Martins, much more accurate for the coefficient of restitution in the full range (0, 1]</p></li>
 </ul>
 </section>
-<section id="sec-nodetype">
-<span id="nodetype"></span><h2>NodeType<a class="headerlink" href="#sec-nodetype" title="Link to this heading"></a></h2>
-<p>The enumeration type  NodeType is used for defining node types for 3D rigid bodies. The values are bits; | and &amp; combine them into an int, as in C++.</p>
-<p>The class <strong>NodeType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-contactprimitivetype">
+<span id="contactprimitivetype"></span><h2>ContactPrimitiveType<a class="headerlink" href="#sec-contactprimitivetype" title="Link to this heading"></a></h2>
+<p>The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well.</p>
+<p>The class <strong>ContactPrimitiveType</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: node has no type</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Ground</span></code></strong>: ground node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position2D</span></code></strong>: 2D position node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation2D</span></code></strong>: node with 2D rotation</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Point2DSlope1</span></code></strong>: 2D node with 1 slope vector</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: 3D position node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation</span></code></strong>: 3D orientation node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RigidBody</span></code></strong>: node that can be used for rigid bodies</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationEulerParameters</span></code></strong>: node with 3D orientations that are modelled with Euler parameters (unit quaternions)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationRxyz</span></code></strong>: node with 3D orientations that are modelled with Tait-Bryan angles</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationRotationVector</span></code></strong>: node with 3D orientations that are modelled with the rotation vector</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">LieGroupWithDirectUpdate</span></code></strong>: node to be solved with Lie group methods, without data coordinates</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericODE2</span></code></strong>: node with general ODE2 variables</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericODE1</span></code></strong>: node with general ODE1 variables</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericAE</span></code></strong>: node with general algebraic variables</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericData</span></code></strong>: node with general data variables</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope1</span></code></strong>: node with 1 slope vector</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope12</span></code></strong>: node with 2 slope vectors in x and y direction</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope23</span></code></strong>: node with 2 slope vectors in y and z direction</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Sphere</span></code></strong>: a sphere of the radius</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Capsule</span></code></strong>: a capsule: the radius and the length between the centers of its half spheres</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Cylinder</span></code></strong>: a finite cylinder of the radius and the length</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Cone</span></code></strong>: a truncated cone with the length, the radius at -length/2 and radius1 at +length/2</p></li>
 </ul>
 </section>
-<section id="sec-markertype">
-<span id="markertype"></span><h2>MarkerType<a class="headerlink" href="#sec-markertype" title="Link to this heading"></a></h2>
-<p>The enumeration type MarkerType lists the properties of a marker as bits; a connector or load requests a combination of them (GetRequestedMarkerType), which the marker type must contain. The values are bits; | and &amp; combine them into an int, as in C++.</p>
-<p>The class <strong>MarkerType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-contacttypeindex">
+<span id="contacttypeindex"></span><h2>ContactTypeIndex<a class="headerlink" href="#sec-contacttypeindex" title="Link to this heading"></a></h2>
+<p>The enumeration type  ContactTypeIndex is used in GeneralContact to select specific contact items, such as spheres, ANCFCable or triangle items.</p>
+<p>The class <strong>ContactTypeIndex</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no type is used</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Body</span></code></strong>: marker is attached to a body (must also be Object)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Node</span></code></strong>: marker is attached to a node</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Object</span></code></strong>: marker is attached to an object</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SuperElement</span></code></strong>: marker only applicable to super elements; accesses (virtual) nodes of super elements</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">KinematicTree</span></code></strong>: marker only applicable to KinematicTree; accesses (virtual) nodes of KinematicTree</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: can measure position, apply distance constraint</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation</span></code></strong>: can measure rotation, apply general rigid body constraint (if Position is set)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinate</span></code></strong>: access any coordinate (always available)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates</span></code></strong>: access all coordinates (always available)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyLine</span></code></strong>: line load (vector load applied to line)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodySurface</span></code></strong>: surface load / connector (e.g. for revolute joint with FE-mesh)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyVolume</span></code></strong>: volume load, usually gravity</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyMass</span></code></strong>: mass proportional load, usually gravity</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodySurfaceNormal</span></code></strong>: surface pressure (uses scalar load)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">MultiNodal</span></code></strong>: multinodal marker uses a weighting matrix to transform node values into the marker value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ReducedCoordinates</span></code></strong>: marker uses reduced (modal) coordinates of a super element</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ODE1</span></code></strong>: marker addresses ODE1 coordinate(s) (standard is ODE2)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianDerivativeNonZero</span></code></strong>: the derivative of the marker jacobian is non-zero (e.g. for rotations)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianDerivativeAvailable</span></code></strong>: the derivative of the marker jacobian is implemented</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HasPostNewton</span></code></strong>: the PostNewton function has to be called</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Beam2DShape</span></code></strong>: access to 2D beam shape</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Beam3DShape</span></code></strong>: access to 3D beam shape</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Curve</span></code></strong>: a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Surface</span></code></strong>: a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexSpheresMarkerBased</span></code></strong>: spheres attached to markers</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexANCFCable2D</span></code></strong>: ANCFCable2D contact items</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexTrigsRigidBodyBased</span></code></strong>: triangles attached to rigid body (or rigid body marker)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexEndOfEnumList</span></code></strong>: signals end of list</p></li>
 </ul>
 </section>
-<section id="sec-jointtype">
-<span id="jointtype"></span><h2>JointType<a class="headerlink" href="#sec-jointtype" title="Link to this heading"></a></h2>
-<p>The enumeration type  JointType is used for defining joint types, used in KinematicTree.</p>
-<p>The class <strong>JointType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-crosssectiontype">
+<span id="crosssectiontype"></span><h2>CrossSectionType<a class="headerlink" href="#sec-crosssectiontype" title="Link to this heading"></a></h2>
+<p>The enumeration type  CrossSectionType is used for defining beam cross section types. The values are bits; | and &amp; combine them into an int, as in C++.</p>
+<p>The class <strong>CrossSectionType</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: node has no type</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteX</span></code></strong>: revolute joint type with rotation around local X axis</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteY</span></code></strong>: revolute joint type with rotation around local Y axis</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteZ</span></code></strong>: revolute joint type with rotation around local Z axis</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticX</span></code></strong>: prismatic joint type with translation along local X axis</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticY</span></code></strong>: prismatic joint type with translation along local Y axis</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticZ</span></code></strong>: prismatic joint type with translation along local Z axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Polygon</span></code></strong>: cross section profile defined by polygon</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Circular</span></code></strong>: cross section is circle or elliptic</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Tube</span></code></strong>: cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius</p></li>
 </ul>
 </section>
-<section id="sec-accessfunctiontype">
-<span id="accessfunctiontype"></span><h2>AccessFunctionType<a class="headerlink" href="#sec-accessfunctiontype" title="Link to this heading"></a></h2>
-<p>The enumeration type AccessFunctionType lists the access functions (jacobians) an object provides for markers, as bits; its values share the bits of MarkerType. A marker can be attached to an object only if the object provides the access function the marker needs.</p>
-<p>The class <strong>AccessFunctionType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-distributedloadtype">
+<span id="distributedloadtype"></span><h2>DistributedLoadType<a class="headerlink" href="#sec-distributedloadtype" title="Link to this heading"></a></h2>
+<p>The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 3 are accepted for it as well.</p>
+<p>The class <strong>DistributedLoadType</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no access function</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">TranslationalVelocity_qt</span></code></strong>: for application of forces, position constraints</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocity_qt</span></code></strong>: for application of torques, rotational constraints</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinate_q</span></code></strong>: for application of generalized forces</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementLineIntegral_q</span></code></strong>: for line loads</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementSurfaceIntegral_q</span></code></strong>: for surface loads</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementVolumeIntegral_q</span></code></strong>: for distributed (body-volume) loads</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementMassIntegral_q</span></code></strong>: for distributed (body-mass) loads</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementSurfaceNormalIntegral_q</span></code></strong>: for surface loads; pressure acts normal to the surface</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SuperElement</span></code></strong>: for super elements, using TranslationalVelocity_qt and AngularVelocity_qt</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">KinematicTree</span></code></strong>: for KinematicTree, using TranslationalVelocity_qt and AngularVelocity_qt</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">OwnMarkersOnly</span></code></strong>: the access functions serve only the object’s own markers (super element or kinematic tree markers); the general body markers are refused</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianTtimesVector_q</span></code></strong>: derivative of jacobian^T times vector (provided in markerData.vectorValue)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Acceleration</span></code></strong>: a constant acceleration, the force density rho a; parameters = [ax, ay, az]</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Centrifugal</span></code></strong>: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserFunction</span></code></strong>: the field of loadUserFunction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">FrameMotion</span></code></strong>: the inertia forces of a body described in a moving frame, the force density -rho (aA + omega_t x r + omega x (omega x r) + 2 omega x v) with r = x - xA; parameters = [xA, omega, omega_t, aA], the point xA of the frame, the angular velocity omega and the angular acceleration omega_t of the frame and the acceleration aA of the point xA, all in the frame</p></li>
 </ul>
 </section>
 <section id="sec-dynamicsolvertype">
@@ -412,14 +311,63 @@ The OutputVariableType does not provide information about the size of the output
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Radau5</span></code></strong>: an implicit Runge-Kutta solver for index 3 problems: Radau IIA with three stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as LobattoIIIA4; order 5 in positions and velocities, L-stable; automatic step size as LobattoIIIA4</p></li>
 </ul>
 </section>
-<section id="sec-crosssectiontype">
-<span id="crosssectiontype"></span><h2>CrossSectionType<a class="headerlink" href="#sec-crosssectiontype" title="Link to this heading"></a></h2>
-<p>The enumeration type  CrossSectionType is used for defining beam cross section types. The values are bits; | and &amp; combine them into an int, as in C++.</p>
-<p>The class <strong>CrossSectionType</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-inspecttype">
+<span id="inspecttype"></span><h2>InspectType<a class="headerlink" href="#sec-inspecttype" title="Link to this heading"></a></h2>
+<p>The enumeration type InspectType selects what mbs.Inspect(itemIndex, what) reports about an item; each answer is a list of the enumeration types Exudyn exports, the flags of C++ split into their single members.</p>
+<p>The class <strong>InspectType</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Polygon</span></code></strong>: cross section profile defined by polygon</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Circular</span></code></strong>: cross section is circle or elliptic</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Tube</span></code></strong>: cross section is a circular tube: the outer radius crossSectionRadiusY, the inner radius innerRadius</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">OutputVariables</span></code></strong>: the output variables of an object, node or marker (OutputVariableType), with its current parameters: the energies only where they can be computed</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ObjectType</span></code></strong>: the type flags of an object (ObjectType): Body, Connector, Constraint, SuperElement, …</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">NodeType</span></code></strong>: the types a node provides (NodeType): Position, Orientation, RotationEulerParameters, …</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RequestedNodeTypes</span></code></strong>: for each node of an object, the node types it requests (NodeType), all of them; for the node of a node marker, a list of requirements, each a list of alternatives of which the node provides one - [[NodeType.Position, NodeType.Position2D]] for MarkerNodePosition</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MarkerType</span></code></strong>: the types a marker provides (MarkerType)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RequestedMarkerTypes</span></code></strong>: for each marker of a connector, constraint or load, the marker types it requests (MarkerType)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AccessFunctions</span></code></strong>: the access functions a body offers (AccessFunctionType), which decide the body markers it takes</p></li>
+</ul>
+</section>
+<section id="sec-itemtype">
+<span id="itemtype"></span><h2>ItemType<a class="headerlink" href="#sec-itemtype" title="Link to this heading"></a></h2>
+<p>The enumeration type  ItemType is used for defining types of indices, e.g., in render window and will be also used in item dictionaries in future.</p>
+<p>The class <strong>ItemType</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: item has no type</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Node</span></code></strong>: item or index is of type Node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Object</span></code></strong>: item or index is of type Object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Marker</span></code></strong>: item or index is of type Marker</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Load</span></code></strong>: item or index is of type Load</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Sensor</span></code></strong>: item or index is of type Sensor</p></li>
+</ul>
+</section>
+<section id="sec-jointtype">
+<span id="jointtype"></span><h2>JointType<a class="headerlink" href="#sec-jointtype" title="Link to this heading"></a></h2>
+<p>The enumeration type  JointType is used for defining joint types, used in KinematicTree.</p>
+<p>The class <strong>JointType</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: node has no type</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteX</span></code></strong>: revolute joint type with rotation around local X axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteY</span></code></strong>: revolute joint type with rotation around local Y axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RevoluteZ</span></code></strong>: revolute joint type with rotation around local Z axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticX</span></code></strong>: prismatic joint type with translation along local X axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticY</span></code></strong>: prismatic joint type with translation along local Y axis</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PrismaticZ</span></code></strong>: prismatic joint type with translation along local Z axis</p></li>
+</ul>
+</section>
+<section id="sec-journalbearingfilm">
+<span id="journalbearingfilm"></span><h2>JournalBearingFilm<a class="headerlink" href="#sec-journalbearingfilm" title="Link to this heading"></a></h2>
+<p>The enumeration type JournalBearingFilm selects the region of the oil film of ObjectJournalBearing over which the pressure is integrated, the parameter filmBoundary; the integers 0 and 1 are accepted for it as well.</p>
+<p>The class <strong>JournalBearingFilm</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">FixedPiFilm</span></code></strong>: the pressure over the half of the circumference from the largest gap in the direction of rotation, whatever the rate of the eccentricity, after Flores et al. (2009): exact in the steady state, but a pure squeeze motion gets a tangential force and the wrong radial force</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ZeroPressure</span></code></strong>: the positive pressure only, between the two angles where it vanishes, which move with the rate of the eccentricity: the same steady state as FixedPiFilm, and the exact force of a squeeze motion</p></li>
+</ul>
+</section>
+<section id="sec-journalbearingmodel">
+<span id="journalbearingmodel"></span><h2>JournalBearingModel<a class="headerlink" href="#sec-journalbearingmodel" title="Link to this heading"></a></h2>
+<p>The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well.</p>
+<p>The class <strong>JournalBearingModel</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Short</span></code></strong>: the infinitely short bearing of Ocvirk, for a length/diameter ratio below about 0.5</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Long</span></code></strong>: the infinitely long bearing of Sommerfeld, with the half-film (Guembel) condition</p></li>
 </ul>
 </section>
 <section id="sec-keycode">
@@ -460,15 +408,148 @@ The OutputVariableType does not provide information about the size of the output
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">PardisoMKL</span></code></strong>: use sparse matrices as EigenSparse, factorized and solved by Intel MKL PARDISO, which the user installs into the Python environment (pip install mkl, or conda install mkl; x86-64 only) and which Exudyn loads at run time; faster than EigenSparse for frequent factorizations of large systems (full Newton, contact), slower in the back-substitution; the residual is checked after the first factorization of a pattern and periodically, and a failure falls back to SparseLU with a warning; exudyn.special.solver.PardisoInfo() tells whether MKL is found, and exudyn.special.solver holds the settings; EXPERIMENTAL</p></li>
 </ul>
 </section>
-<section id="sec-textureinterpretation">
-<span id="textureinterpretation"></span><h2>TextureInterpretation<a class="headerlink" href="#sec-textureinterpretation" title="Link to this heading"></a></h2>
-<p>The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it; the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey.</p>
-<p>The class <strong>TextureInterpretation</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-markerrotationmode">
+<span id="markerrotationmode"></span><h2>MarkerRotationMode<a class="headerlink" href="#sec-markerrotationmode" title="Link to this heading"></a></h2>
+<p>The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well.</p>
+<p>The class <strong>MarkerRotationMode</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Grey</span></code></strong>: one channel, the brightness; multiplied with the color of the triangle it shades a colored surface</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGB</span></code></strong>: three channels, the color; opaque</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGBA</span></code></strong>: four channels, the color and A the opacity; transparent where A &lt; 1, multiplied with the alpha of the triangle</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGBAMask</span></code></strong>: four channels, the color and A a mask: a pixel with A &lt; 0.5 is not drawn, the others are opaque; for cut-out shapes without the sorting that transparency needs</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Standard</span></code></strong>: <strong>DEPRECATED</strong> (since 1.13.796, removed in 2029): use Alternative, or BestFit for large rotations of the interface. the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Alternative</span></code></strong>: the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BestFit</span></code></strong>: the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM</p></li>
+</ul>
+</section>
+<section id="sec-markertype">
+<span id="markertype"></span><h2>MarkerType<a class="headerlink" href="#sec-markertype" title="Link to this heading"></a></h2>
+<p>The enumeration type MarkerType lists the properties of a marker as bits; a connector or load requests a combination of them (GetRequestedMarkerType), which the marker type must contain. The values are bits; | and &amp; combine them into an int, as in C++.</p>
+<p>The class <strong>MarkerType</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no type is used</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Body</span></code></strong>: marker is attached to a body (must also be Object)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Node</span></code></strong>: marker is attached to a node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Object</span></code></strong>: marker is attached to an object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SuperElement</span></code></strong>: marker only applicable to super elements; accesses (virtual) nodes of super elements</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">KinematicTree</span></code></strong>: marker only applicable to KinematicTree; accesses (virtual) nodes of KinematicTree</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: can measure position, apply distance constraint</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation</span></code></strong>: can measure rotation, apply general rigid body constraint (if Position is set)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinate</span></code></strong>: access any coordinate (always available)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates</span></code></strong>: access all coordinates (always available)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyLine</span></code></strong>: line load (vector load applied to line)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodySurface</span></code></strong>: surface load / connector (e.g. for revolute joint with FE-mesh)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyVolume</span></code></strong>: volume load, usually gravity</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyMass</span></code></strong>: mass proportional load, usually gravity</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodySurfaceNormal</span></code></strong>: surface pressure (uses scalar load)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">MultiNodal</span></code></strong>: multinodal marker uses a weighting matrix to transform node values into the marker value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ReducedCoordinates</span></code></strong>: marker uses reduced (modal) coordinates of a super element</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ODE1</span></code></strong>: marker addresses ODE1 coordinate(s) (standard is ODE2)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianDerivativeNonZero</span></code></strong>: the derivative of the marker jacobian is non-zero (e.g. for rotations)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">JacobianDerivativeAvailable</span></code></strong>: the derivative of the marker jacobian is implemented</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HasPostNewton</span></code></strong>: the PostNewton function has to be called</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Beam2DShape</span></code></strong>: access to 2D beam shape</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Beam3DShape</span></code></strong>: access to 3D beam shape</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Curve</span></code></strong>: a curve with the curve parameter s, evaluated by ComputeCurveData (MarkerRigidCurve)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Surface</span></code></strong>: a surface of patches with the parameters (u, v), evaluated by ComputeSurfaceData (MarkerRigidSurface)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+</ul>
+</section>
+<section id="sec-nodetype">
+<span id="nodetype"></span><h2>NodeType<a class="headerlink" href="#sec-nodetype" title="Link to this heading"></a></h2>
+<p>The enumeration type  NodeType is used for defining node types for 3D rigid bodies. The values are bits; | and &amp; combine them into an int, as in C++.</p>
+<p>The class <strong>NodeType</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: node has no type</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Ground</span></code></strong>: ground node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position2D</span></code></strong>: 2D position node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation2D</span></code></strong>: node with 2D rotation</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Point2DSlope1</span></code></strong>: 2D node with 1 slope vector</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: 3D position node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Orientation</span></code></strong>: 3D orientation node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RigidBody</span></code></strong>: node that can be used for rigid bodies</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationEulerParameters</span></code></strong>: node with 3D orientations that are modelled with Euler parameters (unit quaternions)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationRxyz</span></code></strong>: node with 3D orientations that are modelled with Tait-Bryan angles</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationRotationVector</span></code></strong>: node with 3D orientations that are modelled with the rotation vector</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">LieGroupWithDirectUpdate</span></code></strong>: node to be solved with Lie group methods, without data coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericODE2</span></code></strong>: node with general ODE2 variables</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericODE1</span></code></strong>: node with general ODE1 variables</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericAE</span></code></strong>: node with general algebraic variables</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">GenericData</span></code></strong>: node with general data variables</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope1</span></code></strong>: node with 1 slope vector</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope12</span></code></strong>: node with 2 slope vectors in x and y direction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PointSlope23</span></code></strong>: node with 2 slope vectors in y and z direction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+</ul>
+</section>
+<section id="sec-outputvariabletype">
+<span id="outputvariabletype"></span><h2>OutputVariableType<a class="headerlink" href="#sec-outputvariabletype" title="Link to this heading"></a></h2>
+<p>The enumeration type  OutputVariableType is used for selecting output values, e.g., for GetObjectOutput(…) or for selecting variables for contour plot.</p>
+<p>Available output variables and the interpreation of the output variable can be found at the object definitions.
+The OutputVariableType does not provide information about the size of the output variable, which can be either scalar or a list (vector). For vector output quantities, the contour plot option offers an additional parameter for selection of the component of the OutputVariableType. The components are usually out of {0,1,2}, representing {x,y,z} components (e.g., of displacements, velocities, …), or {0,1,2,3,4,5} representing {xx,yy,zz,yz,xz,xy} components (e.g., of strain or stress). In order to compute a norm, chose component=-1, which will result in the quadratic norm for other vectors and to a norm specified for stresses (if no norm is defined for an outputVariable, it does not compute anything) The values are bits; | and &amp; combine them into an int, as in C++.</p>
+<p>The class <strong>OutputVariableType</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">_None</span></code></strong>: no value; used, e.g., to select no output variable in contour plot</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Distance</span></code></strong>: e.g., measure distance in spring damper connector</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Position</span></code></strong>: measure 3D position, e.g., of node or body</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Displacement</span></code></strong>: measure displacement; usually difference between current position and reference position</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">DisplacementLocal</span></code></strong>: measure local displacement, e.g., in local joint coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Velocity</span></code></strong>: measure (translational) velocity of node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">VelocityLocal</span></code></strong>: measure local (translational) velocity, e.g., in local body or joint coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Acceleration</span></code></strong>: measure (translational) acceleration of node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AccelerationLocal</span></code></strong>: measure (translational) acceleration of node or object in local coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationMatrix</span></code></strong>: measure rotation matrix of rigid body node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Rotation</span></code></strong>: measure, e.g., scalar rotation of 2D body, Euler angles of a 3D object or rotation within a joint; the Tait-Bryan angles (xyz) of a 3D rotation are unique for a rotation about x or z up to plus/minus 180 degrees and about y up to plus/minus 90 degrees, where they are singular; for larger rotations see RotationVector</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocity</span></code></strong>: measure angular velocity of node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularVelocityLocal</span></code></strong>: measure local (body-fixed) angular velocity of node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularAcceleration</span></code></strong>: measure angular acceleration of node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">AngularAccelerationLocal</span></code></strong>: measure angular acceleration of node or object in local coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">CoordinatesTotal</span></code></strong>: measure the total coordinates (including reference configuration) of a node or object; otherwise the same as Coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates</span></code></strong>: measure the coordinates of a node or object; coordinates just contain displacements, but not the reference (position or rotation) values - see also definition of respective nodes or objects</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates_t</span></code></strong>: measure the time derivative of coordinates (= velocity coordinates) of a node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Coordinates_tt</span></code></strong>: measure the second time derivative of coordinates (= acceleration coordinates) of a node or object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SlidingCoordinate</span></code></strong>: measure sliding coordinate in sliding joint</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director1</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 1 or x-direction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director2</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 2 or y-direction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Director3</span></code></strong>: measure a director (e.g., of a rigid body frame), or a slope vector in local 3 or z-direction</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Force</span></code></strong>: measure global force, e.g., in joint or beam (resultant force), or generalized forces; see description of according object</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ForceLocal</span></code></strong>: measure local force, e.g., in joint or beam (resultant force)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Torque</span></code></strong>: measure torque, e.g., in joint or beam (resultant couple/moment)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">TorqueLocal</span></code></strong>: measure local torque, e.g., in joint or beam (resultant couple/moment)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Strain</span></code></strong>: measure global strain, e.g., the Euler-Almansi strain of a solid finite element in global coordinates</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Stress</span></code></strong>: measure global stress, e.g., the Cauchy stress of a solid finite element in global coordinates; choosing component==-1 will result in the computation of the Mises stress</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">StrainLocal</span></code></strong>: measure local strain, e.g., axial strain in cross section frame of beam or Green-Lagrange strain</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">StressLocal</span></code></strong>: measure local stress, e.g., axial stress in cross section frame of beam or Second Piola-Kirchoff stress; choosing component==-1 will result in the computation of the Mises stress</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">StrainPlasticLocal</span></code></strong>: measure the plastic part of a local strain, e.g., the plastic Green-Lagrange strain of a solid finite element with plasticity, as StrainLocal; choosing component==-1 will result in the equivalent strain</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Temperature</span></code></strong>: measure the temperature, e.g., the prescribed temperature of a solid finite element at a local position or a mesh node</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HistoryLocal</span></code></strong>: measure the history variables of a material law, e.g., those of MaterialSolidUser at the integration points of a solid finite element, at a local position or a mesh node; the component chooses one of them</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">CurvatureLocal</span></code></strong>: measure local curvature; may be scalar or vectorial: twist and curvature of beam in cross section frame</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ConstraintEquation</span></code></strong>: evaluates constraint equation (=current deviation or drift of constraint equation)</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">KineticEnergy</span></code></strong>: measure kinetic energy of a body, position independent</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">PotentialEnergy</span></code></strong>: measure potential (=elastic) energy of a body or connector, position independent</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HomogeneousTransformation</span></code></strong>: measure the homogeneous transformation of a node, body point or marker: its rotation matrix A and position p as the 4x4 matrix [A p; 0 1]; the Get…Output functions return it as exu.HT, a sensor stores its 16 components row by row; every item with Position and RotationMatrix provides it</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">HomogeneousTransformationLocal</span></code></strong>: measure the homogeneous transformation of a frame relative to another, e.g., of joint frame J1 in joint frame J0: the 4x4 matrix [A p; 0 1] with the relative rotation matrix A and the relative position p in the first frame; returned and stored as HomogeneousTransformation</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RotationVector</span></code></strong>: measure a rotation of any size, by sensors only: the rotation vector of the rotation matrix of a node, body point, marker or kinematic tree link, or of the rotation of joint frame J1 relative to J0 of a connector with HomogeneousTransformationLocal, continued from the last stored row of the sensor to the vector along the same axis closest to it, so that a joint or a body is followed over several turns; needs storeInternal=True, and the item must turn less than half a turn between two writes of the sensor; for a fixed axis its length is the angle turned in total, for a changing axis it depends on the path; mbs.Get…Output does not provide it</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ForceCoordinates</span></code></strong>: measure the generalized forces on the coordinates of a body by SensorBody: the forces of the connectors, constraints, loads and GeneralContacts acting on its coordinates, a vector of the size of its coordinates, in their order; for mass points, rigid bodies, FFRF bodies and superelements</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Info</span></code></strong>: measure the values special to an item, a vector whose components the page of the item lists, e.g. the eccentricity ratio, the attitude angle and the Sommerfeld number of ObjectJournalBearing; its components have names, which the legends of the scopes and PlotSensor show if the sensor has no componentNames</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Pressure</span></code></strong>: measure the pressure of an item, in Pa: e.g. the pressures of the two chambers of ObjectConnectorHydraulicActuatorSimple, or the largest pressure of the film of ObjectJournalBearing</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Flow</span></code></strong>: measure the volume flow of an item, in m^3/s: e.g. the flows through the two valves of ObjectConnectorHydraulicActuatorSimple into its chambers, or the side flow of the film of ObjectJournalBearing</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType0</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType1</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType2</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserType3</span></code></strong>: a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value</p></li>
+</ul>
+</section>
+<section id="sec-pressuremode">
+<span id="pressuremode"></span><h2>PressureMode<a class="headerlink" href="#sec-pressuremode" title="Link to this heading"></a></h2>
+<p>The enumeration type PressureMode selects the faces on which LoadSurfacePressure acts, the parameter pressureMode; the integers 0 to 2 are accepted for it as well.</p>
+<p>The class <strong>PressureMode</strong> has the following <strong>functions and structures</strong>:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Reference</span></code></strong>: the faces of the reference configuration, a constant load</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">BodyFixed</span></code></strong>: the faces of the reference configuration turning and moving with the floating frame of the body, for ObjectFFRF and ObjectFFRFreducedOrder</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Follower</span></code></strong>: the faces of the current configuration: the load follows the deformed faces</p></li>
 </ul>
 </section>
 <section id="sec-textureflags">
@@ -481,65 +562,15 @@ The OutputVariableType does not provide information about the size of the output
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">Replace</span></code></strong>: the texture replaces the color of the triangle instead of being multiplied with it; the triangle color and the lighting are not applied</p></li>
 </ul>
 </section>
-<section id="sec-contacttypeindex">
-<span id="contacttypeindex"></span><h2>ContactTypeIndex<a class="headerlink" href="#sec-contacttypeindex" title="Link to this heading"></a></h2>
-<p>The enumeration type  ContactTypeIndex is used in GeneralContact to select specific contact items, such as spheres, ANCFCable or triangle items.</p>
-<p>The class <strong>ContactTypeIndex</strong> has the following <strong>functions and structures</strong>:</p>
+<section id="sec-textureinterpretation">
+<span id="textureinterpretation"></span><h2>TextureInterpretation<a class="headerlink" href="#sec-textureinterpretation" title="Link to this heading"></a></h2>
+<p>The enumeration type TextureInterpretation says how SC.renderer.AddTexture interprets an image and how the renderers draw it; the channels of the image are converted to those of the interpretation: a grey image gives equal R, G and B, an image without alpha gets A=1; an image with colors cannot be interpreted as Grey.</p>
+<p>The class <strong>TextureInterpretation</strong> has the following <strong>functions and structures</strong>:</p>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexSpheresMarkerBased</span></code></strong>: spheres attached to markers</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexANCFCable2D</span></code></strong>: ANCFCable2D contact items</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexTrigsRigidBodyBased</span></code></strong>: triangles attached to rigid body (or rigid body marker)</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">IndexEndOfEnumList</span></code></strong>: signals end of list</p></li>
-</ul>
-</section>
-<section id="sec-contactimpactmodel">
-<span id="contactimpactmodel"></span><h2>ContactImpactModel<a class="headerlink" href="#sec-contactimpactmodel" title="Link to this heading"></a></h2>
-<p>The enumeration type ContactImpactModel selects the impact model of the penalty contacts (ObjectContactCoordinate, ObjectContactSphereSphere, ObjectContactSphereTriangle, …), the parameter impactModel; the integers 0, 1 and 2 are accepted for it as well. In all models the linear contactDamping is added, if it is not zero.</p>
-<p>The class <strong>ContactImpactModel</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Linear</span></code></strong>: the linear model: the contact stiffness and only the linear contactDamping</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code></strong>: the model of Hunt and Crossley: a damping proportional to the penetration, from the restitution coefficient and the impact velocity</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code></strong>: the mixed model of Gonthier et al. and Carvalho and Martins, much more accurate for the coefficient of restitution in the full range (0, 1]</p></li>
-</ul>
-</section>
-<section id="sec-journalbearingmodel">
-<span id="journalbearingmodel"></span><h2>JournalBearingModel<a class="headerlink" href="#sec-journalbearingmodel" title="Link to this heading"></a></h2>
-<p>The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well.</p>
-<p>The class <strong>JournalBearingModel</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Short</span></code></strong>: the infinitely short bearing of Ocvirk, for a length/diameter ratio below about 0.5</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Long</span></code></strong>: the infinitely long bearing of Sommerfeld, with the half-film (Guembel) condition</p></li>
-</ul>
-</section>
-<section id="sec-contactprimitivetype">
-<span id="contactprimitivetype"></span><h2>ContactPrimitiveType<a class="headerlink" href="#sec-contactprimitivetype" title="Link to this heading"></a></h2>
-<p>The enumeration type ContactPrimitiveType selects the shape of marker 0 of ObjectContactPrimitiveConvex, the parameter primitiveType; the integers 0 to 3 are accepted for it as well.</p>
-<p>The class <strong>ContactPrimitiveType</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Sphere</span></code></strong>: a sphere of the radius</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Capsule</span></code></strong>: a capsule: the radius and the length between the centers of its half spheres</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Cylinder</span></code></strong>: a finite cylinder of the radius and the length</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Cone</span></code></strong>: a truncated cone with the length, the radius at -length/2 and radius1 at +length/2</p></li>
-</ul>
-</section>
-<section id="sec-distributedloadtype">
-<span id="distributedloadtype"></span><h2>DistributedLoadType<a class="headerlink" href="#sec-distributedloadtype" title="Link to this heading"></a></h2>
-<p>The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well.</p>
-<p>The class <strong>DistributedLoadType</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Acceleration</span></code></strong>: a constant acceleration, the force density rho a; parameters = [ax, ay, az]</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Centrifugal</span></code></strong>: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">UserFunction</span></code></strong>: the field of loadUserFunction</p></li>
-</ul>
-</section>
-<section id="sec-markerrotationmode">
-<span id="markerrotationmode"></span><h2>MarkerRotationMode<a class="headerlink" href="#sec-markerrotationmode" title="Link to this heading"></a></h2>
-<p>The enumeration type MarkerRotationMode selects how MarkerSuperElementRigid computes the rotation of its mesh nodes, the parameter rotationMode; the integers 0 to 2 are accepted for it as well.</p>
-<p>The class <strong>MarkerRotationMode</strong> has the following <strong>functions and structures</strong>:</p>
-<ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Standard</span></code></strong>: deprecated: the displacements weighted by the squared distances of the nodes; half the bending rotation of a flat face</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">Alternative</span></code></strong>: the rotation vector of the displacements weighted by the inertia of the node set, as a rotation by the exponential map; for bodies with a reference frame such as ObjectFFRFreducedOrder, where the interface turns little relative to the frame</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">BestFit</span></code></strong>: the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Grey</span></code></strong>: one channel, the brightness; multiplied with the color of the triangle it shades a colored surface</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGB</span></code></strong>: three channels, the color; opaque</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGBA</span></code></strong>: four channels, the color and A the opacity; transparent where A &lt; 1, multiplied with the alpha of the triangle</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">RGBAMask</span></code></strong>: four channels, the color and A a mask: a pixel with A &lt; 0.5 is not drawn, the others are opaque; for cut-out shapes without the sorting that transparency needs</p></li>
 </ul>
 </section>
 </section>

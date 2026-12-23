@@ -2,7 +2,7 @@
 (testmodels-flyballgovernorliegrouptest)=
 # flyballGovernorLieGroupTest.py
 
-You can view and download this file on Github: [flyballGovernorLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/flyballGovernorLieGroupTest.py)
+You can view and download this file on Github: [flyballGovernorLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/flyballGovernorLieGroupTest.py)
 
 ```{code-block} python
 :linenos:
@@ -18,7 +18,8 @@ You can view and download this file on Github: [flyballGovernorLieGroupTest.py](
 #           group RK4 of exudyn.lieGroupIntegration, which must give the same steps as the C++ one.
 #           The result is the number of checks that pass plus the height of the slider at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -80,8 +81,8 @@ def BuildFlyball(mbs, nodeType):
         nodes += [body['nodeNumber']]; bodies += [body['bodyNumber']]
 
     def M(body, position):
-        return mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localPosition=position))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround()), localPosition=[0, 0, 0]))
+        return mbs.AddMarker(MarkerBodyRigid(bodyNumber=body, localHT=exu.HT(translation=position)))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.AddObject(ObjectGround())))
     kj = 2e4; dj = 0.05*kj; kj2 = 0.05*kj; dj2 = 0.05*kj2 #joints as stiff springs, the rotations softer
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround, M(bodies[0], [0, 0, -lengthShaft/2])],
                                         stiffness=np.diag([kj, kj, kj, kj2, kj2, 0]), damping=np.diag([dj, dj, dj, dj2, dj2, 0])))

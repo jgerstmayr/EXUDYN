@@ -18,14 +18,17 @@ signed distance of the shapes, negative for a penetration, also where the contac
 
 The linear contact damping $d_c$ adds a force proportional to the velocity of the penetration. While the shapes
 separate, this force pulls, and shortly before the end of a contact the contact force may become negative: the
-shapes stick to each other for a moment. The contact nevertheless stays active as long as the shapes penetrate - it
+shapes stick to each other for a moment; this pulling force has no friction - the friction is that of the pressing
+normal force only, as a friction of the pulling force would hold the shapes as if they were sticky. The contact
+nevertheless stays active as long as the shapes penetrate - it
 switches by the gap, not by the sign of its force -, so that it behaves as the linear spring-damper between the two
 bodies, with the same dissipation, and does not jump at the change of sign. A contact law without such a pulling
 force is based on the coefficient of restitution: the impact models `ContactImpactModel.HuntCrossley` and
 `GonthierCarvalhoMartins` (parameter `impactModel`) have a damping that vanishes with the penetration, see
 [ContactImpactModel](#sec-contactimpactmodel). `ObjectContactCurveCircles` switches its contact regions by the
-geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
-by a pressing force instead, unless `keepContactWhilePenetrating` is True.
+geometry as well, after each Newton iteration; GeneralContact switches its contacts by a pressing force instead (with
+the explicit solvers, its sphere-triangle and ANCFCable2D-circle contacts by the gap), unless
+`keepContactWhilePenetrating` is True.
 
 ## The data node and the active set
 
@@ -85,7 +88,7 @@ velocity, so a body under a constant torque below the limit - a sphere on a slop
 rolling resistance, a body twisted about the normal - does not rest but creeps slowly, with an angular velocity up
 to the zone, and a rolling wheel is slowed down by the rolling resistance but does not stop completely by it alone.
 Unlike the sliding friction, whose bristle keeps a body at rest under a load below the Coulomb limit, this is
-intended: the resistance models the dissipation of rolling, not a static holding torque (#3590).
+intended: the resistance models the dissipation of rolling, not a static holding torque.
 
 ## Create functions
 
@@ -99,7 +102,7 @@ contact; the theory of the contacts between primitive shapes is in [](#sec-conta
 
 A contact is drawn as a connector, if `connectors.show` and its own `show` are True: the shapes switched on in
 `contact.show`, in the colors of `contact.color` or its own `color`, and, for the contacts of primitive shapes, with
-`contact.showContactForces` the force of each contact point; `connectors.showNumbers` writes its number. The forces act
+`contact.show.forces` the force of each contact point; `connectors.showNumbers` writes its number. The forces act
 inside the shapes and are visible only through transparent faces: the colors of `contact.color` have the alpha value
 0.8 by default, and the graphics of the bodies have to be made transparent by the alpha value of their colors.
 

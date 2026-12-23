@@ -13,7 +13,8 @@ You can view and download this file on Github: [NGsolvePistonEngine.py](https://
 # Details:  generate a piston engine with finite element mesh 
 #           created with NGsolve and with variable number of pistons
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-06-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -403,8 +404,8 @@ if True:
 
     totalFEcoordinates = 0 #accumulated FE-mesh coordinates
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import crankshaft mesh into EXUDYN FEMinterface
-    femCrank = FEMinterface()
+    #import crankshaft mesh into EXUDYN FEMmodel
+    femCrank = FEMmodel()
     eigenModesNGsolve=True
     nModes=8
 
@@ -425,8 +426,8 @@ if True:
         print("\ncrank eigen analysis time=", stopCrank-startCrank)
     else:
         start_time = time.time()
-        femCrank.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, 
-                                          excludeRigidBodyModes=excludeRigidBodyModes,  maxEigensolveIterations=20)
+        femCrank.ComputeEigenmodes(nEigenModes=nModes, 
+                                          excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
         print("NGsolve mode computation needed %.3f seconds" % (time.time() - start_time))
     
     totalFEcoordinates+=femCrank.NumberOfCoordinates()
@@ -435,15 +436,15 @@ if True:
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes:
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
-    mat = KirchhoffMaterial(youngsModulus, poissonsRatio, density)
+    mat = MaterialSolidBasic(youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, density=density)
     varType = exu.OutputVariableType.DisplacementLocal
     #varType = exu.OutputVariableType.StrainLocal
     if showStresses:
         print("ComputePostProcessingModes femCrank ... ")
         start_time = time.time()
         varType = exu.OutputVariableType.StressLocal
-        femCrank.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femCrank.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
     
     SC.visualizationSettings.contour.outputVariable = varType
@@ -481,10 +482,10 @@ if True:
         exit()
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import conrod and piston mesh into EXUDYN FEMinterface and compute eigenmodes
+    #import conrod and piston mesh into EXUDYN FEMmodel and compute eigenmodes
     nModes = 8
     excludeRigidBodyModes = 6
-    femConrod = FEMinterface()
+    femConrod = FEMmodel()
     # femConrod.ImportMeshFromNGsolve(meshConrod, density, youngsModulus, poissonsRatio, verbose = False)
     [bfM, bfK, fes] = femConrod.ImportMeshFromNGsolve(meshConrod, density, youngsModulus, poissonsRatio, 
                                                       verbose = False, meshOrder = meshOrder)
@@ -496,7 +497,7 @@ if True:
     if not eigenModesNGsolve:
         femConrod.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femConrod.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femConrod.ComputeEigenmodes(nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
 
     totalFEcoordinates+=femConrod.NumberOfCoordinates()
     if verbose: print("eigen freq. conrod=", femConrod.GetEigenFrequenciesHz()[0:nModes])
@@ -504,13 +505,13 @@ if True:
     if showStresses:
         print("ComputePostProcessingModes femConrod ... ")
         start_time = time.time()
-        femConrod.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femConrod.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import piston mesh into EXUDYN FEMinterface
-    femPiston = FEMinterface()
+    #import piston mesh into EXUDYN FEMmodel
+    femPiston = FEMmodel()
     #femPiston.ImportMeshFromNGsolve(meshPiston, density, youngsModulus, poissonsRatio, verbose = False)
     [bfM, bfK, fes] = femPiston.ImportMeshFromNGsolve(meshPiston, density, youngsModulus, poissonsRatio, verbose = False, meshOrder = meshOrder)
     
@@ -520,7 +521,7 @@ if True:
     if not eigenModesNGsolve:
         femPiston.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femPiston.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femPiston.ComputeEigenmodes(nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
 
     totalFEcoordinates+=femPiston.NumberOfCoordinates()
     if verbose: print("eigen freq. Piston=", femPiston.GetEigenFrequenciesHz()[0:nModes])
@@ -528,8 +529,8 @@ if True:
     if showStresses:
         print("ComputePostProcessingModes femPiston ... ")
         start_time = time.time()
-        femPiston.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femPiston.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -714,7 +715,7 @@ if True:
         SC.visualizationSettings.openGL.lineWidth = 2
 
         SC.visualizationSettings.nodes.defaultSize = nodeDrawSize
-        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+        SC.visualizationSettings.nodes.drawSimplified = False
         SC.visualizationSettings.connectors.defaultSize = 2*nodeDrawSize
         SC.visualizationSettings.connectors.show = False
         

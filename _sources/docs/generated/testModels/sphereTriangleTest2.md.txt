@@ -2,7 +2,7 @@
 (testmodels-spheretriangletest2)=
 # sphereTriangleTest2.py
 
-You can view and download this file on Github: [sphereTriangleTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sphereTriangleTest2.py)
+You can view and download this file on Github: [sphereTriangleTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/sphereTriangleTest2.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [sphereTriangleTest2.py](https://
 #
 # Details:  Test for SphereTrigContact, combining sphere-sphere and sphere-triangle contact
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-06-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -78,7 +79,7 @@ for solverNum, solver in enumerate(solverList):
                                                                        alternatingColor=graphics.color.lightgrey2[0:3]+[graphics.material.indexChrome],
                                                                        ), ])
     mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
-    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=[0,0,-radius]))
+    mGround2 = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0,0,-radius])))
     
     listMasses=[]
     sPosList=[]

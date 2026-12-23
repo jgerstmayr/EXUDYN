@@ -2,7 +2,7 @@
 (testmodels-rollerchaindrivetest)=
 # rollerChainDriveTest.py
 
-You can view and download this file on Github: [rollerChainDriveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollerChainDriveTest.py)
+You can view and download this file on Github: [rollerChainDriveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/rollerChainDriveTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,7 +21,8 @@ You can view and download this file on Github: [rollerChainDriveTest.py](https:/
 #             sprocket: the chain cannot slip, so the driven sprocket turns by z1/z2 of the driver's angle.
 #           Run alone, it shows the drive in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -112,7 +113,7 @@ for k in range(2):
                          visualization=VObjectRigidBody2D(graphicsData=[graphics.RollerChainSprocket(sp, boreRadius=0.005)])))
     nodes.append(node)
     markers.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=body)))
-    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localPosition=[drive.centers[k][0], drive.centers[k][1], 0]))
+    markerGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[drive.centers[k][0], drive.centers[k][1], 0])))
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerGround, markers[-1]], visualization=VRevoluteJoint2D(show=False)))
     if k == 0: #the driver: a speed with a ramp
         nGround = mbs.AddNode(NodePointGround())
@@ -130,7 +131,7 @@ sensors = [mbs.AddSensor(SensorNode(nodeNumber=n, storeInternal=True, outputVari
 mbs.Assemble()
 
 simulationSettings = exu.SimulationSettings()
-tEnd = 0.5
+tEnd = 0.25
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/2e-4)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 0

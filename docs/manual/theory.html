@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Theory and formulations &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Theory and formulations &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -62,21 +62,20 @@
 <li class="toctree-l1"><a class="reference internal" href="performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Theory and formulations</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryDynamics.html">Dynamics: mechanical principles</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html">Frames, rotations and coordinate systems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html">Finite elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryCurves.html">Curves in space</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -112,7 +111,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -134,7 +133,8 @@
 <span id="theory-and-formulations"></span><h1>Theory and formulations<a class="headerlink" href="#sec-theory" title="Link to this heading"></a></h1>
 <p>This section includes some material on formulations and general theoretical backgrounds for Exudyn.
 Note that the formulation of nodes, objects, markers, etc. is presented right at the subsection of each object, see <a class="reference internal" href="../generated/items/itemsIndex.html#sec-item-reference-manual"><span class="std std-ref">Items reference manual</span></a>.
-Furthermore, the general notations are described in <a class="reference internal" href="notation.html#sec-generalnotation"><span class="std std-ref">Notation</span></a> and an overview on the system assembly and system equations of motion is given in <a class="reference internal" href="solver.html#sec-systemequations"><span class="std std-ref">The system equations</span></a>, solvers are described in <a class="reference internal" href="solver.html#sec-solvers"><span class="std std-ref">Solvers and system equations</span></a>.</p>
+Furthermore, the general notations are described in <a class="reference internal" href="notation.html#sec-generalnotation"><span class="std std-ref">Notation</span></a> and an overview on the system assembly and system equations of motion is given in <a class="reference internal" href="solver.html#sec-systemequations"><span class="std std-ref">The system equations</span></a>, solvers are described in <a class="reference internal" href="solver.html#sec-solvers"><span class="std std-ref">System, solvers and analysis</span></a>.
+The finite elements of solids and the model order reduction are in the chapter <a class="reference internal" href="FEM.html#sec-fem"><span class="std std-ref">Finite elements</span></a>.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="theoryMultibody.html">Introduction to multibody systems</a><ul>
@@ -143,7 +143,7 @@ Furthermore, the general notations are described in <a class="reference internal
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#components-of-a-multibody-system">Components of a multibody system</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#kinematics-basics">Kinematics basics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#euler-s-and-chasles-s-theorems">Euler’s and Chasles’s theorems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#degree-of-freedom-dof">Degree of freedom – <span class="xref std std-ref">DOF</span></a></li>
+<li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#sec-theory-dof">Degree of freedom – <span class="xref std std-ref">DOF</span></a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#non-holonomic-constraints">Non-holonomic constraints</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#dependent-and-independent-coordinates">Dependent and independent coordinates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryMultibody.html#chebychev-grubler-kutzbach-criterion">Chebychev-Grübler-Kutzbach criterion</a></li>
@@ -171,39 +171,6 @@ Furthermore, the general notations are described in <a class="reference internal
 <li class="toctree-l2"><a class="reference internal" href="theoryRotations.html#euler-parameters-and-unit-quaternions">Euler parameters and unit quaternions</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="theoryFEM.html">Finite elements</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="theoryFEM.html#sec-integrationpoints">Integration points</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="theorySolids.html">Nonlinear solid elements</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#the-workflow-a-mesh-and-its-objects">The workflow: a mesh and its objects</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#the-element">The element</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#strains">Strains</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#the-equations-of-motion">The equations of motion</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#integration">Integration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#the-material">The material</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#thermal-expansion">Thermal expansion</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#mean-dilatation">Mean dilatation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#sec-theory-solids-history">The history at the integration points</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#initial-stress">Initial stress</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#surface-pressure">Surface pressure</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#distributed-loads">Distributed loads</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#outputs">Outputs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#sec-theory-solids-views">The single element and the mesh</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theorySolids.html#accuracy-and-limits">Accuracy and limits</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="theoryModal.html">Model order reduction and component mode synthesis</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#import-of-flexible-bodies">Import of flexible bodies</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#eigenmodes">Eigenmodes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-hurty-craig-bampton-modes">Hurty-Craig-Bampton modes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-theory-cms-stresses">Computation of stresses and strains for CMS modes</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-theory-cms-interfaces">Interfaces and boundaries</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-theory-cms-nodeweighting">Node weighting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-theory-cms-interfacerotation">The rotation of an interface in joints</a></li>
-<li class="toctree-l2"><a class="reference internal" href="theoryModal.html#sec-theory-cms-referenceconditions">Reference conditions</a></li>
-</ul>
-</li>
 <li class="toctree-l1"><a class="reference internal" href="theoryContact.html">Modeling of contact in Exudyn</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html#contact-of-meshed-rigid-bodies">Contact of meshed rigid bodies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theoryContact.html#regularized-friction">Regularized friction</a></li>
@@ -225,6 +192,7 @@ Furthermore, the general notations are described in <a class="reference internal
 </li>
 <li class="toctree-l1"><a class="reference internal" href="theorySurfaces.html">Surfaces in space</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html#patches">Patches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html#smooth-surfaces-over-a-triangle-mesh">Smooth surfaces over a triangle mesh</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html#deformable-surfaces">Deformable surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html#the-normal-and-the-side-of-the-surface">The normal and the side of the surface</a></li>
 <li class="toctree-l2"><a class="reference internal" href="theorySurfaces.html#the-closest-point-and-the-active-patch">The closest point and the active patch</a></li>

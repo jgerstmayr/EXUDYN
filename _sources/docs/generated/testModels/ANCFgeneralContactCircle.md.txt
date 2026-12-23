@@ -2,7 +2,7 @@
 (testmodels-ancfgeneralcontactcircle)=
 # ANCFgeneralContactCircle.py
 
-You can view and download this file on Github: [ANCFgeneralContactCircle.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFgeneralContactCircle.py)
+You can view and download this file on Github: [ANCFgeneralContactCircle.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/ANCFgeneralContactCircle.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFgeneralContactCircle.py](htt
 #
 # Details:  ANCF cable element in contact with circles defined by GeneralContact
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-31
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -198,7 +199,7 @@ if useContact:
                                                 nodeNumber=nMass, visualization=
                                                 VObjectRigidBody2D(graphicsData=gList)))
         mNode = mbs.AddMarker(MarkerNodeRigid(nodeNumber=nMass))
-        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localPosition=p))
+        mGroundWheel = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=p)))
         frictionMaterialIndex=0
 
         mbs.AddObject(RevoluteJoint2D(markerNumbers=[mGroundWheel, mNode]))
@@ -272,9 +273,9 @@ SC.visualizationSettings.contour.outputVariable=exu.OutputVariableType.ForceLoca
 
 #visualize contact:
 if False:
-    SC.visualizationSettings.contact.showSearchTree =True
-    SC.visualizationSettings.contact.showSearchTreeCells =True
-    SC.visualizationSettings.contact.showBoundingBoxes = True
+    SC.visualizationSettings.contact.show.searchTree =True
+    SC.visualizationSettings.contact.show.searchTreeCells =True
+    SC.visualizationSettings.contact.show.boundingBoxes = True
 
 if not testIsActive:
     SC.visualizationSettings.openGL.light0.shadow = 0.3

@@ -2,7 +2,7 @@
 (testmodels-createfunctionstest)=
 # createFunctionsTest.py
 
-You can view and download this file on Github: [createFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createFunctionsTest.py)
+You can view and download this file on Github: [createFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/createFunctionsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,7 +12,8 @@ You can view and download this file on Github: [createFunctionsTest.py](https://
 #
 # Details:  Test model for MainSystem Create functions; the model itself is not very meaningful, but it uses many Create functions
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-05-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -236,7 +237,7 @@ mbs.SolveDynamic(simulationSettings)
 #%%
 #TAG: visualization
 #DIFFICULTY: 10000
-SC.visualizationSettings.nodes.drawNodesAsPoint = False
+SC.visualizationSettings.nodes.drawSimplified = False
 SC.visualizationSettings.nodes.showBasis = True
 
 if not testIsActive:

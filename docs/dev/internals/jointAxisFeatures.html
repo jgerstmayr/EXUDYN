@@ -1,0 +1,591 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash &mdash; Exudyn1.15.2 1.15.2 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/rtd_sphinx_search.min.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=e2783f0e" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/js/rtd_search_config.js"></script>
+      <script src="../../../_static/js/rtd_sphinx_search.min.js"></script>
+      <script>window.MathJax = {"loader": {"load": ["[tex]/mathtools"]}, "tex": {"packages": {"[+]": ["mathtools"]}, "macros": {"ANCFdk": "{\\LU{0}{\\dv_k}}", "ANCFdkO": "{\\LU{0}{\\dv_{0,k}}}", "ANCFdkOtp": "{\\LU{0}{\\dv_{0,k}\\tp}}", "ANCFdkt": "{\\LU{0}{\\dot\\dv_k}}", "Am": "{\\mathbf{A}}", "Dm": "{\\mathbf{D}}", "Em": "{\\mathbf{E}}", "Gm": "{\\mathbf{G}}", "Im": "{\\mathbf{I}}", "ImThree": "{\\mathbf{I}_{3 \\times 3}}", "Jm": "{\\mathbf{J}}", "Km": "{\\mathbf{K}}", "Mm": "{\\mathbf{M}}", "Pm": "{\\mathbf{P}}", "Rm": "{\\mathbf{R}}", "Sm": "{\\mathbf{S}}", "Tm": "{\\mathbf{T}}", "av": "{\\mathbf{a}}", "bv": "{\\mathbf{b}}", "cv": "{\\mathbf{c}}", "diffANCF": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF}}}", 1], "diffANCFdk": "{\\diffANCFmI{\\ANCFdk}}", "diffANCFmI": ["{\\frac{\\partial #1}{\\partial \\qv_{ANCF,m1}}}", 1], "diffANCFmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF,m1}}}", 1], "diffANCFt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{ANCF}}}", 1], "diffmI": ["{\\frac{\\partial #1}{\\partial \\qv_{m1}}}", 1], "diffmIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m1}}}", 1], "diffmOI": ["{\\frac{\\partial #1}{\\partial \\qv_{m0,m1}}}", 1], "diffmOIt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0,m1}}}", 1], "diffmOt": ["{\\frac{\\partial #1}{\\partial \\dot \\qv_{m0}}}", 1], "dv": "{\\mathbf{d}}", "ev": "{\\mathbf{e}}", "fv": "{\\mathbf{f}}", "gv": "{\\mathbf{g}}", "hv": "{\\mathbf{h}}", "nv": "{\\mathbf{n}}", "pv": "{\\mathbf{p}}", "qv": "{\\mathbf{q}}", "rv": "{\\mathbf{r}}", "sv": "{\\mathbf{s}}", "tv": "{\\mathbf{t}}", "uv": "{\\mathbf{u}}", "vv": "{\\mathbf{v}}", "xv": "{\\mathbf{x}}", "yv": "{\\mathbf{y}}", "zv": "{\\mathbf{z}}", "vspace": ["{}", 1], "ra": "{\\rightarrow}", "Rcal": "{\\mathbb{R}}", "Ccal": "{\\mathbb{C}}", "Ncal": "{\\mathbb{N}}", "Rot": "{\\mathbf{A}}", "dd": "{\\mathrm{d}}", "ps": "{p_\\mathrm{s}}", "co": "{\\mathrm{c}}", "si": "{\\mathrm{s}}", "tp": "{^\\mathrm{T}}", "diag": "{\\mathrm{diag}}", "vec": "{\\mathrm{vec}}", "Null": "{\\mathbf{0}}", "varepsilonDot": "{\\boldsymbol{\\varepsilon}}", "talpha": "{\\boldsymbol{\\alpha}}", "tbeta": "{\\boldsymbol{\\beta}}", "tgamma": "{\\boldsymbol{\\gamma}}", "tchi": "{\\boldsymbol{\\chi}}", "tdelta": "{\\boldsymbol{\\delta}}", "teps": "{\\boldsymbol{\\varepsilon}}", "tepsDot": "{\\boldsymbol{\\dot \\varepsilon}}", "teta": "{\\boldsymbol{\\eta}}", "tkappa": "{\\boldsymbol{\\kappa}}", "tkappaDot": "{\\boldsymbol{\\dot \\kappa}}", "tphi": "{\\boldsymbol{\\phi}}", "boldVarPhi": "{\\boldsymbol{\\varphi}}", "tPhi": "{\\boldsymbol{\\Phi}}", "ttheta": "{\\boldsymbol{\\theta}}", "tTheta": "{\\boldsymbol{\\Theta}}", "tlambda": "{\\boldsymbol{\\lambda}}", "tnu": "{\\boldsymbol{\\nu}}", "tmu": "{\\boldsymbol{\\mu}}", "tpsi": "{\\boldsymbol{\\psi}}", "tPsi": "{\\boldsymbol{\\Psi}}", "ttau": "{\\boldsymbol{\\tau}}", "tsigma": "{\\boldsymbol{\\sigma}}", "txi": "{\\boldsymbol{\\xi}}", "tzeta": "{\\boldsymbol{\\zeta}}", "tomega": "{\\boldsymbol{\\omega}}", "tOmega": "{\\boldsymbol{\\Omega}}", "vareps": "{\\varepsilon}", "myoverline": ["\\overline{#1}", 1], "pluseq": "\\mathrel{+}=", "LU": ["{\\prescript{#1}{}{#2}\\,}", 2], "LUX": ["{\\prescript{#1}{}{#2}#3\\,}", 3], "LUR": ["{\\prescript{#1}{}{#2}_{#3}\\,}", 3], "LURU": ["{\\prescript{#1}{}{#2}_{#3}^{#4}\\,}", 4], "LLdot": ["{\\prescript{}{#1}{\\dot{#2}}_{#3}\\,}", 3], "vr": ["{\\left[ \\begin{array}{c} { #1}\\vspace{0.04cm} \\\\ { #2}\\vspace{0.04cm} \\\\ { #3} \\end{array} \\right]}", 3], "mr": ["{\\left[ \\begin{array}{ccc} #1 & #2 & #3 \\vspace{0.04cm}\\\\ #4 & #5 & #6 \\vspace{0.04cm}\\\\ #7 & #8 & #9  \\end{array} \\right]}", 9], "vp": ["{\\left[ \\begin{array}{c} { #1} \\vspace{0.04cm}\\\\ { #2} \\end{array} \\right]}", 2], "mp": ["{\\left[ \\begin{array}{cc} #1 & #2 \\vspace{0.04cm}\\\\ #3 & #4 \\end{array} \\right]}", 4], "mfour": ["{\\left[ \\begin{array}{cccc} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vfour": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\end{array} \\right]}", 4], "vrRow": ["{[#1,\\, #2,\\, #3]}", 3], "vsix": ["{\\left[ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} \\right]}", 6], "vsixb": ["{\\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "vsixs": ["{ \\begin{array}{c} { #1} \\\\ { #2} \\\\ { #3} \\\\ { #4} \\\\ { #5} \\\\ { #6} \\end{array} }", 6], "SO": "{q}", "FO": "{y}", "AE": "{\\lambda}", "SYS": "{s}", "SON": "{$2^\\mathrm{nd}$ order differential equations}", "FON": "{$1^\\mathrm{st}$ order differential equations}", "AEN": "{algebraic equations}", "Bm": "{\\mathbf{B}}", "Cm": "{\\mathbf{C}}", "Fm": "{\\mathbf{F}}", "SYSN": "{system equations}", "cIni": "{_\\mathrm{ini}}", "cRef": "{_\\mathrm{ref}}", "cCur": "{_\\mathrm{cur}}", "cVis": "{_\\mathrm{vis}}", "cSOS": "{_\\text{start of step}}", "cConfig": "{_\\mathrm{config}}", "pLoc": "{\\mathbf{b}}", "pLocB": "{\\,^{b}{\\mathbf{v}}}", "pRef": "{\\mathbf{r}}", "pRefG": "{\\,^{0}{\\mathbf{r}}}", "indf": "{_\\mathrm{f}}", "indt": "{_\\mathrm{t}}", "indr": "{_\\mathrm{r}}", "indtt": "{_\\mathrm{tt}}", "indrr": "{_\\mathrm{rr}}", "indff": "{_\\mathrm{ff}}", "indtf": "{_\\mathrm{tf}}", "indrf": "{_\\mathrm{rf}}", "indtr": "{_\\mathrm{tr}}", "omegaBDtilde": "{\\LU{b}{\\tilde \\tomega_\\mathrm{bd}}}", "indrigid": "{_\\mathrm{rigid}}", "indred": "{_\\mathrm{red}}", "induser": "{_\\mathrm{user}}", "indu": "{_\\mathrm{u}}", "termA": ["{\\color{blue}{#1}}", 1], "termB": ["{\\color{red}{#1}}", 1], "termC": ["{\\color[RGB]{0,128,0}{#1}}", 1], "acc": "{\\ddot{\\mathbf{q}}}", "GA": "{G\\alpha}", "Hm": "{\\mathbf{H}}", "ImTwo": "{\\mathbf{I}_{2 \\times 2}}", "Lm": "{\\mathbf{L}}", "Qm": "{\\mathbf{Q}}", "Vm": "{\\mathbf{V}}", "Wm": "{\\mathbf{W}}", "Xm": "{\\mathbf{X}}", "Ym": "{\\mathbf{Y}}", "aalg": "{\\mathbf{a}}", "iv": "{\\mathbf{i}}", "jv": "{\\mathbf{j}}", "kv": "{\\mathbf{k}}", "lv": "{\\mathbf{l}}", "mv": "{\\mathbf{m}}", "ov": "{\\mathbf{o}}", "vel": "{\\mathbf{v}}", "wv": "{\\mathbf{w}}"}}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Conda environments for Exudyn" href="../../howTo/condaEnvironments.html" />
+    <link rel="prev" title="Item handles and parameter IDs inside" href="itemHandles.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Exudyn1.15.2
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Exudyn User Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../README.html">Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/gettingStarted.html">Installation and getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introduction.html">Overview on Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionBasics.html">Exudyn basics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/GUI.html">Renderer, graphics and visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/items/itemsIndex.html">Items reference manual</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/pythonUtilities/utilitiesIndex.html">Exudyn Python Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/structures/structuresIndex.html">Structures and Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/references.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Developer documentation</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../README.html">Exudyn developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../GETTING_STARTED.html">Getting started as a developer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../BUILD.html">Building Exudyn from source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ARCHITECTURE.html">Exudyn C++ architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../CODING_STYLE.html">Exudyn coding style and conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../NEW_ITEM.html">How to set up a new item</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DEVELOPMENT.html">Development and release workflow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../DECISIONS.html">Decisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../generated/deprecations.html">Deprecations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../definitions/README.html">definitions/ — the item and structure definitions as Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/generators/README.html">tools/generators/ — the new generator code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tools/exudev/README.html"><code class="docutils literal notranslate"><span class="pre">exudev</span></code> — the Exudyn maintainer driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../CONTRIBUTING.html">Contributing to Exudyn</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="README.html">Internals</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="symbolic.html">exudyn.symbolic: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symbolicSystem.html">The symbolic system: how it works inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userFunctions.html">User functions: the C++/Python boundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="userItems.html">User items: what each kind gives the solver, and how the user items are built</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemUtilities.html">exudyn.systemUtilities: the functions of a whole system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symmetricBasis.html">The symmetric basis of two slope vectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systemJacobians.html">The system Jacobians inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="scope.html">The scopes of the render window</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solvers.html">The C++ solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="helicalJoint.html">The helical joint</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactPrimitives.html">The primitive contacts inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotics.html">The robotics submodule</a></li>
+<li class="toctree-l3"><a class="reference internal" href="robotPlanning.html">Path planning and navigation of robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ros2.html">The ROS 2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="linearAlgebra.html">Linear algebra</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sparseSolvers.html">The sparse linear solvers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parallelRegions.html">The parallel regions of the solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="superElements.html">The superelements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="solidElements.html">The solid elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactCurveCircles.html">ObjectContactCurveCircles and roller chain drives</a></li>
+<li class="toctree-l3"><a class="reference internal" href="beamCurves.html">Curves for beams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="contactFriction.html">Rolling, drilling and bristle friction of the contact objects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="constraintForces.html">The reaction forces of the constraints inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="renderer.html">The renderer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="raytracer.html">The raytracer inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="curves.html">The curve markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="surfaces.html">The surface markers inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaceElements.html">The interface elements inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="materials.html">Materials and sections inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="analysisPackage.html">exudyn.analysis inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="femPackage.html">The package exudyn.FEM inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="netgenOCC.html">netgen.occ: a reference by feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedStiffening.html">The stiffening of reduced bodies inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reducedNonlinear.html">The geometrically nonlinear reduced body inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ancfBeam.html">ObjectANCFBeam inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="diagnostics.html">The diagnostics of a run inside</a></li>
+<li class="toctree-l3"><a class="reference internal" href="itemHandles.html">Item handles and parameter IDs inside</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../README.html#invariants">Invariants</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/condaEnvironments.html">Conda environments for Exudyn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/sphinxDocs.html">Building the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../howTo/misc.html">Misc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples, models and issues</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/examples/examplesIndex.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/testModels/testModelsIndex.html">TestModels</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/abbreviations.html">List of Abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/revisions.html">Revisions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../CHANGELOG.html">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../generated/trackerlog.html">Issue tracker</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Exudyn1.15.2</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../README.html">Exudyn developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="README.html">Internals</a></li>
+      <li class="breadcrumb-item active">Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/docs/dev/internals/jointAxisFeatures.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="joint-axes-inside-jointaxisfeatures-the-coordinate-connector-with-stops-and-backlash">
+<h1>Joint axes inside: JointAxisFeatures, the coordinate connector with stops and backlash<a class="headerlink" href="#joint-axes-inside-jointaxisfeatures-the-coordinate-connector-with-stops-and-backlash" title="Link to this heading"></a></h1>
+<p>How the drive, the limits, the backlash and the friction of a joint axis are built: the contact law and the switching
+of <code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamperExt</span></code>, the relative coordinate markers that give the joint coordinate, the
+class <code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> and the argument <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> of the Create functions of the joints, the robots, and the
+angles over many turns. For whoever changes the connector, the markers or the Create functions; the parameters and
+equations are on the item pages, the user side on the general page of the joints (<em>The rotation of a joint over
+several turns</em>).</p>
+<section id="files">
+<span id="1-files"></span><h2>1. Files<a class="headerlink" href="#files" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>file</p></th>
+<th class="head"><p>contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/CObjectConnectorCoordinateSpringDamperExt.cpp</span></code></p></td>
+<td><p>the force (<code class="docutils literal notranslate"><span class="pre">ComputeSpringForceRelative</span></code>), the friction (<code class="docutils literal notranslate"><span class="pre">ComputeFrictionForce</span></code>), the stops and flanks (<code class="docutils literal notranslate"><span class="pre">ComputeStops</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeLimitStops</span></code>, <code class="docutils literal notranslate"><span class="pre">ComputeBacklash</span></code>), <code class="docutils literal notranslate"><span class="pre">RecommendStepToSwitch</span></code>, <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplObjects/ContactPrimitiveForce.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ContactImpactDampingFactor</span></code>: the factor of the impact models, shared with the contacts</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesObjects.cpp</span></code></p></td>
+<td><p>the check of the connector: the data node and its size, the bristle friction, the backlash, the impact model</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/evaluateUserFunctions.cpp</span></code></p></td>
+<td><p>the calls of <code class="docutils literal notranslate"><span class="pre">springForceUserFunction</span></code> and <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/ImplMarkers/CMarkerRelativeRotationCoordinate.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">CMarkerRelativeTranslationCoordinate.cpp</span></code></p></td>
+<td><p>the joint coordinate between two rigid markers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/checkPreAssembleConsistenciesMarkers.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RelativeMarkersAreRigid</span></code>: the markers of the relative coordinate markers</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">definitions/itemDefsObjects.py</span></code>, <code class="docutils literal notranslate"><span class="pre">itemDefsMarkers.py</span></code></p></td>
+<td><p>the parameters, descriptions and <code class="docutils literal notranslate"><span class="pre">GetDataVariablesSize</span></code> of the connector; the markers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/rigidBodyUtilities.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> (in <code class="docutils literal notranslate"><span class="pre">exudyn.utilities</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/misc/mainSystemExtensions.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AddJointAxisFeatures</span></code>, <code class="docutils literal notranslate"><span class="pre">_CheckJointAxisFeatures</span></code>, <code class="docutils literal notranslate"><span class="pre">_JointAxisGroundMarker</span></code>; <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> of <code class="docutils literal notranslate"><span class="pre">CreateRevoluteJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreatePrismaticJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">CreateGenericJoint</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python/exudyn/robotics/roboticsCore.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Robot._AddJointConnectors</span></code>, <code class="docutils literal notranslate"><span class="pre">_HasJointConnector</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/System/CSensor.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">src/Solver/CSolverBase.cpp</span></code></p></td>
+<td><p>the output <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> of the sensors and its continuation (section 8)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="the-connector-force-and-data-coordinates">
+<span id="2-the-connector-force-and-data-coordinates"></span><h2>2. The connector: force and data coordinates<a class="headerlink" href="#the-connector-force-and-data-coordinates" title="Link to this heading"></a></h2>
+<p>The connector acts on <span class="math notranslate nohighlight">\(q = f_1 q_{m1} - f_0 q_{m0}\)</span>, <span class="math notranslate nohighlight">\(v = f_1 v_{m1} - f_0 v_{m0}\)</span> (<code class="docutils literal notranslate"><span class="pre">factor0</span></code>, <code class="docutils literal notranslate"><span class="pre">factor1</span></code>) with</p>
+<div class="math notranslate nohighlight">
+\[f = k\,(q - x_{off}) + d\,(v - v_{off}) + f_{friction} + f_{limits} + f_{backlash}.\]</div>
+<ul class="simple">
+<li><p><strong>The backlash</strong> <span class="math notranslate nohighlight">\(b\)</span> lies about the offset, the flanks at <span class="math notranslate nohighlight">\(e = q - x_{off} = \pm b/2\)</span>; with the flank state
+<span class="math notranslate nohighlight">\(d_{bl}\)</span> (the signed penetration, 0 inside the play)
+$<span class="math notranslate nohighlight">\(f_{backlash} = \begin{cases} \max\big(0,\; k_b (e - b/2) + d_b (v - v_{off})\big) &amp; d_{bl} &gt; 0 \\
+\min\big(0,\; k_b (e + b/2) + d_b (v - v_{off})\big) &amp; d_{bl} &lt; 0 \\ 0 &amp; d_{bl} = 0 \end{cases}\)</span><span class="math notranslate nohighlight">\(
+`stiffness` and `damping` act everywhere - inside the play they are the remaining stiffness and damping, 0 for a
+free play - and \)</span>k_b<span class="math notranslate nohighlight">\(, \)</span>d_b<span class="math notranslate nohighlight">\( (`backlashStiffness`, `backlashDamping`) are added at the flanks, as
+`limitStopsStiffness`/`Damping` at the stops, so the mesh stiffness is \)</span>k + k_b<span class="math notranslate nohighlight">\(. The play moves with the offset:
+a massless drive (a connector between ground and load, `offset` the set value, `velocityOffset` its rate) has its
+play between motor and load, and the flank damping and the step to the flank use \)</span>v - v_{off}$.</p></li>
+<li><p><strong>A gear stage</strong> between two shafts: <code class="docutils literal notranslate"><span class="pre">factor0</span></code> <span class="math notranslate nohighlight">\(= 1/n\)</span>, <code class="docutils literal notranslate"><span class="pre">factor1</span></code> <span class="math notranslate nohighlight">\(= 1\)</span>, so <span class="math notranslate nohighlight">\(q\)</span> and <span class="math notranslate nohighlight">\(b\)</span> are load angles; a
+circumferential backlash <span class="math notranslate nohighlight">\(j_t\)</span> on the pitch circle <span class="math notranslate nohighlight">\(r_1\)</span> of the load gear gives <span class="math notranslate nohighlight">\(b = j_t / r_1\)</span>
+(<code class="docutils literal notranslate"><span class="pre">exudyn.machines.InvoluteGear</span></code> has <span class="math notranslate nohighlight">\(j_t\)</span> as <code class="docutils literal notranslate"><span class="pre">backlash</span></code>); an external mesh has <code class="docutils literal notranslate"><span class="pre">factor0</span></code> <span class="math notranslate nohighlight">\(= -1/n\)</span>.</p></li>
+<li><p><strong>The limit stops</strong> (absolute values of <span class="math notranslate nohighlight">\(q\)</span>) and the play coexist in one connector. With <span class="math notranslate nohighlight">\(k = 0\)</span> and no mass on one
+side of the play the system is singular inside the play.</p></li>
+<li><p><strong>The friction</strong>: with <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(\neq 0\)</span> the regularized friction, without a state; with
+<code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(= 0\)</span> and <code class="docutils literal notranslate"><span class="pre">dynamicFrictionForce</span></code> or <code class="docutils literal notranslate"><span class="pre">staticFrictionOffsetForce</span></code> the bristle model, a
+sticking spring-damper <span class="math notranslate nohighlight">\(k_\mu\)</span>, <span class="math notranslate nohighlight">\(d_\mu\)</span> (<code class="docutils literal notranslate"><span class="pre">stickingStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">stickingDamping</span></code>) switched to sliding in the
+PostNewton step. <code class="docutils literal notranslate"><span class="pre">viscousFrictionFactor</span></code> <span class="math notranslate nohighlight">\(f_{\mu,v}\)</span> is part of both laws (in the bristle model of the sliding
+force); without dry friction and with <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code> <span class="math notranslate nohighlight">\(= 0\)</span> it acts alone as a damping <span class="math notranslate nohighlight">\(f_{\mu,v}\,v\)</span>,
+without data node and switching, so <code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> takes <code class="docutils literal notranslate"><span class="pre">viscousFriction</span></code> alone.</p></li>
+</ul>
+<p>The data node (<code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code>) holds the states; its size depends only on the parameters
+(<code class="docutils literal notranslate"><span class="pre">GetDataVariablesSize</span></code>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>data coordinate</p></th>
+<th class="head"><p>content</p></th>
+<th class="head"><p>present</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0, 1</p></td>
+<td><p>the friction state (0 sticking, else the sliding force) and the last sticking position</p></td>
+<td><p>always (3 or more)</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>the state of the limit stops: 0 free, <span class="math notranslate nohighlight">\(&lt;0\)</span> at the lower, <span class="math notranslate nohighlight">\(&gt;0\)</span> at the upper stop</p></td>
+<td><p>always (3 or more)</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>the flank state <span class="math notranslate nohighlight">\(d_{bl}\)</span></p></td>
+<td><p>with backlash (4)</p></td>
+</tr>
+<tr class="row-odd"><td><p>4, 5</p></td>
+<td><p>the impact velocity of the limit stops and of the flanks</p></td>
+<td><p>with an impact model and stops or backlash (6)</p></td>
+</tr>
+</tbody>
+</table>
+<p>The size is used only by the consistency messages and the check; the LTG lists take the size of the node. The check
+at Assemble requires a data node for limit stops, backlash, the bristle friction or a <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction</span></code>,
+with exactly the size of the built-in law, more only with a <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction</span></code>, any size with both user
+functions; the force computation checks the size again for a parameter changed after Assemble. The
+<code class="docutils literal notranslate"><span class="pre">springForceUserFunction</span></code> gets only scalars, so the user functions, Python or symbolic, do not depend on the size.</p>
+</section>
+<section id="stops-and-flanks-switching-and-the-contact-law">
+<span id="3-stops-and-flanks-switching-and-the-contact-law"></span><h2>3. Stops and flanks: switching and the contact law<a class="headerlink" href="#stops-and-flanks-switching-and-the-contact-law" title="Link to this heading"></a></h2>
+<p>The contact part of a stop or flank is clamped to its side - <span class="math notranslate nohighlight">\(\max(0,\cdot)\)</span> at the upper, <span class="math notranslate nohighlight">\(\min(0,\cdot)\)</span> at the
+lower - so a stop pushes and never pulls, and a damped stop releases when its force is zero, before the penetration
+is zero. The state is frozen during the Newton iterations; <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> switches it with the force error of the
+switch as the discontinuous error and recommends the step to the switch (<code class="docutils literal notranslate"><span class="pre">RecommendStepToSwitch</span></code>, with the velocity
+relative to the stop); the Jacobian is the local numerical one with the frozen state, which also handles the kink of
+the clamp. The limit stops and the flanks share <code class="docutils literal notranslate"><span class="pre">ComputeStops</span></code>. Only the bristle friction is switched there; the
+regularized friction has no state.</p>
+<p><strong>The impact models</strong> (<code class="docutils literal notranslate"><span class="pre">impactModel</span></code>: <code class="docutils literal notranslate"><span class="pre">Linear</span></code> 0, the default; <code class="docutils literal notranslate"><span class="pre">HuntCrossley</span></code> 1; <code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code> 2), with
+<code class="docutils literal notranslate"><span class="pre">restitutionCoefficient</span></code> <span class="math notranslate nohighlight">\(e\)</span> and <code class="docutils literal notranslate"><span class="pre">minimumImpactVelocity</span></code>, are those of <code class="docutils literal notranslate"><span class="pre">ObjectContactCoordinate</span></code> and the sphere and
+primitive contacts, one law for the stops and the flanks. With the depth <span class="math notranslate nohighlight">\(\delta\)</span>, its rate <span class="math notranslate nohighlight">\(\dot\delta\)</span> and the
+stiffness and damping <span class="math notranslate nohighlight">\(k_s\)</span>, <span class="math notranslate nohighlight">\(d_s\)</span> of the stop:</p>
+<div class="math notranslate nohighlight">
+\[f_s = \max\big(0,\; k_s\delta + d_s\dot\delta - \lambda\,\delta\,\dot\delta\big), \qquad \lambda = \frac{k_s}{v_-}\,c(e),\]</div>
+<p><span class="math notranslate nohighlight">\(c(e)\)</span> the factor of the model, 0 for <code class="docutils literal notranslate"><span class="pre">Linear</span></code>. <span class="math notranslate nohighlight">\(\lambda\)</span> is computed in one place, <code class="docutils literal notranslate"><span class="pre">ContactImpactDampingFactor</span></code>,
+which <code class="docutils literal notranslate"><span class="pre">ContactPrimitiveForce</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectContactCoordinate</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereSphere</span></code>, <code class="docutils literal notranslate"><span class="pre">ObjectContactSphereTorus</span></code> and
+this connector call. The stiffness <span class="math notranslate nohighlight">\(k\)</span> of the connector is not part of the law. The impact velocity <span class="math notranslate nohighlight">\(v_-\)</span> is a data
+coordinate per stop set: <code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> writes <span class="math notranslate nohighlight">\(|v|\)</span> (at a flank <span class="math notranslate nohighlight">\(|v - v_{off}|\)</span>) when the frozen state was free
+and the new one is in contact - the iteration with the free state computed the step without the stop, so <span class="math notranslate nohighlight">\(v\)</span> is the
+speed of the approach, and with <code class="docutils literal notranslate"><span class="pre">useRecommendedStepSize</span></code> the step ends at the contact - and it is kept until the next
+contact. A contact present from the start has <span class="math notranslate nohighlight">\(v_- = 0\)</span> and the linear law, unless <code class="docutils literal notranslate"><span class="pre">minimumImpactVelocity</span></code> <span class="math notranslate nohighlight">\(&gt; 0\)</span>.
+<code class="docutils literal notranslate"><span class="pre">GonthierCarvalhoMartins</span></code> needs <span class="math notranslate nohighlight">\(e &gt; 0\)</span>, which the check requires.</p>
+<p>Measured (coordinateSpringDamperExtImpactModelTest.py, 1 kg at 1 m/s on a stop of <span class="math notranslate nohighlight">\(10^5\)</span> N/m, <span class="math notranslate nohighlight">\(d_s = 0\)</span>, steps of
+<span class="math notranslate nohighlight">\(10^{-4}\)</span> with the recommended step), the error of the rebound ratio against <span class="math notranslate nohighlight">\(e\)</span>: Gonthier/Carvalho-Martins <span class="math notranslate nohighlight">\(e = 0.8\)</span>:
+<span class="math notranslate nohighlight">\(8\cdot 10^{-5}\)</span>, <span class="math notranslate nohighlight">\(e = 0.5\)</span>: <span class="math notranslate nohighlight">\(5\cdot 10^{-4}\)</span> (stop, flank, and a flank moving with the offset at 0.2 m/s), <span class="math notranslate nohighlight">\(e =
+0.2\)</span>: 2.3 % (the Gonthier branch below <span class="math notranslate nohighlight">\(e = 1/3\)</span> is approximate); Hunt-Crossley <span class="math notranslate nohighlight">\(e = 0.95\)</span>: 0.25 %. The rebound of the
+Kelvin-Voigt contact released at zero force is within 0.25 % with steps of <span class="math notranslate nohighlight">\(10^{-4}\)</span> (a pulling damper gives 12 % less).</p>
+<p><strong>The PostNewton user function</strong> <code class="docutils literal notranslate"><span class="pre">postNewtonStepUserFunction(mbs,</span> <span class="pre">t,</span> <span class="pre">itemNumber,</span> <span class="pre">displacement,</span> <span class="pre">velocity,</span> <span class="pre">offset,</span> <span class="pre">velocityOffset,</span> <span class="pre">dataCoordinates,</span> <span class="pre">dataCoordinatesStartOfStep)</span></code> returns <span class="math notranslate nohighlight">\([\varepsilon_{PN}, \Delta t_{recom}, d^k]\)</span>
+(<span class="math notranslate nohighlight">\(2 + n_d\)</span> values), the convention of <code class="docutils literal notranslate"><span class="pre">ObjectConnectorUser</span></code> and <code class="docutils literal notranslate"><span class="pre">ObjectGenericDAE</span></code>; a wrong size is refused. It
+replaces the built-in switching (friction, stops, backlash), as <code class="docutils literal notranslate"><span class="pre">springForceUserFunction</span></code> replaces the built-in law;
+the force of a custom state comes from the <code class="docutils literal notranslate"><span class="pre">springForceUserFunction</span></code>, which reads the state by
+<code class="docutils literal notranslate"><span class="pre">mbs.GetNodeOutput(nodeNumber,</span> <span class="pre">Coordinates)</span></code>. Its symbolic form comes from the generator.</p>
+<p>A sensor written inside a step (the multiples of the write period) interpolates the coordinates but takes the data
+coordinates of the end of the step, so a connector force sampled inside a step that switched a flank shows the force
+of the new state; the tests sample at the ends of the steps.</p>
+</section>
+<section id="the-joint-coordinate-the-relative-coordinate-markers">
+<span id="4-the-joint-coordinate-the-relative-coordinate-markers"></span><h2>4. The joint coordinate: the relative coordinate markers<a class="headerlink" href="#the-joint-coordinate-the-relative-coordinate-markers" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">MarkerBodiesRelativeRotationCoordinate</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerBodiesRelativeTranslationCoordinate</span></code> measure between two bodies;
+<code class="docutils literal notranslate"><span class="pre">MarkerRelativeRotationCoordinate(markerNumbers,</span> <span class="pre">axis0,</span> <span class="pre">localRotation0,</span> <span class="pre">localRotation1,</span> <span class="pre">offset,</span> <span class="pre">nodeNumber)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MarkerRelativeTranslationCoordinate(markerNumbers,</span> <span class="pre">axis0,</span> <span class="pre">offset)</span></code> between two rigid markers - <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MarkerNodeRigid</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code>, <code class="docutils literal notranslate"><span class="pre">MarkerKinematicTreeRigid</span></code> - so that also a marker of a superelement
+carries a joint axis. The rotation marker gives the rotation of the frame of marker 1 relative to the frame of marker 0
+about <code class="docutils literal notranslate"><span class="pre">axis0</span></code>, the frames turned by <code class="docutils literal notranslate"><span class="pre">localRotation0/1</span></code>; the translation marker the translation of the point of marker
+1 relative to that of marker 0 along <code class="docutils literal notranslate"><span class="pre">axis0</span></code> of the frame of marker 0. <code class="docutils literal notranslate"><span class="pre">RelativeMarkersAreRigid</span></code> refuses other
+markers and a marker number that is not below the marker’s own.</p>
+<ul class="simple">
+<li><p><strong>The coordinates without a change of the system</strong>: <code class="docutils literal notranslate"><span class="pre">AssembleCoordinates</span></code> computes the global ODE2 coordinates of
+the two markers (<code class="docutils literal notranslate"><span class="pre">ComputeMarkerODE2LTGarray</span></code> of each, marker 0 first) and the marker returns them as
+<code class="docutils literal notranslate"><span class="pre">GetODE2CoordinateSubset()</span></code>, the way the superelement markers give a part of the coordinates of their object; the
+coordinate lists of the connectors and loads take the subset first, so nothing in CSystem changes.
+<code class="docutils literal notranslate"><span class="pre">ComputeMarkerData</span></code> calls <code class="docutils literal notranslate"><span class="pre">ComputeMarkerData</span></code> of the two markers and puts their rotation (or position) Jacobians,
+projected on the axis, side by side. <code class="docutils literal notranslate"><span class="pre">GetNumberOfMarkers</span></code> and <code class="docutils literal notranslate"><span class="pre">GetMarkerNumber</span></code> name the two markers, so that the
+marker is evaluated in the main thread where one of them is.</p></li>
+<li><p><strong>The angle over turns</strong>: the angle is <code class="docutils literal notranslate"><span class="pre">atan2</span></code> in <span class="math notranslate nohighlight">\((-\pi, \pi]\)</span>; with <code class="docutils literal notranslate"><span class="pre">nodeNumber</span></code>, a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> of one
+coordinate, it is continued from the value of the start of the step (<code class="docutils literal notranslate"><span class="pre">EXUmath::ContinuousAngle</span></code>), and
+<code class="docutils literal notranslate"><span class="pre">PostNewtonStep</span></code> writes the continued value of the converged step. The continuation needs less than half a turn per
+step.</p></li>
+</ul>
+</section>
+<section id="jointaxisfeatures-and-axisfeatures">
+<span id="5-jointaxisfeatures-and-axisfeatures"></span><h2>5. JointAxisFeatures and axisFeatures<a class="headerlink" href="#jointaxisfeatures-and-axisfeatures" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> is a plain class with a validating constructor (as <code class="docutils literal notranslate"><span class="pre">TreeLink</span></code>), not a dataclass, since the utility
+documentation is generated from the <code class="docutils literal notranslate"><span class="pre">__init__</span></code> arguments. Its fields are named for the joint, each documented with the
+parameter of the item it sets: <code class="docutils literal notranslate"><span class="pre">stiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">damping</span></code>, <code class="docutils literal notranslate"><span class="pre">offset</span></code>, <code class="docutils literal notranslate"><span class="pre">velocityOffset</span></code>; <code class="docutils literal notranslate"><span class="pre">limitsLower</span></code>/<code class="docutils literal notranslate"><span class="pre">Upper</span></code>/<code class="docutils literal notranslate"><span class="pre">Stiffness</span></code>/
+<code class="docutils literal notranslate"><span class="pre">Damping</span></code> (<code class="docutils literal notranslate"><span class="pre">limitStops...</span></code>, with <code class="docutils literal notranslate"><span class="pre">useLimitStops</span></code>); <code class="docutils literal notranslate"><span class="pre">backlash...</span></code>, <code class="docutils literal notranslate"><span class="pre">impactModel</span></code>, <code class="docutils literal notranslate"><span class="pre">restitutionCoefficient</span></code>,
+<code class="docutils literal notranslate"><span class="pre">minimumImpactVelocity</span></code>, <code class="docutils literal notranslate"><span class="pre">stickingStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">stickingDamping</span></code>, <code class="docutils literal notranslate"><span class="pre">exponentialDecayStatic</span></code>, <code class="docutils literal notranslate"><span class="pre">frictionProportionalZone</span></code>
+(the same names); <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code> (<code class="docutils literal notranslate"><span class="pre">dynamicFrictionForce</span></code>), <code class="docutils literal notranslate"><span class="pre">staticFriction</span></code> (<code class="docutils literal notranslate"><span class="pre">staticFrictionOffsetForce</span></code>),
+<code class="docutils literal notranslate"><span class="pre">viscousFriction</span></code> (<code class="docutils literal notranslate"><span class="pre">viscousFrictionFactor</span></code>); <code class="docutils literal notranslate"><span class="pre">servoOffsetUserFunction</span></code>(<code class="docutils literal notranslate"><span class="pre">_t</span></code>) (the <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code>(<code class="docutils literal notranslate"><span class="pre">_t</span></code>) of the
+servo constraint). <code class="docutils literal notranslate"><span class="pre">ConnectorParameters()</span></code> is the one place of the mapping to the connector, <code class="docutils literal notranslate"><span class="pre">NumberOfDataCoordinates()</span></code>
+the size of its data node (0, 3, 4 or 6), <code class="docutils literal notranslate"><span class="pre">HasConnector()</span></code>, <code class="docutils literal notranslate"><span class="pre">HasServo()</span></code>, <code class="docutils literal notranslate"><span class="pre">HasLimits()</span></code> select the items. A limit on
+one side leaves the other <code class="docutils literal notranslate"><span class="pre">None</span></code>, which the connector gets as <code class="docutils literal notranslate"><span class="pre">exudyn.cMath.maxFloat</span></code> (<code class="docutils literal notranslate"><span class="pre">-maxFloat</span></code> below), the largest
+number of <code class="docutils literal notranslate"><span class="pre">Real</span></code>.</p>
+<p><strong>The checks</strong> (<code class="docutils literal notranslate"><span class="pre">Check(where)</span></code>, in the constructor and again in the Create function, so a field changed after the
+construction is checked too): the types of the items (Real, UReal, PReal), <span class="math notranslate nohighlight">\(0 &lt; e \le 1\)</span>, <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> an
+<code class="docutils literal notranslate"><span class="pre">exu.ContactImpactModel</span></code> or 0, 1, 2, lower <span class="math notranslate nohighlight">\(\le\)</span> upper, the user functions callable; refused are a servo constraint
+with limits (they fight at the limit) or with backlash (the play needs the PD servo), <code class="docutils literal notranslate"><span class="pre">servoOffsetUserFunction_t</span></code>
+without <code class="docutils literal notranslate"><span class="pre">servoOffsetUserFunction</span></code>, limits without <code class="docutils literal notranslate"><span class="pre">limitsStiffness</span></code>, a backlash without <code class="docutils literal notranslate"><span class="pre">backlashStiffness</span></code> and dry
+friction of the bristle model without <code class="docutils literal notranslate"><span class="pre">stickingStiffness</span></code> - each naming its field.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">AddJointAxisFeatures(mbs,</span> <span class="pre">jointName,</span> <span class="pre">itemNumbers,</span> <span class="pre">localPosition0,</span> <span class="pre">localPosition1,</span> <span class="pre">localRotation0,</span> <span class="pre">localRotation1,</span> <span class="pre">axisIndex,</span> <span class="pre">features,</span> <span class="pre">suffix,</span> <span class="pre">rotationInFrame1)</span></code></strong> (exudyn.misc.mainSystemExtensions) adds the items of one axis of a
+joint frame; the Create functions call it after the joint, and a user calls it for a joint built otherwise. For axis
+<span class="math notranslate nohighlight">\(i\)</span> (0, 1, 2 the translations, 3, 4, 5 the rotations of the joint frame) it adds:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>item</p></th>
+<th class="head"><p>name</p></th>
+<th class="head"><p>when</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>the joint coordinate: <code class="docutils literal notranslate"><span class="pre">MarkerBodiesRelative...Coordinate</span></code> between two bodies, <code class="docutils literal notranslate"><span class="pre">MarkerRelative...Coordinate</span></code> where a rigid marker is given; a rotation with a <code class="docutils literal notranslate"><span class="pre">NodeGenericData</span></code> of 1 coordinate</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AxisCoordinate:&lt;joint&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">AxisCoordinateData:&lt;joint&gt;</span></code></p></td>
+<td><p>always</p></td>
+</tr>
+<tr class="row-odd"><td><p>a <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code> at the joint frame of a body beside a given marker</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AxisBodyMarker&lt;i&gt;:&lt;joint&gt;</span></code></p></td>
+<td><p>a body paired with a marker</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NodePointGround</span></code> and <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code>, one per system, found by name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JointAxisGround</span></code>, <code class="docutils literal notranslate"><span class="pre">JointAxisGroundCoordinate</span></code></p></td>
+<td><p>the first time</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamperExt</span></code> (marker 0 the ground, marker 1 the axis), its data node of <code class="docutils literal notranslate"><span class="pre">NumberOfDataCoordinates()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AxisConnector:&lt;joint&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">AxisConnectorData:&lt;joint&gt;</span></code></p></td>
+<td><p>a spring-damper, limits, backlash or friction</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinate</span></code> with <code class="docutils literal notranslate"><span class="pre">offsetUserFunction</span></code>(<code class="docutils literal notranslate"><span class="pre">_t</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">AxisServo:&lt;joint&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">servoOffsetUserFunction</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;joint&gt;</span></code> is the name of the joint, the automatic one (<code class="docutils literal notranslate"><span class="pre">object5</span></code>) if none is given; the generic joint puts the axis
+index before the colon (<code class="docutils literal notranslate"><span class="pre">AxisConnector5:&lt;joint&gt;</span></code>). The returned dict, with the suffix, is the <code class="docutils literal notranslate"><span class="pre">createInfo</span></code> of the joint
+(<code class="docutils literal notranslate"><span class="pre">axisMarkerNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisNodeNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisConnectorNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisConnectorNodeNumber</span></code>, <code class="docutils literal notranslate"><span class="pre">axisServoNumber</span></code>,
+<code class="docutils literal notranslate"><span class="pre">axisBodyMarkerNumber0/1</span></code>; <a class="reference internal" href="itemHandles.html"><span class="std std-doc">itemHandles.md</span></a> section 4). The joint frame enters the coordinate marker
+as <code class="docutils literal notranslate"><span class="pre">localRotation0/1</span></code> (a rotation, <code class="docutils literal notranslate"><span class="pre">axis0</span></code> the axis of the frame) or as <code class="docutils literal notranslate"><span class="pre">axis0</span></code> in the frame of item 0 (a
+translation), so the coordinate is 0 in the reference configuration. A pair of two bodies keeps the markers of bodies,
+so that no result of a model without markers moves.</p>
+<p><strong>The Create functions</strong> check everything before the first item is added, so a refused joint adds nothing
+(<code class="docutils literal notranslate"><span class="pre">_CheckJointAxisFeatures</span></code>): <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> a <code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> (revolute, prismatic) or a dict <code class="docutils literal notranslate"><span class="pre">{axis:</span> <span class="pre">JointAxisFeatures}</span></code> (generic); the items rigid bodies or ground objects (<code class="docutils literal notranslate"><span class="pre">ObjectIndex</span></code> of <code class="docutils literal notranslate"><span class="pre">RigidBody</span></code> or <code class="docutils literal notranslate"><span class="pre">Ground</span></code>) or
+rigid markers; for the generic joint the axis free (<code class="docutils literal notranslate"><span class="pre">constrainedAxes[axis]</span> <span class="pre">=</span> <span class="pre">0</span></code>), and a rotation axis only with one or
+two free rotations. With two (a universal joint) the first free axis turns with body 0 and the second with body 1, as
+the joint keeps them perpendicular, so each angle is measured in its own frame - the second as item 0 relative to
+item 1 about the negative axis (<code class="docutils literal notranslate"><span class="pre">rotationInFrame1</span></code>) - and both are the Tait-Bryan angles of the joint; with three the
+middle angle belongs to neither body, refused. A free translation is measured along the axis of the joint frame in
+item 0, also with free rotations.</p>
+<p>The ideal joints stay constraints without drives or friction; the axis adds 2 to 6 items, and the cost is that of the
+connector. <code class="docutils literal notranslate"><span class="pre">ObjectKinematicTree</span></code> has minimal coordinates and is not covered; the robots below put the connector on its
+node coordinate.</p>
+</section>
+<section id="the-robots-one-connector-per-joint">
+<span id="6-the-robots-one-connector-per-joint"></span><h2>6. The robots: one connector per joint<a class="headerlink" href="#the-robots-one-connector-per-joint" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Robot.CreateKinematicTree</span></code> and <code class="docutils literal notranslate"><span class="pre">Robot.CreateRedundantCoordinateMBS</span></code> (<code class="docutils literal notranslate"><span class="pre">_AddJointConnectors</span></code>) add one
+<code class="docutils literal notranslate"><span class="pre">ObjectConnectorCoordinateSpringDamperExt</span></code> per joint that has friction or end stops (<code class="docutils literal notranslate"><span class="pre">_HasJointConnector</span></code>), mapped by
+<code class="docutils literal notranslate"><span class="pre">JointAxisFeatures.ConnectorParameters()</span></code> as in the Create functions: the viscous friction of the link is the
+<code class="docutils literal notranslate"><span class="pre">damping</span></code>, the Coulomb friction <code class="docutils literal notranslate"><span class="pre">dynamicFriction</span></code>, regularized by <code class="docutils literal notranslate"><span class="pre">frictionRegularization</span></code> (robots are often solved
+explicitly), the end stops the limits. The coordinate is a <code class="docutils literal notranslate"><span class="pre">MarkerNodeCoordinate</span></code> of the node of the kinematic tree, or
+the relative coordinate marker of the joint in the redundant model (<code class="docutils literal notranslate"><span class="pre">jointCoordinateMarkerList</span></code>), so not
+<code class="docutils literal notranslate"><span class="pre">AddJointAxisFeatures</span></code>, which needs two bodies or markers. The connectors are returned as <code class="docutils literal notranslate"><span class="pre">jointConnectorList</span></code>, per
+link the connector or <code class="docutils literal notranslate"><span class="pre">None</span></code>. <a class="reference internal" href="robotics.html"><span class="std std-doc">robotics.md</span></a> describes the two models.</p>
+</section>
+<section id="decisions">
+<span id="7-decisions"></span><h2>7. Decisions<a class="headerlink" href="#decisions" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>decision</p></th>
+<th class="head"><p>reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>backlash as three parameters of the existing connector (<code class="docutils literal notranslate"><span class="pre">backlash</span></code>, <code class="docutils literal notranslate"><span class="pre">backlashStiffness</span></code>, <code class="docutils literal notranslate"><span class="pre">backlashDamping</span></code>), the play about the offset</p></td>
+<td><p>joint limits and play in one item; a flag <code class="docutils literal notranslate"><span class="pre">limitStopsRelativeToOffset</span></code> on the stops could not have both</p></td>
+</tr>
+<tr class="row-odd"><td><p>a 4th data coordinate only with backlash, the 5th and 6th only with an impact model</p></td>
+<td><p>nothing depends on a fixed count of 3 (checked: the LTG lists, the user functions, the symbolic recording, the robots, the solution file); old models keep their nodes</p></td>
+</tr>
+<tr class="row-even"><td><p>stops that never pull, without a parameter</p></td>
+<td><p>as the contacts; a pulling damper holds a body at a stop it leaves</p></td>
+</tr>
+<tr class="row-odd"><td><p>the impact velocity as a data coordinate, not the start-of-step state</p></td>
+<td><p>a contact lasts many steps, and the velocity at its start is gone after the first</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">impactModel</span></code>, not <code class="docutils literal notranslate"><span class="pre">contactModel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">contactModel</span></code> is the integral or point model of <code class="docutils literal notranslate"><span class="pre">ObjectContactCurveCircles</span></code>; the law of the impact is <code class="docutils literal notranslate"><span class="pre">impactModel</span></code> in every contact item</p></td>
+</tr>
+<tr class="row-odd"><td><p>not taken: a <code class="docutils literal notranslate"><span class="pre">springForceUserFunction</span></code> with a regularized dead zone</p></td>
+<td><p>no state and no step recommendation; still the way for explicit solvers that should not switch</p></td>
+</tr>
+<tr class="row-even"><td><p>not taken: two <code class="docutils literal notranslate"><span class="pre">ObjectContactCoordinate</span></code>, one per flank</p></td>
+<td><p>no gear ratio and no moving centre</p></td>
+</tr>
+<tr class="row-odd"><td><p>not taken: an <code class="docutils literal notranslate"><span class="pre">ObjectConnectorGear</span></code> (mesh friction, efficiency, varying mesh stiffness)</p></td>
+<td><p>only if mesh friction is asked for</p></td>
+</tr>
+<tr class="row-even"><td><p>not taken: switching parameters in a PreStepUserFunction</p></td>
+<td><p>one step late, no error control</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">JointAxisFeatures</span></code> in <code class="docutils literal notranslate"><span class="pre">exudyn.utilities</span></code>, no module <code class="docutils literal notranslate"><span class="pre">exudyn.joints</span></code>; unique argument names, no sub-structures</p></td>
+<td><p>one flat list of fields, each with the parameter it sets</p></td>
+</tr>
+<tr class="row-even"><td><p>the joint coordinate of two markers by two new markers beside those of bodies, which stay</p></td>
+<td><p>a pair of bodies keeps its results; the markers compose the coordinates of their markers without a change of CSystem</p></td>
+</tr>
+<tr class="row-odd"><td><p>one connector per robot joint for friction and end stops</p></td>
+<td><p>one data node, one switching; a second connector for the stops doubled the items</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="angles-over-many-turns-the-sensor-output-rotationvector">
+<span id="8-angles-over-many-turns-the-sensor-output-rotationvector"></span><h2>8. Angles over many turns: the sensor output RotationVector<a class="headerlink" href="#angles-over-many-turns-the-sensor-output-rotationvector" title="Link to this heading"></a></h2>
+<p>Besides the joint coordinate (section 4) and <code class="docutils literal notranslate"><span class="pre">ObjectConnectorTorsionalSpringDamper</span></code> with a data node, a sensor with
+<code class="docutils literal notranslate"><span class="pre">outputVariableType</span> <span class="pre">=</span> <span class="pre">RotationVector</span></code> measures a rotation of any size. Only sensors give it: the <code class="docutils literal notranslate"><span class="pre">mbs.Get...Output</span></code>
+functions refuse it, so the name always means the continued value.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SensorRotationVector</span></code> (CSensor.cpp, also called by <code class="docutils literal notranslate"><span class="pre">CObjectKinematicTree</span></code> for <code class="docutils literal notranslate"><span class="pre">SensorKinematicTree</span></code>) computes the
+principal value <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> by <code class="docutils literal notranslate"><span class="pre">EXUlie::LogSO3Vector</span></code> from <code class="docutils literal notranslate"><span class="pre">RotationMatrix</span></code> of a node, body or marker, or
+from <code class="docutils literal notranslate"><span class="pre">HomogeneousTransformationLocal</span></code> of a connector; no item lists <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> as its output, and the check of
+a sensor asks the item for that source. <code class="docutils literal notranslate"><span class="pre">SensorSuperElement</span></code> does not give it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CSensor::ContinueRotationVector</span></code> takes, of the candidates <span class="math notranslate nohighlight">\((|\boldsymbol{\theta}| + 2\pi k)\,\mathbf{n}\)</span>, the one
+closest to the last stored row (so <code class="docutils literal notranslate"><span class="pre">storeInternal</span> <span class="pre">=</span> <span class="pre">True</span></code> is required); at a full turn, <span class="math notranslate nohighlight">\(|\boldsymbol{\theta}| \to
+0\)</span>, the axis is that of the previous value. It returns false for a change of more than <span class="math notranslate nohighlight">\(\pi/2\)</span>, which the writing of
+the sensors in <code class="docutils literal notranslate"><span class="pre">CSolverBase</span></code> turns into the warning <code class="docutils literal notranslate"><span class="pre">sensor.rotationVectorWritePeriod</span></code>: it fires for <span class="math notranslate nohighlight">\(\pi/2\)</span> to
+<span class="math notranslate nohighlight">\(3\pi/2\)</span> per write, so a too long write period is seen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CSensor::StartContinuation(append)</span></code> at the start of every simulation but a restart: with <code class="docutils literal notranslate"><span class="pre">append</span></code> the stored rows
+continue; otherwise a row set by <code class="docutils literal notranslate"><span class="pre">SetSensorStoredData</span></code> since the last start is kept as the start value before the
+rows are cleared, and the simulation starts from it, else from the principal value. <code class="docutils literal notranslate"><span class="pre">mbs.GetSensorValues</span></code> continues
+from the last row without storing.</p></li>
+</ul>
+<p>Not taken: continuing at every step instead of at the writes (a sensor with a state of its own), and the continuation
+as a data node of an item that <code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> would be an output of (the user adds an item, as for the marker of
+section 4); the sensor alone works, and the markers serve inside the model.</p>
+</section>
+<section id="tests-and-examples">
+<span id="9-tests-and-examples"></span><h2>9. Tests and examples<a class="headerlink" href="#tests-and-examples" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>test (python/TestModels)</p></th>
+<th class="head"><p>what</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>coordinateSpringDamperExtBacklashTest.py</p></td>
+<td><p>the force law across the play for <span class="math notranslate nohighlight">\(k = 0\)</span> and <span class="math notranslate nohighlight">\(k &gt; 0\)</span>; the play about a ramped offset, a load at rest on the flank, <span class="math notranslate nohighlight">\(e = -(\tau + k_b b/2)/(k + k_b)\)</span>; limits and play in one connector</p></td>
+</tr>
+<tr class="row-odd"><td><p>coordinateSpringDamperExtBacklashOscillationTest.py</p></td>
+<td><p>free play, <span class="math notranslate nohighlight">\(T = 2b/v_0 + 2\pi\sqrt{m/k_b}\)</span>: <span class="math notranslate nohighlight">\(2\cdot 10^{-4}\)</span> with, <span class="math notranslate nohighlight">\(2\cdot 10^{-3}\)</span> without the recommended step</p></td>
+</tr>
+<tr class="row-even"><td><p>coordinateSpringDamperExtBacklashGearTest.py</p></td>
+<td><p>a gear stage <span class="math notranslate nohighlight">\(n = 4\)</span> with a stick-slip load: the hysteresis <span class="math notranslate nohighlight">\(b + 2 f_d/k_b\)</span> (<span class="math notranslate nohighlight">\(4\cdot 10^{-7}\)</span>), the lost motion of the motor</p></td>
+</tr>
+<tr class="row-odd"><td><p>coordinateSpringDamperExtStopsNoPullTest.py</p></td>
+<td><p>a stop and a flank that never pull</p></td>
+</tr>
+<tr class="row-even"><td><p>coordinateSpringDamperExtImpactModelTest.py</p></td>
+<td><p>the impact models at a stop and a flank, also a moving one: the rebound ratio is <span class="math notranslate nohighlight">\(e\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>coordinateSpringDamperExtPostNewtonUserFunctionTest.py</p></td>
+<td><p>the built-in limit stops by the two user functions, Python and symbolic, bit for bit</p></td>
+</tr>
+<tr class="row-even"><td><p>coordinateSpringDamperExt.py, coordinateSpringDamperExtLimitStopStepTest.py, coordinateSpringDamperExtVelocityOffsetTest.py</p></td>
+<td><p>stops with damping, the stops in the frozen state, the velocity offset</p></td>
+</tr>
+<tr class="row-odd"><td><p>createJointAxisFeaturesTest.py</p></td>
+<td><p>revolute, prismatic and generic joints with <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code> against the same items added by hand: the same motion bit for bit; the refusals, each naming its argument; no item without <code class="docutils literal notranslate"><span class="pre">axisFeatures</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>jointAxisFeaturesMarkersTest.py</p></td>
+<td><p>joints given by markers (a turned <code class="docutils literal notranslate"><span class="pre">MarkerBodyRigid</span></code>, a <code class="docutils literal notranslate"><span class="pre">MarkerNodeRigid</span></code>) against the bodies; a reduced flexible rotor on a <code class="docutils literal notranslate"><span class="pre">MarkerSuperElementRigid</span></code> with a spring, a limit and a torque</p></td>
+</tr>
+<tr class="row-odd"><td><p>robotFrictionEndStopsTest.py</p></td>
+<td><p>the friction and end stops of the robots</p></td>
+</tr>
+<tr class="row-even"><td><p>sensorContinuousRotationTest.py</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RotationVector</span></code> of bodies and a joint over several turns, the start by <code class="docutils literal notranslate"><span class="pre">SetSensorStoredData</span></code>, append, the warning</p></td>
+</tr>
+</tbody>
+</table>
+<p>Examples: <code class="docutils literal notranslate"><span class="pre">gearBacklash.py</span></code>, <code class="docutils literal notranslate"><span class="pre">jointAxisFeatures.py</span></code>, <code class="docutils literal notranslate"><span class="pre">robotics/serialRobotUR5MultiTurn.py</span></code>; the mini examples of the
+four relative coordinate markers.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="itemHandles.html" class="btn btn-neutral float-left" title="Item handles and parameter IDs inside" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../howTo/condaEnvironments.html" class="btn btn-neutral float-right" title="Conda environments for Exudyn" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

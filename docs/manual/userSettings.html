@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User settings that persist between runs &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>User settings that persist between runs &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -75,10 +75,12 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../generated/cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -114,7 +116,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../index.html">Exudyn1.14.6</a>
+          <a href="../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -219,10 +221,10 @@ them stops <code class="docutils literal notranslate"><span class="pre">import</
 </section>
 <section id="storing-from-the-dialog">
 <h2>Storing from the dialog<a class="headerlink" href="#storing-from-the-dialog" title="Link to this heading"></a></h2>
-<p>The settings dialog has a <strong>store settings</strong> button. It writes the <code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code> that
-differ from the defaults, and the size and position of the dialog itself, and <strong>nothing else</strong> - not
-<code class="docutils literal notranslate"><span class="pre">exudyn.config</span></code>, not the simulation settings - and it shows exactly what it is about to write before
-it writes anything; its button <strong>store in config.json</strong> writes it. It is the way to keep a look you
+<p>The window of the button <strong>diff &amp; store…</strong> of the settings dialog shows the <code class="docutils literal notranslate"><span class="pre">visualizationSettings</span></code>
+that differ from the defaults, exactly what is about to be written before anything is; its button <strong>store in
+config.json</strong> writes them, and the size and position of the dialog itself, and <strong>nothing else</strong> - not
+<code class="docutils literal notranslate"><span class="pre">exudyn.config</span></code>, not the simulation settings. It is the way to keep a look you
 have just made without switching <code class="docutils literal notranslate"><span class="pre">storeDialogPositions</span></code> on.</p>
 </section>
 <section id="sec-usersettings-storedconfigurations">
@@ -239,8 +241,8 @@ nothing</strong>, so a configuration can be a view, settings, or both. They are 
 switch to a configuration: if it stores settings, every setting goes to its default and then to what
 it stores; if it stores a model view, the view goes to it. CTRL and the icon store the current
 settings and the model view in it;</p></li>
-<li><p>the window of <strong>store settings</strong> has the buttons <strong>→ CFG0</strong> to <strong>→ CFG3</strong>, which store the settings
-it shows in a configuration, and the window of <strong>store model view</strong> the same buttons for the model
+<li><p>the window of <strong>diff &amp; store…</strong>, <em>differences to the defaults</em>, has the buttons <strong>→ CFG0</strong> to <strong>→ CFG3</strong>,
+which store the settings it shows in a configuration, and the window of <strong>store view</strong> the same buttons for the model
 view; each keeps the other part of the configuration;</p></li>
 <li><p>from a script, <code class="docutils literal notranslate"><span class="pre">exudyn.misc.GUI.StoreVisualizationSettings(SC,</span> <span class="pre">CFG=0,</span> <span class="pre">storeSettings=True,</span> <span class="pre">storeModelView=False)</span></code> stores the settings of <code class="docutils literal notranslate"><span class="pre">SC</span></code>, its model view or both as CFG0, and <code class="docutils literal notranslate"><span class="pre">CFG=None</span></code>
 the settings every run starts with; <code class="docutils literal notranslate"><span class="pre">exudyn.misc.GUI.ApplyStoredVisualizationSettings(0,</span> <span class="pre">SC)</span></code>
@@ -253,7 +255,7 @@ switches to CFG0.</p></li>
 <span class="n">SC</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="nf">Start</span><span class="p">()</span>
 </pre></div>
 </div>
-<p><strong>diff to default</strong> stays a difference to the <em>default</em>, and a setting that the file already stores
+<p>The <em>differences to the defaults</em> stay a difference to the <em>default</em>, and a setting that the file already stores
 is listed with the others and then named again under a comment line that says so. Comparing against
 the defaults plus the file instead would hide exactly the settings the file is about.</p>
 </section>
@@ -309,7 +311,7 @@ window would still be reachable - so the next run opens the plots where they wer
 </pre></div>
 </div>
 <p>This is the call to use when the plots are made after <code class="docutils literal notranslate"><span class="pre">SC.renderer.Stop()</span></code>, when the settings dialog
-is gone; while it is open, its <strong>store positions</strong> button stores the plot windows together with the
+is gone; while it is open, its <strong>diff &amp; store…</strong> window, <em>window positions</em>, stores the plot windows together with the
 other windows. <code class="docutils literal notranslate"><span class="pre">PlotSensorDefaults().storeWindowPositions</span> <span class="pre">=</span> <span class="pre">True</span></code> in addition stores each window when it closes, one window at a time, which asks nothing but
 also keeps whatever a window happened to be when it was closed.</p>
 <p>A plot window is only placed by a backend that has one: with matplotlib on <code class="docutils literal notranslate"><span class="pre">Agg</span></code> - which

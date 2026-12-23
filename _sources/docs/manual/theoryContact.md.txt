@@ -1,13 +1,9 @@
 (seccontacttheory)=
 # Modeling of contact in Exudyn
 
-The `GeneralContact` module, see {ref}`sec-generalcontact`,  which is
+The `GeneralContact` module, see {ref}`sec-generalcontact`, provides a simple, efficient and versatile interface to a general contact module. The motivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact. `GeneralContact` does not provide contact between deformable meshes; the contact items on curves and surfaces do, see {ref}`sec-theory-curves` and {ref}`sec-theory-surfaces`.
 
-- **still under developement, consider with care!**
-
-provides a simple, efficient and versatile interface to a general contact module. The movivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact, as well as contact between deformable meshes (not yet available).
-
-Note that there are currently only simplistic contact models, such as linear contact and simple damping, which are not representing realistic Hertzian contact (which will be implemented in near future). Furthermore, read the notes in `GeneralContact` carefully, how stiffness and damping is realized -- e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.
+`GeneralContact` uses a linear contact law with linear damping; a nonlinear law, Hertzian with `contactStiffnessExponent` = 1.5, and impact models with a restitution coefficient are available with the contact items between primitive shapes, see {ref}`sec-contact-primitives`. Furthermore, read the notes in `GeneralContact` carefully, how stiffness and damping is realized -- e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.
 
 (fig-available-contact)=
 ```{figure} /docs/figures/contactAvailable.*
@@ -28,7 +24,7 @@ In all use cases, explicit integrators are much faster and they are recommended,
 
 ## Contact of meshed rigid bodies
 
-Case 4) is more involved and needs further explanations (which more or less also applies to case 4). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
+The contact between arbitrarily shaped rigid bodies is more involved and needs further explanations (which more or less also applies to the contact of spheres with triangular meshes). The geometry is approximated by a mesh consisting of flat triangles, which are attached to a rigid body (marker). The triangles obtain a contact stiffness against spheres. There are special cases, depending if the sphere gets in contact with the triangle plane or with the triangle edge. Having contact with edges, usually involves several triangles at the same time (specifically at vertices), which leads to higher contact stiffness as compared to a planar contact. Nevertheless, for flat planes, contact computation takes care, that contact stiffness is constant in the whole plane, independently of the number of involved triangles.
 In order to realize contact between meshed rigid bodies, both body-attached meshes are added via the `GeneralContact` function
 
 - `AddTrianglesRigidBodyBased(...)`
@@ -37,7 +33,7 @@ In addition, all mesh vertices are added as spheres with markers using
 
 - `AddSphereWithMarker(...)`
 
-However, as we need a certain finite radius of the spheres, the mesh must be shrinked for this purpuse (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of `exudyn.graphicsDataUtilities`
+However, as we need a certain finite radius of the spheres, the mesh must be shrunk for this purpose (and it needs to have according thickness). Shrinking of the (consistent) triangular mesh can be done by the utility function of `exudyn.graphicsDataUtilities`
 
 - ` ShrinkMeshNormalToSurface(...)`;
 - in order to reduce artifacts at object edges, it is recommended to refine the mesh, using the utility function `RefineMesh(...)`
@@ -76,7 +72,7 @@ $$ (eq-generalcontactregularizedfriction)
 The contact model between two spheres follows a penalty formulation, using a spring and optional damper to model the contact.
 Currently, only linear springs are utilized, however, the user is free to modify the equations in the code to model any nonlinear case as well.
 The equations for sphere-sphere contact in contact normal direction are very similar to the `ObjectConnectorSpringDamper`, see {ref}`sec-item-objectconnectorspringdamper`.
-Every sphere is attached to a position-based marker  (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies. NOTE, that in case of implicit integration, flexible bodies are not fully implemented!).
+Every sphere is attached to a position-based marker (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies, with explicit and implicit solvers). A sphere on a marker without orientation does not rotate; with friction, `Assemble` warns about it.
 In C++, the sphere attached to marker 0 is denoted as `sphereI` and
 the sphere attached to marker 1 is denoted as `sphereJ`.
 Input parameters for this contact model are
@@ -356,9 +352,9 @@ $$
 $$
 
 - $\LU{0}{\vv_t} = \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} - v_n \cdot \LU{0}{\nv_0}=
-\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right)
-        + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j}
-        + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}$:
+\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right) +
+        r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j} +
+        r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}$:
 
 $$
 \begin{aligned}
@@ -674,13 +670,34 @@ with `contactStiffness` $k_c$, `contactStiffnessExponent` $n_\mathrm{exp}$, `con
 impact model `impactModel` (`exu.ContactImpactModel`: `Linear`, `HuntCrossley`, `GonthierCarvalhoMartins`), which uses
 the restitution coefficient and the velocity at impact. The regularized Coulomb friction with `dynamicFriction` $\mu_d$
 acts against the tangential relative velocity at the contact point, proportional to it below
-`frictionProportionalZone`, as in the section on regularized friction above. With
+`frictionProportionalZone`, as in the section on regularized friction above, with the pressing normal force
+$\max(f_N, 0)$: the damping pulls at the end of a contact ($f_N < 0$), and this force has no friction. With
 `contactPlasticityRatio` $\lambda_P > 0$, the adhesive elasto-plastic model of `ObjectContactSphereSphere` replaces the
 elastic law: loading with $k_c$, unloading and reloading with $K_2 = k_c/(1 - \lambda_P)$ from the plastic overlap
 $\lambda_P \delta_{max}$, adhesion and a constant pull-off force.
 
 The force acts on marker 0 at the contact point, the middle of the points on both shapes, and its negative on
 marker 1; the outputs `Force` and `Torque` are the sums on marker 0.
+
+(sec-contact-cylinder-disc)=
+### The cylinder on a plane and the rolling disc
+
+`ObjectContactCylinderTriangle` with `infinitePlane = True` and `ObjectConnectorRollingDiscPenalty` both model a wheel or
+a round foot on the ground, with parameters of the same names, but with different laws:
+
+| | `ObjectConnectorRollingDiscPenalty` | `ObjectContactCylinderTriangle` |
+|---|---|---|
+| contact points | one: the lowest point of a disc without width | the two ends of the contact line of the cylinder of length $L$ lying on its side, each with $k_c$ and $d_c$ - so $2 k_c$ and $2 d_c$ together; one at the rim when its axis is tilted further than the penetration allows |
+| a tilt of the axis against the ground | no resistance | the two points hold it |
+| friction force | $\mu\, \phi\, \max(f_n, 0)$ | $\mu_d \max(f_N, 0)$ |
+| regularization | $\phi = (2 - v/v_\mu)\, v/v_\mu$ below $v_\mu$, linear with `useLinearProportionalZone`; above it the direction of the last post Newton step | linear below $v_{reg}$; the current direction |
+| anisotropy | $\mu_x$, $\mu_y$ lateral and longitudinal, `dryFrictionAngle` | none |
+| `rollingViscousFriction` $\mu_r$ | a force $-\mu_r \max(f_n, 0)\, \vv_{trail}$ at the center, against the motion of the contact point along the ground - also of a disc sliding without rolling | a torque $-\mu_r r^2 f_N\, \omega_\rho$ against the rolling about the axis - none for sliding |
+
+Both, as all contacts, take the friction of the pressing normal force only. Where a body leaves the ground quickly -
+a foot pushing off -, the linear damping pulls it to the ground for a moment with a force that can exceed its weight;
+the friction of that force would hold the foot against sliding as if the ground were sticky. `leggedRobot.py` in
+`python/Examples/robotics` shows both feet side by side, with their sensors.
 
 ### The data node and the active set
 
@@ -699,33 +716,76 @@ symbolic user function, which is evaluated in C++.
 ### Drawing
 
 An item with `visualization` `show=True` draws the shapes switched on in `visualizationSettings.contact.show` (`triangles`,
-`spheres`, `tori`, `cylinders`, `cones`) in the colors of `contact.color`, and, with
-`contact.showContactForces`, the force of each contact point: the force on marker 0 as a red arrow and the force on
-marker 1 as a green one, their heads meeting at the contact point, `contactForcesFactor` long per newton and of the
-radius `contactForcesRadius`. The forces are those of the state shown, with the contact state from the gaps; an item
+`spheres`, `tori`, `cylinders`, `cones`, `surfaces`, `curves`, `circles`, `points`) in the colors of `contact.color`, and,
+with `contact.show.forces`, the force of each contact point: the force on marker 0 as a red arrow and the force on
+marker 1 as a green one, their heads meeting at the contact point, `contact.forcesFactor` long per newton and of the
+radius `contact.forcesRadius`. The forces are those of the state shown, with the contact state from the gaps; an item
 with a user function of the force draws none, as the renderer cannot call it.
 
 ### Journal bearing
 
-`ObjectJournalBearing` is a revolute joint with clearance $c = R_B - R_J$ between a journal and a bearing, whose axis is
-the local z axis of marker 1. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or
-of the infinitely long bearing (Sommerfeld), `exu.JournalBearingModel`, as functions of the eccentricity ratio
-$\varepsilon = e/c$, its rate, the rate of the attitude angle and the sum of the angular velocities of journal and
-bearing, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
-load $W$ the short bearing gives
+`ObjectJournalBearing` is a connector without constraints between a journal and a bearing with the clearance
+$c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the force normal to the axis and the
+friction torque about it, and the axial motion and the tilting of the journal are supplied by other joints or
+connectors. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or of the infinitely
+long bearing (Sommerfeld), `exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its
+rate, the rate of the attitude angle and the angular velocity of the journal, all relative to the bearing; the
+asperities of journal and bearing touch where the smallest film thickness $h_0 = c - e$ is below `transitionGap` (0:
+where $e > c$). The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is
+the integral of the positive pressure, over the half of the circumference between the two angles where the
+pressure vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in
+closed form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
+Lankarani and Koshy (2009). Both give the same steady state; in a squeeze motion the fixed half gives a tangential
+force, which pushes a journal sideways that falls onto the film without rotation. For a steady load $W$ the short
+bearing gives
 
 $$
 W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,
 $$
 
 with the viscosity $\mu$, the angular velocity $\omega$, the journal radius $R$ and the length $L$. A rigid rotor whirls
-at eccentricity ratios below about 0.8; the `forceUserFunction` adds further bearing models.
+at eccentricity ratios below about 0.8. The film acts with a friction torque about the axis, on the journal and
+negative on the bearing: the Couette shear over the film, and with the weight `cavitatedShear` over the cavitated rest
+of the circumference, and the moment of the film force; the centered journal gets Petroff's torque
+$M = -2\pi\mu R^3 L \omega/c$. The output `Info` gives the values of the bearing - the eccentricity ratio, the
+attitude angle, the Sommerfeld number, the smallest film thickness and the power loss among them -, the output
+`Pressure` the largest pressure and `Flow` the side flow;
+`exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction`
+adds further bearing models: it gets the full relative position and velocity of the journal center, seen from the
+bearing, the angular velocities and the axes of the journal and the bearing, and returns the force and the torque on
+the journal, so that also a bearing of finite length or a misaligned journal can be modelled.
+
+The asperity contact gives the mixed friction: the normal force follows the contact law of the contact primitives
+above without an impact model, $f_N = k_c\,\delta^{n_\mathrm{exp}} + d_c \dot e$ with the overlap $\delta = h_{tr} - h_0$ (`contactStiffness`,
+`contactStiffnessExponent`, `contactDamping`), and the friction is the regularized Coulomb friction of the contact
+primitives, `dynamicFriction` and `frictionProportionalZone`, at the sliding velocity of the journal surface relative
+to the bearing, $v_s = R\,\omega + \dot{\mathbf{e}}\cdot\mathbf{u}_t$; it acts tangentially at the contact point, its moment
+on both markers. The load is shared between the film and the asperities: at a low speed the asperities carry it and the
+friction coefficient $M/(F R)$ is about `dynamicFriction`, with a rising speed the film takes over, and the friction
+coefficient is smallest where $h_0$ reaches the transition gap - the Stribeck curve is a result of the model, not a
+function of it.
+
+The viscosity of a mineral oil falls by about half per 15 K, so the temperature of the film decides the operating
+point. With `viscosityTemperature` $= [A, B, C]$ the viscosity is that of Vogel, $\mu(T) = A\exp(B/(T - C))$, at the
+temperature `temperature` or at the coordinate of a `temperatureNode`; `exudyn.machines.VogelParameters` fits $A$, $B$,
+$C$ to the kinematic viscosities at 40 °C and 100 °C of an oil (Ubbelohde-Walther, ASTM D341). The temperature node
+carries the lumped thermal model $C_{th}\dot T = P - \alpha A (T - T_{amb}) - \rho c_p Q_s (T - T_{in})$ of the
+effective temperature method: the power loss of film and asperities heats the bearing, the heat transfer to the
+ambient and the side flow $Q_s$ of the short bearing, $\varepsilon\omega R c L$ in the steady state, replaced by oil of
+the inlet temperature, cool it. A heated bearing runs with thinner oil at a larger eccentricity.
+
+The real clearance, about a thousandth of the radius, cannot be seen in a drawing:
+`visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity magnified, the oil film
+colored by its pressure and the pressure as a hill outside the bearing. The demo
+[journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py) runs a bearing drawn so, its speed and load
+set by sliders, with the locus of the journal against Gümbel's half circle, the eccentricity ratio over the Sommerfeld
+number and the Stribeck curve in the scopes.
 
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 
  If contact is active, we have two relative axial reference coordinates $s_0$ and $s_1$, which define start and end location at the beam, for which the span in between intersects with the circle, see {numref}`fig-contact-ancf2dcircle`.
 The intersection points are either computed based on the exact 6th order polynomial equations or using a set of linear segments for interpolation.
-In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations.
+In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations. A segment stays active while its mean contact force presses, or, with `keepContactWhilePenetrating`, as long as the cable and the circle penetrate there. With friction, each integration point of a segment is in the regularized zone or slides, by its own relative velocity: in a rolling contact the relative velocity passes zero inside the contact region.
 
 (fig-contact-ancf2dcircle)=
 ```{figure} /docs/figures/generalContactANCF2Dcircle.*

@@ -2,7 +2,7 @@
 (testmodels-standardmaterialstest)=
 # standardMaterialsTest.py
 
-You can view and download this file on Github: [standardMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/standardMaterialsTest.py)
+You can view and download this file on Github: [standardMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/standardMaterialsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -12,12 +12,13 @@ You can view and download this file on Github: [standardMaterialsTest.py](https:
 #
 # Details:  The standard materials of exudyn.materials: StandardMaterial for every MaterialName gives a
 #           MaterialSolidBasic with the values of standardMaterialData, also by the name as a string; the groups
-#           select the data ('solid', 'mechanical'), a group without data ('thermal') and an unknown material raise.
+#           select the data ('solid', 'mechanical', 'thermal'), an unknown group and an unknown material raise.
 #           Then a cantilever of linear TET10 elements under a tip load, of copper and of titanium, which have the
 #           same Poisson's ratio: the deflections are in the inverse ratio of Young's moduli. The result is the number
 #           of passed checks plus the deflection of the titanium cantilever in micrometers.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -27,7 +28,7 @@ You can view and download this file on Github: [standardMaterialsTest.py](https:
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.materials import MaterialName, StandardMaterial, standardMaterialData
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
@@ -50,7 +51,10 @@ d = StandardMaterial(MaterialName.Aluminium, groups=['mechanical'])
 checks += [d.youngsModulus == 70e9]
 d = StandardMaterial(MaterialName.Aluminium, groups=[])
 checks += [d.youngsModulus == 0 and d.density == 2700.]
-for (args, kwargs) in [(('Copper',), {'groups': ['thermal']}), (('Unobtainium',), {}), (('Steel',), {'groups': 'solid'}),
+d = StandardMaterial(MaterialName.Copper, groups=['thermal']) #the thermal expansion, conduction and capacity
+checks += [d.youngsModulus == 0 and d.thermalExpansion.coefficient == 16.5e-6 and d.thermalConduction.conductivity == 400.
+           and d.thermalCapacity.specificHeat == 385.]
+for (args, kwargs) in [(('Unobtainium',), {}), (('Steel',), {'groups': 'solid'}),
                        (('Steel',), {'groups': ['electrical']})]:
     try:
         StandardMaterial(*args, **kwargs)
@@ -65,8 +69,8 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(StandardMaterial(materialName))
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[0.2, 0.02, 0.02], divisions=[8, 1, 1], meshOrder=2, position=[0, 0, 0])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[0.2, 0.02, 0.02], divisions=[8, 1, 1], elementType='Tet10')
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):
@@ -80,6 +84,10 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
     settings.solution.file.write = False
     settings.solution.storeInternal = not testIsActive #for the SolutionViewer
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+    #the Jacobian of the mesh is numerical: one Newton step leaves a relative error of 1e-6, which differs between
+    #platforms; a second step reaches the round-off level
+    settings.staticSolver.newton.relativeTolerance = 1e-14
+    settings.staticSolver.newton.absoluteTolerance = 1e-11
     mbs.SolveStatic(settings)
     deflections += [-mbs.GetNodeOutput(nodes[tip[0]], exu.OutputVariableType.Displacement)[2]]
     if not testIsActive:
@@ -89,10 +97,10 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
 
 ratio = deflections[1]/deflections[0]
 exu.Print('tip deflections of copper and titanium', deflections, ', ratio', ratio)
-checks += [abs(ratio - 120/114) < 1e-5*ratio] #the static Newton iteration stops at its tolerance
+checks += [abs(ratio - 120/114) < 1e-9*ratio]
 
 exu.Print('checks', checks)
-testResult = sum(checks) + round(1e6*deflections[1], 6)
+testResult = sum(checks) + 1e6*deflections[1]
 exu.Print('solution of standardMaterialsTest=', testResult)
 exu.sys['testResult'] = testResult
 ```

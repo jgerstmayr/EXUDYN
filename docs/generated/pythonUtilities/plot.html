@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: plot &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: plot &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -73,6 +75,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -80,6 +87,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -106,6 +133,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotsensordefaults">Function: PlotSensorDefaults</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotsensor">Function: PlotSensor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotfft">Function: PlotFFT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotcampbelldiagram">Function: PlotCampbellDiagram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotfrequencyresponse">Function: PlotFrequencyResponse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-filestripspaces">Function: FileStripSpaces</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-dataarrayfromsensorlist">Function: DataArrayFromSensorList</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-plot-plotimage">Function: PlotImage</a></li>
@@ -159,7 +188,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -183,13 +212,14 @@
 <span id="module-plot"></span><h1>Module: plot<a class="headerlink" href="#sec-module-plot" title="Link to this heading"></a></h1>
 <p>Plot utility functions based on matplotlib, including plotting of sensors and FFT.</p>
 <ul class="simple">
-<li><p><strong>Author</strong>: Johannes Gerstmayr</p></li>
+<li><p><strong>Author</strong>: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)</p></li>
+<li><p><strong>AI-use</strong>: Modified by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2020-09-16 (created)</p></li>
 <li><p><strong>Notes</strong>: For a list of plot colors useful for matplotlib, see also advancedUtilities.PlotLineCode(…)</p></li>
 </ul>
 <section id="sec-plot-storeplotwindowgeometry">
 <span id="function-storeplotwindowgeometry"></span><h2>Function: StorePlotWindowGeometry<a class="headerlink" href="#sec-plot-storeplotwindowgeometry" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L115"><code class="docutils literal notranslate"><span class="pre">StorePlotWindowGeometry()</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L116"><code class="docutils literal notranslate"><span class="pre">StorePlotWindowGeometry()</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Store where the plot windows are now, so that the next run opens them there.</p></li>
 <li><p><strong>output</strong>: the number of windows that were stored</p></li>
@@ -204,15 +234,15 @@
 </section>
 <section id="sec-plot-plotwindowgeometries">
 <span id="function-plotwindowgeometries"></span><h2>Function: PlotWindowGeometries<a class="headerlink" href="#sec-plot-plotwindowgeometries" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L154"><code class="docutils literal notranslate"><span class="pre">PlotWindowGeometries()</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L155"><code class="docutils literal notranslate"><span class="pre">PlotWindowGeometries()</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: The plot windows that are open, with where they are.</p></li>
-<li><p><strong>output</strong>: a list of (name, ‘WIDTHxHEIGHT+X+Y’), one per open PlotSensor window, under the name its geometry is stored by - which is how the store positions button of the settings dialog lists and stores them together with the other windows (#2719)</p></li>
+<li><p><strong>output</strong>: a list of (name, ‘WIDTHxHEIGHT+X+Y’), one per open PlotSensor window, under the name its geometry is stored by - which is how the window positions of diff &amp; store of the settings dialog list and store them together with the other windows</p></li>
 </ul>
 </section>
 <section id="sec-plot-parseoutputfileheader">
 <span id="function-parseoutputfileheader"></span><h2>Function: ParseOutputFileHeader<a class="headerlink" href="#sec-plot-parseoutputfileheader" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L262"><code class="docutils literal notranslate"><span class="pre">ParseOutputFileHeader(lines)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L263"><code class="docutils literal notranslate"><span class="pre">ParseOutputFileHeader(lines)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: parse header of output file (solution file, sensor file, genetic optimization output, …) given in file.readlines() format</p></li>
 <li><p><strong>output</strong>: return dictionary with ‘type’=[‘sensor’,’solution’,’geneticOptimization’,’parameterVariation’], ‘variableType’ containing variable types, ‘variableRanges’ containing ranges for parameter variation</p></li>
@@ -220,7 +250,7 @@
 </section>
 <section id="sec-plot-plotsensordefaults">
 <span id="function-plotsensordefaults"></span><h2>Function: PlotSensorDefaults<a class="headerlink" href="#sec-plot-plotsensordefaults" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L353"><code class="docutils literal notranslate"><span class="pre">PlotSensorDefaults()</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L354"><code class="docutils literal notranslate"><span class="pre">PlotSensorDefaults()</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: returns structure with default values for PlotSensor which can be modified once to be set for all later calls of PlotSensor</p></li>
 </ul>
@@ -236,11 +266,11 @@
   <span class="n">exudyn</span><span class="o">.</span><span class="nf">Print</span><span class="p">(</span><span class="nf">PlotSensorDefaults</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraintGenericODE2.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py"><code class="docutils literal notranslate"><span class="pre">robotics/serialRobotFlexible.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py"><code class="docutils literal notranslate"><span class="pre">coordinateVectorConstraintGenericODE2.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-plot-plotsensor">
 <span id="function-plotsensor"></span><h2>Function: PlotSensor<a class="headerlink" href="#sec-plot-plotsensor" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L372"><code class="docutils literal notranslate"><span class="pre">PlotSensor(mbs,</span> <span class="pre">sensorNumbers</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">xLabel</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">yLabel</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">labels</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">colorCodeOffset</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">newFigure</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">componentsX</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">colors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">lineStyles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">lineWidths</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerStyles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerSizes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerDensity</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rangeX</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">rangeY</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">majorTicksX</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">majorTicksY</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">offsets</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">factors</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">subPlot</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">sizeInches</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">useXYZcomponents</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">legendArgs</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">**kwargs)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L373"><code class="docutils literal notranslate"><span class="pre">PlotSensor(mbs,</span> <span class="pre">sensorNumbers</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">components</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">xLabel</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">yLabel</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">labels</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">colorCodeOffset</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">newFigure</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">componentsX</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">colors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">lineStyles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">lineWidths</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerStyles</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerSizes</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">markerDensity</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">rangeX</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">rangeY</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">majorTicksX</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">majorTicksY</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">offsets</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">factors</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">subPlot</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">sizeInches</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">useXYZcomponents</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">legendArgs</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">**kwargs)</span> <span class="pre">-&gt;</span> <span class="pre">list</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: Helper function for direct and easy visualization of sensor outputs, without need for loading text files, etc.; PlotSensor can be used to simply plot, e.g., the measured x-Position over time in a figure. PlotSensor provides an interface to matplotlib (which needs to be installed). Default values of many function arguments can be changed using the exudyn.plot function PlotSensorDefaults(), see there for usage.</p></li>
 <li><p><strong>input</strong>:</p>
@@ -251,7 +281,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">componentsX</span></code>: default componentsX=[] uses time in files; otherwise provide componentsX as list of components (or scalar) representing x components of sensors in plotted curves; DON’T forget to change xLabel accordingly! Using componentsX=[…] with a list of column indices specifies the respective columns used for the x-coordinates in all sensors; by default, values are plotted against the first column in the files, which is time; according to counting in PlotSensor, this represents componentX=-1; plotting y over x in a position sensor thus reads: components=[1], componentsX=[0]; plotting time over x reads: components=[-1], componentsX=[0]; the default value reads componentsX=[-1,-1,…]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">xLabel</span></code>: string for text at x-axis</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">yLabel</span></code>: string for text at y-axis (default: None==&gt; label is automatically computed from sensor value types)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">labels</span></code>: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">labels</span></code>: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used: the name of the sensor with its output variable and component, or with the name of the component if the sensor has componentNames</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">legendArgs</span></code>: if string or tuple of floats, they are used for the loc arg of matplotlib legend; if dict, the replace all args of legend</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rangeX</span></code>: default rangeX=[]: computes range automatically; otherwise use rangeX to set range (limits) for x-axis provided as sorted list of two floats, e.g., rangeX=[0,4]</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rangeY</span></code>: default rangeY=[]: computes range automatically; otherwise use rangeY to set range (limits) for y-axis provided as sorted list of two floats, e.g., rangeY=[-1,1]</p></li>
@@ -319,7 +349,7 @@
 </section>
 <section id="sec-plot-plotfft">
 <span id="function-plotfft"></span><h2>Function: PlotFFT<a class="headerlink" href="#sec-plot-plotfft" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L918"><code class="docutils literal notranslate"><span class="pre">PlotFFT(frequency,</span> <span class="pre">data,</span> <span class="pre">xLabel</span> <span class="pre">=</span> <span class="pre">'frequency',</span> <span class="pre">yLabel</span> <span class="pre">=</span> <span class="pre">'magnitude',</span> <span class="pre">label</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">freqStart</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">freqEnd</span> <span class="pre">=</span> <span class="pre">-1,</span> <span class="pre">logScaleX</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">logScaleY</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">majorGrid</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">minorGrid</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L936"><code class="docutils literal notranslate"><span class="pre">PlotFFT(frequency,</span> <span class="pre">data,</span> <span class="pre">xLabel</span> <span class="pre">=</span> <span class="pre">'frequency',</span> <span class="pre">yLabel</span> <span class="pre">=</span> <span class="pre">'magnitude',</span> <span class="pre">label</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">freqStart</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">freqEnd</span> <span class="pre">=</span> <span class="pre">-1,</span> <span class="pre">logScaleX</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">logScaleY</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">majorGrid</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">minorGrid</span> <span class="pre">=</span> <span class="pre">True)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: plot fft spectrum of signal</p></li>
 <li><p><strong>input</strong>:</p>
@@ -341,9 +371,52 @@
 </ul>
 <p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py"><code class="docutils literal notranslate"><span class="pre">nMassOscillatorEigenmodes.py</span></code></a> (Ex)</p>
 </section>
+<section id="sec-plot-plotcampbelldiagram">
+<span id="function-plotcampbelldiagram"></span><h2>Function: PlotCampbellDiagram<a class="headerlink" href="#sec-plot-plotcampbelldiagram" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L997"><code class="docutils literal notranslate"><span class="pre">PlotCampbellDiagram(campbellDiagram,</span> <span class="pre">orders</span> <span class="pre">=</span> <span class="pre">(1,),</span> <span class="pre">speedUnit</span> <span class="pre">=</span> <span class="pre">'rpm',</span> <span class="pre">showDamping</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Campbell diagram of ComputeCampbellDiagram of exudyn.analysis.rotordynamics: the eigenfrequencies over the speed, with the order lines f = order*speed/(2 pi); a forward whirl solid, a backward whirl dashed, an undecided one dotted</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">campbellDiagram</span></code>: the dict of ComputeCampbellDiagram</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">orders</span></code>: the orders of the order lines, e.g. [1, 2]; [] for none</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">speedUnit</span></code>: the unit of the speed axis, ‘rpm’, ‘Hz’ or ‘rad/s’</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">showDamping</span></code>: if True, a second panel below with the damping ratios</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">figureName</span></code>: the name of the figure; ‘’ for a new one</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: if not ‘’, the plot is saved to this file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">closeAll</span></code>: if True, all figures are closed first</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matplotlib.pyplot module (plt)</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py"><code class="docutils literal notranslate"><span class="pre">ffrfRotorCampbellTest.py</span></code></a> (TM)</p>
+</section>
+<section id="sec-plot-plotfrequencyresponse">
+<span id="function-plotfrequencyresponse"></span><h2>Function: PlotFrequencyResponse<a class="headerlink" href="#sec-plot-plotfrequencyresponse" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1055"><code class="docutils literal notranslate"><span class="pre">PlotFrequencyResponse(frequencyResponse,</span> <span class="pre">outputIndex</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">inputIndex</span> <span class="pre">=</span> <span class="pre">0,</span> <span class="pre">dB</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">logFrequency</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">showPhase</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">colors</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False)</span></code></a></p>
+<ul class="simple">
+<li><p><strong>function description</strong>: the Bode plot of transfer functions of ComputeFrequencyResponse of exudyn.analysis.linear: the magnitude over the frequency, and the phase below it</p></li>
+<li><p><strong>input</strong>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">frequencyResponse</span></code>: the dict of ComputeFrequencyResponse</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outputIndex</span></code>: the index of the output, or a list of indices; one curve per pair of output and input</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inputIndex</span></code>: the index of the input, or a list of indices; a single index is used for every output and vice versa</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dB</span></code>: if True, the magnitude in decibels, 20 log10 |H|; otherwise |H| on a logarithmic axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logFrequency</span></code>: if True, the frequency on a logarithmic axis</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">showPhase</span></code>: if True, a second panel below with the phase in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">figureName</span></code>: the name of the figure; ‘’ for a new one</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colors</span></code>: a list of matplotlib colors, one per curve; None: the default colors</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fileName</span></code>: if not ‘’, the plot is saved to this file</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">closeAll</span></code>: if True, all figures are closed first</p></li>
+</ul>
+</li>
+<li><p><strong>output</strong>: the matplotlib.pyplot module (plt)</p></li>
+</ul>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/linearStateSpaceTest.py"><code class="docutils literal notranslate"><span class="pre">linearStateSpaceTest.py</span></code></a> (TM)</p>
+</section>
 <section id="sec-plot-filestripspaces">
 <span id="function-filestripspaces"></span><h2>Function: FileStripSpaces<a class="headerlink" href="#sec-plot-filestripspaces" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L979"><code class="docutils literal notranslate"><span class="pre">FileStripSpaces(filename,</span> <span class="pre">outputFilename,</span> <span class="pre">fileCommentChar</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">removeDoubleChars</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1116"><code class="docutils literal notranslate"><span class="pre">FileStripSpaces(filename,</span> <span class="pre">outputFilename,</span> <span class="pre">fileCommentChar</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">removeDoubleChars</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: strip spaces at beginning / end of lines; this may be sometimes necessary when reading solutions from files that are space-separated</p></li>
 <li><p><strong>input</strong>:</p>
@@ -359,7 +432,7 @@
 </section>
 <section id="sec-plot-dataarrayfromsensorlist">
 <span id="function-dataarrayfromsensorlist"></span><h2>Function: DataArrayFromSensorList<a class="headerlink" href="#sec-plot-dataarrayfromsensorlist" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1010"><code class="docutils literal notranslate"><span class="pre">DataArrayFromSensorList(mbs,</span> <span class="pre">sensorNumbers,</span> <span class="pre">positionList</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">time</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1147"><code class="docutils literal notranslate"><span class="pre">DataArrayFromSensorList(mbs,</span> <span class="pre">sensorNumbers,</span> <span class="pre">positionList</span> <span class="pre">=</span> <span class="pre">[],</span> <span class="pre">time</span> <span class="pre">=</span> <span class="pre">'')</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: helper function to create data array from outputs defined by sensorNumbers list [+optional positionList which must have, e.g., local arc-length of beam according to sensor numbers]; if time==’’, current sensor values will be used; if time!=[], evaluation will be based on loading values from file or sensor internal data and evaluate at that time</p></li>
 <li><p><strong>input</strong>:</p>
@@ -376,7 +449,7 @@
 </section>
 <section id="sec-plot-plotimage">
 <span id="function-plotimage"></span><h2>Function: PlotImage<a class="headerlink" href="#sec-plot-plotimage" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1090"><code class="docutils literal notranslate"><span class="pre">PlotImage(imageData,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">np.eye(4),</span> <span class="pre">axesEqual</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">plot3D</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">lineWidths</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">lineStyles</span> <span class="pre">=</span> <span class="pre">'-',</span> <span class="pre">triangleEdgeColors</span> <span class="pre">=</span> <span class="pre">'black',</span> <span class="pre">triangleEdgeWidths</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">removeAxes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">orthogonalProjection</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">16,</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">azim</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">elev</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">trianglesAsLines</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">circleSegments</span> <span class="pre">=</span> <span class="pre">16)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1238"><code class="docutils literal notranslate"><span class="pre">PlotImage(imageData,</span> <span class="pre">HT</span> <span class="pre">=</span> <span class="pre">np.eye(4),</span> <span class="pre">axesEqual</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">plot3D</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">lineWidths</span> <span class="pre">=</span> <span class="pre">1,</span> <span class="pre">lineStyles</span> <span class="pre">=</span> <span class="pre">'-',</span> <span class="pre">triangleEdgeColors</span> <span class="pre">=</span> <span class="pre">'black',</span> <span class="pre">triangleEdgeWidths</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">removeAxes</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">orthogonalProjection</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">title</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">figureName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fileName</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">fontSize</span> <span class="pre">=</span> <span class="pre">16,</span> <span class="pre">closeAll</span> <span class="pre">=</span> <span class="pre">False,</span> <span class="pre">azim</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">elev</span> <span class="pre">=</span> <span class="pre">0.,</span> <span class="pre">trianglesAsLines</span> <span class="pre">=</span> <span class="pre">True,</span> <span class="pre">circleSegments</span> <span class="pre">=</span> <span class="pre">16)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: plot the scene of a SystemContainer as 2D or 3D vector graphics using matplotlib, e.g. for a figure in a paper</p></li>
 <li><p><strong>input</strong>:</p>

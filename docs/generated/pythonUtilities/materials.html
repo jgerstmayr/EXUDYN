@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Module: materials &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>Module: materials &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -71,6 +73,11 @@
 <li class="toctree-l1"><a class="reference internal" href="../items/itemsIndex.html">Items reference manual</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="utilitiesIndex.html">Exudyn Python Modules</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="advancedUtilities.html">Module: advancedUtilities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.nonlinear.html">Module: analysis.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.modal.html">Module: analysis.modal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.linear.html">Module: analysis.linear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.comfort.html">Module: analysis.comfort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.rotordynamics.html">Module: analysis.rotordynamics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="artificialIntelligence.html">Module: artificialIntelligence</a></li>
 <li class="toctree-l2"><a class="reference internal" href="basicUtilities.html">Module: basicUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="beams.html">Module: beams</a></li>
@@ -78,6 +85,26 @@
 <li class="toctree-l2"><a class="reference internal" href="surfaces.html">Module: surfaces</a></li>
 <li class="toctree-l2"><a class="reference internal" href="demos.html">Module: demos</a></li>
 <li class="toctree-l2"><a class="reference internal" href="FEM.html">Module: FEM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.misc.html">Module: FEM.misc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.mesh.html">Module: FEM.mesh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshGenerators.html">Module: FEM.meshGenerators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAbaqus.html">Module: FEM.importAbaqus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importAnsys.html">Module: FEM.importAnsys</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importGmsh.html">Module: FEM.importGmsh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshFromGeometry.html">Module: FEM.meshFromGeometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.meshExport.html">Module: FEM.meshExport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.importers.html">Module: FEM.importers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.ngsolveInterface.html">Module: FEM.ngsolveInterface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.CMS.html">Module: FEM.CMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.stiffening.html">Module: FEM.stiffening</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.reducedNonlinear.html">Module: FEM.reducedNonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.FFRF.html">Module: FEM.FFRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.legacy.html">Module: FEM.legacy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="FEM.nonlinear.html">Module: FEM.nonlinear</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.html">Module: geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.modelDescription.html">Module: geometry.modelDescription</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.geometryViewer.html">Module: geometry.geometryViewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="geometry.multibodyModel.html">Module: geometry.multibodyModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphics.html">Module: graphics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="graphicsDataUtilities.html">Module: graphicsDataUtilities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc.GUI.html">Module: misc.GUI</a></li>
@@ -156,7 +183,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -182,17 +209,18 @@
 for examples and first models, not for design (the values vary with the grade, the treatment and the
 temperature); the sections of beams and plates from a material and a section geometry</p>
 <ul class="simple">
+<li><p><strong>AI-use</strong>: Implemented by Anthropic Claude Code</p></li>
 <li><p><strong>Date</strong>: 2026-11-25</p></li>
 </ul>
 <section id="sec-materials-standardmaterial">
 <span id="function-standardmaterial"></span><h2>Function: StandardMaterial<a class="headerlink" href="#sec-materials-standardmaterial" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L66"><code class="docutils literal notranslate"><span class="pre">StandardMaterial(materialName,</span> <span class="pre">groups</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L80"><code class="docutils literal notranslate"><span class="pre">StandardMaterial(materialName,</span> <span class="pre">groups</span> <span class="pre">=</span> <span class="pre">None,</span> <span class="pre">name</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: a material item of a standard material: a MaterialSolidBasic with the density and the selected groups of the database standardMaterialData, the other groups at their defaults (inactive)</p></li>
 <li><p><strong>input</strong>:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">materialName</span></code>: a MaterialName, or its name as a string, e.g. ‘Steel’</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">groups</span></code>: None for every group the database has for the material; or a list of physics (‘mechanical’, ‘thermal’) and groups (‘solid’, ‘thermalExpansion’); a selected group without data for the material raises</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">groups</span></code>: None for every group the database has for the material; or a list of physics (‘mechanical’, ‘thermal’) and groups (‘solid’, ‘thermalExpansion’, ‘thermalConduction’, ‘thermalCapacity’); a selected group without data for the material raises</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: the name of the material item; None gives the name of the material</p></li>
 </ul>
 </li>
@@ -203,11 +231,11 @@ temperature); the sections of beams and plates from a material and a section geo
   <span class="n">housing</span> <span class="o">=</span> <span class="nf">StandardMaterial</span><span class="p">(</span><span class="s1">'ABS'</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">[</span><span class="s1">'solid'</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s1">'housing'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/standardMaterialsTest.py"><code class="docutils literal notranslate"><span class="pre">standardMaterialsTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py"><code class="docutils literal notranslate"><span class="pre">demos/flexibleBoomNGsolve.py</span></code></a> (Ex), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py"><code class="docutils literal notranslate"><span class="pre">geometryModelDescriptionTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/standardMaterialsTest.py"><code class="docutils literal notranslate"><span class="pre">standardMaterialsTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-rectangularsection">
 <span id="function-rectangularsection"></span><h2>Function: RectangularSection<a class="headerlink" href="#sec-materials-rectangularsection" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L120"><code class="docutils literal notranslate"><span class="pre">RectangularSection(width,</span> <span class="pre">height)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L138"><code class="docutils literal notranslate"><span class="pre">RectangularSection(width,</span> <span class="pre">height)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the BeamSectionGeometry of a rectangle centred at the axis: width along the local y-axis, height along z</p></li>
 <li><p><strong>input</strong>:</p>
@@ -218,11 +246,11 @@ temperature); the sections of beams and plates from a material and a section geo
 </li>
 <li><p><strong>output</strong>: an exudyn.BeamSectionGeometry with the four corners as polygonalPoints</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/interfaceLayerTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceLayerTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/interfaceLayerTest.py"><code class="docutils literal notranslate"><span class="pre">interfaceLayerTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialHandlesTest.py"><code class="docutils literal notranslate"><span class="pre">materialHandlesTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-circularsection">
 <span id="function-circularsection"></span><h2>Function: CircularSection<a class="headerlink" href="#sec-materials-circularsection" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L135"><code class="docutils literal notranslate"><span class="pre">CircularSection(radius,</span> <span class="pre">radiusZ</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L153"><code class="docutils literal notranslate"><span class="pre">CircularSection(radius,</span> <span class="pre">radiusZ</span> <span class="pre">=</span> <span class="pre">None)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the BeamSectionGeometry of a circle, or an ellipse with radius along y and radiusZ along z</p></li>
 <li><p><strong>input</strong>:</p>
@@ -233,11 +261,11 @@ temperature); the sections of beams and plates from a material and a section geo
 </li>
 <li><p><strong>output</strong>: an exudyn.BeamSectionGeometry of crossSectionType Circular</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-tubesection">
 <span id="function-tubesection"></span><h2>Function: TubeSection<a class="headerlink" href="#sec-materials-tubesection" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L150"><code class="docutils literal notranslate"><span class="pre">TubeSection(outerRadius,</span> <span class="pre">innerRadius)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L168"><code class="docutils literal notranslate"><span class="pre">TubeSection(outerRadius,</span> <span class="pre">innerRadius)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the BeamSectionGeometry of a circular tube</p></li>
 <li><p><strong>input</strong>:</p>
@@ -248,11 +276,11 @@ temperature); the sections of beams and plates from a material and a section geo
 </li>
 <li><p><strong>output</strong>: an exudyn.BeamSectionGeometry of crossSectionType Tube</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-beamsectionfrommaterial">
 <span id="function-beamsectionfrommaterial"></span><h2>Function: BeamSectionFromMaterial<a class="headerlink" href="#sec-materials-beamsectionfrommaterial" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L223"><code class="docutils literal notranslate"><span class="pre">BeamSectionFromMaterial(material,</span> <span class="pre">sectionGeometry)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L241"><code class="docutils literal notranslate"><span class="pre">BeamSectionFromMaterial(material,</span> <span class="pre">sectionGeometry)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the BeamSection of a homogeneous, linear elastic beam: the material and the geometry of the section give the stiffness, damping and inertia of ObjectANCFBeam, ObjectBeamGeometricallyExact and, through their sectionData, of the cables and 2D beams; the stiffness matrix is diag(EA, kGA, kGA, GJ, EI_y, EI_z), the inertia per length diag(rho(I_y + I_z), rho I_y, rho I_z), with I_y the integral of z^2 and I_z that of y^2</p></li>
 <li><p><strong>input</strong>:</p>
@@ -269,11 +297,11 @@ temperature); the sections of beams and plates from a material and a section geo
   <span class="n">cable</span> <span class="o">=</span> <span class="nc">ObjectANCFCable2D</span><span class="p">(</span><span class="n">sectionData</span><span class="o">=</span><span class="n">section</span><span class="p">,</span> <span class="n">nodeNumbers</span><span class="o">=</span><span class="p">[</span><span class="n">n0</span><span class="p">,</span> <span class="n">n1</span><span class="p">],</span> <span class="n">length</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM), <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialHandlesTest.py"><code class="docutils literal notranslate"><span class="pre">materialHandlesTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-planestressmatrix">
 <span id="function-planestressmatrix"></span><h2>Function: PlaneStressMatrix<a class="headerlink" href="#sec-materials-planestressmatrix" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L253"><code class="docutils literal notranslate"><span class="pre">PlaneStressMatrix(youngsModulus,</span> <span class="pre">poissonsRatio)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L271"><code class="docutils literal notranslate"><span class="pre">PlaneStressMatrix(youngsModulus,</span> <span class="pre">poissonsRatio)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the 3 x 3 plane-stress material matrix E/(1-nu^2) [[1, nu, 0], [nu, 1, 0], [0, 0, (1-nu)/2]] of the strains (eps_xx, eps_yy, gamma_xy) of an isotropic plate</p></li>
 <li><p><strong>input</strong>:</p>
@@ -284,11 +312,11 @@ temperature); the sections of beams and plates from a material and a section geo
 </li>
 <li><p><strong>output</strong>: a 3 x 3 numpy array</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-materials-platesectionfrommaterial">
 <span id="function-platesectionfrommaterial"></span><h2>Function: PlateSectionFromMaterial<a class="headerlink" href="#sec-materials-platesectionfrommaterial" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L267"><code class="docutils literal notranslate"><span class="pre">PlateSectionFromMaterial(material,</span> <span class="pre">thickness)</span></code></a></p>
+<p><a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L285"><code class="docutils literal notranslate"><span class="pre">PlateSectionFromMaterial(material,</span> <span class="pre">thickness)</span></code></a></p>
 <ul class="simple">
 <li><p><strong>function description</strong>: the PlateSection of a homogeneous, isotropic plate of constant thickness h: the strain coefficients D_b h, the curvature coefficients D_b h^3/12 with the plane-stress matrix D_b of PlaneStressMatrix, the density, and the damping of the material: alpha mass-proportional, beta stiffness-proportional for the membrane and the bending</p></li>
 <li><p><strong>input</strong>:</p>
@@ -299,7 +327,7 @@ temperature); the sections of beams and plates from a material and a section geo
 </li>
 <li><p><strong>output</strong>: an exudyn.PlateSection, for ObjectANCFThinPlate(sectionData=…) or ShellMesh(plateSection=…)</p></li>
 </ul>
-<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
+<p>Relevant Examples (Ex) and TestModels (TM) with weblink to github: <a class="reference external" href="https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py"><code class="docutils literal notranslate"><span class="pre">beamSectionFromMaterialTest.py</span></code></a> (TM)</p>
 </section>
 <section id="sec-module-materials-class-materialname-enum">
 <span id="class-materialname-enum-in-module-materials"></span><span id="class-materialnameenum-in-module-materials"></span><h2>CLASS MaterialName(Enum) (in module materials)<a class="headerlink" href="#sec-module-materials-class-materialname-enum" title="Link to this heading"></a></h2>

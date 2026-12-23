@@ -2,7 +2,7 @@
 (testmodels-rollerchainpolygoneffecttest)=
 # rollerChainPolygonEffectTest.py
 
-You can view and download this file on Github: [rollerChainPolygonEffectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollerChainPolygonEffectTest.py)
+You can view and download this file on Github: [rollerChainPolygonEffectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [rollerChainPolygonEffectTest.py]
 #           Run alone, it runs longer and shows the model in the SolutionViewer, with scopes of the speed and the
 #           acceleration of the slider against the exact ones and of the vertical speed of the strand.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -90,10 +91,10 @@ for i in range(len(pins) - 1):
                          visualization=VObjectRigidBody2D(graphicsData=graphicsLinks[i % 2])))
     links.append(link)
     firstPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link)))
-    endPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link, localPosition=[p, 0, 0])))
+    endPins.append(mbs.AddMarker(MarkerBodyRigid(bodyNumber=link, localHT=exu.HT(translation=[p, 0, 0]))))
 for i in range(len(firstPins) - 1):
     mbs.AddObject(RevoluteJoint2D(markerNumbers=[endPins[i], firstPins[i + 1]], visualization=VRevoluteJoint2D(show=False)))
-markerAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodySprocket, localPosition=[pins[0][0], pins[0][1], 0]))
+markerAnchor = mbs.AddMarker(MarkerBodyRigid(bodyNumber=bodySprocket, localHT=exu.HT(translation=[pins[0][0], pins[0][1], 0])))
 mbs.AddObject(RevoluteJoint2D(markerNumbers=[markerAnchor, firstPins[0]], visualization=VRevoluteJoint2D(show=False)))
 
 #the slider on a horizontal line, pulled to the right

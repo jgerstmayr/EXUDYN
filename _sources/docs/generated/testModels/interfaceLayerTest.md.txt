@@ -2,7 +2,7 @@
 (testmodels-interfacelayertest)=
 # interfaceLayerTest.py
 
-You can view and download this file on Github: [interfaceLayerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceLayerTest.py)
+You can view and download this file on Github: [interfaceLayerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceLayerTest.py)
 
 ```{code-block} python
 :linenos:
@@ -19,7 +19,8 @@ You can view and download this file on Github: [interfaceLayerTest.py](https://g
 #           fields of GetInterface against the fields at the nodes. The result is the sum of the ratios to the
 #           formulas plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -28,7 +29,7 @@ You can view and download this file on Github: [interfaceLayerTest.py](https://g
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, InterfaceQuadrature
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, InterfaceQuadrature
 from exudyn.materials import RectangularSection
 import numpy as np
 from exudyn import cMath
@@ -99,8 +100,8 @@ Check(abs(r[0]/rotationFormula - 1) < 1e-3, 'the rotation of the bilinear layer'
 def Block(points):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
-    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]
     fem.ComputeHurtyCraigBamptonModes(ends, 2, computationMode=HCBstaticModeSelection.FlexibleIE, interfaceFields=['stretch', 'shear'])
@@ -110,7 +111,7 @@ def Block(points):
                                weightingFactors=interface['weights'], interfaceFields=interface['fields'],
                                interfaceFieldCoefficients=interface['coefficients'], interfaceAxes=interface['axes'],
                                interfaceLength=interface['length']))
-    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localPosition=interface['center']))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localHT=exu.HT(translation=interface['center'])))
     pointData = {}
     if points == 'given':
         pointData = {'integrationPoints': interface['uv'], 'integrationWeights': interface['weights']}

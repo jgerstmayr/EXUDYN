@@ -2,7 +2,7 @@
 (testmodels-beamsectionoutputdrawingtest)=
 # beamSectionOutputDrawingTest.py
 
-You can view and download this file on Github: [beamSectionOutputDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionOutputDrawingTest.py)
+You can view and download this file on Github: [beamSectionOutputDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionOutputDrawingTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [beamSectionOutputDrawingTest.py]
 #               nodes.basisSize times the slope, in green (r_y) and blue (r_z), and the frame of nodes.showBasis.
 #           The result is the number of passed checks plus the bending moment of the 3-node ObjectANCFBeam.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
@@ -72,7 +73,7 @@ def Cantilever(kind, force, torque, withGeometry=True):
                                   visualization=VObjectANCFBeam(sectionGeometry=geometry))) for i in range(n)]
     for k in range(len(mbs.GetNodeOutput(nodes[0], exu.OutputVariableType.Coordinates, exu.ConfigurationType.Reference))):
         mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[0], coordinate=k))]))
-    mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localPosition=[0.5*h, 0, 0]))
+    mTip = mbs.AddMarker(MarkerBodyRigid(bodyNumber=elements[-1], localHT=exu.HT(translation=[0.5*h, 0, 0])))
     mbs.AddLoad(LoadForceVector(markerNumber=mTip, loadVector=force))
     mbs.AddLoad(LoadTorqueVector(markerNumber=mTip, loadVector=torque))
     mbs.Assemble()
@@ -129,10 +130,10 @@ for kind in ['ANCF2', 'ANCF3', 'GE']:
     checks += [len(points) > 0 and distinct > 1 and difference < 1e-5]
 
     if kind == 'ANCF3':
-        #(c) the slope vectors of the nodes, as lines with drawNodesAsPoint, and the frame of the slopes
+        #(c) the slope vectors of the nodes, as lines with drawSimplified, and the frame of the slopes
         SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType._None
         SC.visualizationSettings.nodes.showNodalSlopes = True
-        SC.visualizationSettings.nodes.drawNodesAsPoint = True
+        SC.visualizationSettings.nodes.drawSimplified = True
         SC.visualizationSettings.nodes.basisSize = 0.1
         lines = SC.renderer.GetGraphicsData()['lines']
         node = nodes[-1]
@@ -160,7 +161,7 @@ for kind in ['ANCF2', 'ANCF3', 'GE']:
         SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.TorqueLocal
         SC.visualizationSettings.contour.outputVariableComponent = 2
         SC.visualizationSettings.nodes.showNodalSlopes = True
-        SC.visualizationSettings.nodes.drawNodesAsPoint = False
+        SC.visualizationSettings.nodes.drawSimplified = False
         mbs.SolutionViewer()
 
 exu.Print('checks', checks)

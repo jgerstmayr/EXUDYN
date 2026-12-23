@@ -2,7 +2,7 @@
 (testmodels-switchingconstraintstest)=
 # SwitchingConstraintsTest.py
 
-You can view and download this file on Github: [SwitchingConstraintsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/SwitchingConstraintsTest.py)
+You can view and download this file on Github: [SwitchingConstraintsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/SwitchingConstraintsTest.py)
 
 ```{code-block} python
 :linenos:
@@ -17,7 +17,8 @@ You can view and download this file on Github: [SwitchingConstraintsTest.py](htt
 #           result is that difference and its reference solution is 0 (#2632). Run directly, the
 #           SolutionViewer shows the pendulum and the mass point (a sphere) released from it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-11-01, reworked 2026-09-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

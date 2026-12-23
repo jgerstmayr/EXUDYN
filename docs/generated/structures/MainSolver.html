@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MainSolver &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>MainSolver &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -39,7 +39,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -60,10 +60,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -78,6 +80,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#sec-mainsolverstatic">MainSolverStatic</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-mainsolverimplicitsecondorder">MainSolverImplicitSecondOrder</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#sec-mainsolverexplicit">MainSolverExplicit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sec-mainsolverkinematic">MainSolverKinematic</a></li>
 </ul>
 </li>
 </ul>
@@ -110,7 +113,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -195,7 +198,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2RHS(...)</span></code></p></td>
 <td><p>void</p></td>
 <td><p>mainSystem, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1., computeLoadsJacobian=0</p></td>
-<td><p>set systemJacobian to zero, size = (nODE2+nODE1+nAE) x (nODE2+nODE1+nAE), and add jacobian (multiplied with factors for ODE2 and ODE1 coordinates) of ODE2RHS to systemJacobian in cSolver; using (scalarFactor_ODE2=-1,scalarFactor_ODE2=0) gives the stiffness matrix (=derivatives of ODE2 coords) in the nODE2 x nODE2 part, while using (scalarFactor_ODE2=0,scalarFactor_ODE2=-1) gives the damping matrix (= derivatives of ODE2 velocity coordinates) in the same part; a superposition of these two parts makes sense for implicit solvers; if , Index computeLoadsJacobian=0, loads are not considered in the Jacobian computation; for , Index computeLoadsJacobian=1 the ODE2 and ODE1 derivatives of loads are included and for , Index computeLoadsJacobian=2, also the ODE2_t dependencies are added</p></td>
+<td><p>set systemJacobian to zero, size = (nODE2+nODE1+nAE) x (nODE2+nODE1+nAE), and add jacobian (multiplied with factors for ODE2 and ODE1 coordinates) of ODE2RHS to systemJacobian in cSolver; using (scalarFactor_ODE2=-1,scalarFactor_ODE2=0) gives the stiffness matrix (=derivatives of ODE2 coords) in the nODE2 x nODE2 part, while using (scalarFactor_ODE2=0,scalarFactor_ODE2=-1) gives the damping matrix (= derivatives of ODE2 velocity coordinates) in the same part; a superposition of these two parts makes sense for implicit solvers; if , Index computeLoadsJacobian=0, loads are not considered in the Jacobian computation; for , Index computeLoadsJacobian=1 the ODE2 and ODE1 derivatives of loads are included and for , Index computeLoadsJacobian=2, also the ODE2_t dependencies are added; 3 and 4 as 1 and 2 for the loads with a user function only, the couplings of a linearization at the initial state</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeLoadFactor(...)</span></code></p></td>
 <td><p>Real</p></td>
@@ -260,7 +263,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetLinearSolverInfo()</span></code></p></td>
 <td><p>PyObject</p></td>
 <td><p></p></td>
-<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
+<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of linearSolver.eigenSparse.parallelSubstitution solved serially, and levelsForward, levelsBackward and levelsParallel of linearSolver.eigenSparse.levelSubstitution, the levels of the factors of the last factorization and those solved on the threads; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetNewtonSolution()</span></code></p></td>
 <td><p>NumpyVector</p></td>
@@ -504,7 +507,7 @@ In this solver, user functions are possible to extend the solver at certain part
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2RHS(...)</span></code></p></td>
 <td><p>void</p></td>
 <td><p>mainSystem, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1., computeLoadsJacobian=0</p></td>
-<td><p>set systemJacobian to zero, size = (nODE2+nODE1+nAE) x (nODE2+nODE1+nAE), and add jacobian (multiplied with factors for ODE2 and ODE1 coordinates) of ODE2RHS to systemJacobian in cSolver; using (scalarFactor_ODE2=-1,scalarFactor_ODE2=0) gives the stiffness matrix (=derivatives of ODE2 coords) in the nODE2 x nODE2 part, while using (scalarFactor_ODE2=0,scalarFactor_ODE2=-1) gives the damping matrix (= derivatives of ODE2 velocity coordinates) in the same part; a superposition of these two parts makes sense for implicit solvers; if , Index computeLoadsJacobian=0, loads are not considered in the Jacobian computation; for , Index computeLoadsJacobian=1 the ODE2 and ODE1 derivatives of loads are included and for , Index computeLoadsJacobian=2, also the ODE2_t dependencies are added</p></td>
+<td><p>set systemJacobian to zero, size = (nODE2+nODE1+nAE) x (nODE2+nODE1+nAE), and add jacobian (multiplied with factors for ODE2 and ODE1 coordinates) of ODE2RHS to systemJacobian in cSolver; using (scalarFactor_ODE2=-1,scalarFactor_ODE2=0) gives the stiffness matrix (=derivatives of ODE2 coords) in the nODE2 x nODE2 part, while using (scalarFactor_ODE2=0,scalarFactor_ODE2=-1) gives the damping matrix (= derivatives of ODE2 velocity coordinates) in the same part; a superposition of these two parts makes sense for implicit solvers; if , Index computeLoadsJacobian=0, loads are not considered in the Jacobian computation; for , Index computeLoadsJacobian=1 the ODE2 and ODE1 derivatives of loads are included and for , Index computeLoadsJacobian=2, also the ODE2_t dependencies are added; 3 and 4 as 1 and 2 for the loads with a user function only, the couplings of a linearization at the initial state</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeLoadFactor(...)</span></code></p></td>
 <td><p>Real</p></td>
@@ -584,7 +587,7 @@ In this solver, user functions are possible to extend the solver at certain part
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetLinearSolverInfo()</span></code></p></td>
 <td><p>PyObject</p></td>
 <td><p></p></td>
-<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
+<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of linearSolver.eigenSparse.parallelSubstitution solved serially, and levelsForward, levelsBackward and levelsParallel of linearSolver.eigenSparse.levelSubstitution, the levels of the factors of the last factorization and those solved on the threads; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetNewtonSolution()</span></code></p></td>
 <td><p>NumpyVector</p></td>
@@ -923,7 +926,7 @@ In this solver, no user functions are possible, but you can use SolverImplicitSe
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetLinearSolverInfo()</span></code></p></td>
 <td><p>PyObject</p></td>
 <td><p></p></td>
-<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of exudyn.special.solver.eigenSparse.parallelSubstitution solved serially; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
+<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of linearSolver.eigenSparse.parallelSubstitution solved serially, and levelsForward, levelsBackward and levelsParallel of linearSolver.eigenSparse.levelSubstitution, the levels of the factors of the last factorization and those solved on the threads; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetMethodOrder()</span></code></p></td>
 <td><p>Index</p></td>
@@ -1076,6 +1079,294 @@ In this solver, no user functions are possible, but you can use SolverImplicitSe
 <td><p>write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WriteSolutionFileHeader(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>write unique file header, depending on static/ dynamic simulation</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-mainsolverkinematic">
+<span id="mainsolverkinematic"></span><h2>MainSolverKinematic<a class="headerlink" href="#sec-mainsolverkinematic" title="Link to this heading"></a></h2>
+<p>PyBind interface (trampoline) class for the kinematic solver: the motion prescribed by the constraints with time functions, with positions, velocities, accelerations and the forces of the constraints, at the time points of simulationSettings.kinematicSolver; usually called by mbs.SolveKinematic. As with MainSolverStatic, the functions except SolveSystem(…) are for experienced users. To access the solver in Python, write:</p>
+<p><code class="docutils literal notranslate"><span class="pre">solver</span> <span class="pre">=</span> <span class="pre">MainSolverKinematic()</span></code></p>
+<p>and hereafter you can access all data and functions via ‘solver’.</p>
+<p>MainSolverKinematic has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type / return type</p></th>
+<th class="head"><p>default / arguments</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">conv</span></code></p></td>
+<td><p>SolverConvergenceData</p></td>
+<td><p></p></td>
+<td><p>all information about tolerances, errors and residua</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">it</span></code></p></td>
+<td><p>SolverIterationData</p></td>
+<td><p></p></td>
+<td><p>all information about iterations (steps, discontinuous iteration, newton,…)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">newton</span></code></p></td>
+<td><p>NewtonSettings</p></td>
+<td><p></p></td>
+<td><p>copy of the newton settings of kinematicSolver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output</span></code></p></td>
+<td><p>SolverOutputData</p></td>
+<td><p></p></td>
+<td><p>output modes and timers for exporting solver information and solution</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timer</span></code></p></td>
+<td><p>CSolverTimer</p></td>
+<td><p></p></td>
+<td><p>timer which measures the CPU time of solver sub functions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CheckInitialized(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem</p></td>
+<td><p>check if MainSolver and MainSystem are correctly initialized ==&gt; otherwise raise SysError</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeAlgebraicEquations(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, velocityLevel=False</p></td>
+<td><p>compute the algebraic equations in systemResidual in range(nODE2+nODE1, nODE2+nODE1+nAE)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeJacobianAE(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1., velocityLevel=False</p></td>
+<td><p>add jacobian of algebraic equations (multiplied with factor) to systemJacobian in cSolver; the scalarFactors are scaling the derivatives w.r.t. <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> coordinates, ODE2_t (velocity) coordinates and ODE1 coordinates; if velocityLevel == true, the constraints are evaluated at velocity level; the scalar factors scalarFactor_ODE2=0 and scalarFactor_ODE2 are used for the same ODE2 block in the jacobian</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE1RHS(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1., computeLoadsJacobian=0</p></td>
+<td><p>ADD jacobian of ODE1RHS (multiplied with factors for ODE2 and ODE1 coordinates) to the according rows (nODE2:nODE2+nODE1) of the exising systemJacobian in cSolver; it requires a prior call to ComputeJacobianODE2RHS(…); the scalar factors scalarFactor_ODE2=0 and scalarFactor_ODE2 are used for the same ODE2 block in the jacobian; computeLoadsJacobian as in ComputeJacobianODE2RHS, for the loads on ODE1 coordinates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeJacobianODE2RHS(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1., computeLoadsJacobian=0</p></td>
+<td><p>set systemJacobian to zero, size = (nODE2+nODE1+nAE) x (nODE2+nODE1+nAE), and add jacobian (multiplied with factors for ODE2 and ODE1 coordinates) of ODE2RHS to systemJacobian in cSolver; using (scalarFactor_ODE2=-1,scalarFactor_ODE2=0) gives the stiffness matrix (=derivatives of ODE2 coords) in the nODE2 x nODE2 part, while using (scalarFactor_ODE2=0,scalarFactor_ODE2=-1) gives the damping matrix (= derivatives of ODE2 velocity coordinates) in the same part; a superposition of these two parts makes sense for implicit solvers; if , Index computeLoadsJacobian=0, loads are not considered in the Jacobian computation; for , Index computeLoadsJacobian=1 the ODE2 and ODE1 derivatives of loads are included and for , Index computeLoadsJacobian=2, also the ODE2_t dependencies are added; 3 and 4 as 1 and 2 for the loads with a user function only, the couplings of a linearization at the initial state</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeMassMatrix(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, scalarFactor=1.</p></td>
+<td><p>compute systemMassMatrix (multiplied with factor) in cSolver and return mass nODE2 x nODE2 matrix</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeNewtonJacobian(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>compute jacobian for newton method of given solver method; store result in systemJacobian</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeNewtonResidual(...)</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>compute residual for Newton method (e.g. static or time step); store residual vector in systemResidual and return scalar residual (specific computation may depend on solver types)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeNewtonUpdate(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings, initial=True</p></td>
+<td><p>compute update for currentState from newtonSolution (decrement from residual and jacobian); if initial, this is for the initial update with newtonSolution=0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ComputeODE2RHS(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem</p></td>
+<td><p>compute the RHS of <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations in systemResidual in range(0,nODE2)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DiscontinuousIteration(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>perform discontinuousIteration for static step / time step; CALLS ComputeNewtonResidual</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FinalizeSolver(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>write concluding information (timer statistics, messages) and close files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FinishStep(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>finish static step / time step; write output of results to file</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetAEsize()</span></code></p></td>
+<td><p>Index</p></td>
+<td><p></p></td>
+<td><p>number of algebraic equations in solver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetDataSize()</span></code></p></td>
+<td><p>Index</p></td>
+<td><p></p></td>
+<td><p>number of data (history) variables in solver</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetErrorString()</span></code></p></td>
+<td><p>std::string</p></td>
+<td><p></p></td>
+<td><p>return error string if solver has not been successful</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetLinearSolverInfo()</span></code></p></td>
+<td><p>PyObject</p></td>
+<td><p></p></td>
+<td><p>the counters and outputs of the linear solver since the start of the simulation, as a dict of numbers: factorizations, factorizationFailures, solves, size and nonzeros of the last matrix, sparseLUFactorizations, sparseLUAnalyses, and for linearSolver.solverType PardisoMKL pardisoFactorizations, pardisoAnalyses, pardisoChecks, pardisoResidualMax (before the refinement), pardisoRefinementSteps, pardisoPerturbedPivotsMax, pardisoPerturbedPivotsLast, pardisoMatrixFallbacks, pardisoFallenBack, pardisoNonzerosInFactors and pardisoPeakMemoryKB, and parallelSubstitutionSerial, the factorizations of linearSolver.eigenSparse.parallelSubstitution solved serially, and levelsForward, levelsBackward and levelsParallel of linearSolver.eigenSparse.levelSubstitution, the levels of the factors of the last factorization and those solved on the threads; of the system Jacobian, and under the key massMatrix the same for the mass matrix, if it was factorized, as by the explicit solvers</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetNewtonSolution()</span></code></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>get locally stored / last computed solution (=increment) of Newton</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetODE1size()</span></code></p></td>
+<td><p>Index</p></td>
+<td><p></p></td>
+<td><p>number of <a class="reference internal" href="../abbreviations.html#ode1"><span class="std std-ref">ODE1</span></a> equations in solver (not yet implemented)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetODE2size()</span></code></p></td>
+<td><p>Index</p></td>
+<td><p></p></td>
+<td><p>number of <a class="reference internal" href="../abbreviations.html#ode2"><span class="std std-ref">ODE2</span></a> equations in solver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetSimulationEndTime(...)</span></code></p></td>
+<td><p>Real</p></td>
+<td><p>simulationSettings</p></td>
+<td><p>compute simulation end time (depends on static or time integration solver)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetSolverName()</span></code></p></td>
+<td><p>std::string</p></td>
+<td><p></p></td>
+<td><p>get solver name - needed for output file header and visualization window</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetSystemJacobian(...)</span></code></p></td>
+<td><p>PyObject</p></td>
+<td><p>sparse=False</p></td>
+<td><p>get locally stored / last computed system jacobian of solver, as numpy array; with sparse=True as scipy.sparse.csr_matrix, built from the entries that are not zero without a dense copy - for large systems, with the sparse solver (linearSolver.solverType EigenSparse); needs scipy</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GetSystemMassMatrix(...)</span></code></p></td>
+<td><p>PyObject</p></td>
+<td><p>sparse=False</p></td>
+<td><p>get locally stored / last computed mass matrix of solver, as numpy array; with sparse=True as scipy.sparse.csr_matrix, built from the entries that are not zero without a dense copy - for large systems, with the sparse solver (linearSolver.solverType EigenSparse); needs scipy</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GetSystemResidual()</span></code></p></td>
+<td><p>NumpyVector</p></td>
+<td><p></p></td>
+<td><p>get locally stored / last computed system residual</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HasAutomaticStepSizeControl(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>return true, if solver supports automatic stepsize control, otherwise false</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IncreaseStepSize(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>increase step size if convergence is good</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeSolver(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>initialize solverSpecific,data,it,conv; set/compute initial conditions (solver-specific!); initialize output files</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeSolverData(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>initialize all data,it,conv; called from InitializeSolver()</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeSolverInitialConditions(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>set/compute initial conditions (solver-specific!); called from InitializeSolver()</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeSolverOutput(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>initialize output files; called from InitializeSolver()</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeSolverPreChecks(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>check if system is solvable; initialize dense/sparse computation modes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InitializeStep(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>initialize static step / time step; Python-functions; do some outputs, checks, etc.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IsStaticSolver()</span></code></p></td>
+<td><p>bool</p></td>
+<td><p></p></td>
+<td><p>return true, if static solver; needs to be overwritten in derived class</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">IsVerboseCheck(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>level</p></td>
+<td><p>return true, if file or console output is at or above the given level</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Newton(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>perform Newton method for given solver method</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PostInitializeSolverSpecific(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>post-initialize for solver specific tasks; called at the end of InitializeSolver</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PreInitializeSolverSpecific(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>pre-initialize for solver specific tasks; called at beginning of InitializeSolver, right after Solver data reset</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ReduceStepSize(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings, severity</p></td>
+<td><p>reduce step size (1..normal, 2..severe problems); return true, if reduction was successful</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SetSystemJacobian(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>systemJacobian</p></td>
+<td><p>set locally stored system jacobian of solver; must have size nODE2+nODE1+nAE</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SetSystemMassMatrix(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>systemMassMatrix</p></td>
+<td><p>set locally stored mass matrix of solver; must have size nODE2+nODE1+nAE</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SetSystemResidual(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>systemResidual</p></td>
+<td><p>set locally stored system residual; must have size nODE2+nODE1+nAE</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SolveSteps(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>main solver part: calls multiple InitializeStep(…)/ DiscontinuousIteration(…)/ FinishStep(…); do step reduction if necessary; return true if success, false else</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SolveSystem(...)</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>solve System: InitializeSolver, SolveSteps, FinalizeSolver</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">UpdateCurrentTime(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>update currentTime (and load factor); MUST be overwritten in special solver class</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VerboseWrite(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>level, str</p></td>
+<td><p>write to console and/or file in case of level</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WriteCoordinatesToFile(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>write unique coordinates solution file</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WriteSensorsToFile(...)</span></code></p></td>
+<td><p>void</p></td>
+<td><p>mainSystem, simulationSettings</p></td>
+<td><p>write the sensors to their files and their internal storage, if a sensor write period is passed at the current time of the system; the solvers of exudyn.symbolics call it at the write times within a step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">WriteSolutionFileHeader(...)</span></code></p></td>
 <td><p>void</p></td>
 <td><p>mainSystem, simulationSettings</p></td>
 <td><p>write unique file header, depending on static/ dynamic simulation</p></td>

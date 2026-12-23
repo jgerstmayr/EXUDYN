@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VisualizationSettings &mdash; Exudyn1.14.6 1.14.6 documentation</title>
+  <title>VisualizationSettings &mdash; Exudyn1.15.2 1.15.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=3ee1c6c6" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -16,7 +16,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6ef18a28"></script>
+      <script src="../../../_static/documentation_options.js?v=e355dad6"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -41,7 +41,7 @@
           
           
           <a href="../../../index.html" class="icon icon-home">
-            Exudyn1.14.6
+            Exudyn1.15.2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
@@ -62,10 +62,12 @@
 <li class="toctree-l1"><a class="reference internal" href="../../manual/performanceErrors.html">Performance, errors and solver failures</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/introductionAdvanced.html">Advanced topics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/robotics.html">Robotics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/FEM.html">Finite elements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/geometry.html">CAD geometry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/symbolic.html">Symbolic system and user functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/notation.html">Notation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../manual/theory.html">Theory and formulations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">Solvers and system equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../manual/solver.html">System, solvers and analysis</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../cInterface/cInterfaceIndex.html">Python-C++ interface</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference Manual</span></p>
@@ -110,7 +112,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../../../index.html">Exudyn1.14.6</a>
+          <a href="../../../index.html">Exudyn1.15.2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -135,6 +137,48 @@
 <section id="sec-visualizationsettingsmain">
 <span id="visualization-settings"></span><h2>Visualization settings<a class="headerlink" href="#sec-visualizationsettingsmain" title="Link to this heading"></a></h2>
 <p>This section includes hierarchical structures for visualization settings, e.g., drawing of nodes, bodies, connectors, loads and markers and furthermore openGL, window and save image options. For further information, see <a class="reference internal" href="../../manual/GUI.html#sec-overview-basics-visualizationsettings"><span class="std std-ref">Visualization settings dialog</span></a>.</p>
+<section id="sec-vsettingsiconbar">
+<span id="vsettingsiconbar"></span><h3>VSettingsIconBar<a class="headerlink" href="#sec-vsettingsiconbar" title="Link to this heading"></a></h3>
+<p>The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.general.iconBar</span></code>.</p>
+<p>VSettingsIconBar has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">foldDistance</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>20.</p></td>
+<td><p>distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scaling</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>0.7</p></td>
+<td><p>size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showInImages</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">startTime</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>5000</p></td>
+<td><p>time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
+<td><p>UInt</p></td>
+<td><p>300</p></td>
+<td><p>time in milliseconds the icon bar stays after the mouse left it, before it folds out</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="sec-vsettingsgeneral">
 <span id="vsettingsgeneral"></span><h3>VSettingsGeneral<a class="headerlink" href="#sec-vsettingsgeneral" title="Link to this heading"></a></h3>
 <p>General settings for visualization that influence all windows, default values, autofit, multithreading, etc.</p>
@@ -149,85 +193,65 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">autoFitScene</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iconBar</span></code></p></td>
+<td><p>VSettingsIconBar</p></td>
+<td><p></p></td>
+<td><p>settings of the icon bar of the render window</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">autoFitScene</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>automatically fit scene within startup after SC.renderer.Start()</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">axesTiling</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">axesTiling</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>12</p></td>
 <td><p>global number of segments for drawing cylinders for axes and cones for arrows (reduce this number, e.g. to 4, if many axes are drawn)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[1.0,1.0,1.0,1.0]</p></td>
 <td><p>red, green, blue and alpha values for background color of render window (white=[1,1,1,1]; black = [0,0,0,1])</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColorBottom</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColorBottom</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.8,0.8,1.0,1.0]</p></td>
 <td><p>red, green, blue and alpha values for bottom background color in case that useGradientBackground = True</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllFactor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllFactor</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>1.2</p></td>
 <td><p>factor on boundingBox for zoom all (without minimum offset)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllOffset</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxZoomAllOffset</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.001</p></td>
 <td><p>minimum offset to bounding box of scene in window - width or height, whatever is smaller, a length; usually boundingBoxZoomAllFactor decides; adjust for very small scenes, see <a class="reference internal" href="../../manual/GUI.html#sec-renderer-modelsize"><span class="std std-ref">Tiny and huge models</span></a>; may be negative</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">circleTiling</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circleTiling</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>16</p></td>
 <td><p>global number of segments for circles; if smaller than 2, 2 segments are used (flat); the circles of the 2D cable contacts (ObjectContactCircleCable2D, ObjectContactFrictionCircleCable2D), large compared to the cable, take 4 times as many</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">coordinateSystemSize</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">coordinateSystemSize</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>5.</p></td>
 <td><p>size of coordinate system relative to font size</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cylinderTiling</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinderTiling</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>16</p></td>
 <td><p>global number of segments for cylinders; if smaller than 2, 2 segments are used (flat); also around the rope of a reeving system and the wire of a spring drawn as a tube; the disc of ObjectJointRollingDisc and ObjectConnectorRollingDiscPenalty, large compared to the joint, takes 4 times as many; space curves use connectors.curveTiling</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">displayScaleFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">displayScaleFactor</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>1.</p></td>
 <td><p>factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">graphicsUpdateInterval</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">graphicsUpdateInterval</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.1</p></td>
 <td><p>interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarAndControlsInImages</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarFoldDistance</span></code></p></td>
-<td><p>UFloat</p></td>
-<td><p>20.</p></td>
-<td><p>distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarScaling</span></code></p></td>
-<td><p>PFloat</p></td>
-<td><p>0.7</p></td>
-<td><p>size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarStartTime</span></code></p></td>
-<td><p>UInt</p></td>
-<td><p>5000</p></td>
-<td><p>time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is not part of saved or raytraced images unless iconBarAndControlsInImages is True</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iconBarTimeout</span></code></p></td>
-<td><p>UInt</p></td>
-<td><p>300</p></td>
-<td><p>time in milliseconds the icon bar stays after the mouse left it, before it folds out</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">limitWindowToScreenSize</span></code></p></td>
 <td><p>bool</p></td>
@@ -314,25 +338,20 @@
 <td><p>True</p></td>
 <td><p>true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useBitmapText</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>True</p></td>
-<td><p>if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (&gt;10000) node numbers shown</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useGradientBackground</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useGradientBackground</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>true = use vertical gradient for background;</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useMultiThreadedRendering</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useMultiThreadedRendering</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zoomAllUseBoundingBox</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zoomAllUseBoundingBox</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects!</p></td>
+<td><p>if true, use exact scene bounding box (but not including texts) for zoom; in a model-centric perspective view the zoom and the center fit every point of the scene with its depth, the parts nearer to the eye appearing larger</p></td>
 </tr>
 </tbody>
 </table>
@@ -411,7 +430,7 @@
 </section>
 <section id="sec-vsettingscontour">
 <span id="vsettingscontour"></span><h3>VSettingsContour<a class="headerlink" href="#sec-vsettingscontour" title="Link to this heading"></a></h3>
-<p>Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).</p>
+<p>Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.contour</span></code>.</p>
 <p>VSettingsContour has the following items:</p>
 <table class="docutils align-default">
@@ -505,10 +524,10 @@
 <td><p>-1.</p></td>
 <td><p>global node size; if -1.f, node size is relative to openGL.initialMaxSceneSize</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drawNodesAsPoint</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drawSimplified</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>simplified/faster drawing of nodes; uses general-&gt;pointSize as drawing size; if drawNodesAsPoint==True, the basis of the node will be drawn with lines</p></td>
+<td><p>simplified/faster drawing of nodes, as drawSimplified of connectors, markers, loads and sensors; uses general.pointSize as drawing size; the basis of a node is drawn with lines</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>bool</p></td>
@@ -523,7 +542,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showNodalSlopes</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawNodesAsPoint</p></td>
+<td><p>draw the slope vectors of the nodes with slopes (ANCF elements), in the colors of their axes, of length basisSize times their length; as lines with drawSimplified</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
 <td><p>bool</p></td>
@@ -746,7 +765,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">deformationScaleFactor</span></code></p></td>
 <td><p>float</p></td>
 <td><p>1</p></td>
-<td><p>global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions</p></td>
+<td><p>global deformation scale factor for the drawing of superelements (FFRF, FFRFreducedOrder, GenericODE2 with a mesh, SolidFEM): their mesh nodes and the markers on them are drawn with the local deformation scaled by it; and of the beams (the ANCF cables, ObjectANCFBeam, the geometrically exact beams): their axis is drawn at the reference position plus the scaled displacement, the cross sections with their current rotation; and of ObjectANCFThinPlate: the mid surface and the slopes of the scaled displacements, the thickness along the normal of these slopes; and of the single solid elements (ObjectSolidTetrahedron, ObjectSolidElement): their faces through the nodes at the scaled displacements; contour colors show the unscaled values - for structures that do not move as a whole; markers, connectors and bodies attached to a beam are drawn at their true positions</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>bool</p></td>
@@ -757,6 +776,73 @@
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>flag to decide, whether the body(=object) number is shown</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingsjournalbearings">
+<span id="vsettingsjournalbearings"></span><h3>VSettingsJournalBearings<a class="headerlink" href="#sec-vsettingsjournalbearings" title="Link to this heading"></a></h3>
+<p>Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.connectors.journalBearings</span></code>.</p>
+<p>VSettingsJournalBearings has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alphaTransparency</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>1</p></td>
+<td><p>the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">basisSize</span></code></p></td>
+<td><p>float</p></td>
+<td><p>0.2</p></td>
+<td><p>the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gapMagnification</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>1</p></td>
+<td><p>the factor <span class="math notranslate nohighlight">\(k\)</span> by which the clearance <span class="math notranslate nohighlight">\(c\)</span> and the eccentricity are drawn: the journal at the center of the bearing plus <span class="math notranslate nohighlight">\(k\)</span> times the eccentricity, with the radius <span class="math notranslate nohighlight">\(R_B - k c\)</span>; <span class="math notranslate nohighlight">\(k\)</span> is at least 1 and limited so that this radius is at least <span class="math notranslate nohighlight">\(0.3 R_B\)</span>; the body graphics of the journal stay where they are, the user switches them off</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pressureScale</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0</p></td>
+<td><p>the height <span class="math notranslate nohighlight">\(s\)</span> of the pressure hill per pressure; 0: automatic, the largest pressure drawn as <span class="math notranslate nohighlight">\(0.5 R_B\)</span> [SI:m/Pa]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pressureTiling</span></code></p></td>
+<td><p>Index2</p></td>
+<td><p>[72,8]</p></td>
+<td><p>the number of facets of the film and the pressure hill over the circumference and over the length</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showBasisBearing</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showBasisJournal</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus <span class="math notranslate nohighlight">\((k-1)\)</span> times the eccentricity with the gapMagnification <span class="math notranslate nohighlight">\(k\)</span>; the basis of its node (nodes.showBasis) stays at the real position</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showFilm</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showPressure</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius <span class="math notranslate nohighlight">\((1.2+g) R_B + s\,p(\theta, z)\)</span> with the surfaceGap <span class="math notranslate nohighlight">\(g\)</span>, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">surfaceGap</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.002</p></td>
+<td><p>the gap <span class="math notranslate nohighlight">\(g\)</span> between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius <span class="math notranslate nohighlight">\(R_B\)</span>: with showFilm the bore of the tube is drawn at <span class="math notranslate nohighlight">\((1+g) R_B\)</span> (the film keeps the bore <span class="math notranslate nohighlight">\(R_B\)</span>), and the hill starts at <span class="math notranslate nohighlight">\((1.2+g) R_B\)</span>; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding</p></td>
 </tr>
 </tbody>
 </table>
@@ -775,10 +861,10 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactPointsDefaultSize</span></code></p></td>
-<td><p>float</p></td>
-<td><p>0.02</p></td>
-<td><p>DEPRECATED: do not use! global contact points size; if -1.f, connector size is relative to maxSceneSize</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">journalBearings</span></code></p></td>
+<td><p>VSettingsJournalBearings</p></td>
+<td><p></p></td>
+<td><p>visualization settings for journal bearings (ObjectJournalBearing)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curveTiling</span></code></p></td>
 <td><p>PInt</p></td>
@@ -815,22 +901,17 @@
 <td><p>True</p></td>
 <td><p>flag to decide, whether the connectors are shown</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showContact</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>flag to decide, whether contact points, lines, etc. are shown for special cable-circle contacts; for spheres, triangles, tori, see visualizationSettings.contact</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showJointAxes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showJointAxes</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>flag to decide, whether contact joint axes of 3D joints are shown</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showNumbers</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>flag to decide, whether the connector(=object) number is shown</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">springNumberOfWindings</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">springNumberOfWindings</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>8</p></td>
 <td><p>number of windings for springs drawn as helical spring</p></td>
@@ -927,7 +1008,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drawWithUserFunction</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)</p></td>
+<td><p>draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fixedLoadSize</span></code></p></td>
 <td><p>bool</p></td>
@@ -974,7 +1055,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">listOfPositionSensors</span></code></p></td>
 <td><p>ArrayIndex</p></td>
 <td><p>[]</p></td>
-<td><p>list of position sensors which can be shown as trace inside render window if sensors have storeInternal=True; if this list is empty and showPositionTrace=True, then all available sensors are shown</p></td>
+<td><p>list of sensors shown as position trace inside the render window; a listed sensor of any type is drawn if it stores 3 values per row (storeInternal=True), e.g. a SensorUserFunction returning a magnified position; if this list is empty and showPositionTrace=True, all sensors of OutputVariableType Position are shown</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">listOfTriadSensors</span></code></p></td>
 <td><p>ArrayIndex</p></td>
@@ -1014,7 +1095,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showPositionTrace</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>show position trace of all position sensors if listOfPositionSensors=[] or of specified sensors; sensors need to activate storeInternal=True</p></td>
+<td><p>show position trace of all sensors of OutputVariableType Position if listOfPositionSensors=[], or of the listed sensors with 3 values; sensors need to activate storeInternal=True</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showTriads</span></code></p></td>
 <td><p>bool</p></td>
@@ -1167,20 +1248,70 @@
 </tr>
 </thead>
 <tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxes</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the bounding boxes of the contact objects of every GeneralContact, in color.boundingBoxes; avoid it for a large number of contact objects</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">circles</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the circles of ObjectContactCurveCircles, ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D whose visualization has show=True</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cones</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>show the truncated cones of the contact items (ObjectContactConeCone, ObjectContactConeTriangle) whose visualization has show=True</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinders</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">curves</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the curves of the contact items whose visualization has show=True, in color.curves: the segments of ObjectContactCurveCircles and ObjectContactCircleCable2D (red: in contact), the segments of ObjectContactFrictionCircleCable2D (in contact red: stick, orange and yellow: slip; cyan: undefined), and as lines the curves of the curve markers of ObjectContactSphereCurve, ObjectContactCircleCurve, ObjectContactCurveCurve, ObjectContactCurveSurface and ObjectContactCurveTriangle</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cylinders</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>show the cylinders of the contact items (ObjectContactSphereCylinder, ObjectContactCylinderCylinder, ObjectJournalBearing, …) whose visualization has show=True</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">forces</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the contact forces: the contact items between spheres, cylinders, cones, triangles, polytopes, curves and surfaces and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force; ObjectContactFrictionCircleCable2D draws the force of the segments in contact as lines; the length per force is contact.forcesFactor</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forceValues</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>with show.forces, the values of the contact forces as text, of ObjectContactFrictionCircleCable2D</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">points</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the points of the contact items whose visualization has show=True, of the size contact.pointsSize: the two points of ObjectContactCoordinate (red: in contact), the points along the cable of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D, the ends of the segments of ObjectContactCurveCircles</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">searchTree</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the outer box of the search tree of every GeneralContact, in color.searchTree</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">searchTreeCells</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show all cells of the search tree of every GeneralContact: the empty ones in color.searchTree, those with contact objects redder; avoid it for a large number of cells</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spheres</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>show contact spheres (SpheresWithMarker, …) and the spheres of the contact items (ObjectContactSphereSphere, …) whose visualization has show=True</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">surfaceNormals</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the normal of each patch of the surfaces of show.surfaces at its middle as a blue arrow of the length contact.surfaceNormalsLength, on the side a contact acts on - of a two-sided surface from both faces of its layer; a wrong order of the points or of the corners of a patch shows as a normal into the body</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">surfaces</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>show the patches of the surface markers (MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface) of the contact items ObjectContactSphereSurface, ObjectContactCurveSurface and ObjectContactSurfaceSurface whose visualization has show=True, in color.surfaces; each patch subdivided by its curvature as the curved triangles (openGL.advanced.curvedTriangleTilingAngle, at most curvedTriangleMaxTiling times), at least contact.surfaceMinTiling times</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tori</span></code></p></td>
 <td><p>bool</p></td>
@@ -1209,20 +1340,40 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cones</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">boundingBoxes</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.9,0.1,0.1,1.]</p></td>
+<td><p>RGBA color of the bounding boxes, see show.boundingBoxes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cones</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.6,0.5,0.7,0.8]</p></td>
 <td><p>RGBA color of the contact cones, see show.cones</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">curves</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.2,0.2,1.,1.]</p></td>
+<td><p>RGBA color of the curves of the contact items, see show.curves; the segments in contact are drawn in the colors of the contact state</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cylinders</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.5,0.6,0.7,0.8]</p></td>
 <td><p>RGBA color of the contact cylinders, see show.cylinders</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spheres</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">searchTree</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.1,0.1,0.9,1.]</p></td>
+<td><p>RGBA color of the search tree, see show.searchTree</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">spheres</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.8,0.5,0.2,0.8]</p></td>
 <td><p>RGBA color of the contact spheres, see show.spheres</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">surfaces</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.4,0.6,0.8,0.8]</p></td>
+<td><p>RGBA color of the surfaces of the contact items, see show.surfaces</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tori</span></code></p></td>
 <td><p>Float4</p></td>
@@ -1254,69 +1405,44 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
 <td><p>VSettingsContactColor</p></td>
 <td><p></p></td>
-<td><p>the colors of the shapes of the contacts</p></td>
+<td><p>the colors of the shapes and surfaces of the contacts, the search tree and the bounding boxes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show</span></code></p></td>
 <td><p>VSettingsContactShow</p></td>
 <td><p></p></td>
-<td><p>which shapes of the contacts are drawn: triangles, spheres, tori, cylinders, cones</p></td>
+<td><p>what of the contacts is drawn: the shapes, the curves, circles, points and surfaces of the contact items, the forces, the search tree and the bounding boxes of GeneralContact</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">colorBoundingBoxes</span></code></p></td>
-<td><p>Float4</p></td>
-<td><p>[0.9,0.1,0.1,1.]</p></td>
-<td><p>RGBA color for boudnding boxes, see showBoundingBoxes</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">colorSearchTree</span></code></p></td>
-<td><p>Float4</p></td>
-<td><p>[0.1,0.1,0.9,1.]</p></td>
-<td><p>RGBA color for search tree, see showSearchTree</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactForcesFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forcesFactor</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.001</p></td>
-<td><p>factor used for scaling of contact forces is showContactForces=True; for the arrows of the contact items: their length per force [SI:m/N]</p></td>
+<td><p>length of the arrows of show.forces per force [SI:m/N]</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contactForcesRadius</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">forcesRadius</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.002</p></td>
-<td><p>radius of the shaft of the arrows of the contact forces [SI:m], see showContactForces; at most a tenth of the length of an arrow</p></td>
+<td><p>radius of the shaft of the arrows of show.forces [SI:m]; at most a tenth of the length of an arrow</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contactPointsDefaultSize</span></code></p></td>
-<td><p>float</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pointsSize</span></code></p></td>
+<td><p>UFloat</p></td>
 <td><p>0.001</p></td>
-<td><p>global contact points size; if -1.f, connector size is relative to maxSceneSize; used for some contacts, e.g., in ContactFrictionCircle</p></td>
+<td><p>diameter of the points of show.points [SI:m]; the drawSize of an item, if not -1, takes precedence</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showBoundingBoxes</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show computed bounding boxes of all GeneralContacts; Warning: avoid for large number of contact objects!</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">surfaceMinTiling</span></code></p></td>
+<td><p>PInt</p></td>
+<td><p>2</p></td>
+<td><p>minimum number of segments along each edge of a patch drawn with show.surfaces; a curved patch is subdivided further by openGL.advanced.curvedTriangleTilingAngle, at most openGL.advanced.curvedTriangleMaxTiling times</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showContactForces</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>if True, contact forces are drawn for certain contact models; the contact items between spheres, cylinders, cones, triangles and polytopes and ObjectJournalBearing whose visualization has show=True draw at each contact point the force on marker 0 as a red arrow and the force on marker 1 as a green one, their heads meeting at the contact point, except with a user function of the force (#3339)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">surfaceNormalsLength</span></code></p></td>
+<td><p>UFloat</p></td>
+<td><p>0.1</p></td>
+<td><p>length of the arrows of show.surfaceNormals [SI:m]; 0: a quarter of the size of the patch</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showContactForcesValues</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>if True and showContactForces=True, numerical values for contact forces are shown at certain points</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showSearchTree</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show outer box of search tree for all GeneralContacts</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showSearchTreeCells</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>show all cells of search tree; empty cells have colorSearchTree, cells with contact objects have higher red value; Warning: avoid for large number of search tree cells!</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tilingCurves</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tilingCurves</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>8</p></td>
 <td><p>tiling for nonlinear/polynomial curves; higher values give smoother curves</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tilingSpheres</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tilingSpheres</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>4</p></td>
 <td><p>tiling for spheres; higher values give smoother spheres, but may lead to lower frame rates</p></td>
@@ -1371,7 +1497,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trackMarker</span></code></p></td>
 <td><p>Int</p></td>
 <td><p>-1</p></td>
-<td><p>if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked</p></td>
+<td><p>if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked; with modelCentricView=False, the camera sits at the marker and graphics around it hide the view - also the box of the inertia that mbs.CreateRigidBody draws for a body without graphicsDataList; a near plane beyond them, set by nearFarPlaneOffset, leaves them out</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trackMarkerMbsNumber</span></code></p></td>
 <td><p>Index</p></td>
@@ -1481,6 +1607,16 @@
 <td><p>StdArray22F</p></td>
 <td><p>[[0.6666667,0.], [1.,0.3333333]]</p></td>
 <td><p>where the scope is in the window, <code class="docutils literal notranslate"><span class="pre">[[xmin,</span> <span class="pre">ymin],</span> <span class="pre">[xmax,</span> <span class="pre">ymax]]</span></code>, its top left and its bottom right corner relative to the width and the height of the window, measured from its top left corner; e.g. <code class="docutils literal notranslate"><span class="pre">[[0.5,</span> <span class="pre">0.],</span> <span class="pre">[1.,</span> <span class="pre">0.5]]</span></code> is the top right quarter</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logX</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: a logarithmic horizontal axis, with ticks at the decades, labeled as the linear axis writes numbers (0.001, 100, 1e+05), and at 2 to 9 times them where they fit, labeled if fewer than two decades are in the range; values &lt;= 0 are left out, so that a line breaks there; <code class="docutils literal notranslate"><span class="pre">minMaxX</span></code> is the range in values, e.g. <code class="docutils literal notranslate"><span class="pre">[0.01,</span> <span class="pre">100]</span></code>; a range with a value &lt;= 0 is fitted, to the positive values; the margin of a fitted range, the zoom and the drag with the mouse act on the logarithm</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logY</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: a logarithmic vertical axis, as <code class="docutils literal notranslate"><span class="pre">logX</span></code> for the horizontal one, with the range <code class="docutils literal notranslate"><span class="pre">minMaxY</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minMaxX</span></code></p></td>
 <td><p>Float2</p></td>
@@ -1597,34 +1733,39 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showIconBar</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout</p></td>
+<td><p>True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showMouseCoordinates</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key ‘F3’; only works for axis-aligned ortho-projections</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showRenderStateInfo</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showRendererDiagnosis</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>False</p></td>
+<td><p>True: show the renderer diagnosis in the status message of this view: the renderer and its graphics device, the frames and graphics updates per second with their times, the triangles, lines, texts and instances drawn; switched on/off with ‘CTRL-F2’ or the icon of the mouse coordinates with CTRL, which macOS reaches; <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetDiagnosis()</span></code> gives the values as a dictionary, also without a window</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showRenderStateInfo</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with ‘CTRL-F3’</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showRuler</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showRuler</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key ‘F5’</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showScopes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showScopes</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: show the scopes <code class="docutils literal notranslate"><span class="pre">scope0</span></code>, <code class="docutils literal notranslate"><span class="pre">scope1</span></code> and <code class="docutils literal notranslate"><span class="pre">scope2</span></code> of this view, see VSettingsScope; switched on/off with the scope icon of the icon bar</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showWindow</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showWindow</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: render window of respective view is shown when created; False: window will be iconified when created (e.g. if you are starting multiple computations automatically)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">storeRenderWindowGeometry</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">storeRenderWindowGeometry</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: when the render window of this view closes, where it was is written into <code class="docutils literal notranslate"><span class="pre">renderWindowSize</span></code> and <code class="docutils literal notranslate"><span class="pre">renderWindowPosition</span></code> - so that storing the settings keeps the window where you left it, see Section <a class="reference internal" href="../../manual/userSettings.html#sec-usersettings"><span class="std std-ref">User settings that persist between runs</span></a>. False (default): the settings are only ever what you set, which is why <em>diff to default</em> does not report a window position after every run</p></td>
@@ -1735,7 +1876,7 @@
 </section>
 <section id="sec-vsettingsmaterial">
 <span id="vsettingsmaterial"></span><h3>VSettingsMaterial<a class="headerlink" href="#sec-vsettingsmaterial" title="Link to this heading"></a></h3>
-<p>A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-raytracer-materials"><span class="std std-ref">Materials</span></a>. The ten predefined materials are raytracer.material0 to material9, whose values are listed in <a class="reference internal" href="#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>; <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code> holds them and further ones, see <a class="reference internal" href="../cInterface/DataStructures.html#sec-graphicsmateriallist"><span class="std std-ref">GraphicsMaterialList</span></a>.</p>
+<p>A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in <a class="reference internal" href="../../manual/introductionAdvanced.html#sec-raytracer-materials"><span class="std std-ref">Materials</span></a>. The ten predefined materials are raytracer.material0 to material9, whose values are listed in <a class="reference internal" href="#sec-vsettingsraytracer"><span class="std std-ref">VSettingsRaytracer</span></a>; <code class="docutils literal notranslate"><span class="pre">SC.renderer.materials</span></code> holds them and further ones, see <a class="reference internal" href="../cInterface/DataStructures.html#sec-graphicsmateriallist"><span class="std std-ref">GraphicsMaterialList</span></a>.</p>
 <p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material0</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material1</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material2</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material3</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material4</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material5</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material6</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material7</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material8</span></code>, <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.raytracer.material9</span></code>.</p>
 <p>VSettingsMaterial has the following items:</p>
 <table class="docutils align-default">
@@ -1755,7 +1896,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">baseColor</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.5,0.5,0.5]</p></td>
-<td><p>RGB color of the faces of this material whose color has the red value -1, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.steel</span></code>; changing it changes the color of all these faces; OpenGL draws such faces black</p></td>
+<td><p>RGB color of the faces of this material whose color has the red value -1, e.g. <code class="docutils literal notranslate"><span class="pre">graphics.material.steel</span></code>; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">emission</span></code></p></td>
 <td><p>Float3</p></td>
@@ -1817,7 +1958,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backFaceColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.,0.,0.,0.]</p></td>
-<td><p>if the alpha (fourth) value is &gt; 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front</p></td>
+<td><p>if the alpha (fourth) value is &gt; 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, by the raytracer and the modern renderer, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColorReflections</span></code></p></td>
 <td><p>Float4</p></td>
@@ -1939,7 +2080,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">globalFogDensity</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>0.</p></td>
-<td><p>density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1</p></td>
+<td><p>density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1; the modern renderer draws the same fog</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imageSizeFactor</span></code></p></td>
 <td><p>PInt</p></td>
@@ -1954,7 +2095,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightRadiusVariations</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>12</p></td>
-<td><p>the number of samples of each light with a lightRadius &gt; 0 (openGL.light0.lightRadius, …), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 % more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); range=1..256</p></td>
+<td><p>the number of samples of each light with a lightRadius &gt; 0 (openGL.light0.lightRadius, …), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 % more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); the modern renderer draws soft shadows if this value is &gt; 1, with its own samples; range=1..256</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxReflectionDepth</span></code></p></td>
 <td><p>UInt</p></td>
@@ -2026,7 +2167,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">depthSorting</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
-<td><p>True (slower): sort triangles by Z-depth to remove transparency artifacts: only works if triangles do not intersect or come close (you may like to refine triangle meshes); False: no depth-sort (faster)</p></td>
+<td><p>OpenGL renderer: True (slower) sorts the triangles by their depth to remove the artifacts of transparency, which works if the triangles do not intersect or come close (refine the triangle meshes); False: no sorting (faster); the modern renderer always sorts the transparent faces and ignores this flag</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enableLighting</span></code></p></td>
 <td><p>bool</p></td>
@@ -2041,7 +2182,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialCenterPoint</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,0.]</p></td>
-<td><p>centerpoint of scene (3D) at renderer startup; overwritten if autoFitScene = True; only used in case that modelCentricView=True</p></td>
+<td><p>the point at the center of the view at renderer startup, in the coordinates of the view, which initialModelRotation turns: a point p of the model is at the center with initialCenterPoint = R.T &#64; p, R = initialModelRotation; overwritten if autoFitScene = True; only used in case that modelCentricView=True</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialMaxSceneSize</span></code></p></td>
 <td><p>PFloat</p></td>
@@ -2051,12 +2192,12 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">initialModelRotation</span></code></p></td>
 <td><p>StdArray33F</p></td>
 <td><p>[[1.,0.,0.], [0.,1.,0.], [0.,0.,1.]]</p></td>
-<td><p>initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True</p></td>
+<td><p>initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; the transpose of the rotation matrix of the rotationVector of renderer.SetModelView; only used in case that modelCentricView=True</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initialZoom</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
-<td><p>initial zoom of scene; overwritten/ignored if autoFitScene = True</p></td>
+<td><p>initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightModelLocalViewer</span></code></p></td>
 <td><p>bool</p></td>
@@ -2071,7 +2212,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lineSmooth</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>draw lines smooth</p></td>
+<td><p>draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">polygonOffset</span></code></p></td>
 <td><p>float</p></td>
@@ -2083,27 +2224,22 @@
 <td><p>True</p></td>
 <td><p>True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadowPolygonOffset</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shadowMapResolution</span></code></p></td>
+<td><p>PInt</p></td>
+<td><p>2048</p></td>
+<td><p>the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow &gt; 0 from a shadow map of up to 3 cascades of this many pixels in each direction (at most 4096), which cover the part of the scene the view sees, split along the depth of the view, so that zooming in sharpens the shadows and the near shadows are as sharp as the far ones; a larger map gives sharper shadow edges and costs 12 bytes per pixel and light on the graphics card; the value is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows of light*.lightRadius work; the OpenGL renderer draws shadow volumes and ignores this setting</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shadowPolygonOffset</span></code></p></td>
 <td><p>PFloat</p></td>
 <td><p>0.1</p></td>
-<td><p>some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies</p></td>
+<td><p>the offset of the shadow volumes of the OpenGL 1.x renderer, in 10 times the depth resolution, the same at every size of the scene; increase it against shadows of a face on itself, reduce it if a shadow starts detached from a thin body; handle with care</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showBoundingBox</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">showBoundingBox</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textLineSmooth</span></code></p></td>
-<td><p>bool</p></td>
-<td><p>False</p></td>
-<td><p>draw lines for representation of text smooth</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">textLineWidth</span></code></p></td>
-<td><p>UFloat</p></td>
-<td><p>1.</p></td>
-<td><p>width of lines used for representation of text</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vertexNormalsColor</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vertexNormalsColor</span></code></p></td>
 <td><p>Float4</p></td>
 <td><p>[0.8,0.2,0.2,1.]</p></td>
 <td><p>global RGBA color for vertex normals</p></td>
@@ -2143,7 +2279,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lightRadius</span></code></p></td>
 <td><p>float</p></td>
 <td><p>0.1</p></td>
-<td><p>only used by raytracers: radius of light used to compute smooth shadows (approximated by raytracer.lightRadiusVariations); if lightRadiusVariations&gt;1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun</p></td>
+<td><p>radius of the light for soft shadows, used by the raytracer and the modern renderer: if raytracer.lightRadiusVariations&gt;1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun; the modern renderer draws the penumbra of this size from the shadow map (shadow &gt; 0), the OpenGL 1.x renderer draws hard shadows</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">linearAttenuation</span></code></p></td>
 <td><p>float</p></td>
@@ -2250,7 +2386,7 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lineWidth</span></code></p></td>
 <td><p>UFloat</p></td>
 <td><p>1.</p></td>
-<td><p>width of lines used for representation of lines, circles, points, etc.</p></td>
+<td><p>width in pixels of the lines, circles, points and edges of the scene</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materialShininess</span></code></p></td>
 <td><p>float</p></td>
@@ -2299,35 +2435,107 @@
 <td><p>2</p></td>
 <td><p>alignment of exported image height; using a value of 2 helps to reduce problems with video conversion (additional horizontal lines are lost)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFileCounter</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">imageSize</span></code></p></td>
+<td><p>Index2</p></td>
+<td><p>[0,0]</p></td>
+<td><p>the width and height in pixels of an exported image and of SC.renderer.RedrawAndGetImage() with the modern renderer (exudyn.special.renderer.useModern), which draws the image into an offscreen target of this size independent of the window, so that a hidden window or a small screen does not limit the image; [0, 0]: the size of the window; the OpenGL renderer reads its window and ignores this setting</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFileCounter</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>current value of the counter which is used to consecutively save frames (images) with consecutive numbers</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFileName</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFileName</span></code></p></td>
 <td><p>FileName</p></td>
 <td><p>‘images/frame’</p></td>
 <td><p>filename (without extension!) and (relative) path for image file(s) with consecutive numbering (e.g., frame0000.png, frame0001.png,…); ; directory will be created if it does not exist</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFormat</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageFormat</span></code></p></td>
 <td><p>String</p></td>
 <td><p>‘PNG’</p></td>
 <td><p>format of an exported image, <code class="docutils literal notranslate"><span class="pre">PNG</span></code> or <code class="docutils literal notranslate"><span class="pre">TGA</span></code>; <code class="docutils literal notranslate"><span class="pre">TGA</span></code> has the highest compatibility with all platforms. The drawing elements of a scene as data - lines, triangles, texts, each with the item that drew it - are <code class="docutils literal notranslate"><span class="pre">SC.renderer.GetGraphicsData()</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageSingleFile</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageSingleFile</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: only save single files with given filename, not adding numbering; False: add numbering to files, see saveImageFileName</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageTimeOut</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">saveImageTimeOut</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>30000</p></td>
 <td><p>timeout in milliseconds for saving a frame as image to disk; this is the amount of time waited for redrawing, which also covers slow renderings such as the raytracer, while a renderer that does not respond does not block forever; increase for very complex scenes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">widthAlignment</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">widthAlignment</span></code></p></td>
 <td><p>PInt</p></td>
 <td><p>4</p></td>
 <td><p>alignment of exported image width; using a value of 4 helps to reduce problems with video conversion (additional vertical lines are lost)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-vsettingscontrols">
+<span id="vsettingscontrols"></span><h3>VSettingsControls<a class="headerlink" href="#sec-vsettingscontrols" title="Link to this heading"></a></h3>
+<p>The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location.</p>
+<p>Reached as <code class="docutils literal notranslate"><span class="pre">SC.visualizationSettings.interactive.controls</span></code>.</p>
+<p>VSettingsControls has the following items:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>default</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">backgroundColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.85,0.87,0.9,0.8]</p></td>
+<td><p>color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">columnWidth</span></code></p></td>
+<td><p>PReal</p></td>
+<td><p>0.3</p></td>
+<td><p>width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fontSize</span></code></p></td>
+<td><p>PFloat</p></td>
+<td><p>12.</p></td>
+<td><p>size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">left</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>0.01</p></td>
+<td><p>left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">offset</span></code></p></td>
+<td><p>Float2</p></td>
+<td><p>[0.,0.]</p></td>
+<td><p>shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rowGap</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>0.005</p></td>
+<td><p>vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rowHeight</span></code></p></td>
+<td><p>PReal</p></td>
+<td><p>0.07</p></td>
+<td><p>height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">showInImages</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">textColor</span></code></p></td>
+<td><p>Float4</p></td>
+<td><p>[0.,0.,0.,1.]</p></td>
+<td><p>color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">top</span></code></p></td>
+<td><p>UReal</p></td>
+<td><p>0.25</p></td>
+<td><p>upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them</p></td>
 </tr>
 </tbody>
 </table>
@@ -2386,32 +2594,37 @@
 <td><p>True</p></td>
 <td><p>True: during simulation, space bar can be pressed to pause simulation</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionHighlights</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionDoubleClick</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: enable mouse click to highlights item (default: red)</p></td>
+<td><p>True: a double click with the left mouse button selects an item, and a single click only activates the window, e.g. when coming back from the solution viewer; False: a single click selects, which is quicker for checking many items one after the other</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">selectionLeftMouse</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">selectionHighlights</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
-<td><p>True: enable left mouse click on items to show basic information</p></td>
+<td><p>True: the item selected with the left mouse button is highlighted (default: red)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionLeftMouseItemTypes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionLeftMouse</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>True</p></td>
+<td><p>True: a click with the left mouse button on an item selects it and shows its basic information; a double click or a single click, see selectionDoubleClick</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">selectionLeftMouseItemTypes</span></code></p></td>
 <td><p>Index</p></td>
 <td><p>31</p></td>
-<td><p>binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are identified with left mouse click selection</p></td>
+<td><p>binary flags (1,2,4,8,16) for (Node,Object,Marker,Load,Sensor) that are selected with the left mouse button</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">selectionRightMouse</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionRightMouse</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: enable right mouse click on items to show dictionary (read only!)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">selectionRightMouseGraphicsData</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">selectionRightMouseGraphicsData</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: right mouse click on items also shows GraphicsData information for inspectation (may sometimes be very large and may not fit into dialog for large graphics objects!)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zoomStepFactor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">zoomStepFactor</span></code></p></td>
 <td><p>float</p></td>
 <td><p>1.15</p></td>
 <td><p>change of zoom per keypress (keypad +/-) or mouse wheel increment</p></td>
@@ -2438,47 +2651,52 @@
 <td><p></p></td>
 <td><p>advanced interactive visualization settings</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">autoRotateModelView</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">controls</span></code></p></td>
+<td><p>VSettingsControls</p></td>
+<td><p></p></td>
+<td><p>settings of the buttons, sliders and labels of the render window</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">autoRotateModelView</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: rotate model view with autorotation</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">autoRotationVelocity</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">autoRotationVelocity</span></code></p></td>
 <td><p>Float3</p></td>
 <td><p>[0.,0.,1.047198]</p></td>
 <td><p>Angular velocity vector for auto-rotation of scene (only visualization view is rotated, not the model itself!)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">highlightItemIndex</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">highlightItemIndex</span></code></p></td>
 <td><p>Int</p></td>
 <td><p>-1</p></td>
 <td><p>index of item that shall be highlighted (e.g., to find item which cauess problems); if set -1, no item is highlighted</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">highlightItemType</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">highlightItemType</span></code></p></td>
 <td><p>ItemType</p></td>
 <td><p>ItemType::_None</p></td>
 <td><p>item type (Node, Object, …) that shall be highlighted (e.g., to find item which cauess problems)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">highlightMbsNumber</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">highlightMbsNumber</span></code></p></td>
 <td><p>UInt</p></td>
 <td><p>0</p></td>
 <td><p>index of main system (mbs) for which the item shall be highlighted; number is related to the ID in SystemContainer (first mbs = 0, second = 1, …)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ignoreKeys</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ignoreKeys</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>False</p></td>
 <td><p>True: ignore keyboard input except escape and ‘F2’ keys; used for interactive mode, e.g., to perform kinematic analysis; This flag can be switched with key ‘F2’; if ignoreKeys=True, then keyPressUserFunction can be used!</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keyPressUserFunction</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keyPressUserFunction</span></code></p></td>
 <td><p>KeyPressUserFunction</p></td>
 <td><p>0</p></td>
 <td><p>add a Python function f(key, action, mods) here, which is called every time a key is pressed; set this parameter to 0 (int) in order to deactivate it; the user function is only called if interactive.ignoreKeys=True; function shall return true, if key has been processed; Example: <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">f(key,</span> <span class="pre">action,</span> <span class="pre">mods):</span> <span class="pre">print('key=',key)</span></code>; use chr(key) to convert key codes [32 …96] to ascii; special key codes (&gt;256) are provided in the exudyn.KeyCode enumeration type; key action needs to be checked (0=released, 1=pressed, 2=repeated); mods provide information (binary) for SHIFT (1), CTRL (2), ALT (4), Super keys (8), CAPSLOCK (16)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">logMouseCoordinates</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logMouseCoordinates</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: if showMouseCoordinates=True, also log mouse coordinates (transformed to model coordinates); only works for axis-aligned ortho-projections and shows the coordinates of the current plane</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">useJoystickInput</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">useJoystickInput</span></code></p></td>
 <td><p>bool</p></td>
 <td><p>True</p></td>
 <td><p>True: read joystick input (use 6-axis joystick with lowest ID found when starting renderer window) and interpret as (x,y,z) position and (rotx, roty, rotz) rotation: as available from 3Dconnexion space mouse and maybe others as well; set to False, if external joystick makes problems …</p></td>
@@ -2592,109 +2810,131 @@
 </tr>
 </tbody>
 </table>
-<p>The following parameter changes have been made:</p>
+<p><strong>Deprecated settings</strong>, which are not in the tables above; each still works and gives a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> when it is used:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.drawCoordinateSystem</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.drawCoordinateSystem</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.drawWorldBasis</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.drawWorldBasis</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.linuxDisplayScaleFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.displayScaleFactor</span></code> (changed in version 1.12.445, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.showComputationInfo</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showComputationInfo</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.textSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.globalFontSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.useWindowsDisplayScaleFactor</span></code> has no effect (deprecated in version 1.12.445, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.worldBasisSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.worldBasisSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarPrecision</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarPrecision</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarTiling</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarTiling</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.showColorBar</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.showColorBar</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorSpheres</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.spheres</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTori</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.tori</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTriangles</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.triangles</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSpheres</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.spheres</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTori</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.tori</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTriangles</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.triangles</span></code> (changed in version 1.13.454, expires: 2031)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.alwaysOnTop</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.alwaysOnTop</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.ignoreKeys</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.ignoreKeys</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.keyPressUserFunction</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keyPressUserFunction</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.limitWindowToScreenSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.limitWindowToScreenSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.maximize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.maximize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.reallyQuitTimeLimit</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.reallyQuitTimeLimit</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.renderWindowSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.renderWindowSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showMouseCoordinates</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showMouseCoordinates</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showRenderStateInfo</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showRenderStateInfo</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showWindow</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showWindow</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.startupTimeout</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.rendererStartupTimeout</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.dialogs.fontScalingMacOS</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.dialogs.fontScaling</span></code> (changed in version 1.12.15, expires: 2032)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.ambientLightColor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelAmbient</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.backgroundColorReflections</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.backgroundColorReflections</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.enable</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.useRaytracer</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.lightRadius</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.lightRadius</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.searchTreeFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.searchTreeFactor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.shadowScalingFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.shadowScalingFactor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.shadowSmoothingSteps</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.shadowSmoothingSteps</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.showText</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.showText</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.tilesPerThread</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.tilesPerThread</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zBiasLines</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.zBiasLines</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zOffsetCamera</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneColor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.clippingPlaneColor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneDistance</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneDistance</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneNormal</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneNormal</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.depthSorting</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.depthSorting</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLight0</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.enable</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLight1</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.enable</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLighting</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.enableLighting</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.facesTransparent</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.facesTransparent</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialCenterPoint</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialCenterPoint</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialMaxSceneSize</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialMaxSceneSize</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialModelRotation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialModelRotation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialZoom</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialZoom</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0ambient</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0constantAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.constantAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0diffuse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.diffuse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0linearAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.linearAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0position</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.position</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0quadraticAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.quadraticAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0specular</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.specular</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1ambient</span></code> has no effect (deprecated in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1constantAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.constantAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1diffuse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.diffuse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1linearAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.linearAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1position</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.position</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1quadraticAttenuation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.quadraticAttenuation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1specular</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.specular</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelLocalViewer</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lightModelLocalViewer</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelTwoSide</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lightModelTwoSide</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightPositionsInCameraFrame</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.useCameraFrame</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lineSmooth</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lineSmooth</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.materialAmbientAndDiffuse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.materialSpecular</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.perspective</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.perspective</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.polygonOffset</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.polygonOffset</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadeModelSmooth</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.shadeModelSmooth</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadow</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.shadow</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadowPolygonOffset</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.shadowPolygonOffset</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showFaceEdges</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showFaceEdges</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showFaces</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showFaces</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showLines</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showLines</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showMeshEdges</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showMeshEdges</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showMeshFaces</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showMeshFaces</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.textLineSmooth</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.textLineSmooth</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.textLineWidth</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.textLineWidth</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.highlightColor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.highlightColor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.highlightOtherColor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.highlightOtherColor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.joystickScaleRotation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.joystickScaleRotation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.joystickScaleTranslation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.joystickScaleTranslation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keypressRotationStep</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.keypressRotationStep</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keypressTranslationStep</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.keypressTranslationStep</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.lockModelView</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.lockModelView</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.mouseMoveRotationFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.mouseMoveRotationFactor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.pauseWithSpacebar</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.pauseWithSpacebar</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionHighlights</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionHighlights</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionLeftMouse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionLeftMouse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionLeftMouseItemTypes</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionRightMouse</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionRightMouse</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionRightMouseGraphicsData</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionRightMouseGraphicsData</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarker</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarker</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerMbsNumber</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerMbsNumber</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerOrientation</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerOrientation</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerPosition</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerPosition</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.zoomStepFactor</span></code> → <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.zoomStepFactor</span></code> (changed in version 1.10.80, expires: 2030)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.drawCoordinateSystem</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.drawCoordinateSystem</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.drawWorldBasis</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.drawWorldBasis</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarAndControlsInImages</span></code>: <strong>DEPRECATED</strong> (since 1.14.363, removed in 2027): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBar.showInImages</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarFoldDistance</span></code>: <strong>DEPRECATED</strong> (since 1.14.363, removed in 2027): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBar.foldDistance</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarScaling</span></code>: <strong>DEPRECATED</strong> (since 1.14.363, removed in 2027): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBar.scaling</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarStartTime</span></code>: <strong>DEPRECATED</strong> (since 1.14.363, removed in 2027): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBar.startTime</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBarTimeout</span></code>: <strong>DEPRECATED</strong> (since 1.14.363, removed in 2027): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.iconBar.timeout</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.linuxDisplayScaleFactor</span></code>: <strong>DEPRECATED</strong> (since 1.12.445, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.displayScaleFactor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.showComputationInfo</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showComputationInfo</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.textSize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.globalFontSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.useBitmapText</span></code>: <strong>DEPRECATED</strong> (since 1.14.439, removed in 2028): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.useWindowsDisplayScaleFactor</span></code>: <strong>DEPRECATED</strong> (since 1.12.445, removed in 2031): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.worldBasisSize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.worldBasisSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarPrecision</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarPrecision</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.colorBarTiling</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.colorBarTiling</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.showColorBar</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contour.advanced.showColorBar</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.nodes.drawNodesAsPoint</span></code>: <strong>DEPRECATED</strong> (since 1.14.23, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.nodes.drawSimplified</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.connectors.contactPointsDefaultSize</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.pointsSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.connectors.showContact</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.curves</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorBoundingBoxes</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.boundingBoxes</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorSearchTree</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.searchTree</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorSpheres</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.spheres</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTori</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.tori</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.colorTriangles</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.color.triangles</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.contactForcesFactor</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.forcesFactor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.contactForcesRadius</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.forcesRadius</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.contactPointsDefaultSize</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.pointsSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showBoundingBoxes</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.boundingBoxes</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showContactForces</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.forces</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showContactForcesValues</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.forceValues</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSearchTree</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.searchTree</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSearchTreeCells</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.searchTreeCells</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSpheres</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.spheres</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showSurfaceNormals</span></code>: <strong>DEPRECATED</strong> (since 1.14.76, removed in 2029): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.surfaceNormals</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTori</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.tori</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.showTriangles</span></code>: <strong>DEPRECATED</strong> (since 1.13.454, removed in 2031): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.contact.show.triangles</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.alwaysOnTop</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.alwaysOnTop</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.ignoreKeys</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.ignoreKeys</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.keyPressUserFunction</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keyPressUserFunction</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.limitWindowToScreenSize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.limitWindowToScreenSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.maximize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.maximize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.reallyQuitTimeLimit</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.reallyQuitTimeLimit</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.renderWindowSize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.renderWindowSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showMouseCoordinates</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showMouseCoordinates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showRenderStateInfo</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showRenderStateInfo</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.showWindow</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.showWindow</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.window.startupTimeout</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.general.rendererStartupTimeout</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.dialogs.fontScalingMacOS</span></code>: <strong>DEPRECATED</strong> (since 1.12.15, removed in 2032): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.dialogs.fontScaling</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.ambientLightColor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelAmbient</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.backgroundColorReflections</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.backgroundColorReflections</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.enable</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.useRaytracer</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.lightRadius</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.lightRadius</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.searchTreeFactor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.searchTreeFactor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.shadowScalingFactor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.shadowScalingFactor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.shadowSmoothingSteps</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.shadowSmoothingSteps</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.showText</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.showText</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.tilesPerThread</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.tilesPerThread</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zBiasLines</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.advanced.zBiasLines</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.raytracer.zOffsetCamera</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.textLineSmooth</span></code>: <strong>DEPRECATED</strong> (since 1.14.439, removed in 2028): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.textLineWidth</span></code>: <strong>DEPRECATED</strong> (since 1.14.439, removed in 2028): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneColor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.clippingPlaneColor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneDistance</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneDistance</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.clippingPlaneNormal</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.clippingPlaneNormal</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.depthSorting</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.depthSorting</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLight0</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.enable</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLight1</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.enable</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.enableLighting</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.enableLighting</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.facesTransparent</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.facesTransparent</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialCenterPoint</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialCenterPoint</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialMaxSceneSize</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialMaxSceneSize</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialModelRotation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialModelRotation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.initialZoom</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.initialZoom</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0ambient</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0constantAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.constantAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0diffuse</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.diffuse</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0linearAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.linearAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0position</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.position</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0quadraticAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.quadraticAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0specular</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.specular</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1ambient</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1constantAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.constantAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1diffuse</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.diffuse</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1linearAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.linearAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1position</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.position</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1quadraticAttenuation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.quadraticAttenuation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1specular</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light1.specular</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelLocalViewer</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lightModelLocalViewer</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightModelTwoSide</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lightModelTwoSide</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lightPositionsInCameraFrame</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.useCameraFrame</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.lineSmooth</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.lineSmooth</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.materialAmbientAndDiffuse</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.materialSpecular</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.perspective</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.perspective</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.polygonOffset</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.polygonOffset</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadeModelSmooth</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.shadeModelSmooth</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadow</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.light0.shadow</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.shadowPolygonOffset</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.advanced.shadowPolygonOffset</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showFaceEdges</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showFaceEdges</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showFaces</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showFaces</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showLines</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showLines</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showMeshEdges</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showMeshEdges</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.showMeshFaces</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.scene.showMeshFaces</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.textLineSmooth</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.openGL.textLineWidth</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): has no effect</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.highlightColor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.highlightColor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.highlightOtherColor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.highlightOtherColor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.joystickScaleRotation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.joystickScaleRotation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.joystickScaleTranslation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.joystickScaleTranslation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keypressRotationStep</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.keypressRotationStep</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.keypressTranslationStep</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.keypressTranslationStep</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.lockModelView</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.window.lockModelView</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.mouseMoveRotationFactor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.mouseMoveRotationFactor</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.pauseWithSpacebar</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.pauseWithSpacebar</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionHighlights</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionHighlights</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionLeftMouse</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionLeftMouse</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionLeftMouseItemTypes</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionRightMouse</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionRightMouse</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.selectionRightMouseGraphicsData</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.selectionRightMouseGraphicsData</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarker</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarker</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerMbsNumber</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerMbsNumber</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerOrientation</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerOrientation</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.trackMarkerPosition</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.view0.camera.trackMarkerPosition</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.zoomStepFactor</span></code>: <strong>DEPRECATED</strong> (since 1.10.80, removed in 2030): use <code class="docutils literal notranslate"><span class="pre">visualizationSettings.interactive.advanced.zoomStepFactor</span></code></p></li>
 </ul>
 </section>
 </section>

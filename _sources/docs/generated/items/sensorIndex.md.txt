@@ -7,12 +7,12 @@ A Sensor is used to measure quantities during simulation. Sensors may be attache
 :maxdepth: 1
 
 sensorGeneral
+SensorBody
+SensorKinematicTree
+SensorLoad
+SensorMarker
 SensorNode
 SensorObject
-SensorBody
 SensorSuperElement
-SensorKinematicTree
-SensorMarker
-SensorLoad
 SensorUserFunction
 ```

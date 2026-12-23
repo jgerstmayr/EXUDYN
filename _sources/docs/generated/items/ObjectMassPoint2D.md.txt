@@ -28,7 +28,9 @@ The parameters of the item; in a dictionary, its type is 'MassPoint2D':
 | **visualization** | VObjectMassPoint2D |  |  | parameters for visualization of item |
 
 
-Renamed parameters, still taken with a `DeprecationWarning`: `physicsMass` (deprecated since 1.12.258, removed in 2031): use `mass`.
+**Deprecated parameters**, each still taken with a `DeprecationWarning` - a renamed one when it is given, one of the table above when it is set other than its default:
+
+- `physicsMass`: **DEPRECATED** (since 1.12.258, removed in 2031): use `mass`
 
 ## Visualization parameters
 
