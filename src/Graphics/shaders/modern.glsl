@@ -575,7 +575,8 @@ void main() {
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // the texts: the cell corners at the anchor moved in eye coordinates, so that the text faces the viewer in the
-// size of the font pixels; u < 0 marks the background cell in the color (a text with background)
+// size of the font pixels; u = -1 marks the background cell in the color (a text with background), tested as u < -0.5,
+// as multisampling evaluates the edge pixels of a quad outside of it, where u of a glyph at the atlas border is below 0
 @vs text_vs
 @hlsl_options fixup_clipspace
 @msl_options fixup_clipspace
@@ -605,7 +606,7 @@ in vec2 vUv;
 in vec4 vColor;
 flat in vec2 vItemID;
 out vec4 fragColor;
-void main() { fragColor = vUv.x < 0.0 ? vColor : vColor * texture(sampler2D(fontAtlas, fontSampler), vUv); }
+void main() { fragColor = vUv.x < -0.5 ? vColor : vColor * texture(sampler2D(fontAtlas, fontSampler), vUv); }
 @end
 
 @fs text_id_fs
@@ -616,7 +617,7 @@ in vec4 vColor;
 flat in vec2 vItemID;
 out uvec4 fragID;
 void main() {
-    if (vUv.x >= 0.0 && texture(sampler2D(fontAtlas, fontSampler), vUv).a < 0.5) { discard; }
+    if (vUv.x >= -0.5 && texture(sampler2D(fontAtlas, fontSampler), vUv).a < 0.5) { discard; }
     uint id = uint(vItemID.x + 0.5) + (uint(vItemID.y + 0.5) << 16u);
     fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), 0u, 1u);
 }
@@ -640,7 +641,7 @@ void main() { fragColor = vColor; }
 @end
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// the pixel overlay: positions in pixels through the orthographic projection; u < 0: the color alone, else the
+// the pixel overlay: positions in pixels through the orthographic projection; u = -1 (u < -0.5): the color alone, else the
 // color times the texel (an image of the TextureStore, the font atlas with white glyphs, or a raytraced image)
 @vs overlay_vs
 @hlsl_options fixup_clipspace
@@ -660,7 +661,7 @@ layout(binding=0) uniform sampler overlaySampler;
 in vec2 vUv;
 in vec4 vColor;
 out vec4 fragColor;
-void main() { fragColor = vUv.x < 0.0 ? vColor : vColor * texture(sampler2D(overlayTexture, overlaySampler), vUv); }
+void main() { fragColor = vUv.x < -0.5 ? vColor : vColor * texture(sampler2D(overlayTexture, overlaySampler), vUv); }
 @end
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

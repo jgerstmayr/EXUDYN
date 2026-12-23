@@ -10,7 +10,8 @@
 #           its own, drawn with the context of the main window), a restart in the same process, a
 #           modified body (its GPU buffers replaced, the count of meshes unchanged), a textured
 #           scene and the variants faces off and contour colors; the texts, the controls (the
-#           pixel overlay), the static overlay (coordinate system, computation info), the
+#           pixel overlay), the static overlay (coordinate system, computation info), a text with multisampling
+#           (no lines at the borders of the characters), the
 #           highlight of an item and the selection by the mouse (exudyn.special.renderer.SelectAt:
 #           the same item at the same depth as the OpenGL renderer finds) are compared with the
 #           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the wide lines (quads
@@ -255,6 +256,19 @@ SC.renderer.Stop()
 Image('modern_restarted', True)
 SC.renderer.Stop()
 
+#a text with multisampling, by both renderers: the characters in the first column of the font atlas (space, '0',
+#'p') have no line at their left border, where the multisampling evaluates the edge pixels outside of the quad
+vs.openGL.multiSampling = 4
+vs.view0.window.showComputationInfo = True
+vs.general.renderWindowString = 'p0 p0 p0 p0 p0 p0'
+Image('legacy_textMultisampled', False)
+SC.renderer.Stop()
+Image('modern_textMultisampled', True)
+SC.renderer.Stop()
+vs.openGL.multiSampling = 1
+vs.view0.window.showComputationInfo = False
+vs.general.renderWindowString = ''
+
 #the software device (WARP on Direct3D 11) draws the same scene; the self-test says which device it got
 softwareContext = ''
 if exu.special.renderer.modernBackend == 'd3d11':
@@ -375,6 +389,12 @@ def testModernRendererImages(tmp_path):
     #view 0 draws as before after view 1 was closed, and the modified brick as before the restart
     assert graphicsRegression.ImageDifferences('afterView1Closed', images['modern'], images['modern_afterView1Closed']) == []
     assert graphicsRegression.ImageDifferences('restarted', images['modern_modified'], images['modern_restarted']) == []
+    #the text with multisampling has no lines at the borders of the characters: no column of the text with more
+    #than 7 pixels of ink where the OpenGL renderer has none (a line runs over the height of the character cell)
+    (legacyInk, modernInk) = [images[name][0:60].min(axis=2) < 235 for name in ['legacy_textMultisampled', 'modern_textMultisampled']]
+    assert legacyInk.any(), 'the OpenGL renderer draws no text'
+    lines = np.count_nonzero((modernInk & ~legacyInk).sum(axis=0) > 7)
+    assert lines == 0, 'the text of the modern renderer with multisampling has ' + str(lines) + ' columns of lines'
     #view 1 is drawn by the modern renderer: it has the same window size and shows the scene
     assert not IsBackgroundOnly(images['modern_view1']), 'view 1 shows nothing'
     #the software device of Direct3D 11 (WARP) draws the scene of the GPU

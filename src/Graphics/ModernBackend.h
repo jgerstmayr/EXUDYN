@@ -103,10 +103,10 @@ public:
 	//! indices of quadIndices
 	struct LineQuadVertex { float position[3]; float other[3]; float color[4]; float itemID[2]; float corner[2]; };
 	//! a corner of a character cell: the anchor in the model, the offset in eye coordinates, the atlas coordinates
-	//! (u < 0: the background cell in the color)
+	//! (u = -1: the background cell in the color)
 	struct TextVertex { float anchor[3]; float offset[3]; float uv[2]; float color[4]; float itemID[2]; };
 	struct BackgroundVertex { float position[2]; float color[4]; };
-	//! a vertex of the pixel overlay (u < 0: no texture)
+	//! a vertex of the pixel overlay (u = -1: no texture)
 	struct OverlayVertex { float position[2]; float uv[2]; float color[4]; };
 
 	//! the GPU buffers of a GraphicsMesh: the faces as MeshVertex, the edges as the quads of LineQuadVertex
@@ -253,11 +253,13 @@ private:
 	int quadIndexSegments = 0;
 	float lineWidth = 1.f;								//!< the width in pixels of the lines drawn next (openGL.lineWidth, sensors.traces.lineWidth)
 	bool lineSmooth = false;							//!< the lines drawn next are smoothed (openGL.advanced.lineSmooth)
-	//the atlas of the bitmap font of the legacy backend: the characters in a grid of fontColumns columns
+	//the atlas of the bitmap font of the legacy backend: the characters in a grid of fontColumns columns, fontCellGap
+	//empty texels between the cells
 	sg_image fontImage{};
 	sg_view fontView{};
 	sg_sampler fontSampler{};
 	static constexpr int fontColumns = 16;
+	static constexpr int fontCellGap = 2;
 	int fontCellWidth = 0, fontCellHeight = 0, fontAtlasWidth = 0, fontAtlasHeight = 0;
 	IdTarget idTarget;
 	//scratch of the frame, kept to save the allocation

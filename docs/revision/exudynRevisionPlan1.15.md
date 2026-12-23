@@ -530,6 +530,12 @@ Done 2026-12-23 (#4360 resolved): the AVX2 references recorded again, the record
 
 (The release stays 1.15.0: the first resolution after the bump carries micro 0.)
 
+#### **CLOSED_RG1.12.15** Thin vertical lines in the texts of the modern renderer, before the release on GitHub (#4361)
+
+#4361, found by the maintainer 2026-12-23 (screenshot; not in 1.14.218, visible in 1.14.492); likely the font atlas of e80e500cd: cells without a gap and a linear sampler. Fixed before the release on GitHub; the release run then again.
+
+Done 2026-12-23 (#4361 resolved): the marker of the background cell tested as u < -0.5, a gap between the cells of the font atlas, a test with multisampling; checked by the maintainer. [log](exudynRevisionLog1.15.md#rg1-12-15)
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

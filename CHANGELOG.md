@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.15 | Pastorius | 1 | 1.15.0 |
+| 1.15 | Pastorius | 2 | 1.15.1 |
 | 1.14 | Parker | 580 | 1.14.589 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
@@ -32,6 +32,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.15 - Pastorius (current)
 
+- **1.15.1** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Thin vertical lines in the texts of the modern renderer (#4361)
+  - description: Found by the maintainer (2026-12-23) before the release 1.15: the texts of the modern renderer (the title, the info text, 'time = 0') show thin vertical lines at the borders of characters, e.g. before 'press' and after 'stop'; not in 1.14.218, visible in 1.14.492; the raytracer draws the texts without them. Since e80e500cd (2026-12-14) the modern renderer draws the texts from an atlas of the bitmap font (ModernBackend::MakeFontAtlas): the cells of the characters lie next to each other without a gap, the sampler is linear, and the texture coordinates of a character start 0.001 cell widths inside its cell (u0, u1 in ModernBackend.cpp) - so the linear filter likely takes the border column of the neighbouring cell, or a quad at a fractional pixel position does. To be fixed before the release on GitHub: e.g. a gap of empty texels between the cells, texture coordinates at texel centers, or quads at whole pixels; an image test of a text that would show the lines.
+  - **notes:** The shaders of the texts, of their selection and of the pixel overlay test the marker of the background cell (u = -1) as u \< -0.5: multisampling evaluated the edge pixels of the characters in the first column of the font atlas (u from 0) outside of the quad with u below 0 and drew the text color; the font atlas has 2 empty texels between its cells. test\_modernRenderer.py draws a text with multisampling by both renderers and compares.
+  - date resolved: **2026-12-23 15:33**, date raised: 2026-12-23
 - **1.15.0** `TESTING` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The release run of 1.15.0: the fast-module suite fails in 39 test models and 3 mini examples, the AVX2 references not renewed after the regular ones moved (#4360)
   - description: Found by exudev release --tag of 1.15.0 (test suite in venvP311 with the fast module): 39 test models and 3 mini examples differ from AVX2ReferenceSolutionUpdate(); the regular references moved with the local-frame modified Newton (\#4305), the connector Jacobians (\#4319) and later steps, and the AVX2 set was not recorded again (the fast module is not in the gates). The differences are those of rounding as before (largest: the contact models, 4.8e-3 for generalContactFrictionTests.py, the same as in the set before); 11 entries are no longer needed, as the fast result equals the regular reference. tools/recordAVX2References.py missed contactFrictionCircleCable2DnoFrictionTest.py: the overview table of the log cuts its name to the column width, so that its tolerance was not found.
   - **notes:** AVX2ReferenceSolutionUpdate() recorded again from the fast-module log of the release run of 1.15.0 (rounding differences as before; 4 entries added, 11 no longer needed); tools/recordAVX2References.py matches a name that the overview table of the log cuts by its start, so that contactFrictionCircleCable2DnoFrictionTest.py is recorded.

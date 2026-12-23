@@ -15409,3 +15409,16 @@ its column width; it matches a name of the table by its start now. The fast suit
 allExudynModulesTest.py, which fails only outside `conda run` (PyQt6 finds its DLLs only in an activated
 environment). The first resolution after the bump carries the micro version 0: the release stays 1.15.0.
 
+<a id="rg1-12-15"></a>
+### RG1.12.15 — thin vertical lines in the texts of the modern renderer (2026-12-23, #4361)
+
+The maintainer found thin vertical lines in the texts of the modern renderer (not in 1.14.218, in 1.14.492).
+Reproduced with `openGL.multiSampling = 4` only: the lines stand at the left border of the characters in the first
+column of the font atlas (space, '0', '@', 'P', '`', 'p'), whose u starts at 0. Multisampling evaluates the edge
+pixels of a quad at their center outside of it, where u is below 0, and the text shader took u < 0 for the marker of
+the background cell (u = -1) and drew the text color. The shaders of the texts, of their selection and of the pixel
+overlay test the marker as u < -0.5; the font atlas has 2 empty texels between its cells, so that the linear filter at
+the border of a glyph takes nothing of its neighbour. test_modernRenderer.py draws a text with multisampling by both
+renderers and finds no column of ink the OpenGL renderer has not; with the former condition it found 2. The
+maintainer checked the build: the lines are gone.
+

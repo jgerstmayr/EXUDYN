@@ -1,0 +1,18 @@
+{
+  "number": 4361,
+  "title": "Thin vertical lines in the texts of the modern renderer",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "Found by the maintainer (2026-12-23) before the release 1.15: the texts of the modern renderer (the title, the info text, 'time = 0') show thin vertical lines at the borders of characters, e.g. before 'press' and after 'stop'; not in 1.14.218, visible in 1.14.492; the raytracer draws the texts without them. Since e80e500cd (2026-12-14) the modern renderer draws the texts from an atlas of the bitmap font (ModernBackend::MakeFontAtlas): the cells of the characters lie next to each other without a gap, the sampler is linear, and the texture coordinates of a character start 0.001 cell widths inside its cell (u0, u1 in ModernBackend.cpp) - so the linear filter likely takes the border column of the neighbouring cell, or a quad at a fractional pixel position does. To be fixed before the release on GitHub: e.g. a gap of empty texels between the cells, texture coordinates at texel centers, or quads at whole pixels; an image test of a text that would show the lines.",
+  "dateRaised": "2026-12-23",
+  "deadline": "2027-06-21",
+  "dateResolved": "2026-12-23 15:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/ModernBackend.cpp",
+  "line": "1369",
+  "releaseNotes": "The shaders of the texts, of their selection and of the pixel overlay test the marker of the background cell (u = -1) as u < -0.5: multisampling evaluated the edge pixels of the characters in the first column of the font atlas (u from 0) outside of the quad with u below 0 and drew the text color; the font atlas has 2 empty texels between its cells. test_modernRenderer.py draws a text with multisampling by both renderers and compares.",
+  "resolvedInVersion": "1.15.1"
+}

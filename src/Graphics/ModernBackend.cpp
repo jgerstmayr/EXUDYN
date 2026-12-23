@@ -475,15 +475,16 @@ void ModernBackend::MakeSphereMeshes()
 }
 
 //! the atlas of the bitmap font of the legacy backend (made before this backend): the characters in a grid, each in
-//! its cell of characterByteWidth * 8 pixels, white with the glyph in the alpha
+//! its cell of characterByteWidth * 8 pixels and fontCellGap empty texels to the next, so that the linear filter at
+//! the border of a glyph takes nothing of its neighbour; white with the glyph in the alpha
 void ModernBackend::MakeFontAtlas()
 {
 	BitmapFont& font = service.glBackend.bitmapFont;
 	fontCellWidth = (int)font.characterByteWidth * 8;
 	fontCellHeight = (int)font.characterHeight;
 	const int rows = ((int)font.nCharacters + fontColumns - 1) / fontColumns;
-	fontAtlasWidth = fontColumns * fontCellWidth;
-	fontAtlasHeight = rows * fontCellHeight;
+	fontAtlasWidth = fontColumns * (fontCellWidth + fontCellGap);
+	fontAtlasHeight = rows * (fontCellHeight + fontCellGap);
 	std::vector<unsigned char> rgba((size_t)fontAtlasWidth * fontAtlasHeight * 4, 0);
 	for (guint iChar = 0; iChar < font.nCharacters; iChar++)
 	{
@@ -492,7 +493,7 @@ void ModernBackend::MakeFontAtlas()
 		const int row = (int)iChar / fontColumns;
 		for (int y = 0; y < fontCellHeight; y++)
 		{
-			memcpy(&rgba[(((size_t)row * fontCellHeight + y) * fontAtlasWidth + (size_t)col * fontCellWidth) * 4],
+			memcpy(&rgba[(((size_t)row * (fontCellHeight + fontCellGap) + y) * fontAtlasWidth + (size_t)col * (fontCellWidth + fontCellGap)) * 4],
 				character + (size_t)y * fontCellWidth * 4, (size_t)fontCellWidth * 4);
 		}
 		delete[] character;
@@ -1365,11 +1366,10 @@ void ModernBackend::LayoutText(const char* text, float scale, TEmit&& emit)
 			const guint iChar = ((guint)c >= font.characterOffset && (guint)c < font.nCharacters + font.characterOffset) ? (guint)c - font.characterOffset : 0;
 			const int col = (int)iChar % fontColumns;
 			const int row = (int)iChar / fontColumns;
-			//0.001 of the cell at both sides against the artifacts of the interpolation, as the legacy renderer does
-			const float u0 = ((float)col * fontCellWidth + 0.001f * fontCellWidth) / (float)fontAtlasWidth;
-			const float u1 = ((float)col * fontCellWidth + (float)font.characterWidth - 0.001f * fontCellWidth) / (float)fontAtlasWidth;
-			const float v0 = ((float)row * fontCellHeight) / (float)fontAtlasHeight;
-			const float v1 = ((float)(row + 1) * fontCellHeight) / (float)fontAtlasHeight;
+			const float u0 = ((float)col * (fontCellWidth + fontCellGap)) / (float)fontAtlasWidth;
+			const float u1 = ((float)col * (fontCellWidth + fontCellGap) + (float)font.characterWidth) / (float)fontAtlasWidth;
+			const float v0 = ((float)row * (fontCellHeight + fontCellGap)) / (float)fontAtlasHeight;
+			const float v1 = ((float)row * (fontCellHeight + fontCellGap) + (float)fontCellHeight) / (float)fontAtlasHeight;
 			emit((float)column * w, lineOffset, (float)column * w + w, lineOffset + h, u0, v0, u1, v1);
 			column++;
 		}
