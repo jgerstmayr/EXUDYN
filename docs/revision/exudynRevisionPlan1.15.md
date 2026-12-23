@@ -454,6 +454,8 @@ As revision2026c step RG1.7.
 
 docs/dev/RELEASE.md and docs/dev/GUI_MANUAL_CHECK.md; the name of 1.15 is planned in releases.json (Pastorius). The logs of the release (test suites of every platform, both modules, the performance tests, the examples) as for 1.14.6. From the cleanup review of RG2: #3925 (the release run compiles the C++ export of symbolicSystemExportTest) and #3926 (UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest re-measured by the runs of the release).
 
+2026-12-23 (maintainer): the tracker in release mode and the minor bump to 1.15.0 (Pastorius); exudev minimal and the gates pass. Next the release run of RELEASE.md, the tag, the wheels.
+
 #### **CLOSED_RG1.12.1** The release run compiles the C++ export of symbolicSystemExportTest
 
 #3925, from the cleanup review of RG2.

@@ -8,7 +8,7 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 This file is generated; it is written by the tracker whenever an issue closes.
 
-**Only the current release is below**; 1.14.6 is its published version, and the versions after it lead to the next release. The issues resolved before, in the same form, are in the {ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the open issues and the known bugs; the table that follows is the whole history at a glance.
+**Only the current release and the one before it are below** - the development versions of a release lead to the next one, so the changes since the last published version are in both. The issues resolved before, in the same form, are in the {ref}`issue tracker <sec-issuetracker>` of the documentation, which also lists the open issues and the known bugs; the table that follows is the whole history at a glance.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
@@ -29,7 +29,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 | 1.0 | Abercrombie | 290 | 1.0.295 |
 | 0.1 | - | 359 | 0.1.367 |
 
-## Version 1.14 - Parker (current)
+## Version 1.14 - Parker
 
 - **1.14.589** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance tests of build --complete of 1.14.587 fail: two implicit references of perfAccessFunctionsAD, raytracerNearPlaneBenchmark.py uncovered (#4359)
   - description: Found by build --complete of 1.14.587.dev1, the same on Python 3.11 to 3.15: perfAccessFunctionsAD:rigidRxyz-n100-implicit differs by 1.2e-9 (38.069780973674625) and rigid2D-n200-implicit by 1.6e-10 (333.2416865618659) from the references recorded with 1.14.541 (\#4305); 1.14.541 reproduces the references, and the only solver change since that acts on spring-dampers between rigid body markers is 70d41366d, the connector Jacobians on body markers (\#4319), which re-recorded the references of the suite but not those of the performance tests, which the gates do not run. The coverage check of runPerformanceTests.py fails on raytracerNearPlaneBenchmark.py (\#4225), a benchmark run by hand that is on no list.

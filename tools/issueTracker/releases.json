@@ -82,10 +82,14 @@
    "baseline": 3753,
    "name": "Parker",
    "published": "1.14.6"
+  },
+  {
+   "version": "1.15",
+   "baseline": 4343,
+   "name": "Pastorius"
   }
  ],
  "plannedNames": {
-  "1.15": "Pastorius",
   "1.16": "Peterson",
   "1.17": "Reinhardt",
   "1.18": "Scofield",
