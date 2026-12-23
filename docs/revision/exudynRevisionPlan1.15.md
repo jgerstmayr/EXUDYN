@@ -522,6 +522,14 @@ Done 2026-12-23 (#4358 resolved): the Windows and macOS jobs remove the tracked 
 
 Done 2026-12-23 (#4359 resolved): two references re-recorded after #4319, the near-plane benchmark on the list of models run by hand. [log](exudynRevisionLog1.15.md#rg1-12-13)
 
+#### **CLOSED_RG1.12.14** The release run of 1.15.0: the AVX2 references renewed, the recorder reads names cut in the log table (#4360)
+
+#4360, from exudev release --tag of 1.15.0 (2026-12-23).
+
+Done 2026-12-23 (#4360 resolved): the AVX2 references recorded again, the recorder reads cut names. [log](exudynRevisionLog1.15.md#rg1-12-14)
+
+(The release stays 1.15.0: the first resolution after the bump carries micro 0.)
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

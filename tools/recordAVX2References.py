@@ -46,15 +46,21 @@ def Entries(logText):
     from runTestSuiteRefSol import TestExamplesReferenceSolution, MiniExamplesReferenceSolution   # noqa: PLC0415
     regular = TestExamplesReferenceSolution()
     regular.update(MiniExamplesReferenceSolution())
-    #the tolerance from the overview tables at the end, the full result from the block of each run
-    tolerances = {m.group(1): float(m.group(2)) for m in
-                  re.finditer(r'^(\S+\.py)\s+(?:ok|FAILED)\s+\S+\s+\S+\s+(\S+)', logText, re.M)}
+    #the tolerance from the overview tables at the end, the full result from the block of each run; the table cuts a
+    #long name to its column width ('contactFrictionCircleCable2DnoFrictionTest.'), so a name matches by its start
+    tableTolerances = {m.group(1): float(m.group(2)) for m in
+                       re.finditer(r'^(\S+)\s+(?:ok|FAILED)\s+\S+\s+\S+\s+(\S+)', logText, re.M)}
     results = {}
     for block in re.split(r'START (?:TESTMODEL|MINI EXAMPLE) \d+ \("', logText)[1:]:
         name = block.split('"')[0]
         match = re.search(r'RESULT = (\S+)', block) or re.search(r'test result = (\S+)', block)
         if match and match.group(1) != 'None':
             results[name] = float(match.group(1))
+    tolerances = {}
+    for name in results:
+        cut = [tableName for tableName in tableTolerances if name.startswith(tableName)]
+        if cut:
+            tolerances[name] = tableTolerances[max(cut, key=len)]
     entries = [(abs(value - regular[name]), name, value) for (name, value) in results.items()
                if name in regular and name in tolerances and abs(value - regular[name]) > tolerances[name]]
     return (sorted(entries, reverse=True), set(results))

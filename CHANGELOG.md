@@ -12,6 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
+| 1.15 | Pastorius | 1 | 1.15.0 |
 | 1.14 | Parker | 580 | 1.14.589 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
@@ -28,6 +29,13 @@ This file is generated; it is written by the tracker whenever an issue closes.
 | 1.1 | Burton | 178 | 1.1.177 |
 | 1.0 | Abercrombie | 290 | 1.0.295 |
 | 0.1 | - | 359 | 0.1.367 |
+
+## Version 1.15 - Pastorius (current)
+
+- **1.15.0** `TESTING` `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The release run of 1.15.0: the fast-module suite fails in 39 test models and 3 mini examples, the AVX2 references not renewed after the regular ones moved (#4360)
+  - description: Found by exudev release --tag of 1.15.0 (test suite in venvP311 with the fast module): 39 test models and 3 mini examples differ from AVX2ReferenceSolutionUpdate(); the regular references moved with the local-frame modified Newton (\#4305), the connector Jacobians (\#4319) and later steps, and the AVX2 set was not recorded again (the fast module is not in the gates). The differences are those of rounding as before (largest: the contact models, 4.8e-3 for generalContactFrictionTests.py, the same as in the set before); 11 entries are no longer needed, as the fast result equals the regular reference. tools/recordAVX2References.py missed contactFrictionCircleCable2DnoFrictionTest.py: the overview table of the log cuts its name to the column width, so that its tolerance was not found.
+  - **notes:** AVX2ReferenceSolutionUpdate() recorded again from the fast-module log of the release run of 1.15.0 (rounding differences as before; 4 entries added, 11 no longer needed); tools/recordAVX2References.py matches a name that the overview table of the log cuts by its start, so that contactFrictionCircleCable2DnoFrictionTest.py is recorded.
+  - date resolved: **2026-12-23 13:34**, date raised: 2026-12-23
 
 ## Version 1.14 - Parker
 

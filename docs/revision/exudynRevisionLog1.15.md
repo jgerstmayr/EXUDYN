@@ -15394,3 +15394,18 @@ list of the models not run. runPerformanceTests.py passes.
 - The maintainer read the draft: "looks good". Open in RG1.11: the plan into the log, with the transition (RG1.13) after
   the release.
 
+<a id="rg1-12-14"></a>
+### RG1.12.14 — the release run of 1.15.0: the AVX2 references (2026-12-23, #4360)
+
+After the minor bump (9eb4a4944) `exudev release --tag` built the wheels of Python 3.11 to 3.15; the regular suites
+and the performance tests passed on all, and the WSL sanitizer job of 1.15.0 is clean (626 test models, 134 mini
+examples, no ASan or UBSan report). The suite of Python 3.11 with the fast module failed in 39 test models and 3 mini
+examples, so that the run stopped before the examples, the documentation and the Linux wheels, and set no tag. The
+regular references had moved since the AVX2 set was recorded (#4305, #4319 and later steps), and the fast module is
+not in the gates. `tools/recordAVX2References.py --write` from the log of the release run: the differences are those
+of rounding as before (the contact models up to 4.8e-3, as in the set before), 4 entries added, 11 no longer needed.
+The recorder missed contactFrictionCircleCable2DnoFrictionTest.py, whose name the overview table of the log cuts to
+its column width; it matches a name of the table by its start now. The fast suite of Python 3.11 then passes except
+allExudynModulesTest.py, which fails only outside `conda run` (PyQt6 finds its DLLs only in an activated
+environment). The first resolution after the bump carries the micro version 0: the release stays 1.15.0.
+

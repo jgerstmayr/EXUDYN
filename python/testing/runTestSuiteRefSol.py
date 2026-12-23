@@ -1205,76 +1205,70 @@ def AVX2ReferenceSolutionUpdate():
 
     refSolAVX2 = {
         'generalContactFrictionTests.py':          12.022115875486731,        #drift 4.8e-03
-        'convexEdgeContactTest.py':                2.838187597585863,         #drift 9.4e-04
-        'contactPrimitivesTableTest.py':           11.521770342338304,        #drift 5.9e-04
+        'contactPrimitivesTableTest.py':           11.521547031702337,        #drift 1.1e-03
         'generalContactCylinderTest.py':           12.246589711797922,        #drift 3.1e-04
-        'contactBeamImpactTest.py':                8.700239,                  #drift 2.2e-04
-        'sphereTriangleTest2.py':                  4.179975196100511,         #drift 1.5e-04
+        'contactBeamImpactTest.py':                8.700301,                  #drift 1.5e-04
+        'sphereTriangleTest2.py':                  4.180013309094202,         #drift 1.5e-04
         'explicitSolversPostNewtonTest.py':        4.557770844507367,         #drift 1.1e-04
-        'createJointAxisFeaturesTest.py':          16.781427025764398,        #drift 2.2e-05
+        'createJointAxisFeaturesTest.py':          16.78088655235486,         #drift 2.5e-05
         'contactSphereSphereTest.py':              0.4113703289637088,        #drift 3.0e-06
+        'hydraulicActuatorEndStopsTest.py':        14.305270931036516,        #drift 1.2e-06
         'restartFileTest.py':                      -2.931848,                 #drift 1.0e-06
+        'sensorBodyForceRigidBodyTest.py':         71.83374048484552,         #drift 1.3e-07
         'generalContactImplicit1.py':              0.7758156549599001,        #drift 8.9e-08
-        'sensorBodyForceRigidBodyTest.py':         71.83373987773635,         #drift 4.5e-08
-        'createSphereTriangleContact.py':          4.838926121418758,         #drift 2.8e-08
+        'jointAxisFeaturesMarkersTest.py':         1.7975298084276408,        #drift 8.1e-08
+        'convexEdgeContactTest.py':                2.839122699222723,         #drift 3.8e-08
         'coordinateSpringDamperExt.py':            17.49830283328239,         #drift 2.8e-08
-        'createSphereQuadContact.py':              1.1244630032585012,        #drift 1.9e-08
-        'jointAxisFeaturesMarkersTest.py':         1.7975239245091568,        #drift 1.5e-08
-        'computeItemTest.py':                      71.26280786192554,         #drift 4.6e-09
         'rollingDiscTangentialForces.py':          1.0342017408763016,        #drift 4.0e-09
-        'helicalJointTest.py':                     62.32477542985392,         #drift 1.4e-09
+        'createSphereTriangleContact.py':          4.83894254902123,          #drift 1.6e-09
+        'helicalJointTest.py':                     62.32477543404539,         #drift 1.2e-09
+        'createSphereQuadContact.py':              1.1244611193723222,        #drift 1.2e-09
+        'bricardMechanism.py':                     4.172189694124324,         #drift 8.6e-10
         'journalBearingMixedFrictionTest.py':      11.761723668494747,        #drift 6.9e-10
-        'sliderCrank3Dbenchmark.py':               5.7911914993141504,        #drift 6.2e-10
+        'serialRobotFullNewtonTest.py':            3190.162112153938,         #drift 5.0e-10
         'homogeneousTransformationParameterTest.py': 8.981932847919815,         #drift 4.3e-10
         'geometricallyExactBeamMassTest.py':       2.994207079492395,         #drift 1.7e-10
+        'sliderCrank3Dbenchmark.py':               5.791191494003844,         #drift 1.5e-10
         'contactSphereTorusMomentumTest.py':       4.227231107256069,         #drift 1.4e-10
-        'rigidBodySpringDamperIntrinsic.py':       0.5472368463346139,        #drift 6.1e-11
+        'rigidBodySpringDamperIntrinsic.py':       0.547533760678429,         #drift 6.2e-11
+        'userJointTest.py':                        28.40668457816986,         #drift 6.2e-11
+        'computeItemTest.py':                      71.26280789932704,         #drift 5.6e-11
         'journalBearingTorqueTest.py':             12.99999416162628,         #drift 3.1e-11
         'geometricallyExactBeamRightAngleFrame.py': 3.3061810769871256,        #drift 3.0e-11
         'constraintScalingStiffTest.py':           -0.013202363569774653,     #drift 2.2e-11
-        'ObjectJointSpherical.py':                 -0.0037861920752665108,    #drift 1.8e-11
-        'fourBarMechanismIftomm.py':               0.17216652708895938,       #drift 8.9e-12
+        'fourBarMechanismIftomm.py':               0.17216644201084713,       #drift 6.9e-12
         'userConnectorContactTest.py':             26.27076970982698,         #drift 4.7e-12
-        'ObjectContactFrictionCircleCable2D.py':   -0.09630714358200176,      #drift 3.6e-12
+        'ObjectContactFrictionCircleCable2D.py':   -0.09630714638908222,      #drift 3.6e-12
         'femSurfaceLoadTest.py':                   1.9160956880341808,        #drift 3.5e-12
-        'contactCylinderTriangleRollingTest.py':   0.6730120458905576,        #drift 2.2e-12
-        'sphereCylinderContactTest.py':            8.613788897723134,         #drift 1.9e-12
         'genericODE2matrixFormatsTest.py':         2.089237240674427,         #drift 1.9e-12
         'femConvertToTetrahedraTest.py':           -0.6735576582865885,       #drift 1.8e-12
         'generalContactImplicitFrictionTest.py':   31.265037387676585,        #drift 1.8e-12
-        'ballBearingTest.py':                      0.036756018775660454,      #drift 1.8e-12
-        'bricardMechanism.py':                     4.172189592782869,         #drift 1.6e-12
-        'userMarkerTest.py':                       -0.35693486535366314,      #drift 1.4e-12
-        'contactUserFunctionTest.py':              2.785234352110473,         #drift 1.1e-12
-        'contactSphereTorusRollingTest.py':        7.500477418241087,         #drift 8.7e-13
-        'userJointTest.py':                        28.406684578109786,        #drift 7.1e-13
+        'ballBearingTest.py':                      0.03675619043298708,       #drift 1.1e-12
         'standardMaterialsTest.py':                21.699239032801614,        #drift 6.9e-13
         'connectorRigidBodySpringDamperTest.py':   0.1827622474313096,        #drift 6.4e-13
         'generalContactSpheresTest.py':            -1.1138547720263723,       #drift 6.3e-13
-        'contactCylinderCylinderRollingTest.py':   6.3212970149266,           #drift 4.5e-13
-        'solidFEMRotorTurningFrameTest.py':        0.4433605120842931,        #drift 3.7e-13
+        'masslessBodiesTest.py':                   -2.9823262452660484,       #drift 3.8e-13
         'rollingCoinTest.py':                      1.0681869706812361,        #drift 3.4e-13
-        'sensorRotationVectorTest.py':             106.49857869220587,        #drift 3.4e-13
         'coordinateVectorNumericalJacobianTest.py': 0.7921083921835432,        #drift 3.1e-13
         'femEmbeddedPointTypesTest.py':            1.6001106031239125,        #drift 3.1e-13
-        'ObjectJointGeneric.py':                   -3.1340201971054027,       #drift 3.0e-13
-        'sphericalJointTest.py':                   4.409080445924361,         #drift 2.9e-13
+        'revoluteJointPrismaticJointTest.py':      1.25388067101184,          #drift 2.9e-13
         'markerSuperElementRigidSolidTest.py':     2.194253139584091,         #drift 2.7e-13
         'rollingContactComparisonTest.py':         13.17210153469142,         #drift 2.7e-13
-        'roboticsMobileKinematicsTest.py':         21.795330169179376,        #drift 2.2e-13
-        'sphereTrianglePlaneTest.py':              6.457012458029953,         #drift 2.0e-13
-        'revoluteJointPrismaticJointTest.py':      1.2538806796370445,        #drift 1.7e-13
+        'sensorRotationVectorTest.py':             106.49857868100264,        #drift 2.4e-13
+        'contactFrictionCircleCable2DnoFrictionTest.py': 0.8052194285622328,        #drift 1.5e-13
+        'jointCurveTracksTest.py':                 18.35174421433799,         #drift 1.4e-13
         'femEmbeddedPointTest.py':                 1.5974730206663823,        #drift 1.2e-13
         'robotFrictionEndStopsTest.py':            11.670965062986195,        #drift 1.0e-13
-        'symbolicItemOutputTest.py':               3.4207948324001975,        #drift 9.6e-14
         'carRollingDiscTest.py':                   -0.2394004880420017,       #drift 9.4e-14
+        'sphericalJointTest.py':                   4.409080443835807,         #drift 9.1e-14
+        'roboticsMobileKinematicsTest.py':         21.791487030951444,        #drift 8.9e-14
+        'userMarkerTest.py':                       -0.3569348679867638,       #drift 8.8e-14
+        'genericJointUserFunctionTest.py':         1.192238392767286,         #drift 8.3e-14
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
-        'geometryTest.py':                         0.8279482049888728,        #drift 6.3e-14
-        'ANCFcable2DuserFunction.py':              0.6015588367721201,        #drift 5.9e-14
-        'masslessBodiesTest.py':                   -2.982326245562857,        #drift 5.8e-14
+        'userMassIntegralTest.py':                 -5.698910955852574,        #drift 6.8e-14
+        'contactSphereTorusRollingTest.py':        7.500477427583147,         #drift 6.1e-14
         'geometricallyExactBeam2DquadraticTest.py': 0.7426300926714134,        #drift 5.6e-14
         'coordinateSpringDamperExtImpactModelTest.py': 12.027286825237816,        #drift 5.5e-14
-        'genericJointUserFunctionTest.py':         1.1922383980561109,        #drift 5.4e-14
         'contactComparisonTest.py':                4.773734739232131,         #drift 5.2e-14
         'ANCFslidingAndALEjointTest.py':           -4.426408498340312,        #drift 5.1e-14
         }
