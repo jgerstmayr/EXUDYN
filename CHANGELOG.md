@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 577 | 1.14.586 |
+| 1.14 | Parker | 578 | 1.14.587 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.587** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_modernRenderer: the selection of the modern renderer sometimes empty on the software rasterizer of the GitHub Ubuntu runner (#4356)
+  - description: Wheels run 51101509273 of release/1.15 (528a82828), job renderer images on ubuntu-24.04 (Mesa llvmpipe): testModernRendererImages failed with 'modern selection: \[0. 0. 0. 0. 0.\]' - all image comparisons passed, and the same job passed on ba2ba3db7 one run before with the same renderer code. SelectAt only requests the selection, which the render thread does in one of its next frames; the test read the state after a fixed DoIdleTasks(waitSeconds=0.3), too short for a software rasterizer at times. The test now waits until the expected state (the brick found, then nothing at the background), at most 5 s.
+  - **notes:** test\_modernRenderer waits for the selection of the render thread (SelectAndWait, at most 5 s) instead of a fixed 0.3 s, which a software rasterizer sometimes needed more than.
+  - date resolved: **2026-12-23 01:02**, date raised: 2026-12-22
 - **1.14.586** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - **notes:** The performance tests of the paper run on Windows and in WSL with the fast module of 1.15; their reports replace those of 1.13, the manual section, measuredResults.json and the figures come from them; the slowdown against 1.13 by the local-frame modified Newton is \#4354.

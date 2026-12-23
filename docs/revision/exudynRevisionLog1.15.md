@@ -15340,3 +15340,14 @@ without precomputed marker modes) are marked as measured with 1.13.
 d40cf5eb6 (1.14.540 to 541), `modifiedNewtonInLocalFrame` True by default (#4305); with the flag False the times of
 1.14.540 return (PARTS large on 8 threads 0.73 against 0.95 s). Maintainer: the default stays True for 1.15; making
 the local frame cheap where it changes nothing is RG1.17.1, deferred into the plan 1.16.
+
+<a id="rg1-12-10"></a>
+### RG1.12.10 — test_modernRenderer: the selection waits for the render thread (2026-12-22, #4356)
+
+**Rehearsal** (run 51101509273 of wheels.yml on release/1.15, 528a82828): the job of the renderer images on
+ubuntu-24.04 (Mesa llvmpipe) failed in `testModernRendererImages` with `modern selection: [0. 0. 0. 0. 0.]`: all image
+comparisons passed, and the same job had passed one run before (ba2ba3db7) with the same renderer code.
+`exudyn.special.renderer.SelectAt` only requests the selection, which the render thread does in one of its next
+frames; the test read the state after a fixed `DoIdleTasks(waitSeconds=0.3)`. The script of the test now waits with
+`SelectAndWait` until the expected state - the brick found, then nothing at the background -, at most 5 s, so that a
+wrong selection still fails. Passes locally on Direct3D 11 and on WARP (`EXUDYN_TEST_SOFTWARE_DEVICE=1`).

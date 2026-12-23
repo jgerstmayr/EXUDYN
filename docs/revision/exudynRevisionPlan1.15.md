@@ -497,6 +497,10 @@ Rehearsal run 51030780452: testRendererLongScenes[modern] zEnd failed on Linux (
 
 Found by the GitHub rehearsal of 1.14.584 (run 51052896059): the only failure of the macOS wheel, 2.4e-5 against the tolerance 1e-7; into UnresolvedOnMacOS() as convexEdgeContactTest.
 
+#### **CLOSED_RG1.12.10** test_modernRenderer: the selection waits for the render thread on the software rasterizer of the GitHub rehearsal (#4356)
+
+Found by the second GitHub rehearsal of 1.15 (run 51101509273): the selection of the modern renderer empty on Mesa llvmpipe after a fixed wait of 0.3 s; the test waits for the expected state, at most 5 s.
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

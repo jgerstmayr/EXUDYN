@@ -54,6 +54,7 @@ import graphicsRegression                                                   # no
 script = r'''
 import os
 import sys
+import time
 import numpy as np
 import exudyn as exu
 import exudyn.graphics as graphics
@@ -95,6 +96,17 @@ def Image(name, modern):
     images[name] = SC.renderer.RedrawAndGetImage()
     counts[name] = exu.special.renderer.numberOfModernMeshes
 
+def SelectAndWait(x, y, Done, timeout=5.):
+    """the state of the renderer after the selection at pixel (x, y), done by the render thread in one of its next
+    frames: waits until Done(state) or the timeout - a software rasterizer may take longer than a few frames"""
+    exu.special.renderer.SelectAt(x, y)
+    start = time.time()
+    while True:
+        SC.renderer.DoIdleTasks(waitSeconds=0.1)
+        state = SC.renderer.GetState()
+        if Done(state) or time.time() - start > timeout:
+            return state
+
 def Variants(prefix):
     """the static overlay, the highlight, the clipping plane and the selection with the running renderer"""
     vs.view0.window.showComputationInfo = True
@@ -135,13 +147,9 @@ def Variants(prefix):
     #the selection at the center of the red brick in the image (row 0 at the top), then at a pixel of the background
     image = images[prefix]
     (rows, columns) = np.where((image[:, :, 0] > 150) & (image[:, :, 1] < 90) & (image[:, :, 2] < 90))
-    exu.special.renderer.SelectAt(int(columns.mean()), int(rows.mean()))
-    SC.renderer.DoIdleTasks(waitSeconds=0.3)
-    state = SC.renderer.GetState()
+    state = SelectAndWait(int(columns.mean()), int(rows.mean()), lambda st: int(st['mouseSelectionItemType']) != 0)
     images[prefix + '_selected'] = SC.renderer.RedrawAndGetImage() #the highlight of the selection
-    exu.special.renderer.SelectAt(2, 2)
-    SC.renderer.DoIdleTasks(waitSeconds=0.3)
-    stateNone = SC.renderer.GetState()
+    stateNone = SelectAndWait(2, 2, lambda st: int(st['mouseSelectionItemType']) == 0)
     selections[prefix] = [int(state['mouseSelectionItemType']), state['mouseSelectionItemID'], state['mouseSelectionMbsNumber'],
                           state['mouseSelectionZdepth'], int(stateNone['mouseSelectionItemType'])]
 

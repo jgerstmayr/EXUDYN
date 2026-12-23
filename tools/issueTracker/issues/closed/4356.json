@@ -1,0 +1,16 @@
+{
+  "number": 4356,
+  "title": "test_modernRenderer: the selection of the modern renderer sometimes empty on the software rasterizer of the GitHub Ubuntu runner",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Wheels run 51101509273 of release/1.15 (528a82828), job renderer images on ubuntu-24.04 (Mesa llvmpipe): testModernRendererImages failed with 'modern selection: [0. 0. 0. 0. 0.]' - all image comparisons passed, and the same job passed on ba2ba3db7 one run before with the same renderer code. SelectAt only requests the selection, which the render thread does in one of its next frames; the test read the state after a fixed DoIdleTasks(waitSeconds=0.3), too short for a software rasterizer at times. The test now waits until the expected state (the brick found, then nothing at the background), at most 5 s.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-23 01:02",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/test_modernRenderer.py",
+  "releaseNotes": "test_modernRenderer waits for the selection of the render thread (SelectAndWait, at most 5 s) instead of a fixed 0.3 s, which a software rasterizer sometimes needed more than.",
+  "resolvedInVersion": "1.14.587"
+}
